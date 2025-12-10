@@ -1,0 +1,152 @@
+﻿﻿@using eNiwarn.Domain.Entities.User;
+@inject eNiwarn.Infrastructure.Interface.Internal.IUnitOfinternal _internal;
+@inject eNiwarn.Infrastructure.Interface.Admin.Form.IFormApplicationBasicDetails _formApplicationBasicDetails;
+@inject eNiwarn.Infrastructure.Interface.PP.IPpUnitOfWork _ppUnitOfWork;
+@{
+    var ApplicationCode = ViewBag.ApplicationCode_ForPartial;
+    List<eNiwarn.Domain.Entities.Report.RaiseQueryReport> ListOfData = new List<eNiwarn.Domain.Entities.Report.RaiseQueryReport>();
+    var result = await _internal.raiseQuery.GetRaiseQueryReportByAppCode(ApplicationCode);
+    ListOfData = result.Item1;
+    ListOfData.ForEach(x =>
+            {
+                x.OldFile = (x.OldFile != null ? eNiwarn.Models.CheckFile.Encrypt(x.OldFile) : x.OldFile);
+                x.NewFile = (x.NewFile != null ? eNiwarn.Models.CheckFile.Encrypt(x.NewFile) : x.NewFile);
+
+            });
+    var ParentData = ListOfData.Where(x => x.PId != 0 && x.CID == 0).ToList();
+    var Counter = 0;
+    var RaiseInspectionData = await _ppUnitOfWork.RaiseQueryDetail.GetRaiseQuerySelfInspection(ApplicationCode, 0);
+    var raiseInspection = RaiseInspectionData.Item1;
+}
+<div class="col-md-12 my-3 text-end printicon">
+    <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+</div>
+<div class="container mt-3 tablePrint PdfDivSection">
+    @if (ListOfData != null)
+    {
+        @foreach (var item in ParentData)
+        {
+            <div class="d-flex justify-content-between bg-info text-white mb-1">
+                <div class="p-2 fw-bold">RASIE QUERY: @item.PId</div>
+                <div class="p-2 fw-bold">QUERY DATE: @item.QueryDate?.ToString("dd-MM-yyyy")</div>
+                <div class="p-2 fw-bold">RESPONSE DATE: @item.ResponseDate?.ToString("dd-MM-yyyy")</div>
+                <div class="p-2 fw-bold">EO ACTION DATE: @item.EOActionDate?.ToString("dd-MM-yyyy")</div>
+            </div>
+            <div class="table-responsive">
+                <table class="dt-table table table-bordered table-striped display tblClassD">
+                    <thead>
+                        <tr>
+                            <th>Sr No.</th>
+                            <th>Query Type</th>
+                            <th>Query Remarks</th>
+                            <th>Attachment Name</th>
+                            <th>Old File</th>
+                            <th>Query Response</th>
+                            <th>New File</th>
+                            <th>EO Remarks</th>
+                            <th>EO Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var obj in ListOfData.Where(x => x.PId == item.PId && x.CID != 0).OrderBy(y => y.CID).ToList())
+                        {
+                            Counter = Counter + 1;
+                            <tr>
+                                <td>@obj.CID </td>
+                                <td>@obj.QueryType </td>
+                                <td>@obj.QueryRemarks </td>
+                                <td>@obj.AttachmentName </td>
+                                <td>
+                                    @if (obj.OldFile != null)
+                                    {
+                                        var UID = "OldFile_" + Counter;
+                                        <a target="_blank" href="javascript:void(0)" id="@UID"
+                                           onclick="OpenPdf('@obj.OldFile','@UID')">
+                                            <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                        </a>
+                                    }
+                                </td>
+                                <td>@obj.QueryResponse </td>
+                                <td>
+                                    @if (obj.NewFile != null)
+                                    {
+                                        var NID = "NewFile_" + Counter;
+                                        <a target="_blank" href="javascript:void(0)" id="@NID"
+                                           onclick="OpenPdf('@obj.NewFile','@NID')">
+                                            <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                        </a>
+                                    }
+                                </td>
+                                <td>@obj.EoRemarks </td>
+                                <td>@obj.EoAction </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+
+
+
+    @if (raiseInspection != null && raiseInspection.Count > 0)
+    {
+        <div class="table-responsive">
+            <h4 class="headingH2" style="font-size: 22px;">Self Inspection Raise Query</h4>
+            <table class="table table-bordered">
+                <thead>
+
+                    <tr>
+                        <th>#</th>
+                        <th>Page</th>
+                        <th>Query<br />Date</th>
+                        <th>Response Remarks<br />Date</th>
+
+
+
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in raiseInspection)
+                    {
+                        <tr>
+                            <td class="text-dark">@(raiseInspection.IndexOf(item) + 1)</td>
+                            <td class="text-dark">@item.Description</td>
+                            <td class="text-dark">@item.QueryRemarks<br /><b>@item.QueryRaiseDate.ToString("dd-MM-yyyy")</b></td>
+                            <td class="text-dark">@item.ResponseRemarks<br /><b>@item.ResponseDate?.ToString("dd-MM-yyyy")</b></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+</div>
+
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $('.tblClassD').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap", // full_numbers
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false, //hide pagination
+            "bFilter": false, //hide Search bar
+            "bInfo": false,// hide showing entries
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+            //"order": [[4, "desc"]]
+        });
+
+    });
+    function OpenPdf(fullPath, attachmentID) {
+        var url = "/Common/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(attachmentID).href = url;
+    }
+</script>

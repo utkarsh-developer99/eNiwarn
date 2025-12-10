@@ -1,0 +1,232 @@
+﻿@using eNiwarn.Domain.Entities.Common
+ @model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IHttpContextAccessor Accessor
+@{
+    List<Comman_Action> RAD_Decisions = ViewBag.RAD_Decisions;
+
+    var itemdata = ViewData["EAC_Decisions"];
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<head>
+    <style>
+        .p-man {
+            padding: 8px 3px;
+        }
+
+        select#TimeslotList {
+            border: 1px solid #000;
+        }
+
+        .FieldSet_Legend {
+            all: revert;
+        }
+
+
+
+        .chosen-container {
+            width: 100% !important;
+            text-align: left !important;
+        }
+
+        .chosen-drop {
+            min-width: 300px;
+        }
+    </style>
+</head>
+<head>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <style>
+        .p-man {
+            padding: 8px 3px;
+        }
+
+        select#TimeslotList {
+            border: 1px solid #000;
+        }
+
+        select.text-dark {
+            color: #000 !important;
+            border: 1px solid;
+        }
+    </style>
+</head>
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/TopPartialButtonFilter.cshtml")
+        <div class="card">
+
+            <div class="row">
+                <div class="col-lg-12 p-3">
+                    <h2 class="headingH2 mt-3 mb-5">EAC Decision</h2>
+                    <div class="">
+                        @*   @await Html.PartialAsync("~/Areas/Internal/Views/Shared/PartialButtonFilter.cshtml") *@
+                        <form class="scroll-y" action="RAD_Decision" method="post" id="formProcessingInfra" enctype="multipart/form-data">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="form-group">
+                                        @{
+                                            @if (@TempData["ReturnValue"] != null)
+                                            {
+                                                int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                                @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                                {
+                                                    <p style="color:green">@TempData["ReturnMessage"]</p>
+                                                }
+                                                else
+                                                {
+                                                    <p style="color:red">@TempData["ReturnMessage"]</p>
+                                                }
+                                            }
+                                        }
+                                    </div>
+                                    @if (Model != null)
+                                    {
+                                        @if (Model.ApplicationCode != null)
+                                        {
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Code</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ApplicationCode</span>
+                                                @Html.HiddenFor(@Model => Model.ApplicationCode, new { id = "EACApplicationCode" })
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Number</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ApplicationNumber</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Type</label>
+
+                                                <span id="PApplicationCode" class="inputFields">@Model.applicationType.AppTypeDesc</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Project Name</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ProjectName</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Quantum (KLD)</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.QuantumKLD</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Area Type Category</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.AreaTypeCatDesc</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Proposal is for</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.applicationPurpose.AppPurposeDesc</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">EAC Type</label>
+                                                @Html.HiddenFor(@Model => Model.EAC_Details.EAC_ID)
+                                                <span id="PApplicationCode" class="inputFields">@Model.EAC_Types.EAC_Type</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="Observationeacid" class="form-label">PP Response <span class="text-danger">*</span></label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.EAC_Details.RR_PP_Remarks</span>
+                                            </div>
+
+                                            @* var DivImg_cls = "divImgas" + @Model.ApplicationCode;
+                                    var encryptedFile = "Pdf" + @Model.ApplicationCode;
+                                    if (@Model.EAC_Details.RR_PP_RevisedReportFilePath != "" && @Model.EAC_Details.RR_PP_RevisedReportFilePath != null)
+                                    {
+                                    <div class="@DivImg_cls" id="ImageSourceWaterAvailability">
+                                    <p class="d-flex align-items-center">
+                                    <a target="_blank" href="javascript:void(0)" onclick="OpenPdf('@Model.EAC_Details.RR_PP_RevisedReportFilePath')" id="@encryptedFile"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a>
+
+                                    <span class="d-block text-dark"></span>
+                                    </p>
+                                    </div>
+                                    } *@
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="EACDecisionList" class="form-label">File <span class="text-danger">*</span></label>
+                                                @if (!string.IsNullOrEmpty(@Model.EAC_Details.RR_PP_RevisedReportFilePath))
+                                                {
+                                                    string FilePathRR = eNiwarn.Models.CheckFile.Encrypt(@Model.EAC_Details.RR_PP_RevisedReportFilePath);
+                                                    <a class="text-danger pdfFileLink" href="javascript:void(0)" onclick="openPDF('@FilePathRR')">
+                                                        <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="Observationeacid" class="form-label">Observation of EAC <span class="text-danger">*</span></label>
+                                                @Html.TextAreaFor(model => model.EAC_Details.EAC_Observations, new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(model => model.EAC_Details.EAC_Observations, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="EACDecisionList" class="form-label">EAC Decision <span class="text-danger">*</span></label>
+                                                @Html.DropDownListFor(model => model.EAC_Details.ActionId, new SelectList(ViewBag.RAD_Decisions, "ActionId", "Name"), "- -Select- - ", htmlAttributes: new { @class = "form-select" })
+                                                @Html.ValidationMessageFor(model => model.EAC_Details.ActionId, "", new { @class = "text-danger" })
+                                            </div>
+
+                                            <div class="col-lg-12 mb-3">
+                                                @if (Convert.ToString(Model.InternalUserId) == @Accessor.HttpContext.Session.GetString("InternalUserId"))
+                                                {
+                                                    if (RAD_Decisions.Count != 0)
+                                                    {
+                                                        <button type="submit" id="submitButton" class="btnNext btn bg-decision text-white fr" onclick="handleSubmit()">
+                                                            Submit
+                                                        </button>
+                                                    }
+                                                }
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+
+    function handleSubmit() {
+        event.preventDefault();
+        swal({
+            title: 'Are you sure you want to submit this EAC form with the "Approved" decision?',
+            text: 'Once submitted, the approval will be final, and no further changes can be made.',
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Yes, submit it!',
+            cancelButtonText: 'No, cancel',
+        }).then(function (isConfirm) {
+            if (isConfirm.value === true) {
+                var validator = $("#formProcessingInfra").validate();
+                if (validator.form() == true) {
+                    if ($('input[name="submitButton"]').is(':checked')) {
+                        $('input[name="submitButton"]').css("border-color", "#e1e1e1");
+                        $("#ActionsError").text("");
+                    } else {
+                        $('input[name="submitButton"]').css("border-color", "red");
+                        $("#ActionsError").text("Required to check change in Quantum");
+                        return false;
+                    }
+
+                    showLoader();
+                    document.getElementById("formProcessingInfra").submit();
+
+                } else {
+                    hideLoader();
+                }
+            });
+        return false; // Prevent default form submission
+    }
+
+
+
+
+
+    function openPDF(fullPath) {
+        var url = "@Url.Action("ViewFile", "ReccommendationStage")?fileName=" + encodeURIComponent(fullPath);
+        window.open(url, '_blank');
+    }
+</script>

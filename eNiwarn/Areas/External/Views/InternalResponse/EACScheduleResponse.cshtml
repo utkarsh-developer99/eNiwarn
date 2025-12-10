@@ -1,0 +1,303 @@
+﻿@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+﻿@using eNiwarn.Domain.Entities.User;
+@using static eNiwarn.Domain.Entities.CommonEnum.CommonEnum
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IHttpContextAccessor Accessor
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+
+}
+<head>
+    <style>
+        .p-man {
+            padding: 8px 3px;
+        }
+
+        select#TimeslotList {
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-12 p-3">
+                    <h2 class="headingH2 mb-5">Schedule EAC</h2>
+                    <div class="">
+                        @using (Html.BeginForm("EACScheduleResponse", "InternalResponse", FormMethod.Post, new { id = "myForm" }))
+                        {
+                            <div class="form-group">
+                                @{
+                                    @if (@ViewData["ReturnValue"] != null)
+                                    {
+                                        int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                        @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 1)
+                                        {
+                                            <p style="color:green">@ViewData["ReturnMessage"]</p>
+                                        }
+                                        else
+                                        {
+                                            <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                        }
+                                    }
+                                }
+                            </div>
+
+                            <div class="container">
+                                <div class="row">
+
+                                    @if (Model != null)
+                                    {
+                                        @if (Model.ApplicationCode != null)
+                                        {
+
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Code</label>
+
+                                                @Html.HiddenFor(@Model => Model.DecodeId)
+                                                <span id="PApplicationCode" class="inputFields">@Model.ApplicationCode</span>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Number</label>
+                                                @Html.HiddenFor(@Model => Model.ApplicationNumber)
+                                                <span id="PApplicationCode" class="inputFields">@Model.ApplicationNumber</span>
+                                            </div>
+
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Type</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.applicationType.AppTypeDesc</span>
+
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Project Name</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ProjectName</span>
+                                            </div>
+
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Quantum (KLD)</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.QuantumKLD</span>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Area Type Category</label>
+
+                                                <span id="PApplicationCode" class="inputFields">@Model.AreaTypeCatDesc</span>
+                                            </div>
+
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Proposal is for</label>
+
+                                                <span id="PApplicationCode" class="inputFields">@Model.applicationPurpose.AppPurposeDesc</span>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">EAC Type</label>
+                                                @Html.HiddenFor(@Model => Model.EAC_Details.EAC_ID)
+                                                <span id="PApplicationCode" class="inputFields">@Model.EAC_Types.EAC_Type</span>
+                                            </div>
+
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">EAC Date</label>
+                                                <span id="PApplicationCode" class="inputFields">@Convert.ToDateTime(@Model.EAC_Schedule.EAC_Date).ToString("dd-MM-yyyy")</span>
+                                                @Html.HiddenFor(@Model => Model.EAC_Schedule.EAC_Date)
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">EAC Meeting Type Mode</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.EAC_Schedule.EAC_MeetingModeTypeName</span>
+                                                @Html.HiddenFor(@Model => Model.EAC_Schedule.EAC_MeetingModeTypeCode)
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Online Meeting Link</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.EAC_Schedule.WebexLink</span>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">EAC Time slot</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.EAC_Schedule.TimeSlot</span>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">EAC No</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.EAC_Schedule.EAC_No</span>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">EAC Meeting No</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.EAC_Schedule.EAC_MeetingNo</span>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">EAC Meeting Password</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.EAC_Schedule.EAC_MeetingPassword</span>
+                                            </div>
+
+
+                                            <div class="col-md-6 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Remarks <span class="text-danger">*</span></label>
+                                                @Html.TextAreaFor(model => model.EAC_ActionHistory.Remarks, new { @class = "form-control w-100" })
+                                                @Html.ValidationMessageFor(model => model.EAC_ActionHistory.Remarks, "", new { @class = "text-danger" })
+                                            </div>
+
+
+                                            @if (Model.EAC_ActionHistory.EAC_ActionID == 0 && (Model.EAC_ActionHistory.EAC_StageID == 2 || Model.EAC_ActionHistory.EAC_StageID == 3) && Convert.ToInt64(@TempData["ReturnValue"]) == 0 && Convert.ToString(Model.UserID) == @Accessor.HttpContext.Session.GetString("ExtUserID"))
+                                            {
+                                                <div class="col-md-3 mb-3">
+                                                    <label for="Accept" class="form-label">Actions <span class="text-danger">*</span></label>
+                                                    <div class="d-flex" id="inputActions">
+
+                                                        <div class="form-check mx-2">
+                                                            <input type="radio" id="Accept" value="Accept" class="form-check-input" name="submitButton" />
+                                                            <label class="form-label" for="html">Accept</label>
+                                                        </div>
+
+                                                        @if (Model.EAC_Details.EAC_Count == 0)
+                                                        {
+                                                            <div class="form-check mx-2">
+                                                                <input type="radio" id="Reject" value="Regret" class="form-check-input" name="submitButton" />
+                                                                <label class="form-label" for="html">Regret</label>
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="form-check mx-2">
+                                                                <input type="radio" id="ReSchedule" value="ReSchedule" class="form-check-input" name="submitButton" />
+                                                                <label class="form-label" for="html">ReSchedule</label>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                    <p class="text-danger" id="ActionsError"></p>
+                                                </div>
+                                            }
+
+                                            <div class="col-md-12 mb-3">
+                                                @if (Convert.ToString(Model.UserID) == @Accessor.HttpContext.Session.GetString("ExtUserID") && Model.EAC_Schedule.EAC_MeetingModeTypeCode != 2  &&  Model.EAC_Action !=14)
+                                                {
+                                                    @* <input type="submit" name="submitButton" id="EACScheduleResponse" value="Submit" asp-action="EACScheduleResponse" formmethod="post" new { onclick="return confirm('Are you sure, you want to submit data?')" }) /> *@
+                                                    <input type="submit" name="submitButton" id="EACScheduleResponse" value="Submit" class="btn btn-primary fr" formmethod="post" onclick="handleSubmit()" />
+                                                }
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        // $("#EACScheduleResponse").click(function () {
+        // 	if ($('#inputActions input[name="submitButton"]').is(':checked') || $("#ActionsError").text("")) {
+        // 		$("#ActionsError").text("");
+        // 	} else {
+        // 		$("#ActionsError").text("Required Actions");
+        // 		if ($("#EAC_ActionHistory_Remarks").val() == '') {
+        // 			$("#EAC_ActionHistory_Remarks").css("border-color", "red");
+        // 			$("#EAC_ActionHistory_Remarks").siblings("span").text("Required Remarks");
+        // 		}
+        // 		return false;
+        // 	}
+        // })
+
+        $("#EACScheduleResponse").click(function () {
+            var selectedRadioValue = $('input[name="submitButton"]:checked').val();
+            var remarksValue = $('#EAC_ActionHistory_Remarks').val();
+            if (!selectedRadioValue) {
+                // If no radio button is selected
+                $('#ActionsError').text('Required Actions');
+                event.preventDefault();  // Prevent form submission
+            } else {
+                // Clear the error message if radio button is selected
+                $('#ActionsError').text('');
+            }
+
+            // Check if remarks are provided
+            if (remarksValue === '') {
+                // If remarks are empty
+                $("#EAC_ActionHistory_Remarks").css("border-color", "red");
+                $("#EAC_ActionHistory_Remarks").siblings("span").text("Required Remarks");
+                event.preventDefault();  // Prevent form submission
+            }
+        })
+    });
+
+
+
+    function handleSubmit() {
+        event.preventDefault();
+        var selectedValue = $('input[name="submitButton"]:checked').val();
+        if (selectedValue == 'Accept') {
+            swal({
+                title: 'Are you sure you want to proceed with finalizing the EAC schedule based on this acceptance?',
+                text: 'Please confirm that all details are correct before finalizing.',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Yes, I am sure!',
+                cancelButtonText: "No, cancel it!",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    showLoader();
+                    $("#myForm").submit();
+                } else {
+                    hideLoader();
+                    return false;
+                }
+            }).catch(function (error) {
+                // Handle any potential errors
+                console.error("Error during SweetAlert confirmation:", error);
+                hideLoader(); // Hide loader in case of error
+            });
+        }
+
+        if (selectedValue == 'Regret') {
+            swal({
+                title: 'Are you sure you want to reject the EAC schedule?',
+                text: 'Once rejected, the meeting details will no longer be valid. Please confirm if you wish to reject the schedule and proceed with the action.',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Yes, I am sure!',
+                cancelButtonText: "No, cancel it!",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    showLoader();
+                    $("#myForm").submit();
+                } else {
+                    hideLoader();
+                    return false;
+                }
+            }).catch(function (error) {
+                // Handle any potential errors
+                console.error("Error during SweetAlert confirmation:", error);
+                hideLoader(); // Hide loader in case of error
+            });
+        }
+
+        if (selectedValue == 'ReSchedule') {
+            swal({
+                title: 'Are you sure you want to proceed with the Rescheduling of the EAC?',
+                text: 'Please review the updated details carefully before confirming the reschedule.',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Yes, I am sure!',
+                cancelButtonText: "No, cancel it!",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    showLoader();
+                    $("#myForm").submit();
+                } else {
+                    hideLoader();
+                    return false;
+                }
+            }).catch(function (error) {
+                // Handle any potential errors
+                console.error("Error during SweetAlert confirmation:", error);
+                hideLoader(); // Hide loader in case of error
+            });
+        }
+    }
+</script>

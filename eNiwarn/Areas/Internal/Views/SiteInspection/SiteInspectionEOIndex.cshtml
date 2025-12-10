@@ -1,0 +1,421 @@
+﻿ @using System.Globalization;
+@using eNiwarn.Domain.Entities.CommonEnum
+@using eNiwarn.Domain.Entities.Internal
+@model IEnumerable<eNiwarn.Domain.Entities.Internal.SiteinspecAvailableRebateDetails>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    var ApplicationMovementCounter = ViewData["ApplicationMovementCounter"] as CountApplicationMovementHistory;
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var AppCount = ViewData["InternalApplicationMovementCounter"] as eNiwarn.Domain.Entities.Internal.CountApplicationMovementHistory;
+    var outboxValue = Context.Request.Query["outbox"];
+    var outboxVal = "0";
+    if (!string.IsNullOrEmpty(outboxValue))
+    {
+        outboxVal = outboxValue.FirstOrDefault();
+    }
+}
+
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+
+    .compliance-pdf {
+        font-size: 30px;
+        color: red;
+    }
+</style>
+
+
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <h2 class="headingH2 mb-3">Applications for Site Inspection</h2>
+                <div class="basicBorderBox filterBox">
+                    <div>
+                        <div class="basicBorderBox filterBox">
+                            <div class="topDivName">Filter</div>
+                            <div>
+                                <a href="@Url.Action("SiteInspectionEOIndex","SiteInspection", new { outbox = 0 })" class="bg-danger lg-box-app text-white" data-id="Inbox"><span>Inbox</span><span class="quantityInd appCount"> @AppCount.Inbox </span></a>
+
+                                <a href="@Url.Action("SiteInspectionEOIndex","SiteInspection", new { outbox = 1 })" class="lg-box-app btn-domestic text-white" data-id="OutBox"><span>Out Box</span> <span class="quantityDom appCount">@AppCount.OutBox </span></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card px-1 py-4">
+
+                    <div>
+                        <div class="basicBorderBox filterBox">
+                            <div class="topDivName">Filter</div>
+                            @{
+                                int JCount = 0;
+                                int indTotal = 0;
+                                int infTotal = 0;
+                                int minTotal = 0;
+                                int bwsTotal = 0;
+                            }
+                            @foreach (var item in Model)
+                            {
+
+                                if ((item.ActionId == 2) && outboxVal == "0")
+                                {
+                                    JCount++;
+                                    if (item.ApplicationTypeCode == 1)
+                                    {
+                                        bwsTotal++;
+                                    }
+                                    else if (item.ApplicationTypeCode == 2)
+                                    {
+                                        indTotal++;
+                                    }
+                                    else if (item.ApplicationTypeCode == 3)
+                                    {
+                                        infTotal++;
+                                    }
+                                    else if (item.ApplicationTypeCode == 4)
+                                    {
+                                        minTotal++;
+                                    }
+                                }
+                                if ((item.ActionId == 1 || item.ActionId == 3 || item.ActionId == 4 || item.ActionId == 5 || item.ActionId == 6) && outboxVal == "1")
+                                {
+                                    JCount++;
+                                    if (item.ApplicationTypeCode == 1)
+                                    {
+                                        bwsTotal++;
+                                    }
+                                    else if (item.ApplicationTypeCode == 2)
+                                    {
+                                        indTotal++;
+                                    }
+                                    else if (item.ApplicationTypeCode == 3)
+                                    {
+                                        infTotal++;
+                                    }
+                                    else if (item.ApplicationTypeCode == 4)
+                                    {
+                                        minTotal++;
+                                    }
+                                }
+                            }
+                            <div class="filterByDT">
+                                <a class="lg-box-app btn-primary text-white" data-id="">
+                                    <span>All</span> <span class="quantityDom appCount" id="quantityDom">
+                                        @JCount
+                                    </span>
+
+                                </a>
+                                @* <a href="@Url.Action("SiteInspectionIndex")?ActionId=null&AppTypeCode=1" onclick="filterApplication();" class="lg-box-app btn-domestic text-white" data-id="Bulk Water Supply"><span>Bulk Water Supply</span> <span class="quantityDom appCount" id="quantityDom">@Model.Count(m => m.ApplicationTypeCode == 1)</span></a> *@
+                                <a class="lg-box-app btn-domestic text-white" data-id="Bulk Water Supply"><span>Bulk Water Supply</span> <span class="quantityDom appCount" id="quantityDom">@bwsTotal</span></a>
+                                <a class="lg-box-app btn-industry text-white" data-id="Industry"><span>Industry</span> <span class="quantityInd appCount" id="quantityInd">@indTotal</span></a>
+                                <a class="lg-box-app btn-infra text-white" data-id="Infrastructure"><span>Infrastructure</span> <span class="quantityInd appCount" id="quantityInd">@infTotal</span></a>
+                                <a class="lg-box-app btn-mining text-white" data-id="Mining"><span>Mining</span> <span class="quantityInd appCount" id="quantityInd">@minTotal</span></a>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+
+                    <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                        <thead>
+                            <tr class="bg-primary">
+                                <th class="text-white">Sr No.</th>
+                                <th class="text-white">App Code <br /> App Number</th>
+                                <th class="text-white">Project Name</th>
+                                <th class="text-white">App Type<br />App Purpose</th>
+                                <th class="text-white">Recieved From</th>
+                                <th class="text-white">Received Date</th>
+                                <th class="text-white">Remarks</th>
+                                <th class="text-white">Action</th>
+                                <th class="text-white">Status</th>
+
+
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+                            @{
+                                int J = 1;
+                            }
+                            @foreach (var item in Model)
+                            {
+                                if ((item.ActionId == 2) && outboxVal == "0")
+                                {
+                                    <tr class="odd">
+                                        <td> @J</td> @{
+                                            J++;
+                                        }
+                                        <td class="sorting_1">
+                                            <i class="bx bxs-square-rounded draft"></i>
+                                            @Html.DisplayFor(modelItem => item.ApplicationCode) <br /> @Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                        </td>
+                                        @*  <td> @Convert.ToDateTime(item.SubmittedDate).ToString("dd-MM-yyyy")</td> *@
+                                        <td> @Html.DisplayFor(modelItem => item.ProjectName)</td>
+
+                                        @* <td class="text-white btn-infra"> @Html.DisplayFor(modelItem => item.AppTypeDesc)</td> *@
+                                        @if (@item.ApplicationTypeCode == (int)CommonEnum.enumApplicationTypeCode.Industry)
+                                        {
+                                            <td class="text-white btn-industry">@Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)</td>
+                                        }
+                                        else  @if (@item.ApplicationTypeCode == (int)CommonEnum.enumApplicationTypeCode.Infrastructure)
+                                        {
+                                            <td class="text-white btn-infra">@Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)</td>
+                                        }
+                                        else  @if (@item.ApplicationTypeCode == (int)CommonEnum.enumApplicationTypeCode.Mining)
+                                        {
+                                            <td class="text-white btn-mining">@Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)</td>
+                                        }
+                                        else  @if (@item.ApplicationTypeCode == (int)CommonEnum.enumApplicationTypeCode.BulkWaterSupply)
+                                        {
+                                            <td class="text-white btn-domestic">@Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)</td>
+                                        }
+                                        else
+                                        {
+                                            <td>&nbsp;</td>
+                                        }
+                                        <td>
+
+                                            @Html.DisplayFor(modelItem => item.HOD_UserName)
+
+                                        </td>
+                                        <td>  @Convert.ToDateTime(item.ActionDate).ToString("dd-MM-yyyy")</td>
+                                        <td>
+
+                                            @Html.DisplayFor(modelItem => item.HOD_Remarks)
+
+
+                                        </td>
+
+
+
+                                        <td>
+                                            @{
+
+                                                if (item.ActionId == (int)CommonEnum.enumrebateActionStatus.ForwardOrReturnToEO)
+                                                {
+                                                    // @Html.ActionLink("Process", "SiteInpectionAction", new { appCode = item.ApplicationCode })
+                                                    var HrefInpe3 = Url.Action("SiteInpectionAction", "SiteInspection", new { appCode = item.ApplicationCode });
+                                                    <a href="@HrefInpe3" title="Process Site Inspection" class="btn btn-warning">
+                                                        Process
+                                                    </a>
+
+                                                    <br />
+
+                                                    <br>
+
+                                                    var HrefInpe4 = Url.Action("RejectByEOSiteInpection", "SiteInspection", new { appCode = item.ApplicationCode });
+                                                    <a href="@HrefInpe4" title="Process Site Inspection" class="btn btn-warning">
+                                                        Reject
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <br />
+
+                                                    @Html.ActionLink("View Site Inspection", "ViewSiteInspection", "SiteInspection", new { appCode = item.ApplicationCode }, new { target = "_blank" })
+                                                }
+                                                <br />
+                                                @Html.ActionLink("View Self Inspection", "ViewSelfInspectionForInternal", "SiteInspection", new { ACode = item.DecodeId }, new { target = "_blank" })
+                                                if (item.RefNOCNumber == null)
+                                                {
+                                                    <br />
+                                                    @Html.ActionLink("View Self Compliance", "ViewSelfComplianceForInternal", "SiteInspection", new { ACode = item.DecodeId }, new { target = "_blank" })
+                                                }
+                                                else if (item.SelfComplianceNOCAPFolderPath != null && item.SelfComplianceNOCAPFolderPath != "")
+                                                {
+                                                    <br />
+                                                    <strong>NOCAP Self Compliance (PDF): </strong>
+                                                    <a href="javascript:void(0)" target="_blank" id="NOCAP_@item.ApplicationCode"
+                                                       onclick="OpenPdf('@item.SelfComplianceNOCAPFolderPath','NOCAP_@item.ApplicationCode')">
+                                                        <i class="bx bxs-file-pdf compliance-pdf"></i>
+                                                    </a>
+
+                                                    <span class="d-block text-dark"></span>
+                                                }
+                                            }
+
+                                        </td>
+                                        <td>
+
+                                            @if (item.ActionId == (int)CommonEnum.enumrebateActionStatus.ForwardOrReturnToEO)
+                                            {
+                                                <span class="badge bg-warning">Pending</span>
+                                            }
+                                            else if (item.ActionId == (int)CommonEnum.enumrebateActionStatus.ForwardToHOD)
+                                            {
+                                                <span class="badge bg-warning">Pending With HOD</span>
+                                            }
+                                            else if (item.ActionId == (int)CommonEnum.enumrebateActionStatus.SiteInspectionAccepted)
+                                            {
+                                                <span class="badge bg-info">Site Inspection Completed</span>
+                                            }
+                                            else
+                                            {
+                                                <a class="d-block" class="btn btn-danger" asp-action="RejectSiteInspectionByEO" asp-controller="SiteInspection" onclick="return confirm('Are you sure you want to Recommend for Rejection?');" asp-route-ApplicationCode="@item.ApplicationCode">Rec. For Rejection</a>
+
+                                                <br />
+                                                <span class="badge bg-warning">Pending</span>
+                                            }
+
+                                        </td>
+                                    </tr>
+                                }
+                                if ((item.ActionId == 1 || item.ActionId == 3 || item.ActionId == 4 || item.ActionId == 5 || item.ActionId == 6) && outboxVal == "1")
+                                {
+                                    <tr class="odd">
+                                        <td> @J</td> @{
+                                            J++;
+                                        }
+                                        <td class="sorting_1">
+                                            <i class="bx bxs-square-rounded draft"></i>
+                                            @Html.DisplayFor(modelItem => item.ApplicationCode) <br /> @Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                        </td>
+                                        @*  <td> @Convert.ToDateTime(item.SubmittedDate).ToString("dd-MM-yyyy")</td> *@
+                                        <td> @Html.DisplayFor(modelItem => item.ProjectName)</td>
+
+                                        @* <td class="text-white btn-infra"> @Html.DisplayFor(modelItem => item.AppTypeDesc)</td> *@
+                                        @if (@item.ApplicationTypeCode == (int)CommonEnum.enumApplicationTypeCode.Industry)
+                                        {
+                                            <td class="text-white btn-industry">@Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)</td>
+                                        }
+                                        else  @if (@item.ApplicationTypeCode == (int)CommonEnum.enumApplicationTypeCode.Infrastructure)
+                                        {
+                                            <td class="text-white btn-infra">@Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)</td>
+                                        }
+                                        else  @if (@item.ApplicationTypeCode == (int)CommonEnum.enumApplicationTypeCode.Mining)
+                                        {
+                                            <td class="text-white btn-mining">@Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)</td>
+                                        }
+                                        else  @if (@item.ApplicationTypeCode == (int)CommonEnum.enumApplicationTypeCode.BulkWaterSupply)
+                                        {
+                                            <td class="text-white btn-domestic">@Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)</td>
+                                        }
+                                        else
+                                        {
+                                            <td>&nbsp;</td>
+                                        }
+                                        <td>
+
+                                            @Html.DisplayFor(modelItem => item.HOD_UserName)
+
+                                        </td>
+                                        <td>  @Convert.ToDateTime(item.ActionDate).ToString("dd-MM-yyyy")</td>
+                                        <td>
+
+                                            @Html.DisplayFor(modelItem => item.HOD_Remarks)
+
+
+                                        </td>
+
+
+
+                                        <td>
+                                            @{
+
+                                                if (item.ActionId == (int)CommonEnum.enumrebateActionStatus.ForwardOrReturnToEO)
+                                                {
+                                                    // @Html.ActionLink("Process", "SiteInpectionAction", new { appCode = item.ApplicationCode })
+                                                    var HrefInpe3 = Url.Action("SiteInpectionAction", "SiteInspection", new { appCode = item.ApplicationCode });
+                                                    <a href="@HrefInpe3" title="Process Site Inspection" class="btn btn-warning">
+                                                        Process
+                                                    </a>
+
+                                                    <br />
+
+                                                    <br>
+
+                                                    var HrefInpe4 = Url.Action("RejectByEOSiteInpection", "SiteInspection", new { appCode = item.ApplicationCode });
+                                                    <a href="@HrefInpe4" title="Process Site Inspection" class="btn btn-warning">
+                                                        Reject
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <br />
+
+                                                    @Html.ActionLink("View Site Inspection", "ViewSiteInspection", "SiteInspection", new { appCode = item.ApplicationCode }, new { target = "_blank" })
+                                                }
+                                                <br />
+                                                @Html.ActionLink("View Self Inspection", "ViewSelfInspectionForInternal", "SiteInspection", new { ACode = item.DecodeId }, new { target = "_blank" })
+                                                if (item.RefNOCNumber == null)
+                                                {
+                                                    <br />
+                                                    @Html.ActionLink("View Self Compliance", "ViewSelfComplianceForInternal", "SiteInspection", new { ACode = item.DecodeId }, new { target = "_blank" })
+                                                }
+                                                else if (item.SelfComplianceNOCAPFolderPath != null && item.SelfComplianceNOCAPFolderPath != "")
+                                                {
+                                                    <br />
+                                                    <strong>NOCAP Self Compliance (PDF): </strong>
+                                                    <a href="javascript:void(0)" target="_blank" id="NOCAP_@item.ApplicationCode"
+                                                       onclick="OpenPdf('@item.SelfComplianceNOCAPFolderPath','NOCAP_@item.ApplicationCode')">
+                                                        <i class="bx bxs-file-pdf compliance-pdf"></i>
+                                                    </a>
+
+                                                    <span class="d-block text-dark"></span>
+                                                }
+                                            }
+
+                                        </td>
+                                        <td>
+
+                                            @if (item.ActionId == (int)CommonEnum.enumrebateActionStatus.ForwardOrReturnToEO)
+                                            {
+                                                <span class="badge bg-warning">Pending</span>
+                                            }
+                                            else if (item.ActionId == (int)CommonEnum.enumrebateActionStatus.ForwardToHOD)
+                                            {
+                                                <span class="badge bg-warning">Pending With HOD</span>
+                                            }
+                                            else if (item.ActionId == (int)CommonEnum.enumrebateActionStatus.SiteInspectionAccepted)
+                                            {
+                                                <span class="badge bg-info">Site Inspection Completed</span>
+                                            }
+                                            else if (item.ActionId == (int)CommonEnum.enumrebateActionStatus.RejectByEO)
+                                            {
+                                                <span class="badge bg-warning">Recommend For Rejection</span>
+                                            }
+                                             
+
+                                        </td>
+                                    </tr>
+                                }
+
+                            }
+
+                        </tbody>
+
+
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        var table1 = $('#example').DataTable();
+
+        // Button click event for filtering
+        $(".filterByDT a").click(function () {
+            var filterValue = $(this).attr("data-id");
+            table1.column(3).search(filterValue).draw();
+        })
+    });
+</script>

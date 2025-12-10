@@ -1,0 +1,2777 @@
+﻿@using System.Globalization
+@using eNiwarn.Domain.Entities.Common
+@using eNiwarn.Domain.Entities.PP;
+@using eNiwarn.Domain.Entities.User
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+@{
+	var data = ViewData["UserData"] as Users;
+	var finalSubmissionViewModelList = ViewData["FinalSubmissionViewModelList"] as ApplicationBasicDetails;
+	var ChargeCalculationData = ViewData["ChargeCalculationData"] as List<ChargeCalculation>;
+}
+<style type="text/css" id="mediacss">
+</style>
+<link href="~/css/common.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/PdfDownloadSections.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/internaldashboard.css" rel="stylesheet" asp-append-version="true" />
+<div class="container-xxl mt-3" id="FinalSubmissionDiv1">
+	<!-- Basic Layout & Basic with Icons -->
+	<div class="row">
+		<div class="col-12">
+			<div class="card card-success mb-0">
+				<div class="card-body">
+					<div class="form-group">
+					 &nbsp;
+					</div>
+
+					<div class="col-md-12 my-3 text-end printicon">
+						<a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>					
+							<a class="printClick"><i class='bx bx-printer'></i></a>
+					</div>
+										
+					<div class="col-md-12 my-3">
+						<input type="hidden" class="form-control" />
+					</div>
+				
+					<div class="col-sm-12 processingIndexSec1 reportFormData tablePrint PdfDivSection" id="tblFinalSubmission">
+						<h2 class="text-dark text-center"> <span>Application for Issue of NOC to Abstract Ground Water </span></h2>
+						<h5 class="text-center hdng">
+							<span>Government of India</span>
+							<span>Ministry of Jal Shakti</span>
+							<span>Department of Water Resources, River Development and Ganga Rejuvenation</span>
+							<span>Central Ground Water Authority (CGWA)</span>
+						</h5>
+
+						@if (finalSubmissionViewModelList != null)
+						{
+							@if (@finalSubmissionViewModelList.ApplicationNumber != null)
+							{
+								<h5 class="text-dark text-center d-flex justify-content-between">
+									<p class="mb-0">Application Number : @finalSubmissionViewModelList.ApplicationNumber</p>
+									<p class="mb-0">Submission Date: @finalSubmissionViewModelList.SubmittedDate?.ToString("dd/MM/yyyy")</p>
+								</h5>
+							}
+							else
+							{
+								<h5 class="text-dark text-center">
+									Temporary Application Number :
+									@if (@finalSubmissionViewModelList.ApplicationCode != null)
+									{
+										<span>@finalSubmissionViewModelList.ApplicationCode</span>
+									}
+								</h5>
+							}
+						}
+
+						<div class="my-3">
+							<div class="text-nowrap">
+								<table class="table tbl-main" cellspacing="0" cellpadding="0">
+									@if (finalSubmissionViewModelList != null)
+									{
+										if (@finalSubmissionViewModelList.ApplicationPurposeCode == 1)
+										{
+											<tbody>
+												<tr>
+													<td>
+														<table class="table table-bordered table-collapsed">
+															<thead>
+																<tr>
+																	<th colspan="3">Application Basic Details</th>
+																</tr>
+															</thead>
+															<tbody>
+																<tr>
+                                                                    <td>
+                                                                        <strong>APPLICATION TYPE: </strong>
+                                                                        <span>@finalSubmissionViewModelList.AppTypeDesc</span>
+                                                                    </td>
+                                                                    <td>
+                                                                        <strong>APPLICATION SUB TYPE: </strong>
+                                                                        <span>@finalSubmissionViewModelList.AppSubTypeName</span>
+                                                                    </td>
+                                                                    <td>
+                                                                        <strong>PROJECT TYPE: </strong>
+                                                                        <span>
+                                                                            @finalSubmissionViewModelList.AppTypeCatDesc
+                                                                        </span>
+                                                                    </td>
+																</tr>
+																<tr>
+                                                                    <td>
+                                                                        <strong>WATER QUALITY TYPE: </strong>
+                                                                        <span>@finalSubmissionViewModelList.WaterQualityDesc</span>
+                                                                    </td>
+                                                                    @if (@finalSubmissionViewModelList.WeatherGWUtilizationDesc == "New Project")
+																	{
+																		<td colspan="2">
+																			<strong>WHETHER GROUND WATER UTILIZATION FOR: </strong>
+																			<span> @finalSubmissionViewModelList.WeatherGWUtilizationDesc</span>
+																		</td>
+																	}
+                                                                    else
+																	{
+																		<td>
+																			<strong>WHETHER GROUND WATER UTILIZATION FOR: </strong>
+																			<span> @finalSubmissionViewModelList.WeatherGWUtilizationDesc</span>
+																		</td>
+																		<td>
+                                                                            <strong>DATE OF COMMENCEMENT: </strong>
+                                                                            <span>
+																						@finalSubmissionViewModelList.DateOfCommencementExistingNOC?.ToString("dd/MM/yyyy")
+																			</span>
+																		</td>
+																	}
+																</tr>
+                                                                @if (@finalSubmissionViewModelList.WeatherGWUtilizationDesc == "Existing Project")
+																{
+																	<tr>
+																			@if (@finalSubmissionViewModelList.isExistingNOC == 'Y')
+																			{
+                                                                            <td>
+																				<strong>WHETHER NOC OBTAINED FOR EXISTING USAGE OF GW: </strong>
+																				<span>Yes</span>
+																		</td>
+																		<td>
+																			<strong>NOC OBTAINED FROM: </strong>
+																			@if (@finalSubmissionViewModelList.OtherCGWA_NOC == true)
+																			{
+																				<span>Other Department</span>
+																			}
+																			else
+																			{
+																				<span>CGWA</span>
+																			}
+																		</td>
+																		<td>
+																				<strong> OLD NOC NO.: </strong>
+																				<span> @finalSubmissionViewModelList.ExistingNOCNumber </span>
+																		</td>
+                                                                        }
+                                                                        else
+                                                                        {
+																		<td>
+																				<strong>WHETHER NOC OBTAINED FOR EXISTING USAGE OF GW: </strong>
+                                                                                <span>No</span>
+                                                                            </td>
+                                                                            @if (@finalSubmissionViewModelList.WhetherIndustryIsMSME == "Y")
+																					{
+                                                                                <td>
+                                                                                    <strong>WHETHER INDUSTRY IS MSME: </strong>
+                                                                                    <span>Yes</span>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <strong>MSME TYPE:</strong>
+                                                                                    <span> @finalSubmissionViewModelList.MSMETypeDesc </span>
+                                                                                </td>
+																					}
+                                                                            else
+                                                                            {
+                                                                                <td>
+                                                                                    <strong>WHETHER INDUSTRY IS MSME: </strong>
+                                                                                    <span>No</span>
+																		</td>
+																		<td>
+                                                                                    <strong>CommercialUse:</strong>
+                                                                                    @if (@finalSubmissionViewModelList.CommercialUse == true)
+                                                                                    {
+                                                                                        <span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        <span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+                                                                                    }
+                                                                                    <br />
+                                                                                    <strong>Drinking Domestic Use:</strong>
+                                                                                    @if (@finalSubmissionViewModelList.DrinkingDomesticUse == true)
+                                                                                    {
+                                                                                        <span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        <span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+                                                                                    }
+                                                                                    <br />
+                                                                                    <strong>Dewatering:</strong>
+                                                                                    @if (@finalSubmissionViewModelList.DewateringUse == true)
+																			{
+                                                                                        <span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																			}
+																			else
+																			{
+                                                                                        <span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																			}
+                                                                                    <br />
+																		</td>
+                                                                            }
+                                                                        }
+																	</tr>
+																	<tr>
+																		<td>
+																			<strong>NOC TYPE: </strong>
+																			@if (@finalSubmissionViewModelList.IntegratedTypeId > 0)
+																			{
+																				<span>@finalSubmissionViewModelList.IntegratedTypeName</span>
+																			}
+
+																		</td>
+																	</tr>
+                                                                    @if (@finalSubmissionViewModelList.WhetherIndustryIsMSME == "Y")
+																{
+																	<tr>
+																		<td colspan="3">
+                                                                                <strong>CommercialUse:</strong>
+																			@if (@finalSubmissionViewModelList.CommercialUse == true)
+																			{
+																				<span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																			}
+																			else
+																			{
+																				<span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																			}
+																			<br />
+                                                                                <strong>Drinking Domestic Use:</strong>
+																			@if (@finalSubmissionViewModelList.DrinkingDomesticUse == true)
+																			{
+																				<span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																			}
+																			else
+																			{
+																				<span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																			}
+																			<br />
+                                                                                <strong>Dewatering:</strong>
+																			@if (@finalSubmissionViewModelList.DewateringUse == true)
+																			{
+																				<span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																			}
+																			else
+																			{
+																				<span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																			}
+																			<br />
+																		</td>
+																	</tr>
+																}
+                                                                    @if (finalSubmissionViewModelList.OtherCGWA_NOC == true)
+																{
+																	<tr>
+                                                                            <td>
+                                                                                <strong>NOC COLLECTION FROM WHICH DEPARTMENT NAME: </strong>
+                                                                                <span>@finalSubmissionViewModelList.OtherCGWADepartmentName</span>
+                                                                            </td>
+                                                                            <td>
+                                                                                <strong>FROM DATE.:</strong>
+                                                                                <span>
+                                                                                    @finalSubmissionViewModelList.OtherCGWAFromDate?.ToString("dd/MM/yyyy")
+                                                                                </span>
+                                                                            </td>
+                                                                            <td>
+                                                                                <strong>TO DATE.:</strong>
+                                                                                <span>
+                                                                                    @finalSubmissionViewModelList.OtherCGWAToDate?.ToString("dd/MM/yyyy")
+                                                                                </span>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <strong>OTHER CGWA TOTAL AMOUNT.:</strong>
+                                                                                <span> @finalSubmissionViewModelList.OtherCGWATotalAmount </span>
+                                                                            </td>
+                                                                            <td colspan="2">
+																			<strong>
+                                                                                    OTHER CGWA NOC/ALL BILL/TRANSACTION RECEIPT ATTATCHMENT:
+																			</strong>
+                                                                                <span>
+                                                                                    @{
+                                                                                        string PathOtherCGWAAttachmentFilePath = eNiwarn.Models.CheckFile.Encrypt(finalSubmissionViewModelList.OtherCGWAAttachmentFilePath);
+                                                                                        @if (@finalSubmissionViewModelList.OtherCGWAAttachmentFilePath != null)
+                                                                                        {
+
+																							<a id="OtherCGWAAttachmentFilePath" target="_blank" href="javascript:void(0)"
+																							   onclick="OpenPdfProcess('@PathOtherCGWAAttachmentFilePath','OtherCGWAAttachmentFilePath')">
+																								<i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+																							</a>
+
+                                                                                            <span class="divImgas_NocFile">
+                                                                                            </span>
+                                                                                        }
+                                                                                    }
+                                                                                </span>
+                                                                            </td>
+                                                                        </tr>
+                                                                    }
+                                                                }
+                                                                else
+                                                                {
+                                                                    @if (@finalSubmissionViewModelList.WhetherIndustryIsMSME == "Y")
+                                                                    {
+                                                                        <tr>
+                                                                            <td>
+                                                                                <strong>WHETHER INDUSTRY IS MSME: </strong>
+                                                                                <span>Yes</span>
+                                                                            </td>
+                                                                            <td>
+                                                                                <strong>MSME TYPE:</strong>
+                                                                                <span>@finalSubmissionViewModelList.MSMETypeDesc</span>
+                                                                            </td>
+                                                                            <td>
+                                                                                <strong>CommercialUse:</strong>
+																			@if (@finalSubmissionViewModelList.CommercialUse == true)
+																			{
+																				<span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																			}
+																			else
+																			{
+																				<span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																			}
+																			<br />
+                                                                                <strong>Drinking Domestic Use:</strong>
+																			@if (@finalSubmissionViewModelList.DrinkingDomesticUse == true)
+																			{
+																				<span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																			}
+																			else
+																			{
+																				<span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																			}
+																			<br />
+                                                                                <strong>Dewatering:</strong>
+																			@if (@finalSubmissionViewModelList.DewateringUse == true)
+																			{
+																				<span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																			}
+																			else
+																			{
+																				<span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																			}
+																			<br />
+																		</td>
+																	</tr>
+																}
+																else
+																{
+																	<tr>
+                                                                            <td>
+                                                                                <strong>WHETHER INDUSTRY IS MSME: </strong>
+                                                                                <span>No</span>
+                                                                            </td>
+                                                                            <td colspan="2">
+																				<strong>
+																					CommercialUse:
+																				</strong>
+																				@if (@finalSubmissionViewModelList.CommercialUse == true)
+																				{
+																					<span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																				}
+																				else
+																				{
+																					<span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																				}
+																				<br />
+																				<strong>
+																					Drinking Domestic Use:
+																				</strong>
+																				@if (@finalSubmissionViewModelList.DrinkingDomesticUse == true)
+																				{
+																					<span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																				}
+																				else
+																				{
+																					<span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																				}
+																				<br />
+																				<strong>
+																					Dewatering:
+																				</strong>
+																				@if (@finalSubmissionViewModelList.DewateringUse == true)
+																				{
+																					<span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																				}
+																				else
+																				{
+																					<span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																				}
+																				<br />
+																			</td>
+                                                                        </tr>
+																		}
+																				}
+                                                            </tbody>
+                                                        </table>
+																			</td>
+                                                </tr>
+
+                                                @if (finalSubmissionViewModelList.applicationType.AppTypeCode == 5)
+                                                {
+                                                    <tr>
+                                                        <td colspan="3">
+																				<strong>
+																					CommercialUse:
+																				</strong>
+																				@if (@finalSubmissionViewModelList.CommercialUse == true)
+																				{
+																					<span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																				}
+																				else
+																				{
+																					<span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																				}
+																				<br />
+																				<strong>
+																					Drinking Domestic Use:
+																				</strong>
+																				@if (@finalSubmissionViewModelList.DrinkingDomesticUse == true)
+																				{
+																					<span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																				}
+																				else
+																				{
+																					<span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																				}
+																				<br />
+																				<strong>
+																					Dewatering:
+																				</strong>
+																				@if (@finalSubmissionViewModelList.DewateringUse == true)
+																				{
+																					<span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																				}
+																				else
+																				{
+																					<span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																				}
+																				<br />
+																			</td>
+																	</tr>
+																}
+                                                else if (finalSubmissionViewModelList.applicationType.AppTypeCode == 6)
+																{
+																	<tr>
+                                                        <td colspan="3">
+                                                            <strong>
+                                                                Agriculture:
+                                                            </strong>
+                                                            @if (@finalSubmissionViewModelList.CommercialUse == true)
+                                                            {
+                                                                <span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+                                                            }
+                                                            <br />
+																			<strong>
+                                                                Drinking Domestic Use:
+																			</strong>
+                                                            @if (@finalSubmissionViewModelList.DrinkingDomesticUse == true)
+                                                            {
+                                                                <span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+                                                            }
+                                                            else
+																					{
+                                                                <span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+                                                            }
+                                                            <br />
+                                                            <strong>
+                                                                Dewatering:
+                                                            </strong>
+                                                            @if (@finalSubmissionViewModelList.DewateringUse == true)
+                                                            {
+                                                                <span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+																					}
+                                                            else
+                                                            {
+                                                                <span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+																				}
+                                                            <br />
+																		</td>
+																	</tr>
+																}
+														</tbody>
+												 
+												<tr>
+													<td>
+														<table class="table table-bordered table-collapsed">
+															<thead>
+																<tr>
+																	<th colspan="3">Project Details</th>
+																</tr>
+															</thead>
+															<tbody>
+																<tr>
+																	<td><strong>PROJECT NAME: </strong><span>@finalSubmissionViewModelList.ProjectName</span></td>
+																	<td>
+																		<strong>STATE: </strong><span>
+																			@finalSubmissionViewModelList.StateName
+                                                                        <input type="hidden" id="StateCode" name="StateCode" value="@finalSubmissionViewModelList.states.StateCode" />
+																		</span>
+																	</td>
+																	<td><strong>DISTRICT: </strong><span>@finalSubmissionViewModelList.DistrictName</span></td>
+																</tr>
+																<tr>
+																	<td>
+																		<strong>ASSESSMENT UNIT(BLOCK/TEHSIL): </strong><span>
+                                                                        @finalSubmissionViewModelList.BlockName 
+																		@if (@finalSubmissionViewModelList.AreaTypeCatDesc != null)
+																			{
+																				<span>(Status: @finalSubmissionViewModelList.AreaTypeCatDesc)</span>
+																			}
+																		</span>
+																	</td>
+																	<td><strong>ADDRESS: </strong><span>@finalSubmissionViewModelList.Address</span></td>
+																	<td><strong>PINCODE: </strong><span>@finalSubmissionViewModelList.Pincode</span></td>
+																</tr>
+																<tr>
+																	<td><strong>LATITUDE: </strong><span>@finalSubmissionViewModelList.Latitude</span></td>
+																	<td>
+																		<strong>
+																			LONGITUDE:
+																		</strong><span>
+																			@finalSubmissionViewModelList.Longitude
+																		</span>
+																	</td>
+																	@if (finalSubmissionViewModelList.RenewalSerialNo == 1)
+																	{
+																		<td>
+																			<strong>Geology: </strong>
+																			<span> @finalSubmissionViewModelList.GeologyName_PP </span>
+																		</td>
+																		<td colspan="2">
+																			<strong>Renewal Applied For: </strong>
+																			<span> @finalSubmissionViewModelList.RenewalQuantumCondition </span>
+																		</td>
+																	}
+																	else
+																	{
+																		<td>
+																			<strong>Geology: </strong><span>@finalSubmissionViewModelList.GeologyName_PP</span>
+																		</td>
+																	}
+
+																</tr>
+
+                                                            @if (finalSubmissionViewModelList.applicationType.AppTypeCode == 3)
+																{
+																	<tr>
+																		<td>
+																			<strong>WATER REQUIRED FOR SWIMMING POOL: </strong>
+																			@if (finalSubmissionViewModelList.SwimmingPoolCheck == true)
+																			{
+																				<span>Yes</span>
+																			}
+																			else
+																			{
+																				<span>No</span>
+																			}
+																		</td>
+																		<td>
+																			<strong>WATER REQUIRED FOR GREEN BELT: </strong>
+																			@if (finalSubmissionViewModelList.GreenBeltCheck == true)
+																			{
+																				<span>Yes</span>
+																			}
+																			else
+																			{
+																				<span>No</span>
+																			}
+																		</td>
+																		<td>
+																			<strong>GREEN BELT AREA(SQ METER): </strong> <span>@finalSubmissionViewModelList.GreenBeltArea</span>
+																		</td>
+																	</tr>
+																	<tr>
+																		@if (@finalSubmissionViewModelList.isWetLandArea == 'Y')
+																		{
+																			<td>
+																				<strong>PROJECTS FALL WITH IN 500M IN THE PERIPHERY OF WETLAND AREAS: </strong>
+																				<span>Yes</span>
+																			</td>
+																		}
+																		else
+																		{
+																			<td colspan="3">
+																				<strong>PROJECTS FALL WITH IN 500M IN THE PERIPHERY OF WETLAND AREAS: </strong>
+																				<span>No</span>
+																			</td>
+																		}
+																		@if (finalSubmissionViewModelList.WetlandName != "")
+																		{
+																			<td colspan="2"><strong>WETLAND AREAS NAME: </strong><span>@finalSubmissionViewModelList.WetlandName</span></td>
+																		}
+																	</tr>
+																}
+																else
+																{
+																	<tr>
+																		<td>
+																			<strong>WATER REQUIRED FOR GREEN BELT: </strong>
+																			@if (finalSubmissionViewModelList.GreenBeltCheck == true)
+																			{
+																				<span>Yes</span>
+																			}
+																			else
+																			{
+																				<span>No</span>
+																			}
+																		</td>
+																		<td>
+																			<strong>GREEN BELT AREA(SQ METER): </strong> <span>@finalSubmissionViewModelList.GreenBeltArea</span>
+																		</td>
+																		@if (@finalSubmissionViewModelList.isWetLandArea == 'Y')
+																		{
+																			<td>
+																				<strong>PROJECTS FALL WITH IN 500M IN THE PERIPHERY OF WETLAND AREAS: </strong>
+																				<span>Yes</span>
+																			</td>
+																		}
+																		else
+																		{
+                                                                        <td colspan="3">
+																				<strong>PROJECTS FALL WITH IN 500M IN THE PERIPHERY OF WETLAND AREAS: </strong>
+																				<span>No</span>
+																			</td>
+																		}
+																	</tr>
+																	@if (finalSubmissionViewModelList.WetlandName != "")
+																	{
+																		<tr>
+																			<td colspan="3"><strong>WETLAND AREAS NAME: </strong><span>@finalSubmissionViewModelList.WetlandName</span></td>
+																		</tr>
+																	}
+																}
+															</tbody>
+														</table>
+													</td>
+												</tr>
+												<tr>
+													<td>
+														<table class="table table-bordered table-collapsed">
+															<thead>
+																<tr>
+																	<th colspan="3">Company Details</th>
+																</tr>
+															</thead>
+															<tbody>
+																<tr>
+																	<td><strong>COMPANY NAME: </strong><span>@finalSubmissionViewModelList.companyProfile.CompanyName</span></td>
+																	<td><strong>COMPANY PHONE NUMBER: </strong><span>@finalSubmissionViewModelList.companyProfile.CompanyMobileNo</span></td>
+																	<td><strong>COMPANY GST NO.: </strong><span>@finalSubmissionViewModelList.companyProfile.CompanyGSTNo</span></td>
+																</tr>
+																<tr>
+																	<td><strong>COMPANY PAN CARD NO.: </strong><span>@finalSubmissionViewModelList.companyProfile.CompanyPANCardNo</span></td>
+																	<td><strong>COMPANY EMAIL: </strong><span>@finalSubmissionViewModelList.companyProfile.CompanyEmail</span></td>
+																	<td><strong>COMPANY POSTAL ADDRESS: </strong><span>@finalSubmissionViewModelList.companyProfile.PostalAddress</span></td>
+																</tr>
+																<tr>
+																	<td><strong>COMPANY STATE: </strong><span>@finalSubmissionViewModelList.companyProfile.StateName</span></td>
+																	<td><strong>COMPANY DISTRICT: </strong><span>@finalSubmissionViewModelList.companyProfile.DistrictName</span></td>
+																	<td><strong>COMPANY PIN CODE: </strong><span>@finalSubmissionViewModelList.companyProfile.PinCode</span></td>
+																</tr>
+															</tbody>
+														</table>
+													</td>
+												</tr>
+												<tr>
+													<td>
+														<table class="table table-bordered table-collapsed">
+															@if (finalSubmissionViewModelList.applicationType.AppTypeCode == 3 && (finalSubmissionViewModelList.applicationSubType.AppSubTypeCode == 3 || finalSubmissionViewModelList.applicationSubType.AppSubTypeCode == 5) && (finalSubmissionViewModelList.CommercialUse == false && finalSubmissionViewModelList.DrinkingDomesticUse == true && finalSubmissionViewModelList.DewateringUse == false))
+															{
+																<thead>
+																	<tr>
+																		<th colspan="3">Construction Completion Status</th>
+																	</tr>
+																</thead>
+																@if (@finalSubmissionViewModelList.constructionCompletionM.GWCONSTRUCTION == "Y")
+																{
+																	<tbody>
+																		<tr>
+																			<td colspan="3">
+																				<strong>WHETHER GROUND WATER USED FOR CONSTRUCTION: </strong>
+																				@if (@finalSubmissionViewModelList.constructionCompletionM.GWCONSTRUCTION == "Y")
+																				{
+																					<span>Yes</span>
+																				}
+																				else
+																				{
+																					<span>No</span>
+																				}
+																			</td>
+																		</tr>
+																		@if (@finalSubmissionViewModelList.constructionCompletionM.NOCTAKEN == "N")
+																		{
+																			<tr>
+																				<td>
+																					<strong>NOC TAKEN: </strong>
+																					@if (@finalSubmissionViewModelList.constructionCompletionM.NOCTAKEN == "Y")
+																					{
+																						<span>Yes</span>
+																					}
+																					else
+																					{
+																						<span>No</span>
+																					}
+																				</td>
+																				<td><strong>QUANTUM (KLD): </strong><span>@finalSubmissionViewModelList.constructionCompletionM.QUANTUM</span></td>
+																				<td>
+																					<strong>START DATE OF CONSTRUCTION: </strong>
+																					@if (@finalSubmissionViewModelList.constructionCompletionM.STARTDCONSTRUCTION != null)
+																					{
+																						<span>@finalSubmissionViewModelList.constructionCompletionM.STARTDCONSTRUCTION.ToString("dd/MM/yyyy")</span>
+																					}
+																					else
+																					{
+																						<span></span>
+																					}
+																				</td>
+																			</tr>
+																			<tr>
+																				<td>
+																					<strong>DATE OF COMPLETION: </strong>
+																					@if (@finalSubmissionViewModelList.constructionCompletionM.DATEOFCOMPLETION != null)
+																					{
+																						<span>@finalSubmissionViewModelList.constructionCompletionM.DATEOFCOMPLETION.ToString("dd/MM/yyyy")</span>
+																					}
+																					else
+																					{
+																						<span></span>
+																					}
+																				</td>
+																				<td colspan="2">
+																					<strong>COMPLETION CERTIFICATE: </strong>
+																					@{
+																						string PathData = eNiwarn.Models.CheckFile.Encrypt(finalSubmissionViewModelList.constructionCompletionM.CompletionCertificateFilePath);
+																						@if (@finalSubmissionViewModelList.constructionCompletionM.CompletionCertificateFilePath != null)
+
+																						{
+                                                                                        <input type="hidden" value="@PathData" id="Id_CompletionCertificateFilePath" />
+                                                                                        <span class="divImgas_NocFile">
+																							</span>
+																							<span class="d-block text-dark"></span>
+																						}
+																					}
+																				</td>
+																			</tr>
+																		}
+																	</tbody>
+																}
+																else
+																{
+																	<tbody>
+																		<tr>
+																			<td>WHETHER GROUND WATER USED FOR CONSTRUCTION</td>
+																			<td>No</td>
+																		</tr>
+																	</tbody>
+																}
+															}
+														</table>
+													</td>
+												</tr>
+												@if (finalSubmissionViewModelList.nBCDataDetails.Count > 0)
+												{
+													<tr>
+														<td>
+															<table class="table table-bordered table-collapsed print-p0">
+																@if (finalSubmissionViewModelList.nBCDataDetails[0].ApplicationCode != 0 || finalSubmissionViewModelList.nonNBCDataDetails[0].ApplicationCode != "0")
+																{
+																	<thead>
+																		<tr>
+																			<th colspan="3">Drinking Domestic Use</th>
+																		</tr>
+																	</thead>
+																}
+																@if (finalSubmissionViewModelList.nBCDataDetails[0].ApplicationCode != 0)
+																{
+																	<tbody>
+																		<tr>
+																			<td colspan="3" class="p-0">
+																				<table class="table table-bordered">
+																					<tbody>
+																						<tr class="table-active">
+																							<th colspan="12">NBC RESIDENTIAL APPLICATION DETAIL</th>
+																						</tr>
+																						<tr>
+																							<th>Type of<br />Units </th>
+																							<th>Type of<br />Accommo<span class="breakW">-</span>dation </th>
+																							<th>Unit<br />Popul<span class="breakW">-</span>ation </th>
+																							<th>No. of<br />Units </th>
+																							<th>Total Popul<span class="breakW">-</span>ation </th>
+																							<th>Fresh Water:<br />Permis<span class="breakW">-</span>sible Limit </th>
+																							<th>Treated Water:<br />Permis<span class="breakW">-</span>sible Limit </th>
+																							<th>Fresh Demand (LPHD) </th>
+																							<th>Treated Demand (LPHD) </th>
+																							<th>
+																								Total Fresh<br />Water Requir<span class="breakW">-</span>ement (KLD)
+																							</th>
+																							<th>
+																								Total Treated<br />Water Available (KLD)
+																							</th>
+																							<th>Total Water Requir<span class="breakW">-</span>ement (KLD)</th>
+																						</tr>
+																					</tbody>
+																					<tbody id="NBCResidential_TableData">
+																						@{
+																							foreach (var item in finalSubmissionViewModelList.nBCDataDetails)
+																							{
+																								<tr>
+																									<td>@item.IncomeCategory</td>
+																									<td>@item.AccommodationType</td>
+																									<td>@item.Population</td>
+																									<td>@item.NoOfDwellingUnits</td>
+																									<td>@item.TotalPopulationWithUnits</td>
+																									<td>@item.RateFreshWaterLPCD</td>
+																									<td>@item.RateTreatedWaterLPCD</td>
+																									<td>@item.DemandFreshWaterLPCD</td>
+																									<td>@item.DemandTreatedWaterLPCD</td>
+																									<td>@item.TotalFreshWaterRequirementKLD</td>
+																									<td>@item.TotalTreatedWaterRequirementKLD</td>
+																									<td>@item.TotalRequirementKLD</td>
+																								</tr>
+																							}
+																						}
+																					</tbody>
+																				</table>
+																			</td>
+																		</tr>
+																	</tbody>
+																}
+																@if (finalSubmissionViewModelList.nonNBCDataDetails[0].ApplicationCode != "0")
+																{
+																	<tbody>
+																		<tr>
+																			<td colspan="3" class="p-0">
+																				<table class="table table-bordered">
+																					<tbody>
+																						<tr class="table-active">
+																							<th colspan="10">NBC NON RESIDENTIAL APPLICATION DETAIL</th>
+																						</tr>
+																						<tr>
+																							<th>Building Type </th>
+																							<th>Population </th>
+																							<th>Permissible Limit<br />for Fresh Water (LPHD)</th>
+																							<th>Fresh Water<br />Demand (LPHD)</th>
+																							<th>Permissible<br />Limit for<br />Treated Water (LPHD)</th>
+																							<th>Treated Water<br />Demand (LPHD) </th>
+																							<th>Total Fresh Water<br />Requirement (KLD) </th>
+																							<th>Total Treated<br />Water Available (KLD) </th>
+																							<th>Total Water<br />Requir<span class="breakW">-</span>ement (KLD) </th>
+																						</tr>
+																					</tbody>
+																					<tbody id="NonNBCResidential_TableData">
+																						@{
+																							foreach (var item in finalSubmissionViewModelList.nonNBCDataDetails)
+																							{
+																								<tr>
+																									<td>@item.BuildingType</td>
+																									<td>@item.Population</td>
+																									<td>@item.RateFreshWaterLPCD</td>
+																									<td>@item.DemandFreshWaterLPCD</td>
+																									<td>@item.RateTreatedWaterLPCD</td>
+																									<td>@item.DemandTreatedWaterLPCD</td>
+																									<td>@item.TotalFreshWaterRequirementKLD</td>
+																									<td>@item.TotalTreatedWaterRequirementKLD</td>
+																									<td>@item.TotalRequirementKLD </td>
+																								</tr>
+																							}
+																						}
+																					</tbody>
+																				</table>
+																			</td>
+																		</tr>
+																	</tbody>
+																}
+															</table>
+														</td>
+													</tr>
+												}
+												<tr>
+													<td class="p-0">
+														<table class="table table-bordered table-collapsed print-p0">
+															<thead>
+																<tr>
+																	<th colspan="3">BREAKUP OF WATER REQUIREMENT, AVAILABILITY AND USAGE</th>
+																</tr>
+															</thead>
+															<tbody>
+																<tr>
+																	<td colspan="3">
+																		<table class="table table-bordered">
+																			<tbody>
+																				<tr class="bg-white">
+																					<td class="w-500">#</td>
+																					<td class="w-500">ACTIVITY</td>
+																					<td class="w-500">NO. OF OPERATIONAL <br />Days in a Year</td>
+																					<td class="w-500">EXSITING QUANTUM<br />(m<sup>3</sup> /DAY)</td>
+																					<td class="w-500">EXSITING QUANTUM<br />(m<sup>3</sup> /YEAR)</td>
+																					<td class="w-500">PROPOSED QUANTUM<br />(m<sup>3</sup> /DAY)</td>
+																					<td class="w-500">PROPOSED QUANTUM<br />(m<sup>3</sup> /YEAR)</td>
+																					<td class="w-500">TOTAL QUANTUM<br />(m<sup>3</sup> /DAY)</td>
+																					<td class="w-500">ANNUAL QUANTUM<br />(m<sup>3</sup> /YEAR)</td>
+																				</tr>
+																			</tbody>
+																			@{
+																				int Counter = 0;
+																				if (ViewBag.BreakupGWRquirement != null)
+																				{
+																					var GW_DataBreakup = ViewBag.BreakupGWRquirement as ApplicationWaterRequirements;
+																					<tbody>
+																						<tr>
+																							@{
+																								if (GW_DataBreakup.WaterUsage.Exists(x => x.GroupOrder == 1 && x.AppTypeCode == 4 && x.WaterRequirementCategoryCode == 3))
+																								{
+																									<td colspan="9"><h5 class="text-primary mb-0 text-center">Total Water Requirement (A1)</h5></td>
+																								}
+																								else
+																								{
+																									<td colspan="9"><h5 class="text-primary mb-0 text-center">Total Water Requirement (A)</h5></td>
+																								}
+																							}
+																						</tr>
+																					</tbody>
+																				}
+																			}
+																			<tbody id="BreakupofWaterRequirement_TableData_ACTIVITY">
+																				@{
+																					int IndexUsage = 0;
+																					int Usage = 0;
+																					decimal sumExitingQuantum = 0;
+																					decimal sumExitingQuantumYear = 0;
+																					decimal sumProposedQuantum = 0;
+																					decimal sumProposedQuantumYear = 0;
+																					decimal sumQuantumTotal = 0;
+																					decimal sumAnnualQuantum = 0;
+																					List<ApplicationWaterRequirement> ListOfWR = new List<ApplicationWaterRequirement>();
+																					if (finalSubmissionViewModelList.applicationWaterRequirements.Exists(x => x.GroupOrder == 1 && x.AppTypeCode == 4 && x.WaterRequirementCategoryCode
+																					== 3))
+																					{
+																						<tr><td colspan="9"><h5 class="text-primary mb-0 text-center">Total Water Requirement (A1)</h5></td></tr>
+																						ListOfWR = finalSubmissionViewModelList.applicationWaterRequirements.Where(x => x.GroupOrder == 1 && x.AppTypeCode == 4 &&
+																						x.WaterRequirementCategoryCode == 3).ToList();
+																					}
+																					else
+																					{
+																						<tr><td colspan="9"><h5 class="text-primary mb-0 text-center">Total Water Requirement (A)</h5></td></tr>
+																						ListOfWR = finalSubmissionViewModelList.applicationWaterRequirements.Where(x => x.GroupOrder == 1 && x.AppTypeCode == 4 &&
+																						x.WaterRequirementCategoryCode == 3).ToList();
+																					}
+																					if (finalSubmissionViewModelList.applicationWaterRequirements.Exists(x => x.GroupOrder == 1 && x.AppTypeCode == 4 &&
+																					x.WaterRequirementCategoryCode == 3))
+																					{
+																						@foreach (var item in ListOfWR.OrderBy(x => x.SortOrder))
+																						{
+																							IndexUsage += 1;
+																							<tr>
+																								<td>@IndexUsage</td>
+																								<td>@item.WaterRequirementActivityName</td>
+																								<td>@item.NoOfOperationalDays</td>
+																								<td>@item.ExitingQuantumPerDay</td>
+																								<td>@item.ExitingQuantumPerYear</td>
+																								<td>@item.ProposedQuantumPerDay</td>
+																								<td>@item.ProposedQuantumPerYear</td>
+																								<td>@item.QuantumTotalPerDay</td>
+																								<td>@item.AnnualQuantum</td>
+																							</tr>
+																							sumExitingQuantum += item.ExitingQuantumPerDay;
+																							sumExitingQuantumYear += item.ExitingQuantumPerYear;
+																							sumProposedQuantum += item.ProposedQuantumPerDay;
+																							sumProposedQuantumYear += item.ProposedQuantumPerYear;
+																							sumQuantumTotal += item.QuantumTotalPerDay;
+																							sumAnnualQuantum += item.AnnualQuantum;
+																						}
+																					}
+
+
+																					if (finalSubmissionViewModelList.applicationWaterRequirements.Exists(x => x.AppTypeCode == 4 && x.WaterRequirementCategoryCode == 3 &&
+																					x.GroupOrder != 1))
+																					{
+																						ListOfWR = finalSubmissionViewModelList.applicationWaterRequirements.Where(x => x.GroupOrder != 1 && x.AppTypeCode == 4 &&
+																						x.WaterRequirementCategoryCode == 3).ToList();
+																						<tr>
+																							<td colspan="9"> <h5 class="text-primary mb-0 text-center">Gainful Utilization of Mine Dewater (A2)</h5> </td>
+																						</tr>
+																					}
+																					else
+																					{
+																						ListOfWR = finalSubmissionViewModelList.applicationWaterRequirements.Where(x => x.WaterRequirementCategoryCode == 3).ToList(); ;
+																					}
+
+																					@foreach (var item in ListOfWR.OrderBy(x => x.SortOrder))
+																					{
+																						IndexUsage += 1;
+																						<tr>
+																							<td>@IndexUsage</td>
+																							<td>@item.WaterRequirementActivityName</td>
+																							<td>@item.NoOfOperationalDays</td>
+																							<td>@item.ExitingQuantumPerDay</td>
+																							<td>@item.ExitingQuantumPerYear</td>
+																							<td>@item.ProposedQuantumPerDay</td>
+																							<td>@item.ProposedQuantumPerYear</td>
+																							<td>@item.QuantumTotalPerDay</td>
+																							<td>@item.AnnualQuantum</td>
+																						</tr>
+																						sumExitingQuantum += item.ExitingQuantumPerDay;
+																						sumExitingQuantumYear += item.ExitingQuantumPerYear;
+																						sumProposedQuantum += item.ProposedQuantumPerDay;
+																						sumProposedQuantumYear += item.ProposedQuantumPerYear;
+																						sumQuantumTotal += item.QuantumTotalPerDay;
+																						sumAnnualQuantum += item.AnnualQuantum;
+																					}
+																					<tr>
+																						<td></td>
+																						<td><label class="col-form-label fw-bold"><span>TOTAL (USAGE)</span></label></td>
+																						<td><span class="fw-bold"></span></td>
+																						<td><span class="fw-bold">@sumExitingQuantum</span></td>
+																						<td><span class="fw-bold">@sumExitingQuantumYear</span></td>
+																						<td><span class="fw-bold">@sumProposedQuantum</span></td>
+																						<td><span class="fw-bold">@sumProposedQuantumYear</span></td>
+																						<td><span class="fw-bold">@sumQuantumTotal</span></td>
+																						<td><span class="fw-bold">@sumAnnualQuantum</span></td>
+																					</tr>
+																				}
+																				@{
+																					int Availability = 0;
+																					int IndexAvailability = 0;
+																					decimal TotalExitingQuantum = 0;
+																					decimal TotalExitingQuantumYear = 0;
+																					decimal TotalProposedQuantum = 0;
+																					decimal TotalProposedQuantumYear = 0;
+																					decimal TotalQuantumTotal = 0;
+																					decimal TotalAnnualQuantum = 0;
+																					<tr>
+																						<td colspan="9"><h5 class="text-primary mb-0 text-center">Water Availability from other Sources other than Ground Water (B)</h5></td>
+																					</tr>
+																					@foreach (var item in finalSubmissionViewModelList.applicationWaterRequirements)
+																					{
+																						@if (item.WaterRequirementCategoryCode == 2)
+																						{
+																							IndexAvailability = IndexAvailability + 1;
+																							<tr>
+																								<td>@IndexAvailability</td>
+																								<td>@item.WaterRequirementActivityName</td>
+																								<td>@item.NoOfOperationalDays</td>
+																								<td>@item.ExitingQuantumPerDay</td>
+																								<td>@item.ExitingQuantumPerYear</td>
+																								<td>@item.ProposedQuantumPerDay</td>
+																								<td>@item.ProposedQuantumPerYear</td>
+																								<td>@item.QuantumTotalPerDay</td>
+																								<td>@item.AnnualQuantum</td>
+																							</tr>
+																							TotalExitingQuantum += item.ExitingQuantumPerDay;
+																							TotalExitingQuantumYear += item.ExitingQuantumPerYear;
+																							TotalProposedQuantum += item.ProposedQuantumPerDay;
+																							TotalProposedQuantumYear += item.ProposedQuantumPerYear;
+																							TotalQuantumTotal += item.QuantumTotalPerDay;
+																							TotalAnnualQuantum += item.AnnualQuantum;
+																						}
+																					}
+																					<tr>
+																						<td></td>
+																						<td><label class="col-form-label fw-bold"><span>TOTAL (AVAILABILITY)</span></label></td>
+																						<td><span class="fw-bold"></span></td>
+																						<td><span class="fw-bold">@TotalExitingQuantum</span></td>
+																						<td><span class="fw-bold">@TotalExitingQuantumYear</span></td>
+																						<td><span class="fw-bold">@TotalProposedQuantum</span></td>
+																						<td><span class="fw-bold">@TotalProposedQuantumYear</span></td>
+																						<td><span class="fw-bold">@TotalQuantumTotal</span></td>
+																						<td><span class="fw-bold">@TotalAnnualQuantum</span></td>
+																					</tr>
+																				}
+																				@{
+																					int IndexBreakupofWaterRequirement = 0;
+																					int BreakupofWaterRequirement_TableData_ACTIVITY = 0;
+																					decimal grandTotalExitingQuantum = 0;
+																					decimal grandTotalExitingQuantumYear = 0;
+																					decimal grandTotalProposedQuantum = 0;
+																					decimal grandTotalProposedQuantumYear = 0;
+																					decimal grandTotalQuantumTotal = 0;
+																					decimal grandTotalAnnualQuantum = 0;
+																					<tr>
+																						<td colspan="9"><h5 class="text-primary mb-0 text-center">Net Ground Water Requirement (C)</h5></td>
+																					</tr>
+																					@foreach (var item in finalSubmissionViewModelList.applicationWaterRequirements)
+																					{
+																						@if (item.WaterRequirementCategoryCode == 1)
+																						{
+																							IndexBreakupofWaterRequirement = IndexBreakupofWaterRequirement + 1;
+																							<tr>
+																								<td>@IndexBreakupofWaterRequirement</td>
+																								<td>@item.WaterRequirementActivityName</td>
+																								<td>@item.NoOfOperationalDays</td>
+																								<td>@item.ExitingQuantumPerDay</td>
+																								<td>@item.ExitingQuantumPerYear</td>
+																								<td>@item.ProposedQuantumPerDay</td>
+																								<td>@item.ProposedQuantumPerYear</td>
+																								<td>@item.QuantumTotalPerDay</td>
+																								<td>@item.AnnualQuantum</td>
+																							</tr>
+																							// Accumulate values for grand total
+																							grandTotalExitingQuantum += item.ExitingQuantumPerDay;
+																							grandTotalExitingQuantumYear += item.ExitingQuantumPerYear;
+																							grandTotalProposedQuantum += item.ProposedQuantumPerDay;
+																							grandTotalProposedQuantumYear += item.ProposedQuantumPerYear;
+																							grandTotalQuantumTotal += item.QuantumTotalPerDay;
+																							grandTotalAnnualQuantum += item.AnnualQuantum;
+																						}
+																					}
+																					// Display Grand Total row
+																					<tr>
+																						<td></td>
+																						<td>
+																							<label class="col-form-label fw-bold">
+																								<span>TOTAL (GROUND WATER REQUIREMENT)</span>
+																							</label>
+																						</td>
+																						<td><span class="fw-bold"></span></td>
+																						<td><span class="fw-bold">@grandTotalExitingQuantum</span></td>
+																						<td><span class="fw-bold">@grandTotalExitingQuantumYear</span></td>
+																						<td><span class="fw-bold">@grandTotalProposedQuantum</span></td>
+																						<td><span class="fw-bold">@grandTotalProposedQuantumYear</span></td>
+																						<td><span class="fw-bold">@grandTotalQuantumTotal</span></td>
+																						<td><span class="fw-bold">@grandTotalAnnualQuantum</span></td>
+																					</tr>
+																				}
+																			</tbody>
+																		</table>
+																	</td>
+																</tr>
+															</tbody>
+														</table>
+													</td>
+												</tr>
+												@if (finalSubmissionViewModelList.applicationExistingGWStructures.Count > 0)
+												{
+													<tr>
+														<td>
+															<table class="table table-bordered table-collapsed">
+																@if (finalSubmissionViewModelList.applicationExistingGWStructures[0].TypeOfAbstStructDesc != "")
+																{
+																	<thead>
+																		<tr>
+																			<th colspan="5">Groundwater Structure Existing</th>
+																		</tr>
+																	</thead>
+																	<tbody>
+																		<tr class="table-active">
+																			<td class="w-500">S.No.</td>
+																			<td class="w-500">TYPE OF STRUCTURE</td>
+																			<td class="w-500">YEAR OF CONSTRUCTION</td>
+																			<td class="w-500">DEPTH (METER) </td>
+																			<td class="w-500">WHETHER FITTED WITH WATER METER</td>
+																		</tr>
+																		@{
+																			int indexExisting = 1;
+																			@foreach (var item in finalSubmissionViewModelList.applicationExistingGWStructures)
+																			{
+																				if (@item.TypeOfAbstStructDesc != "")
+																				{
+																					<tr>
+																						<td>@indexExisting</td>
+																						<td>@item.TypeOfAbstStructDesc</td>
+																						<td>@item.YearOfConstruction</td>
+																						<td>@item.DepthMeter</td>
+																						<td>@item.WhetherFittedWithWaterMeterDetail</td>
+
+																					</tr>
+																					indexExisting++;
+																				}
+
+																			}
+																		}
+																	</tbody>
+																}
+															</table>
+														</td>
+													</tr>
+												}
+												@if (finalSubmissionViewModelList.applicationProposedGWStructures.Count > 0)
+												{
+													<tr>
+														<td>
+															<table class="table table-bordered table-collapsed">
+																@if (finalSubmissionViewModelList.applicationProposedGWStructures[0].TypeOfAbstStructDesc != "")
+																{
+																	<thead>
+																		<tr>
+																			<th colspan="3">Groundwater Structure Proposed</th>
+																		</tr>
+																	</thead>
+																	<tbody>
+																		<tr class="table-active">
+																			<td class="w-500">S.No.</td>
+																			<td class="w-500">TYPE OF STRUCTURE</td>
+																			<td class="w-500">No. OF STRUCTURE COUNT</td>
+																		</tr>
+																		@{
+																			int index = 1;
+																			foreach (var item in finalSubmissionViewModelList.applicationProposedGWStructures)
+																			{
+																				if (@item.TypeOfAbstStructDesc != null)
+																				{
+																					<tr>
+																						<td>@index</td>
+																						<td>@item.TypeOfAbstStructDesc</td>
+																						<td>@item.NumberOfProposedStructures</td>
+																					</tr>
+																					index++;
+																				}
+																			}
+																		}
+																	</tbody>
+																}
+															</table>
+														</td>
+													</tr>
+												}
+												@if (@finalSubmissionViewModelList.dewateringExistingDetails.ApplicationCode != 0)
+												{
+													<tr>
+														<td>
+															<table class="table table-bordered table-collapsed">
+																<tbody>
+																	<tr>
+																		<td colspan="3">
+																			<table class="table table-bordered">
+																				<thead>
+																					<tr>
+																						<th colspan="4">Dewatering Details</th>
+																					</tr>
+																				</thead>
+																				<tbody id="DeWateringExisting_TableData">
+																					<tr>
+																						<td>WHETHER THE GROUNDWATER TABLE WILL BE INTERSECTING MINE DEPTH: </td>
+																						@if (@finalSubmissionViewModelList.dewateringExistingDetails.DeWateringGWIntersected == 1)
+																						{
+																							<td class="font-600">YES</td>
+																						}
+																						else
+																						{
+																							<td class="font-600">NO</td>
+																						}
+
+																						<td>DEPTH TO WATER LEVEL(M BGL): </td>
+																						<td class="font-600">@finalSubmissionViewModelList.dewateringExistingDetails.DepthToWaterLevelMBGL</td>
+																					</tr>
+																					<tr>
+																						<td>DEPTH UPTO WHICH MINING IS PROPOSED (M BGL): </td>
+																						<td class="font-600">@finalSubmissionViewModelList.dewateringExistingDetails.DepthDewateringProposedMBGL</td>
+																						<td>PROVIDE DETAILS OF GAINFUL UTILIZATION MENTIONED IN OTHERS (ITEM NO 7 OF A2 IN BREAKUP OF WATER REQUIREMENT):</td>
+																						<td class="font-600">@finalSubmissionViewModelList.dewateringExistingDetails.ProposedUtilizationOfDewatering</td>
+																					</tr>
+																					<tr>
+																						<td colspan="4" class="p-0">
+																							<table class="table table-bordered">
+																								<tbody>
+																									<tr>
+																										<td>NO OF MINE PITS EXISTING: </td>
+																										<td class="font-600">@finalSubmissionViewModelList.dewateringExistingDetails.NoOfMinePitsExisting</td>
+																										<td>NO OF MINE PITS PROPOSED: </td>
+																										<td class="font-600">@finalSubmissionViewModelList.dewateringExistingDetails.NoOfMinePitsProposed</td>
+																										<td>TOTAL AREA OF PITS (SQ METER): </td>
+																										<td class="font-600">@finalSubmissionViewModelList.dewateringExistingDetails.TotalAreaOfPits</td>
+																									</tr>
+																								</tbody>
+																							</table>
+																						</td>
+																					</tr>
+																				</tbody>
+																			</table>
+																		</td>
+																	</tr>
+																</tbody>
+															</table>
+														</td>
+													</tr>
+												}
+												@if (finalSubmissionViewModelList.dewateringProposedStructures.Count > 0 && finalSubmissionViewModelList.dewateringProposedStructures[0].ApplicationCode != 0)
+												{
+													<tr>
+														<td>
+															<table class="table table-bordered table-collapsed">
+																<tbody>
+																	<tr>
+																		<td colspan="3">
+																			<table class="table table-bordered">
+																				<thead>
+																					<tr>
+																						<th colspan="4">Infrastructure Unit De-Watering Proposed Structure Detail:</th>
+																					</tr>
+																				</thead>
+																				<tbody>
+																					<tr class="table-active">
+																						<th colspan="4">Number Of Proposed Structures</th>
+																					</tr>
+																					<tr>
+																						<td colspan="2" class="w-500">S.No.</td>
+																						<td colspan="2" class="w-500">TYPE OF STRUCTURE</td>
+																					</tr>
+																				</tbody>
+																				<tbody id="DeWateringProposedList_TableData">
+																					@{
+																						int ind = 1;
+																						@foreach (var item in finalSubmissionViewModelList.dewateringProposedStructures)
+																						{
+																							if (@item.TypeOfAbstStructDesc != null)
+																							{
+																								<tr>
+																									<td colspan="2">@ind</td>
+																									<td colspan="2">@item.TypeOfAbstStructDesc</td>
+																								</tr>
+																								ind++;
+																							}
+
+																						}
+																					}
+																				</tbody>
+																			</table>
+																		</td>
+																	</tr>
+																</tbody>
+															</table>
+														</td>
+													</tr>
+												}
+											<tr>
+												<td>
+													<table class="table table-bordered table-collapsed">
+														<thead>
+															<tr>
+																<th colspan="3">Attachments</th>
+															</tr>
+														</thead>
+														<tbody>
+															<tr>
+																<td colspan="3" class="p-0">
+																	<table class="table table-bordered">
+																		<tbody>
+
+																			<tr class="table-active">
+																				<td colspan="" class="w-500">NAME</td>
+																				<td colspan="" class="w-500">Remark</td>
+																				<td colspan="2" class="w-500">File</td>
+																			</tr>
+																		</tbody>
+																		<tbody id="Attachments_TableData">
+																			@{
+																				foreach (var item in finalSubmissionViewModelList.EOAttachment)
+																				{
+																					var fullPath = @item.FilePath;
+																					var attachmentID = @item.AttachmentID;
+
+																					<tr>
+																						<td colspan="">@item.AttachmentName</td>
+																						<td colspan="">@item.Remark</td>
+																						<td colspan="2">
+																							<a id="@item.AttachmentID" target="_blank" href="javascript:void(0)"
+																							   onclick="OpenPdfProcess('@fullPath','@attachmentID')">
+																								<i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+																							</a><span class="d-block text-dark"></span>
+																						</td>
+
+																					</tr>
+																				}
+																			}
+																		</tbody>
+																	</table>
+																</td>
+															</tr>
+														</tbody>
+													</table>
+												</td>
+											</tr>
+										}
+										else
+										{
+											<tbody>
+												<tr>
+													<td>
+														<table class="table table-bordered table-collapsed">
+															<thead>
+																<tr>
+																	<th colspan="3">Application Basic Details</th>
+																</tr>
+															</thead>
+															<tbody>
+																<tr>
+																	<td>
+																		<strong>PREVIOUS NOC NUMBER:</strong>
+																		<span>
+																			@finalSubmissionViewModelList.previousApplicationDetails.Previous_NocNumber
+																		</span>
+																	</td>
+																	<td>
+																		<strong>PREVIOUS NOC VALID FROM:</strong> <span>
+																			@finalSubmissionViewModelList.previousApplicationDetails.Previous_NocValidFrom?.ToString("dd/MM/yyyy")
+																		</span>
+																	</td>
+																	<td>
+																		<strong>PREVIOUS NOC VALID TO:</strong> <span>@finalSubmissionViewModelList.previousApplicationDetails.Previous_NocValidTo?.ToString("dd/MM/yyyy")</span>
+																	</td>
+																</tr>
+																<tr>
+																	<td>
+																		<strong>APPLICATION TYPE:</strong>
+                                                                        <span>@finalSubmissionViewModelList.AppTypeDesc</span>
+																	</td>
+                                                                    <td><strong>APPLICATION SUB TYPE: </strong> <span>@finalSubmissionViewModelList.AppSubTypeName</span></td>
+                                                                    <td><strong>PROJECT TYPE: </strong> <span>@finalSubmissionViewModelList.AppTypeCatDesc</span></td>
+																</tr>
+																<tr>
+                                                                    <td><strong>WATER QUALITY TYPE: </strong> <span>@finalSubmissionViewModelList.WaterQualityDesc</span></td>
+																	<td>
+																		<strong>WHETHER INDUSTRY IS MSME: </strong>
+																		@if (@finalSubmissionViewModelList.WhetherIndustryIsMSME == "Y")
+																		{
+																			<span>Yes</span>
+																		}
+																		else
+																		{
+																			<span>No</span>
+																		}
+																	</td>
+																	@if (@finalSubmissionViewModelList.WhetherIndustryIsMSME == "Y")
+																	{
+																		<td><strong>MSME TYPE: </strong><span>@finalSubmissionViewModelList.MSMETypeDesc</span></td>
+																	}
+																	else
+																	{
+																		<td>
+																			<strong>Renewal Applied For: </strong>
+																			<span> @finalSubmissionViewModelList.RenewalQuantumCondition </span>
+																		</td>
+																	}
+																</tr>
+                                                                @if (@finalSubmissionViewModelList.WhetherIndustryIsMSME == "N")
+                                                                {
+                                                                    <tr>
+                                                                        <td colspan="3">
+                                                                            <strong>CommercialUse:</strong>
+                                                                            @if (@finalSubmissionViewModelList.CommercialUse == true)
+                                                                            {
+                                                                                <span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+                                                                            }
+                                                                            <br />
+                                                                            <strong>Drinking Domestic Use:</strong>
+                                                                            @if (@finalSubmissionViewModelList.DrinkingDomesticUse == true)
+                                                                            {
+                                                                                <span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+                                                                            }
+                                                                            <br />
+                                                                            <strong>Dewatering:</strong>
+                                                                            @if (@finalSubmissionViewModelList.DewateringUse == true)
+                                                                            {
+                                                                                <span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+                                                                            }
+                                                                            <br />
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+																<tr>
+																	@if (@finalSubmissionViewModelList.WhetherIndustryIsMSME == "Y")
+																	{
+                                                                        <td>
+																			<strong>Renewal Applied For: </strong>
+																			<span> @finalSubmissionViewModelList.RenewalQuantumCondition </span>
+																		</td>
+                                                                        <td colspan="2">
+                                                                            <strong>CommercialUse:</strong>
+                                                                            @if (@finalSubmissionViewModelList.CommercialUse == true)
+                                                                            {
+                                                                                <span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+                                                                            }
+                                                                            <br />
+                                                                            <strong>Drinking Domestic Use:</strong>
+                                                                            @if (@finalSubmissionViewModelList.DrinkingDomesticUse == true)
+                                                                            {
+                                                                                <span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+                                                                            }
+                                                                            <br />
+                                                                            <strong>Dewatering:</strong>
+                                                                            @if (@finalSubmissionViewModelList.DewateringUse == true)
+                                                                            {
+                                                                                <span><i class='bx bx-check lh-0 display-5 text-success'></i></span>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span><i class='bx bx-x lh-0 display-5 text-danger'></i></span>
+                                                                            }
+                                                                            <br />
+                                                                        </td>
+																	}
+																</tr>
+															</tbody>
+														</table>
+													</td>
+												</tr>
+
+												@if (finalSubmissionViewModelList.ApplicationPurposeCode == 2)
+												{
+													
+														var Conditions= "[C = A]";
+														if(finalSubmissionViewModelList.RenewalQuantumConditionId==2)
+                                                        {
+															Conditions = "[C=A+B]";
+														}
+														if(finalSubmissionViewModelList.RenewalQuantumConditionId==3)
+                                                        {
+															Conditions = "[C=A-B]";
+														} 
+													<table class="table table-bordered">
+														<thead>
+															<tr>
+																<th></th>
+																<th>Previous NOC Quantum (A)</th>
+																<th>Change In Quantum (B)</th>
+
+																<th><span id="IdFinalQuantumApplied">Final Quantum Applied @(Conditions) </span></th>
+															</tr>
+														</thead>
+														<tbody>
+															<tr>
+																<td>KLD</td>
+																<td>
+																	<strong>@finalSubmissionViewModelList.previousApplicationDetails.Previous_QuantumKLD </strong>
+																</td>
+																<td>
+																	<strong>@finalSubmissionViewModelList.RenewalQuantum_KLD </strong>
+																</td>
+																<td>
+																	@if (finalSubmissionViewModelList.RenewalQuantumConditionId == 1)
+																	{
+																		<strong>@(finalSubmissionViewModelList.previousApplicationDetails.Previous_QuantumKLD - finalSubmissionViewModelList.RenewalQuantum_KLD) </strong>
+																	}
+																	else
+																	{
+																	<strong>@finalSubmissionViewModelList.QuantumKLD </strong>
+																	}
+
+																</td>
+															</tr>
+															<tr>
+																<td>KLY</td>
+																<td>
+																	<strong>@finalSubmissionViewModelList.previousApplicationDetails.Previous_QuantumKLY </strong>
+																</td>
+																<td>
+																	<strong>@finalSubmissionViewModelList.RenewalQuantum_KLY </strong>
+																</td>
+																<td>
+																	@if (finalSubmissionViewModelList.RenewalQuantumConditionId == 1)
+																	{
+																		<strong>@(finalSubmissionViewModelList.previousApplicationDetails.Previous_QuantumKLY - finalSubmissionViewModelList.RenewalQuantum_KLY) </strong>
+																	}
+																	else
+																	{
+																	<strong>@finalSubmissionViewModelList.QuantumKLY </strong>
+																	}
+																</td>
+															</tr>
+														</tbody>
+													</table>
+												}
+												<tr>
+													<td>
+														<table class="table table-bordered table-collapsed">
+															<thead>
+																<tr>
+																	<th colspan="3">Project Details</th>
+																</tr>
+															</thead>
+															<tbody>
+																<tr>
+																	<td><strong>PROJECT NAME: </strong><span>@finalSubmissionViewModelList.ProjectName</span></td>
+																	<td>
+																		<strong>STATE: </strong><span>
+                                                                            @finalSubmissionViewModelList.StateName
+																			<input type="hidden" id="StateCode" name="StateCode" value="@finalSubmissionViewModelList.states.StateCode" />
+																		</span>
+																	</td>
+                                                                    <td><strong>DISTRICT: </strong><span>@finalSubmissionViewModelList.DistrictName</span></td>
+																</tr>
+																<tr>
+																	<td>
+																		<strong>ASSESSMENT UNIT(BLOCK/TEHSIL): </strong><span> 
+																			@finalSubmissionViewModelList.BlockName @if (@finalSubmissionViewModelList.AreaTypeCatDesc != null)
+																			{
+																				<span>(Status: @finalSubmissionViewModelList.AreaTypeCatDesc)</span>
+																			}
+																		</span>
+																	</td>
+																	<td><strong>ADDRESS: </strong><span>@finalSubmissionViewModelList.Address</span></td>
+																	<td><strong>PINCODE: </strong><span>@finalSubmissionViewModelList.Pincode</span></td>
+																</tr>
+																<tr>
+																	<td><strong>LATITUDE: </strong><span>@finalSubmissionViewModelList.Latitude</span></td>
+																	<td>
+																		<strong>
+																			LONGITUDE:
+																		</strong><span>
+																			@finalSubmissionViewModelList.Longitude
+																		</span>
+																	</td>
+																	@if (finalSubmissionViewModelList.RenewalSerialNo == 1)
+																	{
+																		<td>
+																			<strong>Geology: </strong>
+																			<span> @finalSubmissionViewModelList.GeologyName_PP </span>
+																		</td>
+																	}
+																	else
+																	{
+																		<td>
+																			<strong>Geology: </strong><span>@finalSubmissionViewModelList.GeologyName_PP</span>
+																		</td>
+																	}
+
+																</tr>
+
+																@if (finalSubmissionViewModelList.applicationType.AppTypeCode == 3)
+																{
+																	<tr>
+																		<td>
+																			<strong>WATER REQUIRED FOR SWIMMING POOL: </strong>
+																			@if (finalSubmissionViewModelList.SwimmingPoolCheck == true)
+																			{
+																				<span>Yes</span>
+																			}
+																			else
+																			{
+																				<span>No</span>
+																			}
+																		</td>
+																		<td>
+																			<strong>WATER REQUIRED FOR GREEN BELT: </strong>
+																			@if (finalSubmissionViewModelList.GreenBeltCheck == true)
+																			{
+																				<span>Yes</span>
+																			}
+																			else
+																			{
+																				<span>No</span>
+																			}
+																		</td>
+																		<td>
+																			<strong>GREEN BELT AREA(SQ METER): </strong> <span>@finalSubmissionViewModelList.GreenBeltArea</span>
+																		</td>
+																	</tr>
+																	<tr>
+																		@if (@finalSubmissionViewModelList.isWetLandArea == 'Y')
+																		{
+																			<td>
+																				<strong>PROJECTS FALL WITH IN 500M IN THE PERIPHERY OF WETLAND AREAS: </strong>
+																				<span>Yes</span>
+																			</td>
+																		}
+																		else
+																		{
+																			<td colspan="3">
+																				<strong>PROJECTS FALL WITH IN 500M IN THE PERIPHERY OF WETLAND AREAS: </strong>
+																				<span>No</span>
+																			</td>
+																		}
+																	</tr>
+																}
+																else
+																{
+																	<tr>
+																		<td>
+																			<strong>WATER REQUIRED FOR GREEN BELT: </strong>
+																			@if (finalSubmissionViewModelList.GreenBeltCheck == true)
+																			{
+																				<span>Yes</span>
+																			}
+																			else
+																			{
+																				<span>No</span>
+																			}
+																		</td>
+																		<td>
+																			<strong>GREEN BELT AREA(SQ METER): </strong> <span>@finalSubmissionViewModelList.GreenBeltArea</span>
+																		</td>
+																		@if (@finalSubmissionViewModelList.isWetLandArea == 'Y')
+																		{
+																			<td>
+																				<strong>PROJECTS FALL WITH IN 500M IN THE PERIPHERY OF WETLAND AREAS: </strong>
+																				<span>Yes</span>
+																			</td>
+																		}
+																		else
+																		{
+                                                                            <td colspan="3">
+																				<strong>PROJECTS FALL WITH IN 500M IN THE PERIPHERY OF WETLAND AREAS: </strong>
+																				<span>No</span>
+																			</td>
+																		}
+																	</tr>
+                                                                }
+
+																	@if (finalSubmissionViewModelList.WetlandName != "")
+																	{
+																		<tr>
+																			<td colspan="3"><strong>WETLAND AREAS NAME: </strong><span>@finalSubmissionViewModelList.WetlandName</span></td>
+																		</tr>
+																	}
+															</tbody>
+														</table>
+													</td>
+												</tr>
+												<tr>
+													<td>
+														<table class="table table-bordered table-collapsed">
+															<thead>
+																<tr>
+																	<th colspan="3">Company Details</th>
+																</tr>
+															</thead>
+															<tbody>
+																<tr>
+                                                                    <td>
+                                                                        <strong>COMPANY NAME: </strong>
+                                                                        <span> @finalSubmissionViewModelList.companyProfile.CompanyName </span>
+                                                                    </td>
+                                                                    <td>
+                                                                        <strong>COMPANY PHONE NUMBER: </strong>
+                                                                        <span>@finalSubmissionViewModelList.companyProfile.CompanyMobileNo</span>
+                                                                    </td>
+																	<td><strong>COMPANY GST NO.: </strong><span>@finalSubmissionViewModelList.companyProfile.CompanyGSTNo</span></td>
+																</tr>
+																<tr>
+																	<td><strong>COMPANY PAN CARD NO.: </strong><span>@finalSubmissionViewModelList.companyProfile.CompanyPANCardNo</span></td>
+																	<td><strong>COMPANY EMAIL: </strong><span>@finalSubmissionViewModelList.companyProfile.CompanyEmail</span></td>
+																	<td><strong>COMPANY POSTAL ADDRESS: </strong><span>@finalSubmissionViewModelList.companyProfile.PostalAddress</span></td>
+																</tr>
+																<tr>
+																	<td><strong>COMPANY STATE: </strong><span>@finalSubmissionViewModelList.companyProfile.StateName</span></td>
+																	<td><strong>COMPANY DISTRICT: </strong><span>@finalSubmissionViewModelList.companyProfile.DistrictName</span></td>
+																	<td><strong>COMPANY PIN CODE: </strong><span>@finalSubmissionViewModelList.companyProfile.PinCode</span></td>
+																</tr>
+															</tbody>
+														</table>
+													</td>
+												</tr>
+
+												<tr>
+													<td>
+														<table class="table table-bordered table-collapsed">
+															@if (finalSubmissionViewModelList.applicationType.AppTypeCode == 3 && (finalSubmissionViewModelList.applicationSubType.AppSubTypeCode == 3 || finalSubmissionViewModelList.applicationSubType.AppSubTypeCode == 5) && (finalSubmissionViewModelList.CommercialUse == false && finalSubmissionViewModelList.DrinkingDomesticUse == true && finalSubmissionViewModelList.DewateringUse == false))
+															{
+																<thead>
+																	<tr>
+																		<th colspan="3">Construction Completion Status</th>
+																	</tr>
+																</thead>
+																@if (@finalSubmissionViewModelList.constructionCompletionM.GWCONSTRUCTION == "Y")
+																{
+																	<tbody>
+																		<tr>
+																			<td colspan="3">
+																				<strong>WHETHER GROUND WATER USED FOR CONSTRUCTION: </strong>
+																				@if (@finalSubmissionViewModelList.constructionCompletionM.GWCONSTRUCTION == "Y")
+																				{
+																					<span>Yes</span>
+																				}
+																				else
+																				{
+																					<span>No</span>
+																				}
+																			</td>
+																		</tr>
+																		@if (@finalSubmissionViewModelList.constructionCompletionM.NOCTAKEN == "N")
+																		{
+																			<tr>
+																				<td>
+																					<strong>NOC TAKEN: </strong>
+																					@if (@finalSubmissionViewModelList.constructionCompletionM.NOCTAKEN == "Y")
+																					{
+																						<span>Yes</span>
+																					}
+																					else
+																					{
+																						<span>No</span>
+																					}
+																				</td>
+																				<td><strong>QUANTUM (KLD): </strong><span>@finalSubmissionViewModelList.constructionCompletionM.QUANTUM</span></td>
+																				<td>
+																					<strong>START DATE OF CONSTRUCTION: </strong>
+																					@if (@finalSubmissionViewModelList.constructionCompletionM.STARTDCONSTRUCTION != null)
+																					{
+																						<span>@finalSubmissionViewModelList.constructionCompletionM.STARTDCONSTRUCTION.ToString("dd/MM/yyyy")</span>
+																					}
+																					else
+																					{
+																						<span></span>
+																					}
+																				</td>
+																			</tr>
+																			<tr>
+																				<td>
+																					<strong>DATE OF COMPLETION: </strong>
+																					@if (@finalSubmissionViewModelList.constructionCompletionM.DATEOFCOMPLETION != null)
+																					{
+																						<span>@finalSubmissionViewModelList.constructionCompletionM.DATEOFCOMPLETION.ToString("dd/MM/yyyy")</span>
+																					}
+																					else
+																					{
+																						<span></span>
+																					}
+																				</td>
+																				<td colspan="2">
+																					<strong>COMPLETION CERTIFICATE: </strong>
+																					@{
+																						string PathData = eNiwarn.Models.CheckFile.Encrypt(finalSubmissionViewModelList.constructionCompletionM.CompletionCertificateFilePath);
+																						@if (@finalSubmissionViewModelList.constructionCompletionM.CompletionCertificateFilePath != null)
+
+																						{
+																							<input type="hidden" value="@PathData" id="Id_CompletionCertificateFilePath" />
+                                                                                            <span class="divImgas_NocFile">
+																							</span>
+																							<span class="d-block text-dark"></span>
+																						}
+																					}
+																				</td>
+																			</tr>
+																		}
+																	</tbody>
+																}
+																else
+																{
+																	<tbody>
+																		<tr>
+																			<td>WHETHER GROUND WATER USED FOR CONSTRUCTION</td>
+																			<td>No</td>
+																		</tr>
+																	</tbody>
+																}
+															}
+														</table>
+													</td>
+												</tr>
+												@if (finalSubmissionViewModelList.nBCDataDetails.Count > 0)
+												{
+													<tr>
+														<td>
+															<table class="table table-bordered table-collapsed print-p0">
+																@if (finalSubmissionViewModelList.nBCDataDetails[0].ApplicationCode != 0 || finalSubmissionViewModelList.nonNBCDataDetails[0].ApplicationCode != "0")
+																{
+																	<thead>
+																		<tr>
+																			<th colspan="3">Drinking Domestic Use</th>
+																		</tr>
+																	</thead>
+																}
+																@if (finalSubmissionViewModelList.nBCDataDetails[0].ApplicationCode != 0)
+																{
+																	<tbody>
+																		<tr>
+																			<td colspan="3" class="p-0">
+																				<table class="table table-bordered">
+																					<tbody>
+																						<tr class="table-active">
+																							<th colspan="12">NBC RESIDENTIAL APPLICATION DETAIL</th>
+																						</tr>
+																						<tr>
+																							<th>Type of<br />Units </th>
+																							<th>Type of<br />Accommo<span class="breakW">-</span>dation </th>
+																							<th>Unit<br />Popul<span class="breakW">-</span>ation </th>
+																							<th>No. of<br />Units </th>
+																							<th>Total Popul<span class="breakW">-</span>ation </th>
+																							<th>Fresh Water:<br />Permis<span class="breakW">-</span>sible Limit </th>
+																							<th>Treated Water:<br />Permis<span class="breakW">-</span>sible Limit </th>
+																							<th>Fresh Demand (LPHD) </th>
+																							<th>Treated Demand (LPHD) </th>
+																							<th>
+																								Total Fresh<br />Water Requir<span class="breakW">-</span>ement (KLD)
+																							</th>
+																							<th>
+																								Total Treated<br />Water Available (KLD)
+																							</th>
+																							<th>Total Water Requir<span class="breakW">-</span>ement (KLD)</th>
+																						</tr>
+																					</tbody>
+																					<tbody id="NBCResidential_TableData">
+																						@{
+																							foreach (var item in finalSubmissionViewModelList.nBCDataDetails)
+																							{
+																								<tr>
+																									<td>@item.IncomeCategory</td>
+																									<td>@item.AccommodationType</td>
+																									<td>@item.Population</td>
+																									<td>@item.NoOfDwellingUnits</td>
+																									<td>@item.TotalPopulationWithUnits</td>
+																									<td>@item.RateFreshWaterLPCD</td>
+																									<td>@item.RateTreatedWaterLPCD</td>
+																									<td>@item.DemandFreshWaterLPCD</td>
+																									<td>@item.DemandTreatedWaterLPCD</td>
+																									<td>@item.TotalFreshWaterRequirementKLD</td>
+																									<td>@item.TotalTreatedWaterRequirementKLD</td>
+																									<td>@item.TotalRequirementKLD</td>
+																								</tr>
+																							}
+																						}
+																					</tbody>
+																				</table>
+																			</td>
+																		</tr>
+																	</tbody>
+																}
+																@if (finalSubmissionViewModelList.nonNBCDataDetails[0].ApplicationCode != "0")
+																{
+																	<tbody>
+																		<tr>
+																			<td colspan="3" class="p-0">
+																				<table class="table table-bordered">
+																					<tbody>
+																						<tr class="table-active">
+																							<th colspan="10">NBC NON RESIDENTIAL APPLICATION DETAIL</th>
+																						</tr>
+																						<tr>
+																							<th>Building Type </th>
+																							<th>Population </th>
+																							<th>Permissible Limit<br />for Fresh Water (LPHD)</th>
+																							<th>Fresh Water<br />Demand (LPHD)</th>
+																							<th>Permissible<br />Limit for<br />Treated Water (LPHD)</th>
+																							<th>Treated Water<br />Demand (LPHD) </th>
+																							<th>Total Fresh Water<br />Requirement (KLD) </th>
+																							<th>Total Treated<br />Water Available (KLD) </th>
+																							<th>Total Water<br />Requir<span class="breakW">-</span>ement (KLD) </th>
+																						</tr>
+																					</tbody>
+																					<tbody id="NonNBCResidential_TableData">
+																						@{
+																							foreach (var item in finalSubmissionViewModelList.nonNBCDataDetails)
+																							{
+																								<tr>
+																									<td>@item.BuildingType</td>
+																									<td>@item.Population</td>
+																									<td>@item.RateFreshWaterLPCD</td>
+																									<td>@item.DemandFreshWaterLPCD</td>
+																									<td>@item.RateTreatedWaterLPCD</td>
+																									<td>@item.DemandTreatedWaterLPCD</td>
+																									<td>@item.TotalFreshWaterRequirementKLD</td>
+																									<td>@item.TotalTreatedWaterRequirementKLD</td>
+																									<td>@item.TotalRequirementKLD </td>
+																								</tr>
+																							}
+																						}
+																					</tbody>
+																				</table>
+																			</td>
+																		</tr>
+																	</tbody>
+																}
+															</table>
+														</td>
+													</tr>
+												}
+												<tr>
+													<td>
+														<table class="table table-bordered table-collapsed print-p0">
+															<thead>
+																<tr>
+																	<th colspan="3">BREAKUP OF WATER REQUIREMENT, AVAILABILITY AND USAGE</th>
+																</tr>
+															</thead>
+															<tbody>
+																<tr>
+																	<td colspan="3" class="p-0">
+																		<table class="table table-bordered">
+																			<tbody>
+																				<tr class="bg-white">
+																					<td class="w-500">#</td>
+																					<td class="w-500">ACTIVITY</td>
+																					<td class="w-500">NO. OF OPERATIONAL <br />Days in a Year</td>
+																					<td class="w-500">EXSITING QUANTUM<br />(m<sup>3</sup> /DAY)</td>
+																					<td class="w-500">EXSITING QUANTUM<br />(m<sup>3</sup> /YEAR)</td>
+																					@if (finalSubmissionViewModelList.ApplicationPurposeCode == 2)
+																					{
+																					<td class="w-500">CHANGE IN<br />QUANTUM</td>
+																					}
+																					<td class="w-500">PROPOSED QUANTUM<br />(m<sup>3</sup> /DAY)</td>
+																					<td class="w-500">PROPOSED QUANTUM<br />(m<sup>3</sup> /YEAR)</td>
+																					<td class="w-500">TOTAL QUANTUM<br />(m<sup>3</sup> /DAY)</td>
+																					<td class="w-500">ANNUAL QUANTUM<br />(m<sup>3</sup> /YEAR)</td>
+																				</tr>
+																			</tbody>
+																			@{
+																				int Counter = 0;
+																				if (ViewBag.BreakupGWRquirement != null)
+																				{
+																					var GW_DataBreakup = ViewBag.BreakupGWRquirement as ApplicationWaterRequirements;
+																					<tbody>
+																						<tr>
+																							@{
+																								if (GW_DataBreakup.WaterUsage.Exists(x => x.GroupOrder == 1 && x.AppTypeCode == 4 && x.WaterRequirementCategoryCode == 3))
+																								{
+																									<td colspan="9"><h5 class="text-primary mb-0 text-center">Total Water Requirement (A1)</h5></td>
+																								}
+                                                                                                // else
+                                                                                                // {
+                                                                                                //     <td colspan="9"><h5 class="text-primary mb-0 text-center">Total Water Requirement (A)</h5></td>
+                                                                                                // }
+																							}
+																						</tr>
+																					</tbody>
+																				}
+																			}
+																			<tbody id="BreakupofWaterRequirement_TableData_ACTIVITY">
+																				@{
+																					int IndexUsage = 0;
+																					int Usage = 0;
+																					decimal sumExitingQuantum = 0;
+																					decimal sumExitingQuantumYear = 0;
+																					decimal sumProposedQuantum = 0;
+																					decimal sumProposedQuantumYear = 0;
+																					decimal sumQuantumTotal = 0;
+																					decimal sumAnnualQuantum = 0;
+																					List<ApplicationWaterRequirement> ListOfWR = new List<ApplicationWaterRequirement>();
+																					if (finalSubmissionViewModelList.applicationWaterRequirements.Exists(x => x.GroupOrder == 1 && x.AppTypeCode == 4 && x.WaterRequirementCategoryCode
+																					== 3))
+																					{
+																						<tr><td colspan="9"><h5 class="text-primary mb-0 text-center">Total Water Requirement (A1)</h5></td></tr>
+																						ListOfWR = finalSubmissionViewModelList.applicationWaterRequirements.Where(x => x.GroupOrder == 1 && x.AppTypeCode == 4 &&
+																						x.WaterRequirementCategoryCode == 3).ToList();
+																					}
+																					else
+																					{
+																						<tr><td colspan="9"><h5 class="text-primary mb-0 text-center">Total Water Requirement (A)</h5></td></tr>
+																						ListOfWR = finalSubmissionViewModelList.applicationWaterRequirements.Where(x => x.GroupOrder == 1 && x.AppTypeCode == 4 &&
+																						x.WaterRequirementCategoryCode == 3).ToList();
+																					}
+																					if (finalSubmissionViewModelList.applicationWaterRequirements.Exists(x => x.GroupOrder == 1 && x.AppTypeCode == 4 &&
+																					x.WaterRequirementCategoryCode == 3))
+																					{
+																						@foreach (var item in ListOfWR.OrderBy(x => x.SortOrder))
+																						{
+																							IndexUsage += 1;
+																							<tr>
+																								<td>@IndexUsage</td>
+																								<td>@item.WaterRequirementActivityName</td>
+																								<td>@item.NoOfOperationalDays</td>
+																								<td>@item.ExitingQuantumPerDay</td>
+																								<td>@item.ExitingQuantumPerYear</td>
+																								@if (finalSubmissionViewModelList.ApplicationPurposeCode == 2)
+																								{
+
+																								@if (item.ChangeInQuantum == 1)
+																								{
+																									<td>Increase</td>
+																								}
+																								else if (item.ChangeInQuantum == 2)
+																								{
+																									<td>Decrease</td>
+																								}
+																								else
+																								{
+																									<td></td>
+																								}
+																								}
+																								<td>@item.ProposedQuantumPerDay</td>
+																								<td>@item.ProposedQuantumPerYear</td>
+																								<td>@item.QuantumTotalPerDay</td>
+																								<td>@item.AnnualQuantum</td>
+																							</tr>
+																							sumExitingQuantum += item.ExitingQuantumPerDay;
+																							sumExitingQuantumYear += item.ExitingQuantumPerYear;
+																							sumProposedQuantum += item.ProposedQuantumPerDay;
+																							sumProposedQuantumYear += item.ProposedQuantumPerYear;
+																							sumQuantumTotal += item.QuantumTotalPerDay;
+																							sumAnnualQuantum += item.AnnualQuantum;
+																						}
+																					}
+
+
+																					if (finalSubmissionViewModelList.applicationWaterRequirements.Exists(x => x.AppTypeCode == 4 && x.WaterRequirementCategoryCode == 3 &&
+																					x.GroupOrder != 1))
+																					{
+																						ListOfWR = finalSubmissionViewModelList.applicationWaterRequirements.Where(x => x.GroupOrder != 1 && x.AppTypeCode == 4 &&
+																						x.WaterRequirementCategoryCode == 3).ToList();
+																						<tr>
+																							<td colspan="9"> <h5 class="text-primary mb-0 text-center">Gainful Utilization of Mine Dewater (A2)</h5> </td>
+																						</tr>
+																					}
+																					else
+																					{
+																						ListOfWR = finalSubmissionViewModelList.applicationWaterRequirements.Where(x => x.WaterRequirementCategoryCode == 3).ToList(); ;
+																					}
+
+																					@foreach (var item in ListOfWR.OrderBy(x => x.SortOrder))
+																					{
+																						IndexUsage += 1;
+																						<tr>
+																							<td>@IndexUsage</td>
+																							<td>@item.WaterRequirementActivityName</td>
+																							<td>@item.NoOfOperationalDays</td>
+																							<td>@item.ExitingQuantumPerDay</td>
+																							<td>@item.ExitingQuantumPerYear</td>
+																							@if (finalSubmissionViewModelList.ApplicationPurposeCode == 2)
+																							{
+
+																							@if (item.ChangeInQuantum == 1)
+																							{
+																								<td>Increase</td>
+																							}
+																							else if (item.ChangeInQuantum == 2)
+																							{
+																								<td>Decrease</td>
+																							}
+																							else
+																							{
+																								<td></td>
+																							}
+																							}
+																							<td>@item.ProposedQuantumPerDay</td>
+																							<td>@item.ProposedQuantumPerYear</td>
+																							<td>@item.QuantumTotalPerDay</td>
+																							<td>@item.AnnualQuantum</td>
+																						</tr>
+																						sumExitingQuantum += item.ExitingQuantumPerDay;
+																						sumExitingQuantumYear += item.ExitingQuantumPerYear;
+																						sumProposedQuantum += item.ProposedQuantumPerDay;
+																						sumProposedQuantumYear += item.ProposedQuantumPerYear;
+																						sumQuantumTotal += item.QuantumTotalPerDay;
+																						sumAnnualQuantum += item.AnnualQuantum;
+																					}
+																					<tr>
+																						<td></td>
+																						<td><label class="col-form-label fw-bold"><span>TOTAL (USAGE)</span></label></td>
+																						<td><span class="fw-bold"></span></td>
+																						<td><span class="fw-bold">@sumExitingQuantum</span></td>
+																						<td><span class="fw-bold">@sumExitingQuantumYear</span></td>
+																						@if (finalSubmissionViewModelList.ApplicationPurposeCode == 2)
+																						{
+																							<td></td>
+																						}
+
+																						<td><span class="fw-bold">@sumProposedQuantum</span></td>
+																						<td><span class="fw-bold">@sumProposedQuantumYear</span></td>
+																						<td><span class="fw-bold">@sumQuantumTotal</span></td>
+																						<td><span class="fw-bold">@sumAnnualQuantum</span></td>
+																					</tr>
+																				}
+																				@{
+																					int Availability = 0;
+																					int IndexAvailability = 0;
+																					decimal TotalExitingQuantum = 0;
+																					decimal TotalExitingQuantumYear = 0;
+																					decimal TotalProposedQuantum = 0;
+																					decimal TotalProposedQuantumYear = 0;
+																					decimal TotalQuantumTotal = 0;
+																					decimal TotalAnnualQuantum = 0;
+																					<tr>
+																						<td colspan="9"><h5 class="text-primary mb-0 text-center">Water Availability from other Sources other than Ground Water (B)</h5></td>
+																					</tr>
+																					@foreach (var item in finalSubmissionViewModelList.applicationWaterRequirements)
+																					{
+																						@if (item.WaterRequirementCategoryCode == 2)
+																						{
+																							IndexAvailability = IndexAvailability + 1;
+																							<tr>
+																								<td>@IndexAvailability</td>
+																								<td>@item.WaterRequirementActivityName</td>
+																								<td>@item.NoOfOperationalDays</td>
+																								<td>@item.ExitingQuantumPerDay</td>
+																								<td>@item.ExitingQuantumPerYear</td>
+																								@if (finalSubmissionViewModelList.ApplicationPurposeCode == 2)
+																								{
+
+																								@if (item.ChangeInQuantum == 1)
+																								{
+																									<td>Increase</td>
+																								}
+																								else if (item.ChangeInQuantum == 2)
+																								{
+																									<td>Decrease</td>
+																								}
+																								else
+																								{
+																									<td></td>
+																								}
+																								}
+																								<td>@item.ProposedQuantumPerDay</td>
+																								<td>@item.ProposedQuantumPerYear</td>
+																								<td>@item.QuantumTotalPerDay</td>
+																								<td>@item.AnnualQuantum</td>
+																							</tr>
+																							TotalExitingQuantum += item.ExitingQuantumPerDay;
+																							TotalExitingQuantumYear += item.ExitingQuantumPerYear;
+																							TotalProposedQuantum += item.ProposedQuantumPerDay;
+																							TotalProposedQuantumYear += item.ProposedQuantumPerYear;
+																							TotalQuantumTotal += item.QuantumTotalPerDay;
+																							TotalAnnualQuantum += item.AnnualQuantum;
+																						}
+																					}
+																					<tr>
+																						<td></td>
+																						<td><label class="col-form-label fw-bold"><span>TOTAL (AVAILABILITY)</span></label></td>
+																						<td><span class="fw-bold"></span></td>
+																						<td><span class="fw-bold">@TotalExitingQuantum</span></td>
+																						<td><span class="fw-bold">@TotalExitingQuantumYear</span></td>
+																						@if (finalSubmissionViewModelList.ApplicationPurposeCode == 2)
+																						{
+																							<td></td>
+																						}
+																						<td><span class="fw-bold">@TotalProposedQuantum</span></td>
+																						<td><span class="fw-bold">@TotalProposedQuantumYear</span></td>
+																						<td><span class="fw-bold">@TotalQuantumTotal</span></td>
+																						<td><span class="fw-bold">@TotalAnnualQuantum</span></td>
+																					</tr>
+																				}
+																				@{
+																					int IndexBreakupofWaterRequirement = 0;
+																					int BreakupofWaterRequirement_TableData_ACTIVITY = 0;
+																					decimal grandTotalExitingQuantum = 0;
+																					decimal grandTotalExitingQuantumYear = 0;
+																					decimal grandTotalProposedQuantum = 0;
+																					decimal grandTotalProposedQuantumYear = 0;
+																					decimal grandTotalQuantumTotal = 0;
+																					decimal grandTotalAnnualQuantum = 0;
+																					<tr>
+																						<td colspan="9"><h5 class="text-primary mb-0 text-center">Net Ground Water Requirement (C)</h5></td>
+																					</tr>
+																					@foreach (var item in finalSubmissionViewModelList.applicationWaterRequirements)
+																					{
+																						@if (item.WaterRequirementCategoryCode == 1)
+																						{
+																							IndexBreakupofWaterRequirement = IndexBreakupofWaterRequirement + 1;
+																							<tr>
+																								<td>@IndexBreakupofWaterRequirement</td>
+																								<td>@item.WaterRequirementActivityName</td>
+																								<td>@item.NoOfOperationalDays</td>
+																								<td>@item.ExitingQuantumPerDay</td>
+																								<td>@item.ExitingQuantumPerYear</td>
+																								@if (finalSubmissionViewModelList.ApplicationPurposeCode == 2)
+																								{
+																								@if (item.ChangeInQuantum == 1)
+																								{
+																									<td>Increase</td>
+																								}
+																								else if (item.ChangeInQuantum == 2)
+																								{
+																									<td>Decrease</td>
+																								}
+																								else
+																								{
+																									<td></td>
+																								}
+																								}
+																								<td>@item.ProposedQuantumPerDay</td>
+																								<td>@item.ProposedQuantumPerYear</td>
+																								<td>@item.QuantumTotalPerDay</td>
+																								<td>@item.AnnualQuantum</td>
+																							</tr>
+																							// Accumulate values for grand total
+																							grandTotalExitingQuantum += item.ExitingQuantumPerDay;
+																							grandTotalExitingQuantumYear += item.ExitingQuantumPerYear;
+																							grandTotalProposedQuantum += item.ProposedQuantumPerDay;
+																							grandTotalProposedQuantumYear += item.ProposedQuantumPerYear;
+																							grandTotalQuantumTotal += item.QuantumTotalPerDay;
+																							grandTotalAnnualQuantum += item.AnnualQuantum;
+																						}
+																					}
+																					// Display Grand Total row
+																					<tr>
+																						<td></td>
+																						<td>
+																							<label class="col-form-label fw-bold">
+																								<span>TOTAL (GROUND WATER REQUIREMENT)</span>
+																							</label>
+																						</td>
+																						<td><span class="fw-bold"></span></td>
+																						<td><span class="fw-bold">@grandTotalExitingQuantum</span></td>
+																						<td><span class="fw-bold">@grandTotalExitingQuantumYear</span></td>
+																						@if (finalSubmissionViewModelList.ApplicationPurposeCode == 2)
+																						{
+																							<td></td>
+																						} 
+																						<td><span class="fw-bold">@grandTotalProposedQuantum</span></td>
+																						<td><span class="fw-bold">@grandTotalProposedQuantumYear</span></td>
+																						<td><span class="fw-bold">@grandTotalQuantumTotal</span></td>
+																						<td><span class="fw-bold">@grandTotalAnnualQuantum</span></td>
+																					</tr>
+																				}
+																			</tbody>
+																		</table>
+																	</td>
+																</tr>
+															</tbody>
+														</table>
+													</td>
+												</tr>
+												@if (finalSubmissionViewModelList.applicationExistingGWStructures.Count > 0)
+												{
+													<tr>
+														<td>
+															<table class="table table-bordered table-collapsed">
+																@if (finalSubmissionViewModelList.applicationExistingGWStructures[0].TypeOfAbstStructDesc != "")
+																{
+																	<thead>
+																		<tr>
+																			<th colspan="5">Groundwater Structure Existing</th>
+																		</tr>
+																	</thead>
+																	<tbody>
+																		<tr class="table-active">
+																			<td class="w-500">S.No.</td>
+																			<td class="w-500">TYPE OF STRUCTURE</td>
+																			<td class="w-500">YEAR OF CONSTRUCTION</td>
+																			<td class="w-500">DEPTH (METER) </td>
+																			<td class="w-500">WHETHER FITTED WITH WATER METER</td>
+																		</tr>
+																		@{
+																			int indexExisting = 1;
+																			@foreach (var item in finalSubmissionViewModelList.applicationExistingGWStructures)
+																			{
+																				if (@item.TypeOfAbstStructDesc != "")
+																				{
+																					<tr>
+																						<td>@indexExisting</td>
+																						<td>@item.TypeOfAbstStructDesc</td>
+																						<td>@item.YearOfConstruction</td>
+																						<td>@item.DepthMeter</td>
+																						<td>@item.WhetherFittedWithWaterMeterDetail</td>
+
+																					</tr>
+																					indexExisting++;
+																				}
+
+																			}
+																		}
+																	</tbody>
+																}
+															</table>
+														</td>
+													</tr>
+												}
+												@if (finalSubmissionViewModelList.applicationProposedGWStructures.Count > 0)
+												{
+													<tr>
+														<td>
+															<table class="table table-bordered table-collapsed">
+																@if (finalSubmissionViewModelList.applicationProposedGWStructures[0].TypeOfAbstStructDesc != "")
+																{
+																	<thead>
+																		<tr>
+																			<th colspan="3">Groundwater Structure Proposed</th>
+																		</tr>
+																	</thead>
+																	<tbody>
+																		<tr class="table-active">
+																			<td class="w-500">S.No.</td>
+																			<td class="w-500">TYPE OF STRUCTURE</td>
+																			<td class="w-500">No. OF STRUCTURE COUNT</td>
+																		</tr>
+																		@{
+																			int index = 1;
+																			foreach (var item in finalSubmissionViewModelList.applicationProposedGWStructures)
+																			{
+																				if (@item.TypeOfAbstStructDesc != null)
+																				{
+																					<tr>
+																						<td>@index</td>
+																						<td>@item.TypeOfAbstStructDesc</td>
+																						<td>@item.NumberOfProposedStructures</td>
+																					</tr>
+																					index++;
+																				}
+																			}
+																		}
+																	</tbody>
+																}
+															</table>
+														</td>
+													</tr>
+												}
+												@if (@finalSubmissionViewModelList.dewateringExistingDetails.ApplicationCode != 0)
+												{
+													<tr>
+														<td>
+															<table class="table table-bordered table-collapsed">
+																<tbody>
+																	<tr>
+																		<td colspan="3">
+																			<table class="table table-bordered">
+																				<thead>
+																					<tr>
+																						<th colspan="4">Dewatering Details</th>
+																					</tr>
+																				</thead>
+																				<tbody id="DeWateringExisting_TableData">
+																					<tr>
+																						<td>WHETHER THE GROUNDWATER TABLE WILL BE INTERSECTING MINE DEPTH: </td>
+																						@if (@finalSubmissionViewModelList.dewateringExistingDetails.DeWateringGWIntersected == 1)
+																						{
+																							<td class="font-600">YES</td>
+																						}
+																						else
+																						{
+																							<td class="font-600">NO</td>
+																						}
+
+																						<td>DEPTH TO WATER LEVEL(M BGL): </td>
+																						<td class="font-600">@finalSubmissionViewModelList.dewateringExistingDetails.DepthToWaterLevelMBGL</td>
+																					</tr>
+																					<tr>
+																						<td>DEPTH UPTO WHICH MINING IS PROPOSED (M BGL): </td>
+																						<td class="font-600">@finalSubmissionViewModelList.dewateringExistingDetails.DepthDewateringProposedMBGL</td>
+																						<td>PROVIDE DETAILS OF GAINFUL UTILIZATION MENTIONED IN OTHERS (ITEM NO 7 OF A2 IN BREAKUP OF WATER REQUIREMENT):</td>
+																						<td class="font-600">@finalSubmissionViewModelList.dewateringExistingDetails.ProposedUtilizationOfDewatering</td>
+																					</tr>
+																					<tr>
+																						<td colspan="4" class="p-0">
+																							<table class="table table-bordered">
+																								<tbody>
+																									<tr>
+																										<td>NO OF MINE PITS EXISTING: </td>
+																										<td class="font-600">@finalSubmissionViewModelList.dewateringExistingDetails.NoOfMinePitsExisting</td>
+																										<td>NO OF MINE PITS PROPOSED: </td>
+																										<td class="font-600">@finalSubmissionViewModelList.dewateringExistingDetails.NoOfMinePitsProposed</td>
+																										<td>TOTAL AREA OF PITS (SQ METER): </td>
+																										<td class="font-600">@finalSubmissionViewModelList.dewateringExistingDetails.TotalAreaOfPits</td>
+																									</tr>
+																								</tbody>
+																							</table>
+																						</td>
+																					</tr>
+																				</tbody>
+																			</table>
+																		</td>
+																	</tr>
+																</tbody>
+															</table>
+														</td>
+													</tr>
+												}
+												@if (finalSubmissionViewModelList.dewateringProposedStructures.Count > 0 && finalSubmissionViewModelList.dewateringProposedStructures[0].ApplicationCode != 0)
+												{
+													<tr>
+														<td>
+															<table class="table table-bordered table-collapsed">
+																<tbody>
+																	<tr>
+																		<td colspan="3">
+																			<table class="table table-bordered">
+																				<thead>
+																					<tr>
+																						<th colspan="4">Infrastructure Unit De-Watering Proposed Structure Detail:</th>
+																					</tr>
+																				</thead>
+																				<tbody>
+																					<tr class="table-active">
+																						<th colspan="4">Number Of Proposed Structures</th>
+																					</tr>
+																					<tr>
+																						<td colspan="2" class="w-500">S.No.</td>
+																						<td colspan="2" class="w-500">TYPE OF STRUCTURE</td>
+																					</tr>
+																				</tbody>
+																				<tbody id="DeWateringProposedList_TableData">
+																					@{
+																						int ind = 1;
+																						@foreach (var item in finalSubmissionViewModelList.dewateringProposedStructures)
+																						{
+																							if (@item.TypeOfAbstStructDesc != null)
+																							{
+																								<tr>
+																									<td colspan="2">@ind</td>
+																									<td colspan="2">@item.TypeOfAbstStructDesc</td>
+																								</tr>
+																								ind++;
+																							}
+
+																						}
+																					}
+																				</tbody>
+																			</table>
+																		</td>
+																	</tr>
+																</tbody>
+															</table>
+														</td>
+													</tr>
+												}
+												<tr>
+													<td>
+														<table class="table table-bordered table-collapsed">
+															<thead>
+																<tr>
+																	<th colspan="3">Attachments</th>
+																</tr>
+															</thead>
+															<tbody>
+																<tr>
+																	<td colspan="3">
+																		<table class="table table-bordered">
+																			<tbody>
+
+																				<tr class="table-active">
+																					<td colspan="" class="w-500">NAME</td>
+																					<td colspan="" class="w-500">Remark</td>
+																					<td colspan="2" class="w-500">File</td>
+																				</tr>
+																			</tbody>
+																			<tbody id="Attachments_TableData">
+																				@{
+																					foreach (var item in finalSubmissionViewModelList.EOAttachment)
+																					{
+																						var fullPath = @item.FilePath;
+																						var attachmentID = @item.AttachmentID;
+
+																						<tr>
+																							<td colspan="">@item.AttachmentName</td>
+																							<td colspan="">@item.Remark</td>
+																							<td colspan="2">
+																								<a id="@item.AttachmentID" target="_blank" href="javascript:void(0)"
+																								   onclick="OpenPdfProcess('@fullPath','@attachmentID')">
+																									<i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+																								</a><span class="d-block text-dark"></span>
+																							</td>
+
+																						</tr>
+																					}
+																				}
+																			</tbody>
+																		</table>
+																	</td>
+																</tr>
+															</tbody>
+														</table>
+													</td>
+												</tr>
+											</tbody>
+										}
+									}
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+@*Start Modal*@
+<div class="modal fade" id="modalToggle" data-bs-backdrop="static" aria-labelledby="modalToggleLabel" tabindex="-1" style="display: none;" aria-hidden="true">
+	<div class="modal-dialog modal-xl modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body">
+				<div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_chargeCalculationPopup.cshtml") </div>
+			</div>
+
+		</div>
+	</div>
+</div>
+<div id="scriptAdd"></div>
+<script src="~/lib/pdf/html2pdf.bundle.min.js"></script>
+<script src="~/lib/pdf/jspdf.umd.min.js"></script>
+<script src="~/lib/pdf/html2canvas.min.js"></script>
+<script src="~/js/pdfdownloadsections.js"></script>
+<script type="text/javascript">
+	let page = $('.printSec');
+	let mediacss = `@@media print {
+				body * {
+					visibility: hidden; /* Hide everything */
+					}
+				.printicon, .printicon * {
+					visibility: visible; /* Show only the printicon content */
+					}
+				.printicon {
+						position: absolute;
+						left: 0;
+						top: 0;
+					width: 100%; /* Ensure full width for table */
+					overflow: visible; /* Remove scroll for printing */
+					}
+				}`;
+
+	$(document).ready(function () {
+		$(".divImgas_NocFile").hide();
+		pdfViewLink("#Id_ExistingNOCAttFilePath");
+		pdfViewLink("#Id_OtherCGWAAttachmentFilePath");
+		pdfViewLink("#Id_CompletionCertificateFilePath");
+		$(".btnNext,.btn-prev").click(function () {
+			$("#mediacss").html('');
+		});
+		$("#appCodeReport").html($("#ApplicationCode").val());
+		$(".printClick").on("click", function () {
+			let ts = $(this);
+			ts.parents(".printicon").siblings(".tablePrint").addClass("printSec");
+			setTimeout(() => {
+				var script = document.createElement('script');
+				script.src = '/Custom/print.js';
+				script.type = 'text/javascript';
+				script.onload = function () {
+					console.log('Script loaded successfully.');
+				};
+				script.onerror = function () {
+					console.log('Failed to load the script.');
+				};
+				$('#scriptAdd').html('');
+				$('#scriptAdd').html(script);
+			}, 500);
+		});
+
+		});
+
+	function OpenReceiptPdf(fullPath) {
+		var url = "../AppBasicDetails/ViewFile?fileName=" + encodeURIComponent(fullPath);
+		window.open(url);
+	}
+	function pdfViewLink(id) {
+		if ($(id).val() != '') {
+			var idVal = $(id).val();
+			var ExistingNOC_Path1 = "../../AppBasicDetails/ViewFilePage?fileName=" + encodeURIComponent(idVal);
+			$(id).siblings(".divImgas_NocFile").show();
+			$(id).siblings(".divImgas_NocFile").html('<a target="_blank" href="' + ExistingNOC_Path1 + '"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span>');
+		}
+	}
+
+	function finalSubmit(StateCode) {
+		let approvalIdCode = $("#approvalIdCode").val();
+		let investorRequestIdCode = $("#investorRequestIdCode").val();
+		let investorSWSIdCode = $("#investorSWSIdCode").val();
+		let investorProjectId = $("#investorProjectId").val();
+		let PageValidate = true;
+		let gTotal = $("#td_grandTotalQuantumTotal").text();
+		if (parseFloat(gTotal) <= 10) {
+			if (!confirm('After the Submission of Application no modification in the Application will be Allowed. Your NOC Generating Now!') == true) {
+				PageValidate = false;
+			}
+		} else {
+			if (!confirm('After the Submission of Application no modification in the Application will be Allowed. You will be Redirect to the Payment Gateway!') == true) {
+				PageValidate = false;
+			}
+		}
+		if (PageValidate == true) {
+			var appCode = $("#ApplicationCode").val();
+			$.ajax({
+				type: 'POST',
+				url: '@Url.Action("FinalSubmissionByAppaCodeUpdate", "AppBasicDetails")',
+				data: {
+					AppCode: appCode,
+					StateCode: StateCode,
+				},
+				success: function (result) {
+					if (result.outputID != 0) {
+						if (parseFloat(gTotal) <= 10) {
+							alert("Your NOC Generate Successfully");
+							window.location.href = result.redirectUrl;
+						}
+						else {
+							alert("Your Application Submit Successfully");
+							window.location.href = result.redirectUrl;
+						}
+						if (approvalIdCode != undefined) {
+							window.location.href = `../../ProfileDashboard/NSWSUser?InvestorSWSId=${investorSWSIdCode}&InvestorRequestId=${investorRequestIdCode}&ApprovalId=${approvalIdCode}&ProjectId=${investorProjectId}`;
+						}
+					}
+					else {
+						alert(result.errorMessage);
+					}
+				},
+				error: function (error) {
+					console.error(error);
+				}
+			});
+		}
+	}
+
+	// #region charge Calculation
+	function GetApplicationRateCalculatedClickMe() {
+		var ApplicationCode = $("#AppCodeFind").val();
+		$.ajax({
+			url: '../../PP/GetApplicationRateCalculated',
+			type: 'POST',
+			dataType: 'json',
+			data: { ApplicationCode: ApplicationCode },
+			success: function (response) {
+				if (response.length != 0) {
+					$("#lblSubmittedDate").text(response.submittedDate);
+					$("#lblApplicationTypeCode").html(response.applicationTypeCode);
+					$("#lblApplicationPurposeCode").html(response.applicationPurposeCode);
+					$("#lblDateOfCommencement").html(response.dateOfCommencement);
+					$("#lblAreaTypeCatCode").html(response.areaTypeCatCode);
+					$("#lblQuantumKLD").html(response.quantumKLD);
+					$("#lblQuantumKLDY").html(response.quantumKLDY);
+					$("#lblSubmittedDate").html(response.submittedDate);
+					$("#lblRate").html(response.gwAbstractionRates);
+					$("#lblECYear").html(response.ecYear);
+					$("#lblrateECKLD").html(response.rateECKLD);
+					$("#lblDeterrenceFactor").html(response.deterrenceFactor);
+					$("#lblGWAbstractionCharge").html(response.gWAbstractionCharge);
+					$("#lblexistingApplicationCharge").html(response.existingApplicationCharge);
+					$("#btnChargeCalNext").hide();
+					$("#btnChargeCalPrev").hide();
+				}
+			},
+			error: function () {
+			}
+		});
+	}
+
+	function SP_PP_ApplicationMovementHistoryValidate(StateCode) {
+		var ApplicationCode = $("#AppCodeFind").val();
+		$.ajax({
+			url: '../../PP/SP_PP_ApplicationMovementHistoryValidate',
+			type: 'POST',
+			dataType: 'json',
+			data: { ApplicationCode: ApplicationCode },
+			success: function (response) {
+				if (response != 0) {
+					finalSubmit(StateCode);
+				}
+				else {
+					alert("Sorry Your Application Not Ready For Submission Your Query Is Forward to Administration And Your Application Code = " + ApplicationCode);
+					return false;
+				}
+			},
+			error: function () {
+			}
+		});
+	}
+
+	function FinalSubmission_PrevButtionClick(StateCode) {
+		var ApplicationCode = $("#AppCodeFind").val();
+		$.ajax({
+			url: '../../AppBasicDetails/FinalSubmission_PrevButtionClick',
+			type: 'POST',
+			dataType: 'json',
+			data: { ApplicationCode: ApplicationCode },
+			success: function (response) {
+				window.location.href = response.url;
+				return false;
+			},
+			error: function () {
+			}
+		});
+	}
+	// #endregion 
+		function OpenPdfProcess(fullPath, Id) {
+		var baseUrl = '@Url.Action("ViewFile", "AllFile")';
+		var url = baseUrl + "?fileName=" + encodeURIComponent(fullPath);
+		document.getElementById(Id).href = url;
+	}
+
+
+</script>

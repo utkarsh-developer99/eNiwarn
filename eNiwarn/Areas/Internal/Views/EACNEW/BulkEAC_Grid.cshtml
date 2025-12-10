@@ -1,0 +1,451 @@
+﻿ @using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@inject IHttpContextAccessor Accessor
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    var TimeSlotIdDetailCount = ViewBag.TimeSlotIdDetailCount;
+    var EAC_Date = ViewBag.EAC_Date;
+    var EAC_TypeCode = ViewBag.EAC_TypeCode;
+    var EAC_Session = ViewBag.EAC_Session;
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var TimeSlotIdDetail = ViewBag.TimeSlotIdDetail;
+
+
+    var TimeSlotIdDetailVal = "";
+    @if (TimeSlotIdDetail != null)
+    {
+        TimeSlotIdDetailVal = TimeSlotIdDetail;
+    }
+
+}
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+</style>
+<script>
+    $(document).ready(function () {
+        $("#EAC_Date").datepicker({
+            minDate: 0,
+            dateFormat: 'dd/mm/yy',//check change
+        });
+    });
+</script>
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/TopPartialButtonFilter.cshtml")
+
+                <div class="card p-4">
+
+                    <h3 class="text-dark"> Multiple Application Scheduling for EAC</h3>
+                    @*  @await Html.PartialAsync("~/Areas/Internal/Views/Shared/PartialButtonFilter.cshtml") *@
+                    <div class="form-group">
+                        @{
+                            @if (@ViewData["ReturnValue"] != null)
+                            {
+                                int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 1)
+                                {
+                                    <p style="color:green">@ViewData["ReturnMessage"]</p>
+                                }
+                                else
+                                {
+                                    <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                }
+                            }
+                        }
+                    </div>
+
+                    <div class="form-group">
+                        @using (Html.BeginForm("BulkEAC_Grid", "EACNEW", FormMethod.Post))
+                        {
+                            <div class="row">
+                                <input type="hidden" id="hdnEAC_TypeCode" name="EAC_TypeCode" value="@ViewBag.EAC_TypeCode" />
+                                <div class="col-md-3">
+                                    <label class="form-label">EAC Date</label>
+                                    <input type="text" id="EAC_Date" name="EAC_Date" class="form-control datepicker" placeholder="dd/MM/yyyy" aria-label="EAC_Date" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Session</label>
+                                    <select class="form-select" id="selectSession" name="selectSession" aria-label="Default select example">
+                                        <option value="">-SELECT-</option>
+                                        <option value="FORENOON">FORENOON</option>
+                                        <option value="AFTERNOON">AFTERNOON</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label"> </label><br />
+                                    <input type="submit" value="Get Application" class="btn btn-primary" id="btnGetApplication" />
+                                </div>
+                                <div class="col-md-4">
+                                    &nbsp;
+                                </div>
+                            </div>
+                        }
+
+                        <div class="table-responsive">
+                            <table id="example" class="dt-table table table-bordered display" style="width:100%">
+
+                                @if (Model != null)
+                                {
+                                    <thead>
+                                        <tr class="bg-primary">
+                                            <th class="text-white">Sr No.</th>
+                                            <th class="text-white">Select</th>
+                                            <th class="text-white">App Code <br />App Number</th>
+
+                                            <th class="text-white">Project Name <br /> Proposal</th>
+                                            <th class="text-white">App Type <br />Quantam (KLD)</th>
+
+
+                                            <th class="text-white">Area Type Category <br />EAC Type</th>
+
+                                            <th class="text-white">Last Action Date <br />Status</th>
+
+
+                                            @*  <th class="text-white">Action</th> *@
+                                        </tr>
+                                    </thead>
+                                }
+                                <tbody>
+                                    @{
+                                        @if (Model != null)
+                                        {
+                                            int J = 1;
+                                            @foreach (var item in Model)
+                                            {
+                                                <tr class="odd">
+                                                    <td>
+                                                        @J
+                                                    </td>  @{
+                                                        J++;
+                                                    }
+                                                    <td>
+                                                        @if ((item.EAC_ActionHistory.EAC_StageID == 1 && item.EAC_ActionHistory.EAC_ActionID == 0)
+
+                                                || (item.EAC_ActionHistory.EAC_StageID == 2 && item.EAC_ActionHistory.EAC_ActionID == 3 && item.EAC_Details.EAC_Count == 1)
+                                                || (item.EAC_ActionHistory.EAC_StageID == 5 && (item.EAC_ActionHistory.EAC_ActionID == null || item.EAC_ActionHistory.EAC_ActionID == 0) && (item.EAC_Details.RR_PP_RevisedReportFilePath != null && item.EAC_Details.RR_PP_RevisedReportFilePath != "" && item.EAC_Details.RR_PP_RevisedReportFilePath != "null")))
+                                                {
+                                                <input type="checkbox" name="selectedItems" class="chkCheckBoxId" id=@item.ApplicationCode>
+                                                <input type="hidden" name="EAC_ID" id="EAC_ID" class="EAC_ID" value=@item.EAC_Details.EAC_ID>
+                                                <input type="hidden" name="EAC_ScheduleID" class="EAC_ScheduleID" id="EAC_ScheduleID" value=@item.EAC_Schedule.EAC_ScheduleID>
+                                                <input type="hidden" name="EAC_ActionHistoryID" class="EAC_ActionHistoryID" id="EAC_ActionHistoryID" value=@item.EAC_ActionHistory.EAC_ActionHistoryID>
+                                                <input type="hidden" name="EAC_ActionHistoryID_ACC" class="EAC_ActionHistoryID_ACC" id="EAC_ActionHistoryID_ACC" value=@item.EAC_Schedule.EAC_ActionHistoryID_ACC>
+                                                }
+                                            </td>
+                                            <td class="sorting_1">
+                                                <i class="bx bxs-square-rounded draft"></i>
+                                                @Html.DisplayFor(modelItem => item.ApplicationCode) <br />@Html.DisplayFor(modelItem => item.ApplicationNumber)
+
+                                                    </td>
+
+                                                    <td> @Html.DisplayFor(modelItem => item.ProjectName) <br /> @Html.DisplayFor(modelItem => item.applicationPurpose.AppPurposeDesc)</td>
+                                                    <td>
+                                                        @Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc)
+
+                                                        <br /> @Html.DisplayFor(modelItem => item.QuantumKLD)
+                                                    </td>
+
+
+                                                    <td> @Html.DisplayFor(modelItem => item.AreaTypeCatDesc) <br />@Html.DisplayFor(modelItem => item.EAC_Types.EAC_Type)</td>
+
+                                                    <td>
+                                                        @Convert.ToDateTime(item.EAC_ActionHistory.LastActionDate).ToString("dd-MM-yyyy") <br />
+                                                        @{
+                                                            if (item.EAC_Details.Actions.ToUpper() == "New".ToUpper())
+                                                            {
+                                                                <span class="bg-draft text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Details.Actions.ToUpper() == "Scheduled".ToUpper())
+                                                            {
+                                                                <span class="bg-scheduled text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Details.Actions.ToUpper() == "Rescheduled".ToUpper())
+                                                            {
+                                                                <span class="btn-prev text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Details.Actions.ToUpper() == "Decision".ToUpper())
+                                                            {
+                                                                <span class="bg-decision text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Details.Actions.ToUpper() == "ReviseReport".ToUpper())
+                                                            {
+                                                                <span class="bg-revise-report text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Details.Actions.ToUpper() == "EAC Reject".ToUpper())
+                                                            {
+                                                                <span class="bg-danger text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Details.Actions.ToUpper() == "EAC Approve".ToUpper())
+                                                            {
+                                                                <span class="bg-submitted text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                        }
+                                                    </td>
+
+                                                </tr>
+                                            }
+                                        }
+                                    }
+                                </tbody>
+
+
+                            </table>
+                        </div>
+                    </div>
+
+                    @if (Model != null)
+                    {
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="form-label">EAC No</label>
+                                <input id="txtEACNo" name="EAC_No" class="form-control EAC_No" aria-label="EAC_No" required></input>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">EAC Meeting Type Mode</label>
+                                <select id="EAC_MeetingModeTypeCode" name="EAC_MeetingModeTypeCode" class="form-control MeetingModeType" aria-label="MeetingModeType" required>
+                                    <option value="">--Select--</option>
+                                    @foreach (var item in ViewBag.EACMeetingModeType)
+                                    {
+                                        <option value="@item.Id">@item.NameOfMode</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">ONLINE METTING LINK:</label>
+                                <textarea id="WebexLink" name="WebexLink" class="form-control WebexLink" aria-label="WebexLink" required onkeyup="UrlValidation()"></textarea>
+                                <span id="errorWebexLink"></span>
+                            </div>
+
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="form-label">Meeting No</label>
+                                <input id="txtMeetingNo" name="MeetingNo" class="form-control MeetingNo" aria-label="MeetingNo" required></input>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Meeting Password</label>
+                                <input id="txtMeetingPassword" name="MeetingPassword" class="form-control Password" aria-label="MeetingPassword" required></input>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label"> </label><br />
+                                <input type="button" onclick="UpsertBulkSchedule('Preview')" value="Preview" class="btn btn-domestic text-white" />
+                                <input type="button" onclick="UpsertBulkSchedule('Save')" value="Schedule" class="btn btn-primary" />
+                            </div>
+                        </div>
+                    }
+
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header pt-2">
+                    <h5 class="modal-title text-dark" id="staticBackdropLabel">EMAIL PREVIEW</h5>
+                </div>
+                <div class="modal-body tbl100">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <form id="formApplicantType">
+                                <input type="hidden" value="" name="ApplicantTypeCode" id="ApplicantTypeCode" />
+                                <div id="htmlAppendSchedule"></div>
+
+
+                                <div class="row gy-3 mt-2">
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" id="btnclose" data-bs-dismiss="modal">Close</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="hidden" id="hdnbuttonType" />
+    <script type="text/javascript">
+        $(document).ready(function () {
+            // $("#EAC_Date").val(`dd/mm/yyyy`);
+
+            // $("#EAC_Date").val($.datepicker.formatDate('yy-mm-dd', new Date()));
+            //  $.datepicker.formatDate('yy-mm-dd', new Date());
+
+            $("#EAC_MeetingModeTypeCode").on("change", function () {
+                $("#WebexLink").val("");
+                $("#txtMeetingNo").val("");
+                $("#txtMeetingPassword").val("");
+                if (this.value == 2) {
+                    $("#WebexLink").attr("disabled", "disabled").addClass("bggray");
+                    $("#txtMeetingNo").attr("disabled", "disabled").addClass("bggray");
+                    $("#txtMeetingPassword").attr("disabled", "disabled").addClass("bggray");
+                }
+                else {
+                    $("#WebexLink").removeAttr("disabled").removeClass("bggray");
+                    $("#txtMeetingNo").removeAttr("disabled").removeClass("bggray");
+                    $("#txtMeetingPassword").removeAttr("disabled").removeClass("bggray");
+                }
+            });
+
+            var EAC_TypeCode = "@Html.Raw(EAC_TypeCode)";
+            var table = $('#example').DataTable();
+
+            $("#filterApptype").change(function () {
+                subCate1 = $(this).val();
+                table.column(4).search(subCate1).draw();
+            });
+            $(".layoutUserHeader1 a").click(function () {
+                subCate1 = $(this).attr("data-id");
+                table.column(4).search(subCate1).draw();
+            });
+            var AvaliableTimeSlot;
+
+            $(".chkCheckBoxId").change(function () {
+                AvaliableTimeSlot = "@Html.Raw(TimeSlotIdDetailCount)";
+
+                var CheckedCount = $('input.chkCheckBoxId:checked').length;
+                if (AvaliableTimeSlot >= CheckedCount) {
+
+                }
+                else {
+                    alert("This Date Max Time Slot full");
+                    $(this).prop('checked', false);
+                }
+            });
+
+
+
+            $("#EAC_Date").val("@Html.Raw(EAC_Date)");
+            $("#EAC_TypeCode").val(EAC_TypeCode);
+            $("#selectSession").val("@Html.Raw(EAC_Session)");
+        });
+
+        function UpsertBulkSchedule(ModeType) {
+            if (ValidateInput()) {
+                $("#hdnbuttonType").val(ModeType);
+                var TimeSlotIds = @Html.Raw(TimeSlotIdDetailVal);
+                var DataLoop = 0;
+                var BulkEACS = [];
+                $('input[name="selectedItems"]:checked').each(function () {
+                    var BulkEAC = {};
+                    BulkEAC["ApplicationCode"] = $(this).attr("id");
+                    BulkEAC["EAC_ScheduleID"] = $(this).siblings(".EAC_ScheduleID").val();
+                    BulkEAC["EAC_ID"] = $(this).siblings(".EAC_ID").val();
+                    BulkEAC["EAC_ActionHistoryID"] = $(this).siblings(".EAC_ActionHistoryID").val();
+                    BulkEAC["EAC_Date"] = $("#EAC_Date").val();
+                    BulkEAC["EAC_TimeSlotID"] = TimeSlotIds[DataLoop];
+                    BulkEAC["EAC_MeetingModeTypeCode"] = $("#EAC_MeetingModeTypeCode").val();
+                    BulkEAC["Email_Content"] = "";
+                    BulkEAC["WebexLink"] = $("#WebexLink").val();
+                    BulkEAC["EAC_No"] = $("#txtEACNo").val();
+                    BulkEAC["EAC_MeetingNo"] = $("#txtMeetingNo").val();
+                    BulkEAC["EAC_MeetingPassword"] = $("#txtMeetingPassword").val();
+                    BulkEAC["EAC_ActionHistoryID_ACC"] = $(this).siblings(".EAC_ActionHistoryID_ACC").val();
+                    BulkEAC["Remarks"] = "";
+                    DataLoop = DataLoop + 1
+                    BulkEACS.push(BulkEAC);
+                });
+                var EacTypeCode = $("#hdnEAC_TypeCode").val();
+                var selectSession = $("#selectSession").val();
+                $.ajax({
+                    url: '@Url.Action("BulkEACSchedule", "EACNEW")',
+                    dataType: "json",
+                    type: "POST",
+                    data: { "eAC_Schedule": JSON.stringify(BulkEACS), "ModeType": ModeType, "EAC_TypeCode": EacTypeCode, "Session": selectSession },
+                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                    success: function (response) {
+                        if (response.result == 'Preview') {
+                            $("#htmlAppendSchedule").empty();
+                            $("#htmlAppendSchedule").append(response.data);
+                            $('#staticBackdrop').modal('show');
+                        }
+                        if (response.result == 'Redirect') {
+                            $("#WebexLink").val('');
+                            $("#txtEACNo").val('');
+                            $("#txtMeetingNo").val('');
+                            $("#txtMeetingPassword").val('');
+                            alert(response.data);
+                            window.location.href = response.url;
+                        }
+                        return true;
+                    },
+                    error: function (err) {
+                        return false;
+                    }
+                });
+            }
+
+        }
+
+        var IsUrlOk = true;
+        function ValidateInput() {
+            var Error = "";
+            if ($("#txtEACNo").val() == "" || $("#txtEACNo").val() == null) {
+                Error = Error + "Please enter EAC No.\n";
+            }
+            if ($("#EAC_MeetingModeTypeCode").val() == "" || $("#EAC_MeetingModeTypeCode").val() == null) {
+                Error = Error + "Please selected  EAC Meeting Type Mode\n";
+            }
+
+            if ($("#EAC_MeetingModeTypeCode").val() == '1') {
+
+            if ($("#WebexLink").val() == "" || $("#WebexLink").val() == null) {
+                Error = Error + "Please enter Meeting Link.\n";
+            }
+            if ($("#txtMeetingNo").val() == "" || $("#txtMeetingNo").val() == null) {
+                Error = Error + "Please enter Meeting No.\n";
+            }
+            if ($("#txtMeetingPassword").val() == "" || $("#txtMeetingPassword").val() == null) {
+                Error = Error + "Please enter Meeting Password.\n";
+            }
+            }         
+
+
+            if ($('input[name="selectedItems"]:checked').length == 0) {
+                Error = Error + "Please select schedule data.\n";
+            }
+            if (IsUrlOk == false) {
+                Error = Error + "Please Enter Valid Url.";
+            }
+
+            if (Error != "") {
+                alert(Error);
+                return false;
+            } else {
+                return true;
+            }
+        }
+
+        function UrlValidation() {
+            var reg = new RegExp(/^(ftp|http|https):\/\/[^ "]+$/);
+            if (reg.test($("#WebexLink").val())) {
+                $("#WebexLink").css("border-color", "#d9dee3");
+                $('#errorWebexLink').empty();
+                IsUrlOk = true;
+                return true;
+            } else {
+                $("#WebexLink").css("border-color", "red");
+                $('#errorWebexLink').text("please enter valid link").css("color", "red");
+                IsUrlOk = false;
+                return false;
+            }
+        }
+    </script>

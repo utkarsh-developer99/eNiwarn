@@ -1,0 +1,313 @@
+﻿@using eNiwarn.Domain.Entities.PP;
+@model eNiwarn.Domain.ViewModel.PPUserViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+@{
+    var item = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+
+    // var item_Data_test = ViewBag.AppBasicDetails as ApplicationBasicDetails;
+
+}
+<style>
+    nav#layout-navbar {
+        box-shadow: none;
+        background-color: transparent !important;
+        margin-top: 0;
+    }
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Application Form</h2>
+</div>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+
+                        @if (item != null)
+                        {                             
+                            //var item = ViewBag.AppBasicDetails as ApplicationBasicDetails;
+
+                            if (item.ApplicationCode != 0)
+                            {
+                                if ((item.applicationPurpose.AppPurposeDesc == "New" || item.applicationPurpose.AppPurposeDesc == "Renew") && item.applicationType.AppTypeDesc == "Industry")
+                                {
+                                    <div>
+                                        <div class="imgbelowline"></div>
+                                        <div class="imgbelowline2"></div>
+                                        <ul id="progressbar">
+                                            <li class="active" id="account">
+                                                <img src="~/images/icon/plan-detail.png" alt="plan details" />
+                                                <strong>App. Basic Details</strong>
+                                            </li>
+                                            <li id="personal">
+                                                <img src="~/images/icon/recycling-water.png" alt="plan details" />
+                                                <strong>Water Requirement</strong>
+                                            </li>
+                                            <li id="ownerdetail">
+                                                <img src="~/images/icon/water.png" alt="plan details" />
+                                                <strong>G.W. Structure Existing  </strong>
+                                            </li>
+                                            <li id="landuse">
+                                                <img src="~/images/icon/water.png" alt="plan details" />
+                                                <strong>G.W. Structure Proposed</strong>
+                                            </li>
+                                            <li id="surrounding">
+                                                <img src="~/images/icon/pdf.png" alt="plan details" />
+                                                <strong>Attachments </strong>
+                                            </li>
+                                            <li id="surrounding">
+                                                <img src="~/images/icon/calculator.png" alt="plan details" />
+                                                <strong>Rate Calculation </strong>
+                                            </li>
+
+                                            <li id="confirm">
+                                                <img src="~/images/icon/finish.jpeg" alt="plan details" />
+                                                <strong>Final</strong>
+                                            </li>
+
+                                        </ul>
+
+                                        <div class="progress" id="progressbarId">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="partialView">
+                                        <div class="partialItem">
+                                            @{
+                                                //this.ViewData.Add("index", item);
+                                                Html.RenderPartial("~/Views/Form/partial_AppBasicDetailsDiv.cshtml", this.ViewData);
+                                            }
+                                        </div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_BreakupofWaterRequirementDiv.cshtml") </div>
+                                        <div class="partialItem"> @await Html.PartialAsync("~/Views/Form/partial_GroundwaterAbstractionStructureExistingDiv.cshtml") </div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_GroundwaterAbstractionStructureProposedDiv.cshtml") </div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_AttachmentsDiv.cshtml") </div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_chargeCalculation.cshtml") </div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_FinalSubmission.cshtml")</div>
+                                    </div>
+
+
+
+
+
+                                }
+                                else if ((item.applicationPurpose.AppPurposeDesc == "New" || item.applicationPurpose.AppPurposeDesc == "Renew") && item.applicationType.AppTypeDesc == "Infrastructure")
+                                {
+
+                                    <div>
+                                        <div class="imgbelowline"></div>
+                                        <div class="imgbelowline2"></div>
+                                        <ul id="progressbar">
+                                            <li class="active" id="account">
+                                                <img src="~/images/icon/plan-detail.png" alt="plan details" />
+                                                <strong>App. Basic Details</strong>
+                                            </li>
+                                            
+                                            <li id="personal">
+                                                <img src="~/images/icon/recycling-water.png" alt="plan details" />
+                                                <strong>Water Requirement</strong>
+                                            </li>
+                                            <li id="ownerdetail">
+                                                <img src="~/images/icon/water.png" alt="plan details" />
+                                                <strong>G.W. Structure Existing  </strong>
+                                            </li>
+                                            <li id="landuse">
+                                                <img src="~/images/icon/water.png" alt="plan details" />
+                                                <strong>G.W. Structure Proposed</strong>
+                                            </li>
+                                            <li id="NBCDetailLi">
+                                                <img src="~/images/icon/buildings.png" alt="plan details" />
+                                                <strong>NBC Detail</strong>
+                                            </li>
+                                           
+                                            <li id="DeWateringExistingLi">
+                                                <img src="~/images/icon/water-bill.png" alt="plan details" />
+                                                <strong>De-Watering Existing  </strong>
+                                            </li>
+                                            <li id="DeWateringProposedLi">
+                                                <img src="~/images/icon/water-bill.png" alt="plan details" />
+                                                <strong>De-Watering Proposed  </strong>
+                                            </li>
+
+
+                                            <li id="surrounding">
+                                                <img src="~/images/icon/pdf.png" alt="plan details" />
+                                                <strong>Attachments </strong>
+                                            </li>
+                                            <li id="surrounding">
+                                                <img src="~/images/icon/calculator.png" alt="plan details" />
+                                                <strong>Rate Calculation </strong>
+                                            </li>
+
+                                            <li id="confirm">
+                                                <img src="~/images/icon/finish.jpeg" alt="plan details" />
+                                                <strong>Final</strong>
+                                            </li>
+
+                                        </ul>
+
+                                        <div class="progress" id="progressbarId">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+                                    <div class="partialView">
+                                        <div class="partialItem">
+                                            @{
+                                                //this.ViewData.Add("index", item);
+                                                Html.RenderPartial("~/Views/Form/partial_AppBasicDetailsDiv.cshtml", this.ViewData);
+                                            }
+                                        </div>
+                                        
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_BreakupofWaterRequirementDiv.cshtml")</div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_GroundwaterAbstractionStructureExistingDiv.cshtml")</div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_GroundwaterAbstractionStructureProposedDiv.cshtml")</div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/Partial_NBCDetail.cshtml")</div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_DeWateringExistingDiv.cshtml")</div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_DeWateringProposedDiv.cshtml")</div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_AttachmentsDiv.cshtml")</div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_chargeCalculation.cshtml") </div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_FinalSubmission.cshtml")</div>
+                                    </div>
+                                }
+                                else if ((item.applicationPurpose.AppPurposeDesc == "New" || item.applicationPurpose.AppPurposeDesc == "Renew") && item.applicationType.AppTypeDesc == "Mining")
+                                {
+                                    <div>
+                                        <div class="imgbelowline"></div>
+                                        <div class="imgbelowline2"></div>
+                                        <ul id="progressbar">
+                                            <li class="active" id="account">
+                                                <img src="~/images/icon/plan-detail.png" alt="plan details" />
+                                                <strong>App. Basic Details</strong>
+                                            </li>
+                                            <li id="personal">
+                                                <img src="~/images/icon/recycling-water.png" alt="plan details" />
+                                                <strong>Water Requirement</strong>
+                                            </li>
+                                            <li id="ownerdetail">
+                                                <img src="~/images/icon/water.png" alt="plan details" />
+                                                <strong>G.W. Structure Existing  </strong>
+                                            </li>
+                                            <li id="landuse">
+                                                <img src="~/images/icon/water.png" alt="plan details" />
+                                                <strong>G.W. Structure Proposed</strong>
+                                            </li>
+                                            <li id="surrounding">
+                                                <img src="~/images/icon/pdf.png" alt="plan details" />
+                                                <strong>Attachments </strong>
+                                            </li>
+                                            <li id="surrounding">
+                                                <img src="~/images/icon/calculator.png" alt="plan details" />
+                                                <strong>Rate Calculation </strong>
+                                            </li>
+                                            <li id="confirm">
+                                                <img src="~/images/icon/finish.jpeg" alt="plan details" />
+                                                <strong>Finish</strong>
+                                            </li>
+                                        </ul>
+
+                                        <div class="progress" id="progressbarId">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+                                    <div class="partialView">
+                                        <div class="partialItem">
+                                            @{
+                                                //this.ViewData.Add("index", item);
+                                                Html.RenderPartial("~/Views/Form/partial_AppBasicDetailsDiv.cshtml", this.ViewData);
+                                            }
+                                        </div>
+                                        <div class="partialItem"> @await Html.PartialAsync("~/Views/Form/partial_BreakupofWaterRequirementDiv.cshtml")</div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_GroundwaterAbstractionStructureExistingDiv.cshtml")</div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_GroundwaterAbstractionStructureProposedDiv.cshtml")</div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_AttachmentsDiv.cshtml")</div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_chargeCalculation.cshtml") </div>
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_FinalSubmission.cshtml")</div>
+                                    </div>
+                                }
+                                else if ((item.applicationPurpose.AppPurposeDesc == "New" || item.applicationPurpose.AppPurposeDesc == "Renew") && item.applicationType.AppTypeDesc == "Bulk Water Supply")
+                                {
+                                    <div>
+                                        <div class="imgbelowline"></div>
+                                        <div class="imgbelowline2"></div>
+                                        <ul id="progressbar">
+                                            <li class="active" id="account">
+                                                <img src="~/images/icon/plan-detail.png" alt="plan details" />
+                                                <strong>App. Basic Details</strong>
+                                            </li>                                          
+
+                                            <li id="confirm">
+                                                <img src="~/images/icon/finish.jpeg" alt="plan details" />
+                                                <strong>Finish</strong>
+                                            </li>
+                                        </ul>
+
+                                        <div class="progress" id="progressbarId">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+                                    <div class="partialView">
+                                        <div class="partialItem">
+                                            @{
+                                                //this.ViewData.Add("index", item);
+                                                Html.RenderPartial("~/Views/Form/partial_AppBasicDetailsDiv.cshtml", this.ViewData);
+                                            }
+                                        </div>
+                                        
+                                        <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_FinalSubmission.cshtml")</div>
+                                    </div>
+                                }
+                            }
+
+
+                        }
+                        else
+                        {
+                            <div>
+                                <div class="imgbelowline"></div>
+                                <div class="imgbelowline2"></div>
+                                <ul id="progressbar">
+                                    <li class="active" id="account">
+                                        <img src="~/images/icon/plan-detail.png" alt="plan details" />
+                                        <strong>App. Basic Details</strong>
+                                    </li>
+
+                                    <li id="confirm">
+                                        <img src="~/images/icon/finish.jpeg" alt="plan details" />
+                                        <strong>Final</strong>
+                                    </li>
+
+                                </ul>
+
+                                <div class="progress" id="progressbarId">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="partialView">
+                                <div class="partialItem">                               
+                                    @await Html.PartialAsync("~/Views/Form/partial_AppBasicDetailsDiv.cshtml")
+                                </div>
+                            </div>
+
+                        }
+                      
+                        </>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+    </div>

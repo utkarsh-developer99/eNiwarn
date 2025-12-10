@@ -1,0 +1,200 @@
+﻿﻿@using eNiwarn.Domain.Entities.User;
+@model List<eNiwarn.Domain.Entities.PP.SelfCompliance.SelfComplianceDetail>
+@{
+    var data = ViewData["UserData"] as Users;
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+
+}
+<div class="content-wrapper">
+    <!-- Content -->
+    <form method="post" id="myform">
+        <div class="container-xxl flex-grow-1 container-p-y">
+            <div class="row btn-cards internalCards header-elements topFilter ">
+                <div class="row">
+                    <div class="col-lg-12 mb-4 order-0">
+                        <div class="card p-4">
+                            <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Sr No.</th>
+                                        <th>App Code/App Number</th>
+                                        <th>NOC Number/Date</th>
+                                        <th>DueDate/Submitted Phase-1</th>
+                                        <th>DueDate/Submitted Phase-2</th>
+                                        <th>DueDate/Submitted Phase-3</th>
+                                        <th>View Self Compliance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        if (Model != null)
+                                        {
+                                            int Counter = 1;
+                                            foreach (var item in Model)
+                                            {
+                                                <tr>
+                                                    <td>@(Counter++)</td>
+                                                    <td>@item.AppCode <br /><b>@item.ApplicationNumber</b></td>
+                                                    <td><b>@item.NOCNumber</b> <br />@item.NOCStartDate.ToString("dd-MM-yyyy") - @item.NOCEndDate.ToString("dd-MM-yyyy")</td>
+                                                    <td>
+                                                        @item.DueDatePart1.ToString("dd-MM-yyyy")<br />
+                                                        @{
+                                                            @if (item.SubmitDatePart1 == null)
+                                                            {
+                                                                <a href="@Url.Action("SelfComplianceDetails", "SelfCompliance" ,new { Area = "External" , ACode = item.DecodeId })" title="Process Self Compliance Phase-1" class="btn btn-warning">
+                                                                    Process
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="btn-success btn-next text-white p-1 rounded"> Submitted On</span> <br />
+                                                                @item.SubmitDatePart1?.ToString("dd-MM-yyyy")
+                                                            }
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        @item.DueDatePart2.ToString("dd-MM-yyyy")<br />
+                                                        @{
+                                                            var HrefTag = "#";
+                                                            var MessageF = "Please Complete Self Compliance Phase-1 First.";
+                                                            @if (item.SubmitDatePart1 != null)
+                                                            {
+                                                                MessageF = "";
+                                                                HrefTag = Url.Action("SelfComplianceDetailPart2", "SelfCompliance", new { Area = "External", ACode = item.DecodeId });
+                                                            }
+
+                                                            @if (item.SubmitDatePart2 == null)
+                                                            {
+                                                                <a href="@HrefTag" title="Process Self Compliance Phase-2" class="btn btn-warning" onclick="OnClick('@MessageF')">
+                                                                    Process
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="btn-success btn-next text-white p-1 rounded"> Submitted On </span>  <br />
+                                                                @item.SubmitDatePart2?.ToString("dd-MM-yyyy")
+                                                            }
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        @if (item.QuantumTotalPerDay > 100 && item.ApplicationTypeCode == 2)
+                                                        {
+                                                            @item.DueDatePart3?.ToString("dd-MM-yyyy")
+
+                                                            <br />
+
+                                                            var HrefTag3 = "#";
+                                                            var Message3 = "Please Complete Self Compliance Phase-2 First.";
+                                                            @if (item.SubmitDatePart1 != null && item.SubmitDatePart2 != null && item.QuantumTotalPerDay > 100 && item.ApplicationTypeCode == 2)
+                                                            {
+                                                                Message3 = "";
+                                                                HrefTag3 = Url.Action("SelfComplianceDetailPart3", "SelfCompliance", new { Area = "External", ACode = item.DecodeId });
+                                                            }
+                                                            @if (item.SubmitDatePart3 == null)
+                                                            {
+                                                                if (item.SubmitDatePart1 == null)
+                                                                {
+                                                                    Message3 = "Please Complete Self Compliance Phase-1 First.";
+                                                                }
+                                                                <a href="@HrefTag3" title="Process Self Compliance Phase-3" class="btn btn-warning" onclick="OnClick('@Message3')">
+                                                                    Process
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="btn-success btn-next text-white p-1 rounded"> Submitted On </span> <br />
+                                                                @item.SubmitDatePart2?.ToString("dd-MM-yyyy")
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            <a href="#" title="Process Self Compliance Phase-3" class="btn btn-warning" disabled>
+                                                                Not Applicable
+                                                            </a>
+                                                        }
+
+                                                    </td>
+
+                                                    <td>
+                                                        @{
+                                                            var HrefInpe4 = "#";
+                                                            var Message4 = "Please Complete Self Compliance.";
+                                                            @if (item.SubmitDatePart1 != null)
+                                                            {
+                                                                Message4 = "";
+                                                                HrefInpe4 = Url.Action("ViewSelfCompliance", "SelfCompliance", new { Area = "External", ACode = item.DecodeId });
+                                                            }
+                                                            <a href="@HrefInpe4" title="View Self Compliance Details" onclick="OnClick('@Message4')">
+                                                                View
+                                                            </a>
+                                                        }
+                                                    </td>
+
+                                                </tr>
+                                            }
+                                        }
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#example').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap", // full_numbers
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false, //hide pagination
+            "bFilter": false, //hide Search bar
+            "bInfo": false,// hide showing entries
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+            //"order": [[4, "desc"]]
+        });
+
+
+    });
+    function OnClick(Condition) {
+        if (Condition != "") {
+            swal(
+                'Warning!',
+                Condition,
+                'warning'
+            )
+        }
+        // swal({
+        //     title: "Are you sure?",
+        //     text: "You will not be able to recover this",
+        //     type: "warning",
+        //     showCancelButton: true,
+        //     confirmButtonColor: '#DD6B55',
+        //     confirmButtonText: 'Yes, I am sure!',
+        //     cancelButtonText: "No, cancel it!",
+        // }).then(function (isConfirm) {
+        //     if (isConfirm.value === true) {
+        //         alert('OK')
+        //         return true;
+        //     } else {
+        //         alert('NOT OK')
+        //         return false;
+        //     }
+        // }).catch(function (reason) {
+        //     return false;
+        // });
+    }
+
+</script>

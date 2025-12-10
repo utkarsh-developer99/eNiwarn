@@ -1,0 +1,477 @@
+﻿@using eNiwarn.Domain.Entities.Internal.EAC
+@using eNiwarn.Domain.Entities.PP
+ @model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IHttpContextAccessor Accessor
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var itemdata = ViewData["Holidays"];
+    var EACdata = ViewData["abc"] as List<EAC_Schedule>;
+
+    var PreviewData = ViewData["TemplateBody"];
+    var SET_EAC_Date = ViewBag.SET_EAC_Date;
+    var SET_EAC_SLOT = ViewBag.SET_EAC_SLOT;
+}
+<head>
+    <link href="~/jquery/jquery-ui.css" rel="stylesheet" />
+    <script src="~/jquery/jquery-ui.js"></script>
+    <style>
+        .p-man {
+            padding: 8px 3px;
+        }
+
+        select#TimeslotList {
+            border: 1px solid #000;
+        }
+
+        .bggray {
+            background-color: rgb(0 0 0 / 10%);
+        }
+
+        input#datePikById::-webkit-calendar-picker-indicator {
+            display: none;
+        }
+
+        textarea {
+            width: 100%;
+            -webkit-box-sizing: border-box; /* <=iOS4, <= Android  2.3 */
+            -moz-box-sizing: border-box; /* FF1+ */
+            box-sizing: border-box; /* Chrome, IE8, Opera, Safari 5.1*/
+        }
+
+    </style>
+</head>
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/TopPartialButtonFilter.cshtml")
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-12 p-3">
+                    <h2 class="headingH2 mt-3 mb-5">Schedule EAC</h2>
+                    <div class="">
+
+                        @using (Html.BeginForm("REScheduleEAC", "EACNEW", FormMethod.Post, new { id = "formProcessingInfra" }))
+                        {
+                            <div class="form-group">
+
+                                @if (@ViewData["ReturnValue"] != null)
+                                {
+                                    int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                    @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 1)
+                                    {
+                                        <p style="color:green">@ViewData["ReturnMessage"]</p>
+                                    }
+                                    else
+                                    {
+                                        <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                    }
+                                }
+                            </div>
+                            <div class="container">
+                                <div class="row">
+                                    @if (Model != null)
+                                    {
+                                        @if (Model.ApplicationCode != null)
+                                        {
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Code</label>
+                                                @Html.HiddenFor(@Model => Model.ApplicationCode)
+                                                <span id="PApplicationCode" class="inputFields">@Model.ApplicationCode</span>
+                                                <span id="aa" class="d-none">@Model.ApplicationCode</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Number</label>
+                                                @Html.HiddenFor(@Model => Model.ApplicationNumber)
+                                                <span id="PApplicationCode" class="inputFields">@Model.ApplicationNumber</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Type</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.applicationType.AppTypeDesc</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Project Name</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ProjectName</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Quantum (KLD)</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.QuantumKLD</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Area Type Category</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.AreaTypeCatDesc</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Proposal is for</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.applicationPurpose.AppPurposeDesc</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">EAC Type</label>
+                                                @Html.HiddenFor(@Model => Model.EAC_Details.EAC_ID)
+                                                @Html.HiddenFor(@Model => Model.EAC_Schedule.ByPassRescheduleCount)
+                                                <span id="PApplicationCode" class="inputFields">@Model.EAC_Types.EAC_Type</span>
+                                            </div>
+
+
+                                        }
+                                    }
+
+                                    @if (EACdata != null || Model != null)
+                                    {
+                                        <div class="col-lg-3 mb-3">
+                                            <label for="ApplicationCode" class="form-label">Meeting Mode Type <span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.EAC_Schedule.EAC_MeetingModeTypeCode, new SelectList(ViewBag.EACMeetingModeType, "Id", "NameOfMode"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "textEACMeetingTypeMode" })
+                                            @Html.ValidationMessageFor(model => model.EAC_Schedule.EAC_MeetingModeTypeCode, "", new { @class = "text-danger" })
+                                        </div>
+
+                                        <div class="col-lg-3 mb-3">
+                                            <label for="ApplicationCode" class="form-label">EAC Date <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.EAC_Schedule.EAC_Date, new { htmlAttributes = new { @class = "form-control", @type = "text", @id = "datePikById", @readonly = true, } })
+                                            @Html.ValidationMessageFor(model => model.EAC_Schedule.EAC_Date, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-3 mb-3">
+                                            <label for="ApplicationCode" class="form-label">EAC Time slot <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.EAC_Schedule.EAC_TimeSlotID, new { htmlAttributes = new { @class = "form-control", @type = "hidden", @id = "TimeslotListwer", @readonly = true } })
+                                            @Html.ValidationMessageFor(model => model.EAC_Schedule.EAC_TimeSlotID, "", new { @class = "text-danger" })
+                                            <select id="TimeslotList" class="form-control w-100">
+                                                <option>-- Select --</option>
+                                                @if (EACdata != null)
+                                                {
+                                                    @foreach (var item in EACdata)
+                                                    {
+                                                        @if (item.TimeSlotID == 0)
+                                                        {
+                                                            <option class="bggray" value="@item.TimeSlotID" disabled>@item.TimeSlot</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@item.TimeSlotID">@item.TimeSlot</option>
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                            <span class="text-danger field-validation-error">
+                                                <span id="TimeslotListError"></span>
+                                            </span>
+                                        </div>
+                                        <div class="col-lg-2 mb-2">
+                                            <label for="EAC_No" class="form-label">EAC No <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.EAC_Schedule.EAC_No, new { htmlAttributes = new { @class = "form-control", @type = "text", id = "EACNo" } })
+                                            @Html.ValidationMessageFor(model => model.EAC_Schedule.EAC_No, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-1 mb-1">
+                                            <label for="EAC_No" class="form-label">&nbsp; </label>
+                                            @Html.DropDownListFor(model => model.EAC_Schedule.EAC_No_Prefix, new SelectList(ViewBag.EACNo_Prefix, "Value", "Name").Prepend(new SelectListItem { Value = "0", Text = "---Select---" }), new { @class = "form-select" })
+                                            @Html.ValidationMessageFor(model => model.EAC_Schedule.EAC_No_Prefix, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-3 mb-3">
+                                            <label for="ApplicationCode" class="form-label">Online Metting Link <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.EAC_Schedule.WebexLink, new { htmlAttributes = new { @class = "form-control TextAreaForWidth", id = "textWebexLink" } })
+                                            @Html.ValidationMessageFor(model => model.EAC_Schedule.WebexLink, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-3 mb-3">
+                                            <label for="EAC_MeetingNo" class="form-label">EAC Meeting No <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.EAC_Schedule.EAC_MeetingNo, new { htmlAttributes = new { @class = "form-control", @type = "text", id = "textEAC_MeetingNo" } })
+                                            @Html.ValidationMessageFor(model => model.EAC_Schedule.EAC_MeetingNo, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-3 mb-3">
+                                            <label for="EAC_MeetingPassword" class="form-label">EAC Meeting Password <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.EAC_Schedule.EAC_MeetingPassword, new { htmlAttributes = new { @class = "form-control", @type = "text", id = "textEAC_MeetingPassword" } })
+                                            @Html.ValidationMessageFor(model => model.EAC_Schedule.EAC_MeetingPassword, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-3 mb-3">
+                                            <label for="EmailBCC" class="form-label">Send BCC email (comma separated email list): <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.EAC_Schedule.EmailBCC, new { htmlAttributes = new { @class = "form-control", @type = "text", id = "textEmailBCC" } })
+
+                                        </div>
+                                        @* <div class="col-lg-3 mb-3">
+                                            <label for="SetCount" class="form-label">Override Max Reschedule Count & allow for Reschedule<span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.EAC_Schedule.ByPassRescheduleCount, new SelectList(ViewBag.ByPassRescheduleValue, "B_Value", "Name"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "ByPassRescheduleCount" })
+                                            @Html.ValidationMessageFor(model => model.EAC_Schedule.ByPassRescheduleCount, "", new { @class = "text-danger" })
+                                        </div> *@
+                                        <div class="col-lg-12 mb-3">
+                                            <input type="submit" value="Preview" id="BtnPreview" class="btn btn-domestic text-white fr" formmethod="post" name="ModeType" onclick="handlePreview()" />
+                                            <input type="submit" value="ReSchedule" id="EACReSchedule" asp-controller="EACNew" asp-action="REScheduleEAC" class="btnNext btn bg-decision text-white fr" formmethod="post" name="ModeType" onclick="handleSubmit()" />
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="sachinVc"></div>
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticBackdropLabel">EMAIL PREVIEW</h5>
+            </div>
+            <div class="modal-body tbl100">
+                <div class="row">
+                    <div class="col-md-12">
+                        <form id="formApplicantType">
+                            <input type="hidden" value="" name="ApplicantTypeCode" id="ApplicantTypeCode" />
+                            <div id="htmlAppendSchedule">@Html.Raw(PreviewData)</div>
+                            <div class="row gy-3 mt-2">
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" id="btnclose" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@if (itemdata != null)
+{
+    <script>
+        var dateArr = [];
+        var disabledDates = @Html.Raw(Json.Serialize(itemdata));
+        for (const item of disabledDates) {
+            dateArr.push(item.date.split("T")[0]);
+        }
+    </script>
+}
+
+<script type="text/javascript">
+    let dDate = "";
+    $(document).ready(function () {
+        var rData = '@Html.Raw(ViewData["JavaScriptFunction"])';
+        $("#textEACMeetingTypeMode").on("change", function () {
+            $("#textWebexLink").val("");
+            $("#textEAC_MeetingNo").val("");
+            $("#textEAC_MeetingPassword").val("");
+            if (this.value == 2) {
+                $("#BtnPreview").hide();
+                $("#textWebexLink").attr("disabled", "disabled").addClass("bggray");
+                $("#textEAC_MeetingNo").attr("disabled", "disabled").addClass("bggray");
+                $("#textEAC_MeetingPassword").attr("disabled", "disabled").addClass("bggray");
+                $("#textEmailBCC").attr("disabled", "disabled").addClass("bggray");
+            }
+            else {
+                $("#BtnPreview").show();
+                $("#textWebexLink").removeAttr("disabled").removeClass("bggray");
+                $("#textEAC_MeetingNo").removeAttr("disabled").removeClass("bggray");
+                $("#textEAC_MeetingPassword").removeAttr("disabled").removeClass("bggray");
+                $("#textEmailBCC").removeAttr("disabled").removeClass("bggray");
+            }
+        });
+
+        if (rData != null && rData != '') {
+            ShowSuccessMsg();
+        }
+
+        $("#datePikById").val(`dd/mm/yyyy`);
+        $("#datePikById").datepicker({
+            minDate: 0,
+            dateFormat: 'dd/mm/yy',
+            changeMonth: true,
+            changeYear: true,
+            beforeShowDay: function (date) {
+                var formattedDate = $.datepicker.formatDate("yy-mm-dd", date);
+                return [dateArr.indexOf(formattedDate) === -1];
+            }
+        });
+
+        var EAC_DATE_ = '@Html.Raw(SET_EAC_Date)';
+        if (EAC_DATE_ != null && EAC_DATE_ != "") {
+            $("#datePikById").val(EAC_DATE_);
+            DateChange();
+        }
+        $("#datePikById").change(function () {
+            $("#TimeslotListwer").val('');
+            DateChange();
+
+        });
+        $("#TimeslotList").change(function () {
+            $("#TimeslotListwer").val($(this).val());
+        });
+        $("#btnclose").click(function () {
+            MeetingTypeModeOffline();
+        })
+    });
+
+    function MeetingTypeModeOffline() {
+        if ($("#textEACMeetingTypeMode").val() == 2 || $("#textEACMeetingTypeMode").val() == '2') {
+            $("#textEAC_MeetingPassword,#textEAC_MeetingNo,#textWebexLink").siblings("span").html("");
+            $("#textEAC_MeetingPassword,#textEAC_MeetingNo,#textWebexLink").css("border-color", "#e1e1e1");
+            $("#textEACMeetingTypeMode").change();
+        }
+    }
+
+    function DateChange() {
+        var appCode = $("#aa").text();
+        var EACDate = $('#datePikById').val();
+        if (appCode > 0) {
+            $.ajax({
+                url: '@Url.Action("Ondatechange", "EACNEW")',
+                type: 'POST',
+                dataType: "",
+                data: { "ApplicationCode": appCode, "datePikById": EACDate },
+                success: function (response) {
+                    var specificElementText = $(response).find('#TimeslotList').html();
+                    $("#TimeslotList").html(specificElementText);
+                    var EAC_DATE_Slot = '@Html.Raw(SET_EAC_SLOT)';
+                    if (EAC_DATE_Slot != null && EAC_DATE_Slot != "") {
+                        $("#TimeslotList").val(EAC_DATE_Slot);
+                    }
+                },
+                error: function (errormessage) {
+                }
+            });
+        }
+    }
+
+    function ShowSuccessMsg() {
+        $("#staticBackdrop").modal('show');
+    };
+
+
+    function offLineErrorHandle() {
+        if ($("#TimeslotListwer").val() == 0) {
+            $("#TimeslotListError").html("This field is mandatory to fill.");
+        }
+
+        if ($("#datePikById").val() == 'dd/mm/yyyy' || $("#datePikById").val() == '') {
+            $("#datePikById").css("border-color", "red");
+            $("#datePikById").siblings("span").text("This field is mandatory to fill.");
+        }
+
+        if ($("#EACNo").val() == '') {
+            $("#EACNo").css("border-color", "red");
+            $("#EACNo").siblings("span").text("This field is mandatory to fill.");
+        }
+    }
+    function onLineErrorHandle() {
+        offLineErrorHandle();
+
+        if ($("#textEACMeetingTypeMode").val() == '') {
+            $("#textEACMeetingTypeMode").css("border-color", "red");
+            $("#textEACMeetingTypeMode").siblings("span").text("This field is mandatory to fill.");
+        }
+        if ($("#textWebexLink").val() == '') {
+            $("#textWebexLink").css("border-color", "red");
+            $("#textWebexLink").siblings("span").text("This field is mandatory to fill.");
+        }
+
+        if ($("#textEAC_MeetingPassword").val() == '') {
+            $("#textEAC_MeetingPassword").css("border-color", "red");
+            $("#textEAC_MeetingPassword").siblings("span").text("This field is mandatory to fill.");
+        }
+        if ($("#textEAC_MeetingNo").val() == '') {
+            $("#textEAC_MeetingNo").css("border-color", "red");
+            $("#textEAC_MeetingNo").siblings("span").text("This field is mandatory to fill.");
+        }
+    }
+    function handlePreview() {
+        if ($("#textEACMeetingTypeMode").val() == 2 || $("#textEACMeetingTypeMode").val() == '2') {
+            $("#textEAC_MeetingPassword,#textEAC_MeetingNo,#textWebexLink").css("border-color", "#e1e1e1");
+            $("#textEAC_MeetingPassword,#textEAC_MeetingNo,#textWebexLink").siblings("span").html("");
+            $('#textWebexLink,#textEAC_MeetingNo,#textEAC_MeetingPassword').attr("data-val", "false");
+            offLineErrorHandle();
+
+        }
+        else {
+            onLineErrorHandle();
+        }
+        if ($("#datePikById").val() != '' && $("#datePikById").val() != 'dd/mm/yyyy' && $("#TimeslotList").val() != '') {
+
+        } else {
+            event.preventDefault();
+            return false;
+        }
+    }
+
+    // function handleSubmit() {
+    // 	if (confirm('Are you sure, you want to submit data?')) {
+    // 		if ($("#textEACMeetingTypeMode").val() == 2 || $("#textEACMeetingTypeMode").val() == '2') {
+    // 			$("#textEAC_MeetingPassword,#textEAC_MeetingNo,#textWebexLink").css("border-color", "#e1e1e1");
+    // 			$("#textEAC_MeetingPassword,#textEAC_MeetingNo,#textWebexLink").siblings("span").html("");
+    // 			$('#textEAC_MeetingPassword,#textEAC_MeetingNo,#textWebexLink').attr("data-val", "false");
+    // 			offLineErrorHandle();
+    // }
+    // 		else {
+    // 			onLineErrorHandle();
+    // 		}
+    // 		if ($("#datePikById").val() != '' && $("#datePikById").val() != 'dd/mm/yyyy' && $("#TimeslotList").val() != '') {
+    // var validator1 = $("#myForm").validate();
+    // if (validator1.form() == true) {
+    //     showLoader();
+    // 				$("#myForm").submit();
+    // } else {
+    //     event.preventDefault();
+    //     return false;
+    // }
+    // } else {
+    //     event.preventDefault();
+    //     return false;
+    // }
+
+    // 	} else {
+    // 		event.preventDefault();
+    // 	}
+    // 	hideLoader();
+    // }
+
+
+
+
+
+
+
+
+    function handleSubmit() {
+        event.preventDefault();
+        swal({
+            title: "Are you sure you want to reschedule EAC appointment?",
+            text: "Once you submit the form, the changes will be finalized. If you wish to make any adjustments, please go back and update the form before proceeding.",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Yes, I am sure!',
+            cancelButtonText: "No, cancel it!",
+        }).then(function (isConfirm) {
+            if (isConfirm.value === true) {
+                // Check Meeting Type
+                if ($("#textEACMeetingTypeMode").val() == 2 || $("#textEACMeetingTypeMode").val() == '2') {
+                    $("#textEAC_MeetingPassword,#textEAC_MeetingNo,#textWebexLink").css("border-color", "#e1e1e1");
+                    $("#textEAC_MeetingPassword,#textEAC_MeetingNo,#textWebexLink").siblings("span").html("");
+                    $('#textEAC_MeetingPassword,#textEAC_MeetingNo,#textWebexLink').attr("data-val", "false");
+                    offLineErrorHandle();
+                } else {
+                    onLineErrorHandle();
+                }
+
+                // Validate form fields
+                if ($("#datePikById").val() != '' && $("#datePikById").val() != 'dd/mm/yyyy' && $("#TimeslotList").val() != '') {
+                    var validator1 = $("#formProcessingInfra").validate();
+                    if (validator1.form() == true) {
+                        showLoader(); // Show the loader before submitting
+                        $("#formProcessingInfra").submit(); // Submit the form
+                    } else {
+                        return false; // Prevent form submission if validation fails
+                    }
+                } else {
+                    return false; // Prevent form submission if required fields are empty
+                }
+
+            } else {
+                hideLoader(); // Hide the loader after the process is completed
+            }
+        }).catch(function (error) {
+            // Handle any potential errors
+            console.error("Error during SweetAlert confirmation:", error);
+            hideLoader(); // Hide loader in case of error
+        });
+    }
+</script>

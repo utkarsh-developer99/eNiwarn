@@ -1,0 +1,129 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] BhuNeer APP</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="~/images/favicon.ico" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" asp-append-version="true" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
+          rel="stylesheet" asp-append-version="true" />
+
+    <!-- Icons. Uncomment required icon fonts -->
+
+    <link rel="stylesheet" href="~/userprofile/vendor/fonts/boxicons.css" />
+
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="~/userprofile/vendor/css/core.css" class="template-customizer-core-css" />
+
+    <link rel="stylesheet" href="~/userprofile/vendor/css/theme-default.css" class="template-customizer-theme-css" />
+    <link rel="stylesheet" href="~/userprofile/css/demo.css" asp-append-version="true" />
+
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href="~/userprofile/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+
+    <link rel="stylesheet" href="~/userprofile/vendor/libs/apex-charts/apex-charts.css" />
+    <link href="~/datatable/datatables.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/chosen/prism.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/chosen/chosen.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/jquery/jquery-ui.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Page CSS -->
+    <link href="~/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
+    <link href="~/css/common.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Helpers -->
+    <script src="~/userprofile/vendor/js/helpers.js"></script>
+
+    <script src="~/jquery/jquery.min.js" asp-append-version="true"></script>
+    <script src="~/jquery/jquery-ui.js" asp-append-version="true"></script>
+    <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
+    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
+    @*<script src="~/userprofile/js/config.js"></script>*@
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/Custom/inputFields.js" asp-append-version="true"></script>
+    <script src="~/js/apiLayout.js" asp-append-version="true"></script>
+    <script src="~/sweetalert2/sweetalert2.all.min.js"></script>
+</head>
+<body>
+   @* <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">eNiwarn</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>*@
+    <div class="content-wrapper">
+        @*<main role="main" class="pb-3">*@
+        <partial name="NotificationAlert" />
+            @RenderBody()
+      @*  </main>*@
+    </div>
+
+   @*  <footer class="border-top footer text-muted">
+        <div class="d-flex justify-content-center align-items-center">
+            <div class="d-flex justify-content-start align-items-center text-white">
+
+                &copy;
+                <script>
+                    document.write(new Date().getFullYear());
+                </script> - Design & Developed by <img class="img-fluid px-2" src="~/images/nicLogo.png" />
+                <a class="text-end text-decoration-none text-white" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a> 
+            </div>
+        </div>
+    </footer> 
+    <script src="~/particles/particles.js" asp-append-version="true"></script>   
+    <script src="~/particles/js/app.js" asp-append-version="true"></script>
+    <script src="~/particles/js/lib/stats.js" asp-append-version="true"></script>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/custom/ajaxhelper.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)*@
+
+    <script src="~/userprofile/vendor/libs/popper/popper.js"></script>
+    <script src="~/datatable/datatables.min.js" asp-append-version="true"></script>
+    <script src="~/userprofile/vendor/js/bootstrap.js"></script>
+    <script src="~/userprofile/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+
+    <script src="~/userprofile/vendor/js/menu.js"></script>
+    <!-- endbuild -->
+    <!-- Vendors JS -->
+    <script src="~/userprofile/vendor/libs/apex-charts/apexcharts.js"></script>
+
+    <!-- Main JS -->
+    <script src="~/userprofile/js/main.js" asp-append-version="true"></script>
+    <script src="~/chosen/chosen.jquery.js" asp-append-version="true"></script>
+    <script src="~/chosen/prism.js" asp-append-version="true"></script>
+    <!-- Page JS -->
+    <script src="~/userprofile/js/dashboards-analytics.js"></script>
+    <script src="~/custom/ajaxhelper.js" asp-append-version="true"></script>
+    <!-- Place this tag in your head or just before your close body tag. -->
+    @* <script async defer src="https://buttons.github.io/buttons.js"></script>*@
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js" asp-append-version="true"></script>
+
+    <script type="text/javascript" asp-append-version="true">
+        new DataTable('.dt-table');
+    </script>
+</body>
+</html>

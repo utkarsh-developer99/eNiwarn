@@ -1,0 +1,210 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.Internal.PendancyReport>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var Role = ViewBag.Role_Id;
+}
+<head>
+    <link href="~/jquery/jquery-ui.css" rel="stylesheet" asp-append-version="true" />
+    <script src="~/jquery/jquery-ui.js" asp-append-version="true"></script>
+    <style>
+        .card .table thead th {
+            white-space: normal;
+        }
+
+        .acard {
+            line-height: 80px;
+            display: block;
+            font-size: 24px;
+        }
+
+        input#datePikByForm::-webkit-calendar-picker-indicator {
+            display: none;
+        }
+    </style>
+</head>
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="col-lg-12 mb-4 order-0">
+            <div class="card p-4">
+
+                <h2 class="headingH2"> Officer Wise Details for  [@Model.FirstOrDefault()?.OfficeName]</h2>
+                <form action="GetOfficerDetails" method="post">
+                    <div class="row g-3">
+                        <div>                                                    
+                            <input type="hidden" class="form-control" name="OfficeId" value="@ViewBag.OfficeId_ForB" />
+                            <input type="hidden" class="form-control" name="Query" value="UserWiseReport" />
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <label class="control-label text-dark" for="ToDate">Role</label>
+                            <select class="form-control" name="RoleID" id="RoleID" oninput="Validationhide();" required>
+                                <option value="0">--SELECT--</option>
+                            </select>                            
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                        <button class="btn btn-primary fr btn-pos-right" type="submit">Search</button>
+                        </div>
+
+                    </div>
+                </form>
+                <div class="row mt-3">
+
+                    <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                        <thead class="bg-primary">
+                            <tr>
+                                <th class="text-white">Sr No.</th>
+                                <th class="text-white">Officer Name</th>
+                                <th class="text-white">Bulk Water Supply</th>
+                                <th class="text-white">Industry</th>
+                                <th class="text-white">Infrastructure</th>
+                                <th class="text-white">Mining</th>
+                                <th class="text-white"><strong>Total</strong></th>
+                                <th class="text-white">NOCAP Charge Verification</th>
+                                <th class="text-white">Site Inspection</th>
+                                <th class="text-white">Query Raise</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int J = 1;
+                            }
+                            @foreach (var item in Model)
+                            {
+                                <tr class="odd">
+                                    <td>@(Model.ToList().IndexOf(item) + 1) </td>
+                                    <td>@item.UserName</td>
+                                    <td>
+                                        @if (item.BulkWaterSupply != 0)
+                                        {
+                                            <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "PendencyReport", new { OfficeId = item.OfficeId,Pending = "pending",ApplicationTypeCode=1,UserID=item.UserID,Query="PendingDetails"})">
+                                                @item.BulkWaterSupply
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            @item.BulkWaterSupply
+                                        }
+
+                                    </td>
+
+                                    <td>
+                                        @if (item.Industry != 0)
+                                        {
+                                            <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "PendencyReport", new { OfficeId = item.OfficeId,Pending = "pending",ApplicationTypeCode=2,UserID=item.UserID,Query="PendingDetails"})">
+                                                @item.Industry
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            @item.Industry
+                                        }
+
+                                    </td>
+                                    <td>
+                                        @if (item.Infrastructure != 0)
+                                        {
+                                            <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "PendencyReport", new { OfficeId = item.OfficeId,Pending = "pending",ApplicationTypeCode=3,UserID=item.UserID,Query="PendingDetails"})">
+                                                @item.Infrastructure
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            @item.Infrastructure
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.Mining != 0)
+                                        {
+                                            <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "PendencyReport", new { OfficeId = item.OfficeId,Pending = "pending",ApplicationTypeCode=4,UserID=item.UserID,Query="PendingDetails"})">
+                                                @item.Mining
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            @item.Mining
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.ColumnTotal != 0)
+                                        {
+                                            <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "PendencyReport", new { OfficeId = item.OfficeId, Pending = "pending",UserID=item.UserID,Query="OfficeWise"})">
+                                                @item.ColumnTotal
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            @item.ColumnTotal
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.NOCAP_ChargeVerification != 0)
+                                        {
+                                            <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "PendencyReport", new { OfficeId = item.OfficeId, Pending = "pending",ApplicationTypeCode=100,UserID=item.UserID,Query="NOCAP_Charge"})">
+                                                @item.NOCAP_ChargeVerification
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            @item.NOCAP_ChargeVerification
+                                        }
+                                    </td>
+                                    <td>@item.SiteInspection</td>
+                                    <td>
+                                        <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "PendencyReport", new { OfficeId = item.OfficeId,Pending = "pending",UserID=item.UserID,Query="QueryRaise"})">
+                                            @item.QueryRaise
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+                            <tr>
+                                <td>@(Model.Count() + 1)</td>
+                                <td>TOTAL</td>
+                                <td>@(Model.Sum(x => x.BulkWaterSupply))</td>
+                                <td>@(Model.Sum(x => x.Industry))</td>
+                                <td>@(Model.Sum(x => x.Infrastructure))</td>
+                                <td>@(Model.Sum(x => x.Mining))</td>
+                                <td>@(Model.Sum(x => x.ColumnTotal))</td>
+                                <td>@(Model.Sum(x => x.NOCAP_ChargeVerification))</td>
+                                <td>@(Model.Sum(x => x.SiteInspection))</td>
+                                <td>@(Model.Sum(x => x.QueryRaise))</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        Rolebind();
+    });
+    function Rolebind() {
+        $.ajax({
+            url: '../../Common/GetAllUserRoleAppTransfer',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#RoleID').append('<option value="' + state.roleID + '">' + state.role + '</option>');
+                    });
+                    $('#RoleID').val(@Role);
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+</script>
+
+

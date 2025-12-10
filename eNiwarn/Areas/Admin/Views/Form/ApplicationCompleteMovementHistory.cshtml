@@ -1,0 +1,140 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+	Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+<head>
+	<link href="~/jquery/jquery-ui.css" rel="stylesheet" asp-append-version="true" />
+	<script src="~/jquery/jquery-ui.js" asp-append-version="true"></script>
+	<style>
+		.card .table thead th {
+			white-space: normal;
+		}
+
+		.acard {
+			line-height: 80px;
+			display: block;
+			font-size: 24px;
+		}
+	</style>
+</head>
+
+<div class="content-wrapper">
+	<!-- Content -->
+	<div class="container-xxl flex-grow-1 container-p-y">
+		<div class="col-lg-12 mb-4 order-0">
+			<div class="card p-4">
+				<h2 class="headingH2">Application Complete Movement History</h2>
+				<div class="form-group">
+					@{
+						{
+							int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+							@if (Convert.ToInt64(@TempData["ReturnValue"]) != 1)
+							{
+								<p style="color:red">@TempData["ReturnMessage"]</p>
+							}
+						}
+					}
+				</div>
+				<form action="ApplicationCompleteMovementHistory" method="post">
+					<div class="row">
+						@await Html.PartialAsync("~/Views/Shared/_Searchingfilter.cshtml")
+						<button class="btn btn-primary fr btn-pos-right" style="right:69% !important" type="submit">Search</button>
+					</div>
+				</form>
+
+				<div class="row mt-3">
+					<table id="example" class="dt-table table table-bordered display" style="width:100%">
+						<thead>
+							<tr class="bg-primary">
+								<th class="text-white">Sr No.</th>
+								<th class="text-white">App Code</th>
+								<th class="text-white">Project Name</th>
+								<th class="text-white">Quantum KLD</th>
+								<th class="text-white">Quantum KLY</th>
+								<th class="text-white">Action</th>
+							</tr>
+						</thead>
+
+						@if (Model != null)
+						{
+							<tbody>
+								@{
+									int J = 1;
+								}
+								@foreach (var item in Model)
+								{
+									<tr class="odd">
+										<td> @J</td> @{
+											J++;
+										}
+										<td class="sorting_1">
+											<i class="bx bxs-square-rounded draft"></i>
+											@Html.DisplayFor(modelItem => item.ApplicationCode)<br />
+											@Html.DisplayFor(modelItem => item.ApplicationNumber)
+										</td>
+										<td>@Html.DisplayFor(modelItem => item.ProjectName)</td>
+										<td>@Html.DisplayFor(modelItem => item.QuantumKLD)</td>
+										<td>@Html.DisplayFor(modelItem => item.QuantumKLY)</td>
+										<td>
+											@*											@Html.ActionLink("View Details", "ApplicationCompleteMovementHistory", new { ApplicationCode = item.ApplicationCode }, new
+									{
+									@class = "btn btn-success fr"
+									})*@
+											<button class="btn btn-success fr" onclick="loadMovementHistory('@item.ApplicationCode')">
+												View Details
+											</button>
+										</td>
+									</tr>
+								}
+							</tbody>
+						}
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered	modal-xl">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body">
+
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+
+	 $(document).ready(function () {
+		 $("#PARTIAL_OFFICE_ID").hide();
+		 $("#PartialFromdate").hide();
+		 $("#PartialTodate").hide();
+						 });
+
+		 function loadMovementHistory(applicationCode) {
+		 $.ajax({
+			 url: '/Form/ApplicationCompleteMovementHistory',
+	type: 'POST',  // Changed 'Post' to 'POST' (best practice)
+	   data: { ApplicationCode: applicationCode },
+	   success: function (response) {
+		   console.log("AJAX Success: Response received.");
+		$('.modal-body').html(response);
+				 $('#staticBackdrop').modal('show');
+			 },
+			 error: function (xhr, status, error) {
+				 console.error('AJAX Error:', xhr.responseText || error);
+				 alert("An error occurred. Please try again.");
+			 }
+		 });
+	 }
+
+
+</script>
+

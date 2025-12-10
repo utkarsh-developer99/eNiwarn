@@ -1,0 +1,800 @@
+﻿@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+<style type="text/css">
+    .tbl-pawan tr td:nth-child(2) {
+        width: 70%;
+    }
+
+    .tbl-pawan tr td:first-child {
+        width: 30%;
+    }
+
+    nav#layout-navbar {
+        background-color: transparent !important;
+        box-shadow: none;
+    }
+
+    form#formDchecklist table td:first-child {
+        width: 50%;
+    }
+
+    form#formDchecklist table tr:nth-child(odd) td {
+        background-color: rgb(0 0 0 / 5%);
+    }
+</style>
+<div class="content-wrapper">
+    @* <div class="ppFormHeadingMainOne">
+        <h2 class="">Document Check List</h2>
+    </div> *@
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            
+            <div class="col-lg-12 mb-4 order-0">
+                <div class="card p-4">
+                    <h2 class="headingH2 mb-5">Document Check List</h2>
+                    <div class="col-md-12">
+                        <form id="formDchecklist">
+                            <table class="table table-bordered">
+                                <tr>
+                                    <td> <label for="ApplicationType" class="form-label">Application Type<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select class="form-select w-100" id="AppTypeCode" name="AppTypeCode" oninput="validationhide();" required>
+                                            <option value="">-- Select --</option>
+                                        </select>
+                                        <span id="errorMsg" style="color:red"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+									<td> <label for="ApplicationType" class="form-label">Application Sub Type<span class="text-danger">*</span></label></td>
+									<td>
+										<select class="form-select w-100" id="AppSubTypeCode" name="AppSubTypeCode" aria-label="AppSubTypeCode" oninput="validationhide();" required>
+											<option value="">--Select--</option>
+										</select>
+										<span id="errorMsg11" style="color:red"></span>
+									</td>
+								</tr>
+								<tr>
+									<td> <label for="GroundWaterUsage" class="form-label">Ground Water Usage</label></td>
+									<td>
+										<input class="form-check-input" type="checkbox" id="CommercialUse" name="CommercialUse" onchange="validationhide()">
+										<label class="form-check-label text-dark" for="CommercialUse">Commercial/Construction Use </label>
+										&nbsp;&nbsp;
+										<input class="form-check-input" type="checkbox" id="drinkingDomesticUse" name="drinkingDomesticUse" onchange="validationhide()">
+										<label class="form-check-label text-dark" for="drinkingDomesticUse"> Drinking Domestic Use </label>
+										&nbsp;&nbsp;
+										<input class="form-check-input" type="checkbox" id="DewateringUse" name="DewateringUse" onchange="validationhide()">
+										<label class="form-check-label text-dark" for="DewateringUse"> Dewatering </label>
+
+										<br />
+										<span id="errorMsg_GroundWaterUsage" style="color:red"></span>
+									</td>
+								</tr>
+					</div>
+					<tr>
+                                    <td> <label for="ApplicationPurpose" class="form-label">Application Purpose<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select id="AppPurposeCode" name="AppPurposeCode" class="select2 form-select" oninput="validationhide();" required>
+                                            <option value="">-- Select --</option>
+                                        </select>
+                                        <span id="errorMsg1" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="WHETHERGROUNDWATERUTILIZATIONFOR" class="form-label">WHETHER GROUND WATER UTILIZATION FOR<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select id="GWUtilizationPurposeCode" name="GWUtilizationPurposeCode" class="select2 form-select" oninput="validationhide();" required>
+                                            <option value="">-- Select --</option>
+                                        </select>
+                                        <span id="errorMsg2" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="lblQuantamKLD" class="form-label">Quantam (KLD)<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <input type="text" class="form-control" name="QuantamKLD" id="QuantamKLD" onkeydown="ValidateIntegerValue(event);" oninput="validationhide();" required />
+                                        <span id="errorMsg3" style="color:red"></span>
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="WhetherMSME" class="form-label">Whether Industry is MSME</label></td>
+                                    <td>
+                                        <select class="form-select w-100" id="isMSME" name="isMSME" aria-label="WhetherMSME" oninput="validationhide();" disabled="disabled" required>
+                                            <option value="">--Select--</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                        <span id="errorMsg4" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="StateCode" class="form-label">State</label></td>
+                                    <td>
+
+                                        <select id="StateCode" name="StateCode" class="form-select select2" oninput="validationhide();" required>
+                                            <option value="0"> --Select state --</option>
+                                        </select>
+                                        <span id="errorMsg5" style="color:red"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td> <label for="DistrictCode" class="form-label">District</label></td>
+                                    <td>
+
+                                        <select id="DistrictCode" name="DistrictCode" class="form-select select2" oninput="validationhide();" required>
+                                            <option value="0"> --Select District --</option>
+                                        </select>
+                                        <span id="errorMsg6" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="SubDistrict" class="form-label">Assessment Unit(BLOCK/TEHSIL)</label></td>
+                                    <td>
+
+                                        <select id="SubDistrict" name="SubDistrict" class="form-select select2" oninput="validationhide();" required>
+                                            <option value="0"> --Select Block --</option>
+                                        </select>
+                                        <span id="errorMsg7" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="lblWhetherUtilizationforDewatering" class="form-label">Whether Utilization for Dewatering<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select class="form-select w-100" id="WhetherUtilizationforDewatering" name="WhetherUtilizationforDewatering" aria-label="WhetherUtilizationforDewatering" disabled="disabled" oninput="validationhide();" required>
+                                            <option value="">--Select--</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                        <span id="errorMsg8" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="lblPeripheryofWetlandArea" class="form-label">Whether Project Fall Within 500m in the Periphery of Wetland Area</label></td>
+                                    <td>
+                                        <select id="PeripheryofWetlandArea" name="PeripheryofWetlandArea" class="form-select select2" oninput="validationhide();" required>
+                                            <option value="">--Select--</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                        <span id="errorMsg9" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td><label class="form-label" for="WaterQualityTypeCode">Water Quality Type<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select id="WaterQualityTypeCode" name="WaterQualityTypeCode" class="select2 form-select" oninput="validationhide();" required>
+                                            <option value="">-- Select --</option>
+                                        </select>
+                                        <span id="errorMsg10" style="color:red"></span>
+                                    </td>
+                                </tr>
+					<tr>
+						<td><label class="form-label" for="Geology">Geology<span class="text-danger">*</span></label></td>
+						<td>
+							<select id="Geology" name="Geology" class="select2 form-select" oninput="validationhide();" required>
+								<option value="">-- Select --</option>
+							</select>
+							<span id="errorMsg12" style="color:red"></span>
+						</td>
+					</tr>
+
+                                <tr>
+                                    <td colspan="2">
+                                        <button type="button" onclick="myFunctionApplication();" class="btn btn-primary">Submit</button>
+                                    </td>
+                                </tr>
+                            </table>
+                        </form>
+                        <div class="mt-3">
+                            <table class="table table-bordered table-hover" style="width:100%">
+                                <thead id="d-none">
+                                    <tr>
+                                        <th>SNo</th>
+                                        <th>Attachment Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tdAreaTypeCategory">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        appTypeNameFun();
+        appPurposeNameFun();
+        GroundWaterUtilizationFun();
+        StateFun();
+        WaterQualityTypeFun();
+		GeologyFun();
+        $("#d-none").hide();
+        $("#AppTypeCode").change(function () {
+            let ApplicationTypeCode = $("#AppTypeCode").val();
+
+            if (ApplicationTypeCode == 3) {
+                $("#WhetherUtilizationforDewatering").removeClass("bggray");
+                $("#WhetherUtilizationforDewatering").removeAttr("disabled");
+            }
+            else {
+                $("#WhetherUtilizationforDewatering").attr("disabled", "disabled").val("");
+                $("#WhetherUtilizationforDewatering").addClass("bggray");
+            }
+
+            if (ApplicationTypeCode == 2) {
+                $("#isMSME").removeClass("bggray");
+                $("#isMSME").removeAttr("disabled");
+            }
+            else {
+
+                $("#isMSME").addClass("bggray");
+                $("#isMSME").attr("disabled", "disabled").val("");
+            }
+
+        });
+		$("#AppTypeCode").change(function () {
+			let ApplicationTypeCode = $("#AppTypeCode").val();
+			if (ApplicationTypeCode != 0) {
+
+				//AppliationTypeCategoryFun(ApplicationTypeCode);
+				appSubTypeNameFun(ApplicationTypeCode);
+
+			}
+			// UsesCheckboxs();
+
+		});
+
+        $("#StateCode").change(function () {
+            $('#DistrictCode').empty()
+                .append('<option  value="">-- Select District --</option>')
+            $('#SubDistrict').empty()
+                .append('<option  value="">-- Select Sub District --</option>')
+            let stateCode = $("#StateCode").val();
+            var Query = "GWRE";
+            $.ajax({
+                // url: '../Common/GetAllDistrict',
+                url: '@Url.Action("GetAllDistrict", "Common")',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, Query: Query },
+                success: function (response) {
+                    var data = response;
+                    if (data != null) {
+                        $.each(data, function (i, district) {
+                            $('#DistrictCode').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Error!');
+                }
+            });
+        });
+
+        $("#DistrictCode").change(function () {
+            $('#SubDistrict').empty()
+                .append('<option  value="">-- Select Sub District --</option>')
+            let stateCode = $("#StateCode").val();
+            let districtCode = $("#DistrictCode").val();
+            $.ajax({
+                url: '../Common/GetAllSubDistrictBlocks',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, districtCode: districtCode },
+                success: function (response) {
+                    var data = response;
+                    if (data != null) {
+                        $.each(data, function (i, district) {
+                            $('#SubDistrict').append('<option value="' + district.blockCode + '">' + district.blockName + '</option>');
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Error!');
+                }
+            });
+        });
+
+		$("#AppSubTypeCode").change(function () {
+			debugger;
+			let ApplicationTypeCode = $("#AppTypeCode").val();
+			let AppSubTypeCodeName = $("#AppSubTypeCode").val();
+			CheckBoxConditions(ApplicationTypeCode, AppSubTypeCodeName);
+		});
+    });
+
+	function appSubTypeNameFun(applicationTypeCode) {
+		debugger;
+		$.ajax({
+			url: '@Url.Action("GetAllApplicationSubType", "Common")',
+			dataType: "json",
+			type: "POST",
+			data: { AppTypeCode: applicationTypeCode },
+			success: function (response) {
+				let result = response
+				$("#AppSubTypeCode").empty();
+				$("#AppSubTypeCode").append($("<option></option>").val("0").html('- - Select - -'));
+				if (result != null) {
+					$.each(result, function (i, state) {
+						$('#AppSubTypeCode').append('<option value="' + state.appSubTypeCode + '">' + state.appSubTypeName + '</option>');
+					});
+				}
+
+			},
+			error: function (errormessage) {
+				result = errormessage;
+			}
+		});
+	}
+
+    function appTypeNameFun() {
+        $.ajax({
+            url: '../../Common/GetAllAppTypeName',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                $('#AppTypeCode').empty();
+                $('#AppTypeCode').append('<option value="">-- Select --</option>');
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#AppTypeCode').append('<option value="' + state.appTypeCode + '">' + state.appTypeDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function appPurposeNameFun() {
+        $.ajax({
+            url: '../../Common/GetAllAppPurposeName',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                //  alert(response);
+                //  console.table(result);
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#AppPurposeCode').append('<option value="' + state.appPurposeCode + '">' + state.appPurposeDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function GroundWaterUtilizationFun() {
+        $.ajax({
+            url: '../../Common/GetAllGroundWaterUtilization',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                //  alert(response);
+                //console.table(result);
+                $('#GWUtilizationPurposeCode').empty();
+                $('#GWUtilizationPurposeCode').append('<option value="">-- Select --</option>');
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#GWUtilizationPurposeCode').append('<option value="' + state.weatherGWUtilizationCode + '">' + state.weatherGWUtilizationDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function StateFun() {
+        var Query = "GWRE";
+        $.ajax({
+            // url: '../../Common/GetAllState',
+            url: '@Url.Action("GetAllState", "Common")',
+            dataType: "json",
+            type: "POST",
+            data: { Query: Query },
+
+            success: function (response) {
+                var result = response
+                //  alert(response);
+                //  console.table(result);
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#StateCode').append('<option value="' + state.stateCode + '">' + state.stateName + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function myFunctionApplication() {
+        $("#d-none").show();
+        // let AppTypeCode = $("#AppTypeCode").val();
+        // let AppPurposeCode = $("#AppPurposeCode").val();
+        // let GWUtilizationPurposeCode = $("#GWUtilizationPurposeCode").val();
+        // let QuantamKLD = $("#QuantamKLD").val();
+        // let isMSME = $("#isMSME").val();
+        // let StateCode = $("#StateCode").val();
+        // let DistrictCode = $("#DistrictCode").val();
+        // let SubDistrict = $("#SubDistrict").val();
+        // let WhetherUtilizationforDewatering = $("#WhetherUtilizationforDewatering").val();
+        // let PeripheryofWetlandArea = $("#PeripheryofWetlandArea").val();
+        // let WaterQualityTypeCode = $("#WaterQualityTypeCode").val();
+
+        var DocumentCheckList = {};
+
+        DocumentCheckList["AppTypeCode"] = 0;
+		DocumentCheckList["AppSubTypeCode"] = 0;
+        DocumentCheckList["AppPurposeCode"] = 0;
+
+        DocumentCheckList["GWUtilizationPurposeCode"] = 0;
+        DocumentCheckList["QuantamKLD"] = 0;
+
+
+        DocumentCheckList["isMSME"] = '';
+        DocumentCheckList["StateCode"] = 0;
+        DocumentCheckList["DistrictCode"] = 0;
+        DocumentCheckList["SubDistrict"] = 0;
+        DocumentCheckList["WhetherUtilizationforDewatering"] = '';
+        DocumentCheckList["PeripheryofWetlandArea"] = '';
+        DocumentCheckList["WaterQualityTypeCode"] = 0;
+		DocumentCheckList["Geology"] = 0;
+
+
+
+        DocumentCheckList["ApplicationCode"] = 0;
+        DocumentCheckList["AppTypeCode"] = $("#AppTypeCode").val();
+		DocumentCheckList["AppSubTypeCode"] = $("#AppSubTypeCode").val();
+        DocumentCheckList["AppPurposeCode"] = $("#AppPurposeCode").val();
+
+        DocumentCheckList["GWUtilizationPurposeCode"] = $("#GWUtilizationPurposeCode").val();
+        DocumentCheckList["QuantamKLD"] = $("#QuantamKLD").val();
+
+
+        DocumentCheckList["isMSME"] = $("#isMSME").val();
+        DocumentCheckList["StateCode"] = $("#StateCode").val();
+        DocumentCheckList["DistrictCode"] = $("#DistrictCode").val();
+        DocumentCheckList["SubDistrict"] = $("#SubDistrict").val();
+        DocumentCheckList["WhetherUtilizationforDewatering"] = $("#WhetherUtilizationforDewatering").val();
+        DocumentCheckList["PeripheryofWetlandArea"] = $("#PeripheryofWetlandArea").val();
+        DocumentCheckList["WaterQualityTypeCode"] = $("#WaterQualityTypeCode").val();
+		DocumentCheckList["Geology"] = $("#Geology").val();
+		DocumentCheckList["CommercialUse"] = $("#CommercialUse").prop('checked');
+		DocumentCheckList["drinkingDomesticUse"] = $("#drinkingDomesticUse").prop('checked');
+		DocumentCheckList["DewateringUse"] = $("#DewateringUse").prop('checked');
+        DocumentCheckList["isVaild"] = true;
+
+        let isVaild = true;
+
+        if (DocumentCheckList.AppTypeCode == "" || DocumentCheckList.AppTypeCode == null) {
+            $("#errorMsg").text('select the App Type Code!');
+            isVaild = false;
+        }
+
+        if (DocumentCheckList.AppPurposeCode == "" || DocumentCheckList.AppPurposeCode == null) {
+            $("#errorMsg1").text('select the App Purpose Code!');
+            isVaild = false;
+        }
+        if (DocumentCheckList.GWUtilizationPurposeCode == "" || DocumentCheckList.GWUtilizationPurposeCode == null) {
+            $("#errorMsg2").text('select the WHETHER GROUND WATER UTILIZATION FOR!');
+            isVaild = false;
+        }
+
+        if (DocumentCheckList.QuantamKLD == "" || DocumentCheckList.QuantamKLD == null) {
+            $("#errorMsg3").text('Enter the QuantamKLD!');
+            isVaild = false;
+        }
+
+        $("#AppTypeCode").change(function () {
+            let valAppTypeCode = $(this).val();
+            if (valAppTypeCode == 2) {
+                if (DocumentCheckList.isMSME == "" || DocumentCheckList.isMSME == null) {
+                    $("#errorMsg4").text('select the DateofCommencement!');
+                    isVaild = false;
+
+                } else {
+                    DocumentCheckList.isMSME = '';
+                    $("#errorMsg4").text("");
+                }
+            }
+        });
+        if (DocumentCheckList.StateCode == "" || DocumentCheckList.StateCode == null || DocumentCheckList.StateCode == 0) {
+            $("#errorMsg5").text('select the StateCode!');
+            isVaild = false;
+        }
+        if (DocumentCheckList.DistrictCode == "" || DocumentCheckList.DistrictCode == null || DocumentCheckList.DistrictCode == 0) {
+            $("#errorMsg6").text('select the DistrictCode!');
+            isVaild = false;
+        }
+        if (DocumentCheckList.SubDistrict == "" || DocumentCheckList.SubDistrict == null || DocumentCheckList.SubDistrict == 0) {
+            $("#errorMsg7").text('select the SubDistrict!');
+            isVaild = false;
+        }
+
+        $("#AppTypeCode").change(function () {
+            let valAppTypeCode = $(this).val();
+            if (valAppTypeCode == 3) {
+                if (DocumentCheckList.WhetherUtilizationforDewatering == "" || DocumentCheckList.WhetherUtilizationforDewatering == null) {
+                    $("#errorMsg8").text('select the WHETHER UTILIZATION FOR DEWATERING!!');
+                    isVaild = false;
+
+                } else {
+                    $("#errorMsg8").text("");
+                    DocumentCheckList.WhetherUtilizationforDewatering = '';
+                }
+            }
+        });
+
+        if (DocumentCheckList.PeripheryofWetlandArea == "" || DocumentCheckList.PeripheryofWetlandArea == null) {
+            $("#errorMsg9").text('select the WHETHER PROJECT FALL WITHIN 500M IN THE PERIPHERY OF WETLAND AREA!');
+            isVaild = false;
+        }
+        if (DocumentCheckList.WaterQualityTypeCode == "" || DocumentCheckList.WaterQualityTypeCode == null) {
+            $("#errorMsg10").text('select the WaterQualityType!');
+            isVaild = false;
+        }
+		if (DocumentCheckList.Geology == "" || DocumentCheckList.Geology == null) {
+			$("#errorMsg12").text('select the Geology!');
+			isVaild = false;
+		}
+        if (isVaild) {
+            //let formdchecklist = $('#formDchecklist').serialize();
+
+            $.ajax({
+                url: '../../AppBasicDetails/AppDocumentCheckList',
+                type: "POST",
+                data: DocumentCheckList,
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    if (data != null) {
+                        console.log("KJ1 : ", data);
+
+                        let simpleTable = $('#tdAreaTypeCategory');
+
+                        simpleTable.empty();
+
+                        $.each(data, function (index, item) {
+                            let row = '<tr>' +
+                                '<td>' + item.sNo + '</td>' +
+                                '<td>' + item.attachmentName + '</td>' +
+                                '</tr>';
+
+                            simpleTable.append(row);
+                        });
+                    }
+
+
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert('error' + errorThrown);
+                }
+            });
+
+        }
+
+    }
+
+    function WaterQualityTypeFun() {
+        $.ajax({
+            //  url: '../../Common/GetAllWaterQuality',
+            url: '@Url.Action("GetAllWaterQuality", "Common")',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                //  alert(response);
+                //  console.table(result);
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#WaterQualityTypeCode').append('<option value="' + state.waterQualityCode + '">' + state.waterQualityDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+	function GeologyFun() {
+		$.ajax({
+			//  url: '../../Common/GetAllWaterQuality',
+			url: '@Url.Action("GetAllGeology", "Common")',
+			dataType: "json",
+			type: "POST",
+			contentType: "application/json; charset=utf-8",
+			async: true,
+			success: function (response) {
+				let result = response
+				//  alert(response);
+				console.table(result);
+
+				if (result != null) {
+					$.each(result, function (i, state) {
+						$('#Geology').append('<option value="' + state.id + '">' + state.name + '</option>');
+					});
+				}
+
+			},
+			error: function (errormessage) {
+				result = errormessage;
+			}
+		});
+	}
+	function CheckBoxConditions(ApplicationTypeCode, AppSubTypeCodeName) {
+		debugger;
+		var ApplicationTypeCode = $("#AppTypeCode").val();
+		$("#drinkingDomesticUse,#DewateringUse,#CommercialUse").removeAttr("disabled").removeClass("bggray");
+		$('label[for="drinkingDomesticUse"]').removeClass("bggray");
+		$('label[for="DewateringUse"]').removeClass("bggray");
+		$('label[for="CommercialUse"]').removeClass("bggray");
+		$("#drinkingDomesticUse,#DewateringUse,#CommercialUse").prop("checked", false);
+
+		if (ApplicationTypeCode > 0) {
+
+			if (ApplicationTypeCode == 1) {
+				$(".FieldSet_Legend").show();
+				$("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+
+				$("#drinkingDomesticUse,#DewateringUse,#CommercialUse").attr("disabled", "disabled");
+				$('label[for="CommercialUse"]').text("Commercial");
+				$('label[for="drinkingDomesticUse"]').addClass("bggray");
+				$('label[for="DewateringUse"]').addClass("bggray");
+				$('label[for="CommercialUse"]').addClass("bggray");
+				$("#drinkingDomesticUse").prop("checked", true);
+				$("#hdnDrinkingDomesticUse").val(true);
+			}
+			if (ApplicationTypeCode == 2) {
+				$(".FieldSet_Legend").show();
+				$("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+				$('label[for="CommercialUse"]').text("Commercial/Industrial");
+				$('label[for="drinkingDomesticUse"]').text("Drinking Domestic Use");
+				$("#DewateringUse").attr("disabled", "disabled").addClass("bggray");
+				$('label[for="DewateringUse"]').addClass("bggray");
+
+			}
+			if (ApplicationTypeCode == 3) {
+				$(".FieldSet_Legend").show();
+				$("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+				$('label[for="CommercialUse"]').text("Commercial/Construction");
+				$('label[for="drinkingDomesticUse"]').text("Drinking Domestic Use");
+				$('label[for="DewateringUse"]').text("Dewatering");
+				$("#DewateringUse").attr("disabled", "disabled").addClass("bggray");
+				$('label[for="DewateringUse"]').addClass("bggray");
+
+				// if ($("#CommercialUse").prop("checked") == true) {
+				//     $("#DewateringUse").removeAttr("disabled").removeClass("bggray");s
+				//     $('label[for="DewateringUse"]').removeClass("bggray");
+				// } else {
+				//     $("#DewateringUse").attr("disabled", "disabled").addClass("bggray");
+				//     $('label[for="DewateringUse"]').addClass("bggray");
+				// }
+
+			}
+			if (ApplicationTypeCode == 4) {
+				$(".FieldSet_Legend").show();
+				$("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+				$('label[for="CommercialUse"]').text("Commercial/Mining");
+				$('label[for="drinkingDomesticUse"]').text("Drinking Domestic Use");
+				$('label[for="DewateringUse"]').text("Dewatering");
+
+				$("#CommercialUse").attr("disabled", "disabled");
+				$("#CommercialUse").prop("checked", true);
+				$("#hdnCommercialUse").val(true);
+				$('label[for="CommercialUse"]').addClass("bggray");
+			}
+			if (ApplicationTypeCode == 5) {
+				$(".FieldSet_Legend").show();
+				$("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+
+				$("#drinkingDomesticUse,#DewateringUse,#CommercialUse").attr("disabled", "disabled");
+				$('label[for="CommercialUse"]').text("Commercial");
+				$('label[for="drinkingDomesticUse"]').addClass("bggray");
+				$('label[for="DewateringUse"]').addClass("bggray");
+				$('label[for="CommercialUse"]').addClass("bggray");
+				$("#drinkingDomesticUse").prop("checked", true);
+				$("#hdnDrinkingDomesticUse").val(true);
+			}
+
+			if (ApplicationTypeCode == 6) {
+				$(".FieldSet_Legend").show();
+				$("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+
+				$("#drinkingDomesticUse,#DewateringUse,#CommercialUse").attr("disabled", "disabled");
+				$('label[for="CommercialUse"]').text("Agriculture");
+				$('label[for="drinkingDomesticUse"]').addClass("bggray");
+				$('label[for="DewateringUse"]').addClass("bggray");
+				$('label[for="CommercialUse"]').addClass("bggray");
+				$("#CommercialUse").prop("checked", true);
+				$("#hdnCommercialUse").val(true);
+			}
+		}
+		if (ApplicationTypeCode > 0 && AppSubTypeCodeName > 0) {
+
+			if (ApplicationTypeCode == 2 && AppSubTypeCodeName == 1) {
+				$("#CommercialUse").prop("checked", true);
+				$("#drinkingDomesticUse,#DewateringUse,#CommercialUse").attr("disabled", "disabled");
+				$("#drinkingDomesticUse,#DewateringUse").addClass("bggray");
+				$('label[for="drinkingDomesticUse"]').addClass("bggray");
+				$('label[for="DewateringUse"]').addClass("bggray");
+				$('label[for="CommercialUse"]').addClass("bggray");
+			}
+			if (ApplicationTypeCode == 2 && AppSubTypeCodeName == 2) {
+				$("#DewateringUse").attr("disabled", "disabled");
+				$('label[for="DewateringUse"]').addClass("bggray");
+
+				$("#CommercialUse").prop("checked", false);
+				$("#hdnCommercialUse").val(false);
+
+				$("#drinkingDomesticUse,#CommercialUse").removeAttr("disabled");
+				$("#drinkingDomesticUse,#CommercialUse").removeClass("bggray");
+				$('label[for="drinkingDomesticUse"]').removeClass("bggray");
+				$('label[for="CommercialUse"]').removeClass("bggray");
+
+			}
+			if (ApplicationTypeCode == 3 && (AppSubTypeCode == 3 || AppSubTypeCode == 5) && $("#drinkingDomesticUse").prop("checked") == true && $("#CommercialUse").prop("checked") == false && $("#DewateringUse").prop("checked") == false && $("#AppGroundWaterUtilizationDropdown").val() == 1) {
+				$("#ConstructionCompletionStatus").show();
+
+			} else {
+				$("#ConstructionCompletionStatus").hide();
+			}
+
+		}
+	}
+
+    function validationhide() {
+        $("#errorMsg").text('');
+        $("#errorMsg1").text('');
+        $("#errorMsg2").text('');
+        $("#errorMsg3").text('');
+        $("#errorMsg4").text('');
+        $("#errorMsg5").text('');
+        $("#errorMsg6").text('');
+        $("#errorMsg7").text('');
+        $("#errorMsg8").text('');
+        $("#errorMsg9").text('');
+        $("#errorMsg10").text('');
+		$("#errorMsg11").text('');
+		$("#errorMsg12").text('');
+    }
+</script>

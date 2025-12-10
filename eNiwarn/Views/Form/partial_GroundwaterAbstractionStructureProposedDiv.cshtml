@@ -1,0 +1,267 @@
+﻿
+
+<div class="container-xxl" id="GroundwaterAbstractionStructureProposedDiv">
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-dissable mb-0">
+                <div class="card-body">
+
+                    <div class="" id="GroundwaterAbstractionStructureProposed">
+
+
+
+                        <!-- Basic Layout -->
+                        <div class="row bg-f9">
+                            <div class="col-xl">
+                                <div class="mb-4">
+
+                                    <div class="container">
+                                        <h2 class="headingH2">Groundwater Structure Proposed</h2>
+                                        <form id="GroundwaterAbstractionStructureProposedSerialize">
+
+                                            <input id="AppProposedGWStructureID" name="AppProposedGWStructureID" type="hidden" />
+                                            <div class="row" id="GroundwaterAbstractionStructureProposedFieldsNew">
+
+                                               
+                                                <div class="col-lg-6 mb-3">
+                                                    <label for="TypeOfStructureProposed" class="form-label">Type of Structure <span
+                                                            class="text-danger">*</span></label>
+                                                    <select class="form-select" id="TypeOfStructureProposed" name="TypeOfStructureProposed" aria-label="Type of Structure">
+                                                        <option value="">--Select--</option>
+           
+                                                    </select>
+                                                </div> 
+                                                 @* <div class="col-lg-6 mb-3">
+                                                    <label class="form-label" for="NumberOfProposedStructures">Number of Type Structures <span
+                                                             class="text-danger">*</span></label>
+                                                  <input type="text" class="form-control" onkeydown="ValidateIntegerValue(event);"  id="NumberOfProposedStructures" name="NumberOfProposedStructures"
+                                                        placeholder="Number of Proposed Structures" value="0">
+                                                 </div> *@
+                                            </div>
+                                            <div class="row">
+
+                                                <div class="col-lg-12 my-3">
+                                                    <button id="btn_SaveGroundwaterAbstractionStructureProposed" type="button" onclick="addGroundwaterAbstractionStructureProposed();" class="btn btn-primary">Add To List</button>
+                                                    <button id="btn_UpdateGroundwaterAbstractionStructureProposed" type="button" onclick="updateGroundwaterAbstractionStructureProposed();" class="btn btn-success">Update Save</button>
+                                                    <p id="messageForErrorGroundwaterAbstractionStructureProposed" style="color:forestgreen"></p>
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-md-12">
+
+                                                    <div>
+                                                        <table class="table table-bordered table-hover">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Sr No</th>
+                                                                    <th>TYPE OF STRUCTURE</th>
+                                                                    <th>ACTION</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="tBody_GroundwaterAbstractionStructureProposed">
+                                                            </tbody>
+                                                        </table>
+
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="my-3 text-end">
+                                                @*<button type="button" class="btnNext btn-back">back</button>*@
+                                             
+                                                <button type="button" class="btnNext btn-prev">Prev</button>
+                                                <button type="button" class="btnNext btn-draft">Save Draft</button>
+                                                <button type="button" onclick="addGroundwaterAbstractionStructureProposedtest();" class="btnNext btn-next">Next</button>
+                                                @*<button type="button" class="btnNext btn-cancel">cancel</button>*@
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        GetListForGroundAbstractionStructureProposed();
+            function ValidateIntegerValue(e) {
+                // Allow: backspace, delete, tab, escape, enter and .
+                if ($.inArray(e.keyCode, [46, 8, 9, 27, 13, 110]) !== -1 ||
+                    // Allow: Ctrl+A, Command+A
+                    (e.keyCode == 65 && (e.ctrlKey === true || e.metaKey === true)) ||
+                    // Allow: home, end, left, right, down, up
+                    (e.keyCode >= 35 && e.keyCode <= 40)) {
+                    // let it happen, don't do anything
+                    return;
+                }
+                // Ensure that it is a number and stop the keypress
+                if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
+                    e.preventDefault();
+                }
+            }
+    });
+    //$("#btn_UpdateGroundwaterAbstractionStructureProposed").hide();
+    $("#btn_UpdateGroundwaterAbstractionStructureProposed").hide();
+    function GetListForGroundAbstractionStructureProposed() {
+        let AppCode = $("#ApplicationCode").val();
+        $("#tBody_GroundwaterAbstractionStructureProposed").empty();
+        $.ajax({
+            url: '../../PP/GetListForGroundAbstractionStructureProposed',
+            type: "POST",
+            data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {
+
+                if (data.length != 0) {
+                    let index = 1;
+                    //$("#tBody_GroundwaterAbstractionStructureProposed").empty();
+                    for (const item of data) {
+                        $("#tBody_GroundwaterAbstractionStructureProposed").append(`
+                                                    <tr>
+                                                        <td>${index}</td>
+                                                        <td>${item.typeOfAbstStructDesc}</td>
+                                                        <td style="display:none;">${item.applicationCode}</td>
+                                                        <td style="display:none;">${item.appProposedGWStructureID}</td>
+                                                        <td style="display:none;">${item.typeOfStructureProposed}</td>
+                                                                        <td><button class="btn btn-danger" type="button" onclick="DeleteAppGroundAbstractionStructureProposed(${item.appProposedGWStructureID})"><i class='bx bx-trash'></i></button> </td>
+                                                    </tr>
+                                                `);
+                        index++;
+                    }
+                }
+            },
+        });
+
+        return false;
+    }
+    function addGroundwaterAbstractionStructureProposedtest() {
+        if ($('#xyz').val() == 0) {
+            $('#xyz').val(1);
+        }
+    }
+    function DeleteAppGroundAbstractionStructureProposed(control) {
+
+        var result = confirm("Are you sure you want to delete this Record?");
+        if (result) {
+            $('#AppProposedGWStructureID').val(control);
+            let FormSerialize = $("#GroundwaterAbstractionStructureProposedSerialize").serialize();
+            let AppCode = $("#ApplicationCode").val();
+            let applicationGroundAbstractionStructureProposedUpdate = FormSerialize + '&ApplicationCode=' + AppCode;
+            $.ajax({
+                url: '../../PP/DeleteAppGroundAbstractionStructureProposed',
+                type: "POST",
+                data: applicationGroundAbstractionStructureProposedUpdate,
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    if (data != null) {
+                        GetListForGroundAbstractionStructureProposed();
+                        $("#messageForErrorGroundwaterAbstractionStructureProposed").html("Record Delete Successfully !");
+                        $("#AppProposedGWStructureID").val(data.outputID);
+                        $("#btn_SaveGroundwaterAbstractionStructureProposed").show();
+                        $("#btn_UpdateGroundwaterAbstractionStructureProposed").hide();
+                        $("#TypeOfStructureProposed").val("");
+                        return false;
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert('error');
+                }
+            });
+        }
+        //  return false;
+    }
+
+    function addGroundwaterAbstractionStructureProposed() {
+
+        let FormSerialize = $("#GroundwaterAbstractionStructureProposedSerialize").serialize();
+        let AppCode = $("#ApplicationCode").val();
+        let applicationGroundAbstractionStructureProposed = FormSerialize + '&ApplicationCode=' + AppCode;
+        var Error = 2;
+        if ($('#TypeOfStructureProposed').val() !== "") {
+          //  Error = "Please Select Type of Structure Proposed";
+            $('#TypeOfStructureProposed').css("border-color", "#d9dee3");
+            Error = 0;
+        } else {
+            $('#TypeOfStructureProposed').css("border-color", "red");
+            Error = 1;
+        }
+        if (Error == 0) {
+            $.ajax({
+                url: '../../PP/AddAppGroundAbstractionStructureProposed',
+                type: "POST",
+                data: applicationGroundAbstractionStructureProposed,
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    if (data != null) {
+                        GetListForGroundAbstractionStructureProposed();
+                        $("#messageForErrorGroundwaterAbstractionStructureProposed").html(data.errorMessage);
+                        $("#AppProposedGWStructureID").val(data.outputID);
+                        $("#btn_SaveGroundwaterAbstractionStructureProposed").show();
+                        $("#btn_UpdateGroundwaterAbstractionStructureProposed").hide();
+
+                        $("#TypeOfStructureProposed").val("");
+
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert('error');
+                }
+            });
+        }
+        else {
+            // alert(Error);
+            return false;
+        }
+        return false;
+    }
+
+    $(".btnEdit").on('click', function () {
+
+        var currentRow = $(this).closest("tr");
+        var TypeOfAbstStructDesc = currentRow.find("td:eq(1)").html().toUpperCase();
+        //  var ApplicationCode = currentRow.find("td:eq(2)").html();
+        var ApplicationProposedGWStructure = currentRow.find("td:eq(3)").html().toLowerCase();
+        var TypeOfStructureProposed = currentRow.find("td:eq(4)").html().toLowerCase();
+        $('#TypeOfStructureProposed').val(TypeOfStructureProposed);
+        //$('#ApplicationCode').val(ApplicationCode);
+        $('#AppProposedGWStructureID').val(ApplicationProposedGWStructure);
+
+        $("#btn_SaveGroundwaterAbstractionStructureProposed").show();
+        $("#btn_UpdateGroundwaterAbstractionStructureProposed").hide();
+
+
+    });
+    function updateGroundwaterAbstractionStructureProposed() {
+        let FormSerialize = $("#GroundwaterAbstractionStructureProposedSerialize").serialize();
+        let AppCode = $("#ApplicationCode").val();
+        let applicationGroundAbstractionStructureProposedUpdate = FormSerialize + '&ApplicationCode=' + AppCode;
+
+        $.ajax({
+            url: '../../PP/UpdateAppGroundAbstractionStructureProposed',
+            type: "POST",
+            data: applicationGroundAbstractionStructureProposedUpdate,
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {
+                GetListForGroundAbstractionStructureProposed();
+                if (data != null) {
+                    $("#messageForErrorGroundwaterAbstractionStructureProposed").html(data.errorMessage);
+                }
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                alert('error');
+            }
+        });
+        return false;
+    }
+
+
+
+</script>

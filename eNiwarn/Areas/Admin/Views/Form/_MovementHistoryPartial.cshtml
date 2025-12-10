@@ -1,0 +1,62 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+	var AppBasicDetails = ViewData["AppMovementDetails"] as IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>;
+}
+
+<div class="content-wrapper">
+	<!-- Content -->
+	<div class="container-xxl flex-grow-1 container-p-y">
+		<div class="col-lg-12 mb-4 order-0">
+			<div class="card p-4">
+				<h2 class="headingH2">Application Complete Movement History</h2>
+				<div class="row mt-3">
+					<table id="example" class="dt-table table table-bordered display" style="width:100%">
+						<thead>
+							<tr class="bg-primary">
+								<th class="text-white">Sr No.</th>
+								<th class="text-white">App Code</th>
+								<th class="text-white">Project Name</th>
+								<th class="text-white">From User</th>
+								<th class="text-white">To User</th>
+								<th class="text-white">Stage Name</th>
+								<th class="text-white">Action Name</th>
+								<th class="text-white">Remarks</th>
+								<th class="text-white">Receipt Date</th>
+							</tr>
+						</thead>
+
+						@if (AppBasicDetails != null)
+						{
+							<tbody>
+								@{
+									int J = 1;
+								}
+								@foreach (var item in AppBasicDetails)
+								{
+									<tr class="odd">
+										<td> @J</td> @{
+											J++;
+										}
+										<td class="sorting_1">
+											<i class="bx bxs-square-rounded draft"></i>
+											@Html.DisplayFor(modelItem => item.applicationMovementHistory.ApplicationCode)<br />
+											@Html.DisplayFor(modelItem => item.applicationMovementHistory.ApplicationNumber)
+										</td>
+										<td>@Html.DisplayFor(modelItem => item.applicationMovementHistory.ProjectName)</td>
+										<td>@Html.DisplayFor(modelItem => item.applicationMovementHistory.FromUser)</td>
+										<td>@Html.DisplayFor(modelItem => item.applicationMovementHistory.ToUser)</td>
+										<td>@Html.DisplayFor(modelItem => item.applicationMovementHistory.StageName)</td>
+										<td>@Html.DisplayFor(modelItem => item.applicationMovementHistory.ActionName)</td>
+										<td>@Html.DisplayFor(modelItem => item.applicationMovementHistory.Remarks)</td>
+										<td>@Html.DisplayFor(modelItem => item.applicationMovementHistory.ReceiptDate)</td>
+									</tr>
+								}
+							</tbody>
+						}
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

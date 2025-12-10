@@ -1,0 +1,423 @@
+﻿@*@model eNiwarn.Domain.Entities.Common.EvaluationStageValidate*@
+@{
+    ViewData["Title"] = "EvaluationStageValidateCreate";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+}
+
+<style type="text/css">
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+
+    .bg-f9 {
+        background-color: #f9f9f9;
+        /*color: #000;*/
+    }
+</style>
+<div class="container py-5">
+<div class="row">
+    <div class="col-md-12">
+        <!-- Button trigger modal -->
+        <button type="button" class="btn btn-primary Create" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+            Add  Evaluation Stage Validate
+        </button>
+    </div>
+</div>
+<hr />
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card p-4">
+            <div class="header-elements">
+                <h1>
+                    Evaluation Stage Form Fields
+                </h1>
+            </div>
+                <div class="table-responsive">
+                <table id="tdEvaluationStageValidate" class="table table-bordered table-hover" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>AppType Code</th>
+                            <th>App Purpose Code</th>
+                            <th>IsMSME</th>
+                            <th>IsAreaType</th>
+                            <th>IsAreaType Category</th>
+                            <th>Is_Recharge Proposed</th>
+                            <th>Is_isSite FallsIn Special Area</th>
+                            <th>Is_Chemical QualityGW</th>
+                            <th>Is_Hydrogeology</th>
+                            <th>Is_isSiteFalls InSensitiveArea</th>
+                            <th>Is_isMeasure To Recharge Proposed</th>
+                            <th>Is_isExploitation Of Aquifers Recommended</th>
+                            <th>Is_isProposed Abstraction Has Negative Impact</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    @* <tbody id="tdliftingdevice">
+                    </tbody>*@
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div>
+    <!-- Modal -->
+    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-f9">
+                <div class="modal-header">
+                    <h5 class="text-dark modal-title" id="staticBackdropLabel">Evaluation Stage Inputs</h5>
+                    
+                    @*<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>*@
+                </div>
+                <div class="modal-body text-dark">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <form id="trEvaluationStageValidate" class="row">
+                                <input type="hidden" value="" name="IN_Is_EvaluationStageDetails_ID" id="IN_Is_EvaluationStageDetails_ID" />
+
+                                    <div class="form-group mt-3 col-md-6">
+                                    <label for="lblAppTypeCode">App Type Code</label>
+                                    <select class="form-control" name="AppTypeCode" id="AppTypeCode" oninput=""validationhide();">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                    <span id="errorMsg" style="color:red"></span>
+                                </div>
+
+                                <div class="form-group mt-3 col-md-6">
+                                    <label for="lblAppTypeCode">App Purpose Code</label>
+                                    <select class="form-control" name="AppPurposeCode" id="AppPurposeCode" oninput="validationhide();">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                    <span id="errorMsg" style="color:red"></span>
+                                </div>
+
+                                    <div class="col-md-12 mt-3">
+                                        <p class="text-dark">Select the inputs which has to be shown in Evaluation Form for selected App Type Code and App Purpose Code:</p>
+                                    </div>
+
+                                <div class="form-group col-md-6">                                  
+                                    <input type="checkbox" id="IsMSME" name="IsMSME" value="false">
+                                    <label for="lblIsMSME"> IsMSME</label><br>
+                                    <span id="errorMsg" style="color:red"></span>
+                                 </div>
+                                
+                                <div class="form-group mt-3 col-md-6">
+                                    <input type="checkbox" id="IsAreaType" name="IsAreaType" value="false">
+                                    <label for="lblIsAreaType">IsAreaType</label><br>
+                                    <span id="errorMsg" style="color:red"></span>
+                                </div>
+
+                                <div class="form-group mt-3 col-md-6">                                   
+                                    <input type="checkbox" id="IsAreaTypeCategory" name="IsAreaTypeCategory" value="false">
+                                    <label for="lblIsAreaTypeCategory">IsAreaTypeCategory</label><br>
+                                    <span id="errorMsg" style="color:red"></span>
+                                </div>
+
+                                <div class="form-group mt-3 col-md-6">
+                                        <input type="checkbox" id="Is_RechargeProposed" name="Is_RechargeProposed" value="false" ">
+                                    <label for="lblIs_RechargeProposed">Is_RechargeProposed</label><br>
+                                    <span id="errorMsg" style="color:red"></span>
+                                 </div>
+
+                                <div class="form-group mt-3 col-md-6">                                    
+                                    <input type="checkbox" id="Is_isSiteFallsInSpecialArea" name="Is_isSiteFallsInSpecialArea" value="false">
+                                    <label for="lblIs_isSiteFallsInSpecialArea">Is_isSiteFallsInSpecialArea</label><br>
+                                    <span id="errorMsg" style="color:red"></span>
+                                </div>
+
+                                <div class="form-group mt-3 col-md-6">                                    
+                                    <input type="checkbox" id="Is_ChemicalQualityGW" name="Is_ChemicalQualityGW" value="false" oninput="validationhide();">
+                                    <label for="lblIs_ChemicalQualityGW">Is_ChemicalQualityGW</label><br>
+                                    <span id="errorMsg" style="color:red"></span>
+                                </div>
+
+                                <div class="form-group mt-3 col-md-6">                                   
+                                    <input type="checkbox" id="Is_Hydrogeology" name="Is_Hydrogeology" value="false" oninput="validationhide();">
+                                    <label for="lblIs_Hydrogeology">Is_Hydrogeology</label><br>
+                                    <span id="errorMsg" style="color:red"></span>
+                                </div>
+
+                                <div class="form-group mt-3 col-md-6">                                   
+                                    <input type="checkbox" id="Is_isSiteFallsInSensitiveArea" name="Is_isSiteFallsInSensitiveArea" value="false" oninput="validationhide();">
+                                    <label for="lblIs_isSiteFallsInSensitiveArea">Is_isSiteFallsInSensitiveArea</label><br>
+                                    <span id="errorMsg" style="color:red"></span>
+                                </div>
+
+                                <div class="form-group mt-3 col-md-6">                                   
+                                    <input type="checkbox" id="Is_isMeasureToRechargeProposed" name="Is_isMeasureToRechargeProposed" value="false" oninput="validationhide();">
+                                    <label for="lblIs_isMeasureToRechargeProposed">Is_isMeasureToRechargeProposed</label><br>
+                                    <span id="errorMsg" style="color:red"></span>
+                                </div>
+
+                                <div class="form-group mt-3 col-md-6">
+                                    <input type="checkbox" id="Is_isExploitationOfAquifersRecommended" name="Is_isExploitationOfAquifersRecommended" value="false" oninput="validationhide();">
+                                    <label for="lblIs_isExploitationOfAquifersRecommended">Is_isExploitationOfAquifersRecommended</label><br>
+                                    <span id="errorMsg" style="color:red"></span>
+                                </div>
+
+                                <div class="form-group mt-3 col-md-6">
+                                    <input type="checkbox" id="Is_isProposedAbstractionHasNegativeImpact" name="Is_isProposedAbstractionHasNegativeImpact" value="false" oninput="validationhide();">
+                                    <label for="lblIs_isProposedAbstractionHasNegativeImpact">Is_isProposedAbstractionHasNegativeImpact</label><br>
+                                    <span id="errorMsg" style="color:red"></span>
+                                </div>
+
+                                <div class="row gy-3 mt-2">
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-primary" id="btnsave" onclick="myFunctionApplication();">Create</button>
+                                        <button type="button" class="btn btn-secondary" id="btnclose" data-bs-dismiss="modal">Close</button>
+                                    </div>
+
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        GetAllEvaluationStageValidateList();
+        AppTypeCodebind();
+        ApppurposeCodebind();
+    })
+
+    $('#btnclose').click(function () {
+        $('#btnsave').html('Create');
+        $('#IN_Is_EvaluationStageDetails_ID').val("");
+        $('#AppTypeCode').val("");
+        $('#AppPurposeCode').val("");
+        $('#IsMSME').prop('checked', false);
+        $('#IsAreaType').prop('checked', false);
+        $('#IsAreaTypeCategory').prop('checked', false);
+        $('#Is_RechargeProposed').prop('checked', false);
+        $('#Is_isSiteFallsInSpecialArea').prop('checked', false);
+        $('#Is_ChemicalQualityGW').prop('checked', false);
+        $('#Is_Hydrogeology').prop('checked', false);
+        $('#Is_isSiteFallsInSensitiveArea').prop('checked', false);
+        $('#Is_isMeasureToRechargeProposed').prop('checked', false);
+        $('#Is_isExploitationOfAquifersRecommended').prop('checked', false);
+        $('#Is_isProposedAbstractionHasNegativeImpact').prop('checked', false);      
+        
+        
+    });
+
+    function AppTypeCodebind() {
+         
+        $.ajax({
+            type: "POST",
+            url: "../../Common/GetAllApplicationtype",
+            //data: '{name: "abc" }',
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                let result = response
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#AppTypeCode').append('<option value="' + state.appTypeCode + '">' + state.appTypeDesc + '</option>');
+                    });
+                }
+
+            },
+        failure: function () {
+            alert("Failed!");
+        }
+    });
+    }
+
+    function ApppurposeCodebind() {
+         
+        $.ajax({
+            type: "POST",
+            url: "../../Common/GetAllAppPurposeName",
+            //data: '{name: "abc" }',
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                let result = response
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#AppPurposeCode').append('<option value="' + state.appPurposeCode + '">' + state.appPurposeDesc + '</option>');
+                    });
+                }
+
+            },
+            failure: function () {
+                alert("Failed!");
+            }
+        });
+    }
+
+    function GetAllEvaluationStageValidateList() {
+
+        $.ajax({
+            url: '../../Form/GetEvaluationStageValidateList',
+            type: "POST",
+            //data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {
+                if (data != null) {    
+                    console.log(data);
+
+                    if ($.fn.DataTable.isDataTable('#tdEvaluationStageValidate')) {
+                        $('#tdEvaluationStageValidate').DataTable().destroy();
+                    }
+
+                    $('#tdEvaluationStageValidate').DataTable({
+                        data: data,
+                        responsive: true,
+                        columns: [
+                            { 'data': 'iN_Is_EvaluationStageDetails_ID' },                            
+                            { 'data': 'appTypeDesc' },                            
+                            { 'data': 'appPurposeDesc' },                                                        
+                            { 'data': 'isMSME' },
+                            { 'data': 'isAreaType' },
+                            { 'data': 'isAreaTypeCategory' },
+                            { 'data': 'is_RechargeProposed' },
+                            { 'data': 'is_isSiteFallsInSpecialArea' },
+                            { 'data': 'is_ChemicalQualityGW' },
+                            { 'data': 'is_Hydrogeology' },
+                            { 'data': 'is_isSiteFallsInSensitiveArea' },
+                            { 'data': 'is_isMeasureToRechargeProposed' },
+                            { 'data': 'is_isExploitationOfAquifersRecommended' },
+                            { 'data': 'is_isProposedAbstractionHasNegativeImpact' },
+
+                            {
+                                'data': 'iN_Is_EvaluationStageDetails_ID',
+                                'searchable': false,
+                                'sortable': false,
+                                'render': function (iN_Is_EvaluationStageDetails_ID) {
+                                    return '<button class="btn btn-primary" onclick="btnEdit(' + iN_Is_EvaluationStageDetails_ID + ')"><i class="bx bx-edit-alt"></i></button> | <button class="btn btn-danger" onclick="btnDelete(' + iN_Is_EvaluationStageDetails_ID + ')"><i class="bx bx-trash-alt" ></i></button>'
+                                }
+
+
+                            }
+
+                        ]
+                    });
+
+                  
+                }
+            },
+          
+        });
+    }
+
+    function btnEdit(AppCode) {
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/GetEvaluationStageValidateList',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: {
+                AppCode: AppCode
+            },
+            //data: ApplicantTypeCode,
+            success: function (result) {
+                console.log(result.isMSME);
+                $('#btnsave').html('Update');
+                $('.Create').click();
+                $('#IN_Is_EvaluationStageDetails_ID').val(result.iN_Is_EvaluationStageDetails_ID)
+                $('#AppTypeCode').val(result.appTypeCode)
+                $('#AppPurposeCode').val(result.appPurposeCode)                
+                $('#IsMSME').prop('checked', result.isMSME === true)                
+                $('#IsAreaType').prop('checked', result.isAreaType === true)                
+                $('#IsAreaTypeCategory').prop('checked', result.isAreaTypeCategory === true)                
+                $('#Is_RechargeProposed').prop('checked', result.is_RechargeProposed === true)                
+                $('#Is_isSiteFallsInSpecialArea').prop('checked', result.is_isSiteFallsInSpecialArea === true)                
+                $('#Is_ChemicalQualityGW').prop('checked', result.is_ChemicalQualityGW === true)                
+                $('#Is_Hydrogeology').prop('checked', result.is_Hydrogeology === true)
+                $('#Is_isSiteFallsInSensitiveArea').prop('checked', result.is_isSiteFallsInSensitiveArea === true)                
+                $('#Is_isMeasureToRechargeProposed').prop('checked', result.is_isMeasureToRechargeProposed === true)                
+                $('#Is_isExploitationOfAquifersRecommended').prop('checked', result.is_isExploitationOfAquifersRecommended === true)                
+                $('#Is_isProposedAbstractionHasNegativeImpact').prop('checked', result.is_isProposedAbstractionHasNegativeImpact === true)
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+                console.log('Failed ');
+            }
+        });
+
+        //alert(AppCode);
+    }
+
+    function btnDelete(AppCode) {
+        if (confirm("Do you want to delete this Record?")) {
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/DeleteEvaluationStageValidateByID',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: {
+                    AppCode: AppCode
+                },
+                //data: ApplicantTypeCode,
+                success: function (result) {
+                    alert("Record Delete Successfully");
+                    GetAlliftingDeviceList();
+                },
+                error: function () {
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+
+        }
+    }
+
+ $('#trEvaluationStageValidate input[type="checkbox"]').click(function(){
+  if($(this).is(':checked'))
+  {
+    $(this).val(true);
+    //alert(checkedOne);
+  } else {
+            $(this).val(false);
+  }
+}) ;
+
+    function myFunctionApplication() {
+        
+        //let LiftingDeviceDesc = $("#LiftingDeviceDesc").val();
+
+        //let isVaild = true;
+
+        //if (LiftingDeviceDesc == "" || LiftingDeviceDesc == null) {
+        //    $("#errorMsg").text('Enter the Lifting Device Description!');
+        //    isVaild = false;
+        //}
+        //if (isVaild) {
+        
+            let EvaluationStageValidate = $('#trEvaluationStageValidate').serialize();
+            $.ajax({
+                type: 'POST', 
+                url: '../../Form/EvaluationStageValidateCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: EvaluationStageValidate,
+                success: function (result) {
+                GetAllEvaluationStageValidateList();
+                    $('#btnsave').html('Create');
+                    $('#btnclose').click();
+
+                },
+                error: function () {
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        //}
+
+
+    }
+
+
+</script>

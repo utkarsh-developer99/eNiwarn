@@ -1,0 +1,518 @@
+﻿@model eNiwarn.Domain.Entities.Grievance.Grievance
+@using eNiwarn.Domain.Entities.Common
+@{
+    Layout = "~/Views/Shared/_Website_Layout_Home.cshtml";
+    ViewData["Title"] = "Grievance";
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link href="~/jquery/jquery-ui.css" rel="stylesheet" />
+<script src="~/jquery/jquery-ui.js"></script>
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+
+    input#datePikByForm::-webkit-calendar-picker-indicator {
+        display: none;
+    }
+
+    /* .step {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        display: none;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        .step:first-child {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            display: block;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                 */
+    .progress-bar {
+        transition: width 0.4s ease;
+    }
+</style>
+
+<div class="wrap-main">
+
+    <div class="mt-2 container-fluid">
+        <div class="container">
+            <div id="GrievanceDet" class="step">
+                <div class="card card-success mb-0">
+                    <div class="card-body">
+                        <div class="card card-success mb-0">
+                            <div class="card-body">
+                                <form id="AddUpdategrievance-form" method="post">
+                                    <h4>Step 1: Grievance Details</h4>
+                                    <input type="hidden" name="Mobile" id="Mobile" value="@TempData["Mobile"]" />
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+
+
+                                            <label for="ApplicantName">Applicant Name<span class="text-danger">*</span></label>
+                                            <input asp-for="ApplicantName" class="form-control" />
+                                            <span asp-validation-for="ApplicantName" class="text-danger"></span>
+
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="Email">Email <span class="text-danger">*</span></label>
+                                            <input asp-for="Email" class="form-control" />
+                                            <span asp-validation-for="Email" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="StateCode">State<span class="text-danger">*</span></label>
+                                            <select asp-for="StateCode" asp-items="ViewBag.State" class="form-control" id="StateDropdown"></select>
+                                            <span asp-validation-for="StateCode" class="text-danger"></span>
+                                        </div><div class="col-md-6">
+
+                                            <label for="DistrictCode">District<span class="text-danger">*</span></label>
+                                            <select asp-for="DistrictCode" class="form-control" id="DistrictDropdown">
+                                                <option value="0">--Select--</option>
+                                            </select>
+                                            <span asp-validation-for="DistrictCode" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+
+                                        <div class="col-md-6">
+
+                                            <label for="BlockCode">Block/SubDistict</label>
+                                            <select asp-for="BlockCode" class="form-control" id="BlockDropdown">
+                                                <option value="0">--Select--</option>
+                                            </select>
+
+
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="Address">Address</label>
+                                            <textarea asp-for="Address" class="form-control" style="height: 165px;"></textarea>
+                                        </div>
+
+
+                                    </div>
+
+
+
+
+
+
+                                    <br />
+                                    <button type="submit" class="btn btn-success" id="AllGrievance">Home</button>
+
+                                    <button type="submit" class="btn btn-success">Next</button>
+
+
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div id="GrievanceAttachment" class="step d-none">
+                <div class="card card-success mb-0">
+                    <div class="card-body">
+                        <div class="card card-success mb-0">
+                            <div class="card-body">
+
+                                <form id="Submitgrievance-form" method="post">
+                                    <input type="hidden" id="GrievanceRefNumber" name="GrievanceRefNumber" />
+                                    <span class="d-none" id="Size">5</span>
+                                    <h4>Step 2: Grievance Attachment</h4>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+
+                                            <label for="GrievanceCatCode">Grievance Category</label>
+                                            <select asp-for="GrievanceCatCode" asp-items="ViewBag.GrievanceCat" class="form-control" id="GrievanceCatDropdown"></select>
+
+
+                                        </div>
+                                        <div class="col-md-6">
+
+                                            <label for="GrievanceSubCatCode">Grievance Sub Category</label>
+                                            <select asp-for="GrievanceSubCatCode" asp-items="ViewBag.GrievanceSubCat" class="form-control" id="GrievanceSubCatDropdown">
+                                                <option value="0">--Select--</option>
+
+                                            </select>
+
+
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="GrievanceDetails">Grievance Details</label>
+                                            <textarea asp-for="GrievanceDetails" class="form-control" style="height: 165px;"></textarea>
+
+                                        </div>
+                                    </div>
+                                    <!-- File Upload Section -->
+                                    <div class="row mb-3">
+
+                                        <div class="col-md-6">
+                                            <label for="GrievanceCatCode">File (Max File Size:5 MB)</label>
+
+                                            <input class="form-control" type="file" id="UploadFile" name="UploadFile">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <button type="button" id="btnUpload" onclick="btnUploadGrievanceAttFun()" class="btn btn-success btn-sm">
+                                                Upload
+                                            </button>
+                                        </div>
+
+
+                                        <div class="col-md-4">
+                                            <div class="ImgPath"></div>
+                                        </div>
+
+
+
+                                    </div>
+                                    <!-- Upload message -->
+                                    <p class="msg"></p>
+                                    <!-- Final Submit Button -->
+                                    <div class="form-group mt-4">
+                                        <button type="submit" class="btn btn-success" id="btnFinalSubmit">
+                                            Final Submit
+                                        </button>
+                                    </div>
+                                </form>
+                                <!-- Back Button (Outside Form) -->
+                                <div class="form-group mt-3">
+                                    <button type="submit" class="btn btn-success" id="btnBack">
+                                        Back
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+
+    <script type="text/javascript">
+           $(document).ready(function () {
+
+               //For Home
+              document.getElementById('AllGrievance').addEventListener('click', function (e) {
+                  e.preventDefault();
+                  window.location.href = '@Url.Action("Website", "Home")';
+              });
+              //For Add and Update Grievance
+              $(document).on('submit', '#AddUpdategrievance-form', function (e) {
+                  e.preventDefault();
+                  if ($('#GrievanceRefNumberHidden').length === 0) {
+                    $('<input>').attr({type: 'hidden',id: 'GrievanceRefNumberHidden',name: 'GrievanceRefNumber',value: $("#GrievanceRefNumber").val() }).appendTo(this);
+                  }
+                  else {
+                    $('#GrievanceRefNumberHidden').val($("#GrievanceRefNumber").val());
+                  }
+                  const form = $(this);
+                    // Trigger client-side validation
+                  if (!form.valid()) {
+                            return; // Stop submission if validation fails
+                   }
+                   $.ajax({
+                       url: '/Grievance/AddUpdateGrievance',
+                       //url: '@Url.Action("AddUpdateGrievance", "Grievance")',
+                       type: 'POST',
+                       data: form.serialize(),
+                       success: function (response) {
+                           if (response.success) {
+                               $('#GrievanceDet').addClass('d-none');
+                               $('#GrievanceAttachment').removeClass('d-none');
+                               $("#GrievanceRefNumber").val(response.grieRef);
+                           }
+                           else {
+                                 swal({
+                                       text: response.message,
+                                       imageUrl: '../../images/icon/Failed.png',
+                                       imageWidth: 100,
+                                       imageHeight: 100,
+                                       imageAlt: response.message,
+                                       showCancelButton: false,
+                                       confirmButtonColor: '#DD6B55',
+                                       cancelButtonText: "Cancel",
+                                 })
+                                 $('#GrievanceDet').removeClass('d-none');
+                                 $('#GrievanceAttachment').addClass('d-none');
+                                 }
+                           },
+                       error: function () {
+                           alert('An error occurred while submitting the grievance.');
+                       }
+          });
+                    });
+
+              //For submit grievance
+              $(document).on('submit', '#Submitgrievance-form', function (e) {
+                      e.preventDefault();
+                      var attachment  = $(this);
+
+                   $.ajax({
+                    url: '/Grievance/FinalSubmitGrievance',
+                   type: 'POST',
+                   data: attachment.serialize(),
+                   //data: attachment,
+
+                   success: function (response) {
+
+                                swal({
+                                          text: response.message,
+                                          imageUrl: '../../images/success.png',
+                                          imageWidth: 100,
+                                          imageHeight: 100,
+                                          imageAlt: response.message,
+                                          showCancelButton: false,
+                                          confirmButtonColor: '#DD6B55',
+                                          confirmButtonText: 'Ok',})
+                                 .then(function (isConfirm) {
+                                                              if (isConfirm.value === true) {//location.reload();
+                                                                  window.location.href = response.redirectUrl;
+                                                             }
+                                    });
+               },
+               error: function (xhr, status, error) {
+                     $(".msg" + id).html("Grievance Submitted not Successfully").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+               }
+             });
+                  });
+
+              // Handle Back button click
+              $(document).on('click', '#btnBack', function () {
+                 $.ajax({
+                       url: '/Grievance/PopGrievance?GrievRefNumber='+$("#GrievanceRefNumber").val(),
+                       type: 'GET',
+                       success: function (response) {
+                           if (response.success) {
+
+                               $('#GrievanceDet').removeClass('d-none');
+                               $('#GrievanceAttachment').addClass('d-none');
+
+                           }
+                           else {
+
+                                 $('#GrievanceDet').addClass('d-none');
+                                 $('#GrievanceAttachment').removeClass('d-none');
+                                 }
+                           },
+                       error: function () {
+                           alert('An error occurred while submitting the grievance.');
+                       }
+          });      });
+              //Get District based on state
+              $("#StateDropdown").change(function () {
+                var stateCode = $(this).val();
+                if (stateCode) {
+                    $.ajax({
+                        url: '@Url.Action("GetAllDistrict", "Grievance")',
+                        type: 'GET',
+                        data: { stateCode: stateCode },
+                        success: function (data) {
+                            var districtDropdown = $("#DistrictDropdown");
+                            districtDropdown.empty();
+                            $.each(data, function (index, item) {
+                                districtDropdown.append($('<option>', {
+                                    value: item.value,
+                                    text: item.text
+                                }));
+                            });
+                        }
+                    });
+                }
+            });
+             //Get SubDistrict based on state
+              $("#DistrictDropdown").change(function () {
+                  var stateCode = $("#StateDropdown").val(); // Get selected state
+                  var DistrictCode = $(this).val();
+                if (DistrictCode) {
+                    $.ajax({
+                        url: '@Url.Action("GetAllSubDistrictBlocks", "Grievance")',
+                        type: 'GET',
+                        data: { stateCode:stateCode,DistrictCode: DistrictCode },
+                        success: function (data) {
+                            var subdistrictDropdown = $("#BlockDropdown");
+                            subdistrictDropdown.empty();
+                            $.each(data, function (index, item) {
+                                subdistrictDropdown.append($('<option>', {
+                                    value: item.value,
+                                    text: item.text
+                                }));
+                            });
+                        }
+                    });
+                }
+            });
+
+            //Get Grivance Sub Cat
+              $("#GrievanceCatDropdown").change(function () {
+                 
+                var grievanceCatCode = $(this).val();
+                if (grievanceCatCode) {
+                    $.ajax({
+                        url: '@Url.Action("GetAllGrievanceSubCat", "Grievance")',
+                        type: 'GET',
+                        data: { int_GrievanceSubCatCode: grievanceCatCode },
+                        success: function (data) {
+                            var grievanceSubCatDropdown = $("#GrievanceSubCatDropdown");
+                            grievanceSubCatDropdown.empty();
+                            $.each(data, function (index, item) {
+                               grievanceSubCatDropdown.append($('<option>', {
+                                    value: item.value,
+                                    text: item.text
+                                }));
+                            });
+                        }
+                    });
+                }
+            });
+
+            });//end of ready function
+
+          function btnFinalSubmitFun()
+          {
+
+                  var attachment  = $(this);
+
+                $.ajax({
+                    url: '/Grievance/FinalSubmitGrievance',
+                   type: 'POST',
+                   data: attachment.serialize(),
+                   //data: attachment,
+                   processData: false,
+                   contentType: false,
+                   success: function (response) {
+
+                                swal({
+                                          text: response.message,
+                                          imageUrl: '../../images/success.png',
+                                          imageWidth: 100,
+                                          imageHeight: 100,
+                                          imageAlt: response.message,
+                                          showCancelButton: false,
+                                          confirmButtonColor: '#DD6B55',
+                                          confirmButtonText: 'Ok',})
+                                 .then(function (isConfirm) {
+                                                              if (isConfirm.value === true) {//location.reload();
+                                                                  window.location.href = response.redirectUrl;
+                                                             }
+                                    });
+               },
+               error: function (xhr, status, error) {
+                     $(".msg" + id).html("Grievance Submitted not Successfully").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+               }
+             });
+          }
+
+           function btnUploadGrievanceAttFun()
+           {
+               GrieRefNumber=$("#GrievanceRefNumber").val()
+               let SizeFile = $("#Size").text();
+                let files = $("#UploadFile").prop('files');
+               const kb = 1024
+               const FileSizeAdd = files[0].size
+               const checkSize = parseFloat(SizeFile) * parseFloat(kb) * parseFloat(kb);
+               if (FileSizeAdd <= checkSize)
+               {
+                   let FileNameCheck = '';
+                   var attachment = new FormData();
+                   for (var i = 0; i < files.length; i++) {
+                       attachment.append("ExternalFile", files[i]);
+                    FileNameCheck = files[i];
+                   }
+
+                    attachment.append('GrievanceRefNumber', GrieRefNumber);
+                   // Retrieve and display appended entries
+                   //for (var pair of attachment.entries()) {alert(pair[0] + ': ' + pair[1]);}
+
+                  if (FileNameCheck != '') {
+                       if (files[0]['name'].split('.').pop().toUpperCase() === 'PDF') {
+                            uploadImageNewBy(attachment, "AppAttachment", "POST");
+                            $(".msg").empty();
+                            $("#UploadFile").val("");
+                       }
+                      else {$(".msg").html("Please Attached PDF Files Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });}
+                  }
+                   else { $(".msg").html("Please Attached PDF file to upload file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });}
+               }
+                else {$(".msg").html("Please Attached PDF and Files LessThen Size " + SizeFile + " MB Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });}
+           }
+
+
+           function uploadImageNewBy(attachment, newUrl, methodType)
+           {
+
+             $.ajax({
+                   url: newUrl,
+                   type: methodType,
+                   data: attachment,
+                   processData: false,
+                   contentType: false,
+                   success: function (response) {
+                  // let oldpath = 'OldPath' + id;
+                   var imageUrl = 'ViewFile?fileName=' + encodeURIComponent(response);
+                  // var imageUrl = encodeURIComponent(response);
+
+                    $(".ImgPath").empty();
+                   if (imageUrl !== '') {
+
+                        $(`.ImgPath`).html(`<p><a id="GrieFile" target="_blank" href="${imageUrl}"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span><a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${response}')"><i class="bx bx-trash text-danger fs-2"></i></a></p>`);
+                       // $(`.ImgPath`).html(`<p><a id="GrieFile" target="_blank"   onclick="OpenPdf('${imageUrl}')" href="javascript:void(0)"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span><a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${response}')"><i class="bx bx-trash text-danger fs-2"></i></a></p>`);
+                        $(`.msg`).html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                   }
+                   else if (imageUrl === '' || imageUrl === '') {
+                         $(".msg" + id).html("Please attached pdf file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                   }
+                   else {
+                         $(".msg" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                   }
+
+               },
+               error: function (xhr, status, error) {
+                     $(".msg" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+               }
+             });
+          }
+          function DeleteUrl(imageUrl) {
+               GrieRefNumber=$("#GrievanceRefNumber").val()
+                  $.ajax({
+                      url: '@Url.Action("DeleteAttachmentFile", "Grievance")',
+                      dataType: "json",
+                      type: "POST",
+                      data: { "GrievanceReNo": GrieRefNumber, "ImageUrl": imageUrl },
+                      contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                      success: function (response) {
+                          if (response == 1) {
+                              $(".ImgPath").empty();
+                              $(".msg").html("File is Deleted").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                          }
+                      }
+                  });
+              }
+            function OpenPdf(fullPath) {
+
+         var url = "ViewFile?fileName=" + encodeURIComponent(fullPath);
+             document.getElementById('GrieFile').href = url;
+              // window.location.href = url;
+         }
+    </script>
+}

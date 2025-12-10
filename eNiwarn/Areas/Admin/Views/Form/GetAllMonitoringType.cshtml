@@ -1,0 +1,77 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.Common.SelfCompliance.M_MonitoringType>
+
+@{
+	Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+
+<div class="container my-3">
+	@Html.ActionLink("Add Monitoring Type", "MonitoringTypeCreate", "Form", new { id = 0, Mode = "Create" }, htmlAttributes: new { @class = "btn btn-primary mb-3" })
+
+	<div class="card">
+		<div class="card-header">
+			<div class="form-group">
+				@if (@TempData["msg"] != null)
+				{
+					<p style="color:green">@TempData["msg"]</p>
+				}
+			</div>
+			<h1 class="text-dark deWaterHeading2">MonitoringType</h1>
+		</div>
+		<div class="card-body">
+			<div class="table-responsive">
+				<table class="table table-bordered table-hover">
+					<thead>
+						<tr>
+							<td class="text-white">
+								Sr No.
+							</td>
+							<td class="text-white">
+								@Html.DisplayNameFor(model => model.MonitoringTypeName)
+							</td>
+							<td class="text-white">
+								Action
+							</td>
+						</tr>
+					</thead>
+					@{
+						int i = 1;
+					}
+					<tbody>
+						@foreach (var item in Model)
+						{
+							<tr>
+								<td>
+									@i
+								</td>
+								@{
+									i++;
+								}
+								<td>
+									@Html.DisplayFor(modelitem => item.MonitoringTypeName)
+								</td>
+								<td>
+									@Html.ActionLink("Edit", "MonitoringTypeCreate", new { id = item.MonitoringTypeID, Mode = "Edit" }, htmlAttributes: new { @class = "btn btn-primary" })
+									@Html.ActionLink("Delete", "MonitoringTypeCreate", new { id = item.MonitoringTypeID, Mode = "Delete" }, htmlAttributes: new { @class = "btn btn-danger" })
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.3/js/jquery.dataTables.min.js"></script>
+<script>
+	$(document).ready(function () {
+		$('.table').DataTable({
+
+			"paging": true,
+			"searching": true,
+			"ordering": true,
+			"info": true
+		});
+	});
+</script>

@@ -1,0 +1,50 @@
+﻿@using eNiwarn.Domain.Entities.Payment
+@{
+    var appData = ViewData["DetailsByAppCode"] as DateDetailsForInvoice;
+}
+<style type="text/css">
+        .appTopInfo {
+            background-color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: -11px;
+            border: 1px solid #d3d3d3;
+        }
+        .appTopInfo .col-6 {
+            border-right: 1px solid #eee;
+        }
+
+         .appTopInfo .col-6:last-child {
+              border-right: none;
+          }    
+</style>
+@if(appData != null)
+{
+<div class="container mt-3"> 
+ <div class="container-xxl  appTopInfo">
+    <div class="row">
+        <div class="col-md col-sm-4 col-6">
+            <label class="form-label text-dark">Application Code <span class="fw-600 d-block">@appData.ApplicationCode</span></label>
+        </div>
+        <div class="col-md col-sm-4 col-6">
+            <label class="form-label text-dark">Project Name <span class="fw-600 d-block">@appData.ProjectName</span></label>
+        </div>
+        <div class="col-md col-sm-4 col-6">
+            <label class="form-label text-dark">Application Type <span class="fw-600 d-block">@appData.AppTypeDesc</span></label>
+        </div>
+        <div class="col-md col-sm-4 col-6">
+            <label class="form-label text-dark">Application Sub Type <span class="fw-600 d-block">@appData.AppSubTypeName</span></label>
+        </div>
+        @if (@appData.RefNOCNumber != null)
+        {
+            <div class="col-md col-sm-4 col-6">
+                    <label class="form-label text-dark">Ref NOC Number <span class="fw-600 d-block">@appData.RefNOCNumber</span></label>
+            </div>
+        }
+        <div class="col-md col-sm-4 col-6">
+                <label class="form-label text-dark">Applied Date <span class="fw-600 d-block">@appData.CreatedOn?.ToString("dd/MM/yyyy")</span></label>
+        </div>
+    </div>
+</div>
+</div>
+}

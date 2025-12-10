@@ -1,0 +1,251 @@
+﻿@model eNiwarn.Domain.Entities.Common.WaterQuality
+@{
+    ViewData["Title"] = "WaterQuality";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+
+}
+
+<style type="text/css">
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Button trigger modal -->
+            <button type="button" class="btn btn-primary Create" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                Add Water Quality
+            </button>
+        </div>
+    </div>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card p-4">
+                <div class="header-elements">
+                    <h1>
+                        Water Quality
+                    </h1>
+                </div>
+                <div>
+                    <table id="tdWaterQuality" class="table table-bordered table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Water Quality Description</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                       @* <tbody id="tdWaterQuality">
+                        </tbody>*@
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staticBackdropLabel">.Water Quality</h5>
+                        @*  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>*@
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <form id="trWaterQuality">
+                                    <input type="hidden" value="" name="WaterQualityCode" id="WaterQualityCode" />
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtWaterQualityDesc">Water Quality Description</label>
+                                        <input type="text" class="form-control" name="WaterQualityDesc" id="WaterQualityDesc" oninput="Validationhide();" required />
+                                        <span id="errorMsg" style="color:red"></span>
+                                    </div>
+
+                                    <div class="row gy-3 mt-2">
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-primary" id="btnsave" onclick="myFunctionApplication();">Create</button>
+                                            <button type="button" class="btn btn-secondary" id="btnclose" data-bs-dismiss="modal">Close</button>
+                                        </div>
+
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        GetAllWaterQualityList();
+    })
+
+    $("#btnclose").click(function () {
+        $('#btnsave').html('Create');
+        $('#WaterQualityCode').val("");
+        $('#WaterQualityDesc').val("");
+        $("#errorMsg").text('');
+    });
+
+    function GetAllWaterQualityList() {
+
+        $.ajax({
+            url: '../../Form/GetWaterQualityList',
+            type: "POST",
+            //data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {
+                if (data != null) {
+                    console.log(data);
+
+
+                    if ($.fn.DataTable.isDataTable('#tdWaterQuality')) {
+                        $('#tdWaterQuality').DataTable().destroy();
+                    }
+
+                    $('#tdWaterQuality').DataTable({
+                        data: data,
+                        columns: [
+                            { 'data': 'waterQualityCode' },
+                            { 'data': 'waterQualityDesc' },
+
+                            {
+                                'data': 'waterQualityCode',
+                                'searchable': false,
+                                'sortable': false,
+                                'render': function (waterQualityCode) {
+                                    return '<button class="btn btn-primary" onclick="btnEdit(' + waterQualityCode + ')"><i class="bx bx-edit-alt"></i></button> | <button class="btn btn-danger" onclick="btnDelete(' + waterQualityCode + ')"><i class="bx bx-trash-alt" ></i></button>'
+                                }
+
+
+                            }
+
+                        ]
+                    });
+                    //let index = 1;
+                    //$("#tdWaterQuality").empty();
+                    //for (const item of data) {
+                    //    $("#tdWaterQuality").append(`
+                    //                                      <tr>
+                    //                                          <td>${index}</td>
+                    //                                                        <td>${item.waterQualityDesc}</td>
+                    //                                                                 <td><button class="btn btn-primary" onclick="btnEdit(${item.waterQualityCode})"><i class='bx bx-edit-alt'></i></button> | <button class="btn btn-danger" onclick="btnDelete(${item.waterQualityCode})"><i class='bx bx-trash-alt'></i></button> </td>
+
+                    //                                      </tr>
+
+                    //                                                        `);
+                    //    index++;
+                    //}
+                }
+            },
+            //error: function (XMLHttpRequest, textStatus, errorThrown) {
+            //    alert('error');
+            //}
+        });
+    }
+
+    function btnEdit(AppCode) {
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/GetWaterQualityList',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: {
+                AppCode: AppCode
+            },
+            //data: ApplicantTypeCode,
+            success: function (result) {
+
+                $('#btnsave').html('Update');
+                $('.Create').click();
+                $('#WaterQualityCode').val(result.waterQualityCode)
+                $('#WaterQualityDesc').val(result.waterQualityDesc)
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+                console.log('Failed ');
+            }
+        });
+
+        //alert(AppCode);
+    }
+
+    function btnDelete(AppCode) {
+        if (confirm("Do you want to delete this Record?")) {
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/DeleteWaterQualityByID',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: {
+                    AppCode: AppCode
+                },
+                //data: ApplicantTypeCode,
+                success: function (result) {
+                    alert("Record Delete Successfully");
+                    GetAllWaterQualityList();
+                },
+                error: function () {
+                    GetAllWaterQualityList();
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+    }
+
+
+    function myFunctionApplication() {
+        let WaterQualityDesc = $("#WaterQualityDesc").val();
+        let isVaild = true;
+
+        if (WaterQualityDesc == "" || WaterQualityDesc == null) {
+            $("#errorMsg").text('Enter the Water Quality Description!')
+            isVaild = false;
+        }
+
+        if (isVaild) {
+
+            let waterQuality = $('#trWaterQuality').serialize();
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/WaterQualityCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: waterQuality,
+                success: function (result) {
+                    GetAllWaterQualityList();
+                    $('#btnsave').html('Create');
+                    $('#btnclose').click();
+
+                },
+                error: function () {
+                    GetAllWaterQualityList();
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+    }
+
+
+    function Validationhide() {
+        $("#errorMsg").text('');
+    }
+     
+</script>
+
+
+

@@ -1,0 +1,188 @@
+﻿ @model eNiwarn.Domain.Entities.PP.SelfCompliance.SelfInspection
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var Penalties = ViewBag.PenaltiesData as List<eNiwarn.Domain.Entities.Common.M_ApplicationCharge>;
+    var Is1_Or_2_RenewalNoCap = ViewBag.Is1_Or_2_RenewalNoCap;
+}
+
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+                        <div class="px-lg-4">
+                            @await Html.PartialAsync("~/Areas/External/Views/AppBasicDetails/_ProjectDetails.cshtml")
+                        </div>
+                        <div class="container">
+                            @if (Penalties!=null && Penalties.Count > 0)
+                            {
+                                <h2 class="headingH2">Penalties Applicable as per Self Inspection</h2>
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                                            <thead>
+                                                <tr>
+                                                    <th>Sr No.</th>
+                                                    <th>Penalty Code</th>
+                                                    <th>Penalty Description</th>
+                                                    <th>Penalty Fee</th>
+                                                    <th>No Of Penalty Charged</th>
+                                                    <th>Amount (Rs.)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+
+                                                @foreach (var item in Penalties)
+                                                {
+                                                    <tr>
+                                                        <td>@(Penalties.IndexOf(item) + 1)</td>
+                                                        <td>@item.SortName</td>
+                                                        <td>@item.ChargeDesc</td>
+                                                        <td>@item.Fees</td>
+                                                        <td>@item.NoOfPenaltyCharged</td>
+                                                        <td>@(item.Fees*item.NoOfPenaltyCharged)</td>
+                                                    </tr>
+                                                }
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                </div>
+
+                            }
+                            else
+                            {
+                                <h2 class="headingH2">Penalties Applicable as per Self Inspection</h2>
+                                <div class="col-lg-12 mb-3">
+                                    <p>
+                                        <span class="fw-bold">Note:</span>
+                                        <span>No Penalties Applicable as per Self Inspection Data.</span>
+                                    </p>
+                                </div>
+                            }
+                            @using (Html.BeginForm("UpsertOnPenalties", "SelfInspection", FormMethod.Post, new { id = "Id_FormPost_UOR" }))
+                            {
+                                <div class="row">
+                                    @if (Is1_Or_2_RenewalNoCap == true)
+                                    {
+                                        <div class="col-lg-12 mt-4">
+                                            <div class="form-check">
+                                                <label class="form-label" for="IsAvailRebate"></label>
+                                                @Html.HiddenFor(model => model.IsAvailRebate, new { id = "hdnIsAvailRebate", name = "hdnIsAvailRebate" })
+                                                <input type="checkbox" class="form-check-input RequiredCheck" id="txtIsAvailRebate" , name="txtIsAvailRebate" />
+                                                <label class="form-check-label text-dark" for="IsCheckboxChecked"> Yes, want to Avail Rebate on Ground Water Abstraction Charges on Renewal Application </label>
+                                            </div>
+                                       </div>
+                                    }
+                                    <div>
+                                        @Html.HiddenFor(model => model.SelfCompliancePart2ID)
+                                        @Html.HiddenFor(model => model.SelfInspectionID)
+                                        @Html.HiddenFor(model => model.SelfComplianceID)
+                                        @Html.HiddenFor(model => model.AppCode)
+                                        @Html.HiddenFor(model => model.SCDetails.StateCode)
+                                        <div class="my-3 text-end">
+                                            <button type="submit" class="btnNext btn-prev" name="SaveDraft" value="Prev" id="btnPrevious">Prev</button> 
+                                            <button type="button" class="btnNext btn-next" name="SaveDraft" value="Final" new { onclick="return OnFinalSubmit();" }>Final Submit</button>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            }
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- / Content -->
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#example').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap", // full_numbers
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false, //hide pagination
+            "bFilter": false, //hide Search bar
+            "bInfo": false,// hide showing entries
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+            //"order": [[4, "desc"]]
+        });
+    });
+    $("#txtIsAvailRebate").on("change", function () {
+        if (this.checked == true) {
+            var Msg = "For Availing Rebate your Request will be forwarded to Regional Office for Site-Inspection. Renewal Application will be Enabled after completion of Site-Inspection.";
+            swal({
+                title: "Are you sure?",
+                text: Msg,
+                type: "warning",
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Yes, I am sure!',
+                cancelButtonText: "No, cancel it!",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    $("#hdnIsAvailRebate").val(true);
+                    $("#txtIsAvailRebate").val(true);
+                    return true;
+                } else {
+                    $("#hdnIsAvailRebate").val(false);
+                    $("#txtIsAvailRebate").prop('checked', false);
+                    return false;
+                }
+            }).catch(function (reason) {
+                return false;
+            });
+        } else {
+            $("#hdnIsAvailRebate").val(false);
+            $("#txtIsAvailRebate").prop('checked', false);
+        }
+    });
+
+    function OnFinalSubmit() {
+        var Message = "";
+        if ($("#hdnIsAvailRebate").val() == "true") {
+            Message = "You have opted for Rebate. Your Application will be forwarded for Site-Inspection.";
+        }
+        var NewMsg = "<p>Are you sure want to submit Inspection Detail? After submission no modification will be allowed. <br>" + Message + "</p>";
+        
+        swal({
+            title: "Are you sure?",
+            html: NewMsg,
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Yes, I am sure!',
+            cancelButtonText: "No, cancel it!",
+        }).then(function (isConfirm) {
+            if (isConfirm.value === true) {
+                showLoader();
+                $("#Id_FormPost_UOR").submit();
+                return true;
+            } else {
+                return false;
+            }
+        }).catch(function (reason) {
+            return false;
+        });
+
+    }
+
+
+
+
+</script>

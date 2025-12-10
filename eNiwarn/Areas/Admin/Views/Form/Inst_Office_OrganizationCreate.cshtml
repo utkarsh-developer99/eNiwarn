@@ -1,0 +1,469 @@
+﻿@model eNiwarn.Domain.Entities.Common.Inst_Office_Organization
+@{
+    ViewData["Title"] = "Inst_Office_Organization";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+
+}
+
+<style type="text/css">
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Button trigger modal -->
+            <button type="button" class="btn btn-primary Create" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                Add  Inst_Office_Organization
+            </button>
+        </div>
+    </div>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card p-4">
+                <div class="header-elements">
+                    <h1>
+                        Inst_Office_Organization
+                    </h1>
+                </div>
+                <div>
+                    <table id="tdInst_Office_Organization" class="table table-bordered table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Department</th>
+                                <th>Name</th>
+                                <th>Name In Hindi</th>
+                                <th>Address</th>
+                                <th>Address In Hindi</th>
+                                <th>Contact Person Name</th>
+                                <th>Contact Person Name In Hindi</th>
+                                <th>Email</th>
+                                <th>Contact No</th>
+                                <th>Website Url</th>
+                                <th>FaceBook Link</th>
+                                <th>Twitter Link</th>
+                                <th>Instagram Link</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staticBackdropLabel">Inst_Office_Organization</h5>
+                        @*<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>*@
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+
+                            <form id="trInst_Office_Organization">
+                                <div class="col-md-12">
+                                    <input type="hidden" value="" name="Id" id="Id" />
+                                    <div class="form-group mt-3">
+                                        <label for="txtDepartmentId">Department</label>
+                                        <select class="form-control" name="DepartmentId" id="DepartmentId" oninput="Validationhide();" required>
+                                            <option value="">--Select--</option>
+                                        </select>
+                                        <span id="errorMsg" style="color:red"></span>
+                                    </div>
+                                    <div class="form-group mt-3">
+                                        <label for="txtName">Name</label>
+                                        <input type="text" class="form-control" name="Name" id="Name" oninput="Validationhide();" required />
+                                        <span id="errorMsg1" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtNameInHindi">Name In Hindi</label>
+                                        <input type="text" class="form-control" name="NameInHindi" id="NameInHindi" oninput="Validationhide();" required />
+                                        <span id="errorMsg2" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtAddress">Address</label>
+                                        <input type="text" class="form-control" name="Address" id="Address" oninput="Validationhide();" required />
+                                        <span id="errorMsg3" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtAddressInHindi">Address In Hindi</label>
+                                        <input type="text" class="form-control" name="AddressInHindi" id="AddressInHindi" oninput="Validationhide();" required />
+                                        <span id="errorMsg4" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtContactPersonName">Contact Person Name</label>
+                                        <input type="text" class="form-control" name="ContactPersonName" id="ContactPersonName" oninput="Validationhide();" required />
+                                        <span id="errorMsg5" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtContactPersonNameInHindi">Contact Person Name In Hindi</label>
+                                        <input type="text" class="form-control" name="ContactPersonNameInHindi" id="ContactPersonNameInHindi" oninput="Validationhide();" required />
+                                        <span id="errorMsg6" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtEmail">Email</label>
+                                        <input type="email" class="form-control" name="Email" id="Email" oninput="Validationhide();" required />
+                                        <span id="errorMsg7" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtContactNo">Contact No</label>
+                                        <input type="number" class="form-control" name="ContactNo" id="ContactNo" oninput="Validationhide();" required />
+                                        <span id="errorMsg8" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtWebsiteUrl">WebsiteUrl</label>
+                                        <input type="text" class="form-control" name="WebsiteUrl" id="WebsiteUrl" oninput="Validationhide();" required />
+                                        <span id="errorMsg9" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtFaceBookLink">FaceBook Link</label>
+                                        <input type="text" class="form-control" name="FaceBookLink" id="FaceBookLink" oninput="Validationhide();" required />
+                                        <span id="errorMsg10" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtTwitterLink">Twitter Link</label>
+                                        <input type="text" class="form-control" name="TwitterLink" id="TwitterLink" oninput="Validationhide();" required />
+                                        <span id="errorMsg11" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtInstagramLink">Instagram Link</label>
+                                        <input type="text" class="form-control" name="InstagramLink" id="InstagramLink" oninput="Validationhide();" required />
+                                        <span id="errorMsg12" style="color:red"></span>
+                                    </div>
+                                </div>
+
+                                <div class="row gy-3 mt-2">
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-primary" id="btnsave" onclick="myFunctionApplication();">Create</button>
+                                        <button type="button" class="btn btn-secondary" id="btnclose" data-bs-dismiss="modal">Close</button>
+                                    </div>
+
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        departmentbind();
+        GetAllInst_Office_organisation();
+    })
+
+    function departmentbind() {
+        $.ajax({
+            url: '../../Common/GetInst_department',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#DepartmentId').append('<option value="' + state.id + '">' + state.name + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    $("#btnclose").click(function () {
+        $('#btnsave').html('Create');
+        $('#Id').val("");
+        $('#DepartmentId').val("");
+        $('#Name').val("");
+        $('#NameInHindi').val("");
+        $('#Address').val("");
+        $('#AddressInHindi').val("");
+        $('#ContactPersonName').val("");
+        $('#ContactPersonNameInHindi').val("");
+        $('#Email').val("");
+        $('#ContactNo').val("");
+        $('#WebsiteUrl').val("");
+        $('#FaceBookLink').val("");
+        $('#TwitterLink').val("");
+        $('#InstagramLink').val("");
+        $("#errorMsg").text('');
+        $("#errorMsg1").text('');
+        $("#errorMsg2").text('');
+        $("#errorMsg3").text('');
+        $("#errorMsg4").text('');
+        $("#errorMsg5").text('');
+        $("#errorMsg6").text('');
+        $("#errorMsg7").text('');
+        $("#errorMsg8").text('');
+        $("#errorMsg9").text('');
+        $("#errorMsg10").text('');
+        $("#errorMsg11").text('');
+    });
+
+    function GetAllInst_Office_organisation() {
+
+        $.ajax({
+            url: '../../Form/GetInst_Office_OrganizationList',
+            type: "POST",
+            //data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {
+                if (data != null) {
+                    console.log(data);
+
+                    if ($.fn.DataTable.isDataTable('#tdInst_Office_Organization')) {
+                        $('#tdInst_Office_Organization').DataTable().destroy();
+                    }
+
+                    $('#tdInst_Office_Organization').DataTable({
+                        data: data,
+                        columns: [
+                            { 'data': 'id' },                            
+                            { 'data': 'departmentname' },
+                            { 'data': 'name' },
+                            { 'data': 'nameInHindi' },
+                            { 'data': 'address' },
+                            { 'data': 'addressInHindi' },
+                            { 'data': 'contactPersonName' },
+                            { 'data': 'contactPersonNameInHindi' },
+                            { 'data': 'email' },
+                            { 'data': 'contactNo' },
+                            { 'data': 'websiteUrl' },
+                            { 'data': 'faceBookLink' },
+                            { 'data': 'twitterLink' },
+                            { 'data': 'instagramLink' },
+                            {
+                                'data': 'id',
+                                'searchable': false,
+                                'sortable': false,
+                                'render': function (id) {
+                                    return '<button class="btn btn-primary" onclick="btnEdit(' + id + ')"><i class="bx bx-edit-alt"></i></button> | <button class="btn btn-danger" onclick="btnDelete(' + id + ')"><i class="bx bx-trash-alt" ></i></button>'
+                                }
+
+
+                            }
+
+                        ]
+                    });
+                    
+                }
+            },
+           
+        });
+    }
+
+    function btnEdit(AppCode) {
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/GetInst_Office_OrganizationList',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: {
+                AppCode: AppCode
+            },
+            //data: ApplicantTypeCode,
+            success: function (result) {
+
+                $('#btnsave').html('Update');
+                $('.Create').click();
+                $('#Id').val(result.id)
+                $('#DepartmentId').val(result.departmentId)
+                $('#Name').val(result.name)
+                $('#NameInHindi').val(result.nameInHindi)
+                $('#Address').val(result.address)
+                $('#AddressInHindi').val(result.addressInHindi)
+                $('#ContactPersonName').val(result.contactPersonName)
+                $('#ContactPersonNameInHindi').val(result.contactPersonNameInHindi)
+                $('#Email').val(result.email)
+                $('#ContactNo').val(result.contactNo)
+                $('#WebsiteUrl').val(result.websiteUrl)
+                $('#FaceBookLink').val(result.faceBookLink)
+                $('#TwitterLink').val(result.twitterLink)
+                $('#InstagramLink').val(result.instagramLink)
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+                console.log('Failed ');
+            }
+        });
+
+        //alert(AppCode);
+    }
+
+    function btnDelete(AppCode) {
+        if (confirm("Do you want to delete this Record?")) {
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/Inst_Office_OrganizationByID',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: {
+                    AppCode: AppCode
+                },
+                //data: ApplicantTypeCode,
+                success: function (result) {
+                    alert("Record Delete Successfully");
+                    GetAllInst_Office_organisation();
+                },
+                error: function () {
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+
+        }
+    }
+
+    function myFunctionApplication() {
+        let DepartmentId = $("#DepartmentId").val();
+        let Name = $("#Name").val();
+        let NameInHindi = $("#NameInHindi").val();
+        let Address = $("#Address").val();
+        let AddressInHindi = $("#AddressInHindi").val();
+        let ContactPersonName = $("#ContactPersonName").val();
+        let ContactPersonNameInHindi = $("#ContactPersonNameInHindi").val();
+        let Email = $("#Email").val();
+        let ContactNo = $("#ContactNo").val();
+        let WebsiteUrl = $("#WebsiteUrl").val();
+        let FaceBookLink = $("#FaceBookLink").val();
+        let TwitterLink = $("#TwitterLink").val();
+        let InstagramLink = $("#InstagramLink").val();
+
+        let isVaild = true;
+        if (DepartmentId == "" || DepartmentId == null) {
+            $("#errorMsg").text('Select the Department!');
+            isVaild = false;
+        }
+
+        if (Name == "" || Name == null) {
+            $("#errorMsg1").text('Enter the Name!');
+            isVaild = false;
+        }
+
+        if (NameInHindi == "" || NameInHindi == null) {
+            $("#errorMsg2").text('Enter the Name In Hindi!');
+            isVaild = false;
+        }
+
+        if (Address == "" || Address == null) {
+            $("#errorMsg3").text('Enter the Address!');
+            isVaild = false;
+        }
+
+        if (AddressInHindi == "" || AddressInHindi == null) {
+            $("#errorMsg4").text('Enter the Address In Hindi!');
+            isVaild = false;
+        }
+
+        if (ContactPersonName == "" || ContactPersonName == null) {
+            $("#errorMsg5").text('Enter the Contact Person Name!');
+            isVaild = false;
+        }
+
+        if (ContactPersonNameInHindi == "" || ContactPersonNameInHindi == null) {
+            $("#errorMsg6").text('Enter the Contact PersonName In Hindi!');
+            isVaild = false;
+        }
+
+        if (Email == "" || Email == null) {
+            $("#errorMsg7").text('Enter the Email!');
+            isVaild = false;
+        }
+        if (ContactNo == "" || ContactNo == null) {
+            $("#errorMsg8").text('Enter the ContactNo!');
+            isVaild = false;
+        }
+
+        if (WebsiteUrl == "" || WebsiteUrl == null) {
+            $("#errorMsg9").text('Enter the WebsiteUrl!');
+            isVaild = false;
+        }
+        if (FaceBookLink == "" || FaceBookLink == null) {
+            $("#errorMsg10").text('Enter the FaceBook Link!');
+            isVaild = false;
+        }
+        if (TwitterLink == "" || TwitterLink == null) {
+            $("#errorMsg11").text('Enter the Twitter Link!');
+            isVaild = false;
+        }
+        if (InstagramLink == "" || InstagramLink == null) {
+            $("#errorMsg12").text('Enter the Instagram Link!');
+            isVaild = false;
+        }
+       
+
+
+
+        if (isVaild) {
+            let Inst_Office_Organization = $('#trInst_Office_Organization').serialize();
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/Inst_Office_OrganizationCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: Inst_Office_Organization,
+                success: function (result) {
+                    GetAllInst_Office_organisation();
+                    $('#btnsave').html('Create');
+                    $('#btnclose').click();
+
+                },
+                error: function () {
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+    }
+
+
+
+    function Validationhide() {
+        $("#errorMsg").text('');
+        $("#errorMsg1").text('');
+        $("#errorMsg2").text('');
+        $("#errorMsg3").text('');
+        $("#errorMsg4").text('');
+        $("#errorMsg5").text('');
+        $("#errorMsg6").text('');
+        $("#errorMsg7").text('');
+        $("#errorMsg8").text('');
+        $("#errorMsg9").text('');
+        $("#errorMsg10").text('');
+        $("#errorMsg11").text('');
+        $("#errorMsg12").text('');
+
+    }
+</script>
+
+

@@ -1,0 +1,497 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.PP.ConstructionCompletionM;
+@* @model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails; *@
+
+@{
+    var data = ViewData["UserData"] as Users;
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+   
+
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+    ViewBag.Parameter = "ConstCompletionDetails";
+}
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Application Form</h2>
+</div>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+                        <div>
+                            @await Html.PartialAsync("_PartialTopMenuIcons.cshtml")
+                        </div>
+                        <div class="partialView">
+                            <div class="container-xxl" id="ConstructionDiv">
+                                <!-- Basic Layout & Basic with Icons -->
+                                <div class="form-group">
+                                    @{
+                                        @if (@TempData["ReturnValue"] != null)
+                                        {
+                                            int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                            @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                            {
+                                                <p style="color:green">@TempData["ReturnMessage"]</p>
+                                            }
+                                            else
+                                            {
+                                                <p style="color:red">@TempData["ReturnMessage"]</p>
+                                            }
+                                        }
+                                    }
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="card card-success mb-0">
+                                            <div class="card-body container">
+                                                <h2 class="headingH2">Construction Completion Status </h2>
+                                                <form id="FormConstructionSerializerr">
+
+                                                    <div class="row">
+                                                        <div class="col-lg-12">
+                                                            @if (itemdata != null)
+                                                            {
+                                                                <input name="ApplicationCode" id="ApplicationCode" type="hidden" value="@itemdata.ApplicationCode" />
+                                                                <input type="hidden" name="xyz" id="xyz" value="0" />
+                                                                <input type="hidden" name="xyzdraft" id="xyzdraft" value="0" />
+                                                                <input type="hidden" name="UserID" id="UserID" value="@itemdata.UserID" />
+                                                            }
+                                                        </div>
+                                                        <div class="col-lg-4 mb-3">
+                                                            <small class="form-label d-block">Whether Ground water used for Construction <span class="text-danger">*</span></small>
+                                                            <div class="form-check form-check-inline">
+                                                                <input name="ConstructionYes" class="form-check-input" type="radio" value="Y" id="ConstructionYes">
+                                                                <label class="form-check-label" for="ConstructionYes"> Yes </label>
+                                                            </div>
+                                                            <div class="form-check form-check-inline">
+                                                                <input name="ConstructionYes" class="form-check-input" type="radio" value="N" id="ConstructionNo">
+                                                                <label class="form-check-label" for="ConstructionNo"> No </label>
+                                                            </div>
+                                                            <p id="error0"></p>
+                                                        </div>
+                                                        <div class="col-lg-4 mb-3 nocTakenP">
+                                                            <small class="form-label d-block">NOC Taken <span class="text-danger">*</span></small>
+                                                            <div class="form-check form-check-inline">
+                                                                <input name="NOCTakenYes" class="form-check-input" type="radio" value="Y" id="NOCTakenYes">
+                                                                <label class="form-check-label" for="NOCTakenYes"> Yes </label>
+                                                            </div>
+                                                            <div class="form-check form-check-inline">
+                                                                <input name="NOCTakenYes" class="form-check-input" value="N" type="radio" id="NOCTakenNo">
+                                                                <label class="form-check-label" for="NOCTakenNo"> No </label>
+                                                            </div>
+                                                            <p id="error1"></p>
+                                                        </div>
+                                                        <div class="col-lg-4 mb-3 nocTaken nocTakenYes">
+                                                            <label class="form-label" for="NOCNo">NOC No.<span class="text-danger">*</span></label>
+                                                            <input type="text" class="form-control" name="NOCNO" id="NOCNo" placeholder="Enter NOC No." maxlength="25" />
+                                                            <p id="error2"></p>
+                                                        </div>
+                                                        <div class="col-lg-4 mb-3 nocTaken nocTakenYes">
+                                                            <label for="DateConstructionValid" class="form-label">Valid Upto</label><span class="text-danger">*</span>
+                                                            <div class="col-md-12">
+                                                                <input class="form-control" type="date" name="VALIDUPTO" id="DateConstructionValid">
+                                                                <p id="error3"></p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-lg-4 mb-3 nocTaken nocTakenNo">
+                                                            <label class="form-label" for="ConstructionQuantum">Quantum (KLD)<span class="text-danger">*</span></label>
+                                                            <input type="text" class="form-control" name="QUANTUM" id="ConstructionQuantum" placeholder="Enter Quantum in KLD">
+                                                            <p id="error4"></p>
+                                                        </div>
+                                                        <div class="col-lg-4 mb-3 nocTaken nocTakenNo">
+                                                            <label for="StartDateConstruction" class="form-label">Start Date of Construction</label><span class="text-danger">*</span>
+                                                            <div class="col-md-12">
+                                                                <input class="form-control" type="date" name="STARTDCONSTRUCTION" id="StartDateConstruction">
+                                                                <p id="error5"></p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-lg-4 mb-3 nocTaken nocTakenNo">
+                                                            <label for="DateOfCompletion" class="form-label">Date of Completion</label><span class="text-danger">*</span>
+                                                            <div class="col-md-12">
+                                                                <input class="form-control" type="date" name="DATEOFCOMPLETION" id="DateOfCompletion">
+                                                                <p id="error6"></p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-lg-4 mb-3 nocTaken nocTakenNo" style="">
+                                                            <div class="table-responshive">
+                                                                <table class="table table-borderless">
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td class="p-0" colspan="3">
+                                                                                <label for="OldNOCAttatchment" class="form-label">Completion Certificate <span class="text-danger">*</span></label>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr id="OldNOCAttatchmentTr">
+                                                                            <td class="p-0"></td>
+                                                                            <td class="p-0">
+                                                                                <input class="form-control bggray" type="file" id="OldNOCAttatchment" name="OldNOCAttatchment">
+                                                                                <input type="hidden" id="oldPathOldNOCAttatchment" name="oldPathOldNOCAttatchment">
+                                                                                <div class="text-end">
+                                                                                    <button type="button" id="btnUploadOldNOCAttatchment" onclick="btnUploadAffidavitFunBasicDetails(0)" class="d-none btn btn-success btn-sm"><i class="bx bx-upload"></i></button>
+                                                                                </div>
+                                                                                <p id="RequiredfileOldNOCAttatchment"></p>
+                                                                            </td>
+                                                                            <td class="tdOldNOCAttatchment d-none">
+                                                                                <div class="divImgas" id="ImageSourceOldNOCAttatchment">
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-lg-4 mb-3 nocTaken nocTakenYes" style="">
+                                                            <div class="table-responshive">
+                                                                <table class="table table-borderless">
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td class="p-0" colspan="3">
+                                                                                <label for="NOCCertificate" class="form-label">Upload NOC <span class="text-danger">*</span></label>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr id="OldNOCAttatchmentTr">
+                                                                            <td class="p-0"></td>
+                                                                            <td class="p-0">
+                                                                                <input class="form-control bggray" type="file" id="NOCCertificate" name="NOCCertificate">
+                                                                                <input type="hidden" id="oldPathNOCCertificate" name="oldPathOldNOCCertificate">
+                                                                                <div class="text-end">
+                                                                                    <button type="button" id="btnUploadOldNOCCertificate" onclick="btnUploadAffidavitFunBasicDetails(0)" class="d-none btn btn-success btn-sm"><i class="bx bx-upload"></i></button>
+                                                                                </div>
+                                                                                <p id="RequiredfileOldNOCCertificate"></p>
+                                                                            </td>
+                                                                            <td class="tdOldNOCCertificate d-none">
+                                                                                <div class="divImgas" id="ImageSourceOldNOCAttatchment">
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                        <div class="my-3 text-end">
+                                                            @if (itemdata != null)
+                                                            {
+                                                                <a href="@Url.Action("AppProjectLocation", "ProjectLocation" ,new { Area = "External",appCode = itemdata.ApplicationCode})" title="Widget View" class="btnNext btn-prev">
+                                                                    Prev
+                                                                </a>
+                                                            }
+                                                            @* <button class="btn btn-primary" id="btnConst" type="submit">Submit</button> *@
+
+                                                            <button type="button" onclick="ConstCompletionDetailsDraft();" class="btnNext btn-draft">Save Draft</button>
+                                                            @if (ActiveLink != null)
+                                                            {
+                                                                @if (ActiveLink.GWCONSTRUCTION == true || ActiveLink.GWCONSTRUCTION == false)
+                                                                {
+                                                                    <button type="button" id="Const-btn-Next" onclick="ConstCompletionDetails(@ActiveLink.AppCode);" class="btnNext btn-next">next</button>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <button type="button" id="Const-btn-Next" onclick="ConstCompletionDetails(0);" class="btnNext btn-next">next</button>
+                                                                }
+
+                                                            }
+                                                            else
+                                                            {
+                                                                <button type="button" id="Const-btn-Next" onclick="ConstCompletionDetails(0);" class="btnNext btn-next">next</button>
+                                                            }
+
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                                <p id="messageForErrorAppBasic"></p>
+                                                @* @if (itemdata != null)
+                                                {
+                                                <input id="ApplicationCode" type="hidden" value="@itemdata.ApplicationCode" />
+                                                } *@
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+
+
+@section Scripts {
+    <script type="text/javascript">
+        let counterNumber = 0;
+        $(document).ready(function () {
+            GetListCompletionDetails();
+            $(".nocTaken,.nocTakenP").hide();
+
+            $("input[name='ConstructionYes']").click(function () {
+                var ConstructionYesChangeVal = $("input[name='ConstructionYes']:checked").val();
+                requiredField("#error0", "", "#d9dee3");
+                if (ConstructionYesChangeVal == "Y") {
+                    $(".nocTakenP").show();
+                    //  $("input[name='NOCTakenYes']").val('');
+
+
+
+
+                } else {
+                    $(".nocTakenP,.nocTaken").hide();
+                }
+            });
+            // $("#NOCTakenYes").click(function () {
+            //         $(this).val("Y");
+            //         $(".nocTaken").hide();
+            //         $(".nocTakenYes").show();
+            //     requiredField("#error1", "", "#d9dee3");
+            // });
+            // $("#NOCTakenNo").click(function () {
+            //     $(this).val("Y");
+            //     $(".nocTaken").hide();
+            //     $(".nocTakenNo").show();
+            //     requiredField("#error1", "", "#d9dee3");
+            // });
+            $("input[name='NOCTakenYes']").click(function () {
+                let NOCTakenYesVal = $("input[name='NOCTakenYes']:checked").val();
+                if (NOCTakenYesVal == "Y") {
+                    $(".nocTaken").hide();
+                    $(".nocTakenYes").show();
+                } else if (NOCTakenYesVal == "N") {
+                    $(".nocTaken").hide();
+                    $(".nocTakenNo").show();
+                } else {
+                    $(".nocTaken").hide();
+                }
+                requiredField("#error1", "", "#d9dee3");
+            });
+
+
+        });
+        function nocTakenChange() {
+
+        }
+        function ConstCompletionDetailsDraft() {
+            let AppCode = $('#ApplicationCode').val();
+            ConstCompletionDetails(AppCode);
+            //$('#xyzdraft').val(1);
+        }
+
+        function ConstCompletionDetailsNext() {
+            if ($('#xyzdraft').val() == 1) {
+                ConstCompletionDetails($('#ApplicationCode').val());
+                $('#xyz').val(1);
+            }
+            else {
+                ConstCompletionDetails();
+                if (counterNumber == 0) {
+                    if ($('#xyz').val() == 0) {
+                        $('#xyz').val(1);
+                    }
+                }
+
+            }
+
+        }
+
+        var Error0 = 0;
+        var Error1 = 2;
+        var Error2 = 2;
+        var Error3 = 2;
+        var Error4 = 2;
+        var Error5 = 2;
+        var Error6 = 2;
+        // var Error1 = 2;
+
+        function requiredField(id, msg, actionColor) {
+            $(id).html(msg);
+            $(id).css("color", actionColor);
+        }
+        function ConstCompletionDetails(AppCode) {
+            let ApplicationCode = $("#ApplicationCode").val();
+            let ConstructionYes = $("input[name='ConstructionYes']:checked").val();
+            let NOCTakenYes = $("input[name='NOCTakenYes']:checked").val();
+            let NOCNo = $("#NOCNo").val();
+            let DateConstructionValid = $("#DateConstructionValid").val();
+            let ConstructionQuantum = $("#ConstructionQuantum").val();
+            let StartDateConstruction = $("#StartDateConstruction").val();
+            let DateOfCompletion = $("#DateOfCompletion").val();
+            var AppCode = AppCode;
+            if (ConstructionYes == undefined) {
+                requiredField("#error0", "Please Check Whether Ground water used for Construction", "red");
+                return false;
+            }
+            else {
+
+                requiredField("#error0", "", "#d9dee3");
+                if (ConstructionYes == "Y") {
+                    Error0 = 0;
+                    if (NOCTakenYes == undefined) {
+                        requiredField("#error1", "Please Check NOC Tacken Field", "red");
+                        return false;
+                    } else {
+                        requiredField("#error1", "", "#d9dee3");
+                        //$("#error1").css("border-color", "#d9dee3");
+                        Error1 = 0;
+                        if (NOCTakenYes == "Y") {
+                            if (NOCNo != "") {
+                                requiredField("#error2", "", "#d9dee3");
+                                Error2 = 0;
+                            } else {
+                                requiredField("#error2", "Required NOCNo", "red");
+                                return false;
+                            }
+                            if (DateConstructionValid != "") {
+                                requiredField("#error3", "", "#d9dee3");
+                                Error3 = 0;
+                            } else {
+                                requiredField("#error3", "Required Date Construction Valid", "red");
+                                return false;
+                            }
+                            if (Error0 == 0 && Error1 == 0 && Error2 == 0 && Error3 == 0) {
+                                goToData(ApplicationCode, ConstructionYes, NOCTakenYes, NOCNo, DateConstructionValid, "", "", "", AppCode);
+                            }
+
+                        } else {
+                            if (ConstructionQuantum != "") {
+                                requiredField("#error4", "", "#d9dee3");
+                                Error4 = 0;
+                            } else {
+                                requiredField("#error4", "Required Construction Quantum", "red");
+                                return false;
+                            }
+                            if (StartDateConstruction != "") {
+                                requiredField("#error5", "", "#d9dee3");
+                                Error5 = 0;
+                            } else {
+                                requiredField("#error5", "Required Start Date Construction", "red");
+                                return false;
+                            }
+                            if (DateOfCompletion != "") {
+                                requiredField("#error6", "", "#d9dee3");
+                                Error6 = 0;
+                            } else {
+                                requiredField("#error6", "Required Date Of Completion", "red");
+                                return false;
+                            }
+                            if (Error0 == 0 && Error4 == 0 && Error5 == 0 && Error6 == 0) {
+                                goToData(ApplicationCode, ConstructionYes, NOCTakenYes, '', '', ConstructionQuantum, StartDateConstruction, DateOfCompletion, AppCode);
+                            }
+                        }
+                    }
+                }
+                else {
+                    goToData(ApplicationCode, ConstructionYes, NOCTakenYes, NOCNo, DateConstructionValid, ConstructionQuantum, StartDateConstruction, DateOfCompletion, AppCode);
+                }
+
+            }
+
+            //let OutputID = ApplicationCode;
+            // $("#btnConst")[0].click();
+            // var url = "../../External/AppBasicDetails/BreakupWaterRequirements";
+            // window.location.href = url;
+
+
+            function goToData(ApplicationCode, ConstructionYes, NOCTakenYes, NOCNo, DateConstructionValid, ConstructionQuantum, StartDateConstruction, DateOfCompletion, AppCode) {
+                $.ajax({
+                    url: '@Url.Action("ConstCompletionDetailsNext", "AppBasicDetails")',
+                    type: 'POST',
+                    dataType: "json",
+                    data: { "ApplicationCode": ApplicationCode, "ConstructionYes": ConstructionYes, "NOCTakenYes": NOCTakenYes, "NOCNo": NOCNo, "DateConstructionValid": DateConstructionValid, "ConstructionQuantum": ConstructionQuantum, "StartDateConstruction": StartDateConstruction, "DateOfCompletion": DateOfCompletion, "OutputID": AppCode },
+                    success: function (data) {
+                        // var url = "../../External/AppBasicDetails/ConstCompletionDetailsNext";
+                        //window.location.href = url;
+                        if (data != null) {
+                            //alert("Record Add Succesfully !");
+                            $("#messageForErrorAppBasic").html(data.errorMessage);
+                            // EditBindApplicationDetail(data.applicationCode);
+                            if (data.result = 'Redirect') {
+                                window.location = data.url;
+                            }
+                            return false;
+                        }
+                    },
+                    error: function (errormessage) {
+                        result = errormessage;
+                    }
+                });
+            }
+
+
+        }
+        function GetListCompletionDetails() {
+            let ApplicationCode = $("#ApplicationCode").val();
+            $.ajax({
+                //  url:  '../../AppBasicDetails/GetConstructionCompletionDetails',
+                url: '@Url.Action("GetConstructionCompletionDetails", "AppBasicDetails")',
+                type: "POST",
+                data: { "AppCode": ApplicationCode },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+                success: function (data) {
+                    console.log(data);
+                    for (const item of data) {
+                        if (item.applicationCode == ApplicationCode) {
+                            $("#ApplicationCode").val(item.applicationCode);
+                            if (item.gwconstruction == "Y") {
+                                $("input#ConstructionYes").attr("checked", true);
+                                $("input#ConstructionNo").removeAttr("checked");
+
+                                if (item.noctaken == "Y") {
+                                    $("input#NOCTakenYes").attr("checked", true);
+                                    $("input#NOCTakenNo").removeAttr("checked");
+                                    // nocTakenChange();
+                                    $(".nocTaken").hide();
+                                    $(".nocTakenYes,.nocTakenP").show();
+
+                                } else {
+                                    $("input#NOCTakenNo").attr("checked", true);
+                                    $("input#NOCTakenYes").removeAttr("checked");
+                                    // nocTakenChange();
+                                    $(".nocTaken").hide();
+                                    $(".nocTakenNo,.nocTakenP").show();
+                                }
+
+                            } else {
+                                $("input#ConstructionNo").attr("checked", true);
+                                $("input#ConstructionYes").removeAttr("checked");
+                                $(".nocTaken,.nocTakenP").hide();
+                            }
+
+                            //$("input[name='ConstructionYes']").val(item.gwconstruction);
+                            //$("input[name='NOCTakenYes']").val(item.noctaken);
+                            $("#NOCNo").val(item.nocno);
+                            $("#DateConstructionValid").val(item.validupto.split("T")[0]);
+                            $("#ConstructionQuantum").val(item.quantum);
+                            $("#StartDateConstruction").val(item.startdconstruction.split("T")[0]);
+                            $("#DateOfCompletion").val(item.dateofcompletion.split("T")[0]);
+                            //  $('#xyzdraft').val(1);
+
+                            $("input[type='date']").each(function () {
+                                let val = $(this).val(); if (val == '0001-01-01') { $(this).val(''); }
+                            });
+                            if ($("#ConstructionQuantum").val() == 0) {
+                                $("#ConstructionQuantum").val('');
+                            }
+                        }
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    counterNumber = 1;
+                    $("#messageForErrorAppBasic").html('Property does not match').css({ "color": "red" });
+                }
+            });
+        }
+    </script>
+
+}

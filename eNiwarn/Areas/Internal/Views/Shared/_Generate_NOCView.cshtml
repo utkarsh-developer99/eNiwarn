@@ -1,0 +1,553 @@
+﻿ @using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@using eNiwarn.Domain.Entities.PP
+
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IHttpContextAccessor Accessor
+@{
+
+    var Model = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+    //var ActiveLink = ViewData["LinkActiveClass"] as FinalSubmissionViewModel;
+
+}
+<style>
+    .invoiceDetailsT tr:first-child td label, .invoiceDetailsT tr:first-child td span {
+        color: #fff !important;
+    }
+
+    .invoiceDetailsT tr:first-child {
+        background-color: #0d528b;
+    }
+</style>
+<script src="~/jquery/jquery.min.js" asp-append-version="true"></script>
+<div class="container-xxl my-3 thead-normal">
+    <div class="card bg-white">
+        <div class="card-body bg-white p-0">
+            <div class="form-group">
+                &nbsp;
+            </div>
+            @if (Model != null)
+            {
+             <div class="col-md-12 my-3 text-end printicon">
+            <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+            </div> 
+                <div class="col-md-12 reportFormData tablePrint PdfDivSection" id="tblFinalSubmission">
+                    <div class="tablePrint1" id="ade">
+                        @*  <div id="watermark">
+                    <img src="~/images/watermark1.png" class="img-fluid" />
+                    </div> *@
+
+                        <div class="ptable2 border-bottom border-dark">
+                            <table class="table tbl1" id="headNocDoc">
+                                @{
+                                    var depNameParts = @Model.comman_HeaderDetail.Dep_NameInHindi.Split(',').Select(part => part.Trim()).ToList();
+                                    var depName = @Model.comman_HeaderDetail.Dep_Name.Split(',').Select(part => part.Trim()).ToList();
+                                    var a = ",";
+                                }
+                                <thead>
+                                    <tr>
+                                        <th class="col-md-4 text-dark" id="contentIndia">
+                                            <p class="mb-0" id="textindia">
+                                                <span class="d-block text-nowrap" lang="hi">@Model.comman_HeaderDetail.Gov_NameInHindi </span>
+                                                <span class="d-block text-nowrap" lang="hi">@Model.comman_HeaderDetail.Ministry_NameInHindi </span>
+                                                <span class="d-block text-nowrap" lang="hi">
+                                                    @if (depNameParts.Count > 0)
+                                                    {
+                                                        @depNameParts[0] @a
+                                                    }
+                                                </span>
+                                                <span class="d-block text-nowrap">
+                                                    @if (depNameParts.Count > 1)
+                                                    {
+                                                        @depNameParts[1] <br />
+                                                    }
+                                                </span>
+                                                <span class="d-block text-nowrap" lang="hi"> @Model.comman_HeaderDetail.Org_NameInHindi </span>
+                                                <span class="d-block text-nowrap">@Model.comman_HeaderDetail.Gov_Name</span>
+                                                <span class="d-block text-nowrap">@Model.comman_HeaderDetail.Ministry_Name</span>
+                                                <span class="d-block text-nowrap">
+                                                    @if (depName.Count > 0)
+                                                    {
+                                                        @depName[0] @a <br />
+                                                    }
+                                                </span>
+                                                <span class="d-block text-nowrap">
+                                                    @if (depName.Count > 1)
+                                                    {
+                                                        @depName[1] <br />
+                                                    }
+                                                </span>
+                                                <span class="d-block text-nowrap"> @Model.comman_HeaderDetail.Org_Name</span>
+                                            </p>
+                                        </th>
+                                        <th style="vertical-align:middle" class="text-center col-md-4">
+                                            @await Html.PartialAsync("~/Areas/Internal/Views/Shared/Partial_enablem_red.cshtml")
+                                        </th>
+                                        @if (Model.NocNumber != null)
+                                        {
+                                            <th class="text-end col-md-4">
+                                                <img src="@ViewBag.QrCodeUri" class="img-thumbnail" style="width:170px;float:right;" />
+                                            </th>
+                                        }
+                                    </tr>
+                                </thead>
+
+                            </table>
+                            @* <img id="resultImageNOC" class="img-fluid" src="" alt="NOC Image" /> *@
+                        </div>
+                        <div class="ptable2">
+                            <h6 class="text-dark text-center my-1">
+                                (भूजल निकासी हेतु अनापत्ति प्रमाण पत्र )<br />
+                                NO OBJECTION CERTIFICATE (NOC) FOR GROUND WATER ABSTRACTION
+                            </h6>
+                            <table class="table table-bordered tbl2">
+                                <tbody>
+                                    @if (Model != null)
+                                    {
+                                        <tr class="d-none">
+                                            <td> <input type="hidden" name="ApplicationCode" id="ApplicationCode" value="@Model.ApplicationCode" /></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3">
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Project Name</label>
+
+                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.ProjectName</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2">
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Project Address</label>
+
+                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.Address</span>
+
+                                            </td>
+                                            <td>
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Pin Code</label>
+
+                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.Pincode</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">State</label>
+
+                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.states.StateName</span>
+                                            </td>
+                                            <td>
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">District</label>
+
+                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.districts.DistrictName</span>
+                                            </td>
+                                            <td>
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Town/Block</label>
+
+                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.subDistrictBlocks.BlockName</span>
+                                            </td>
+                                        </tr>
+
+                                        @* <tr>
+                                <td colspan="2">
+                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Pin Code:</label>
+                                @Html.HiddenFor(Model => Model.Pincode)
+                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.Pincode</span>
+                                </td>
+                                </tr> *@
+                                        <tr>
+                                            <td colspan="3">
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Communication Address</label>
+
+                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.companyProfile.PostalAddress</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3">
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Address of CGWB Regional Office</label>
+
+                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.RegionalOfficeAddress</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                            <table class="table table-bordered tbl2">
+                                @if (Model != null)
+                                {
+                                    <tbody>
+                                        <tr>
+                                            <td class="w-50">
+                                                <span class="sn">1.</span>
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">NOC No.</label>
+                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.NocNumber</span>
+                                            </td>
+                                            <td class="w-50">
+                                                <span class="sn">2.</span>
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Date of Issuance</label>
+                                                <span class="pdate ms-2 font-600 text-dark">@Model.NOCDateOfIssuance?.ToString("dd/MM/yyyy")</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="sn">3.</span>
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Application No.</label>
+                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.ApplicationNumber</span>
+                                            </td>
+                                            <td>
+                                                <span class="sn">4.</span>
+                                                <label for="ApplicationTypeDesc" class="text-uppercase font-400 text-3f">Application Type</label>
+                                                <span id="ApplicationTypeDesc" class="ms-2 font-600 text-dark">@Model.applicationType.AppTypeDesc</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="sn">5.</span>
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Project Status</label>
+                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.WeatherGWUtilizationDesc</span>
+                                            </td>
+                                            <td>
+                                                <span class="sn">6.</span>
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">NOC Type</label>
+                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.applicationPurpose.AppPurposeDesc</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="sn">7.</span>
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Valid from</label>
+                                                <span class="Pdate ms-2 font-600 text-dark">@Model.SubmittedDate_NOCValidFrom?.ToString("dd/MM/yyyy")</span>
+                                            </td>
+                                            <td>
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Valid up to</label>
+												<span class="pdate ms-2 font-600 text-dark">@Model.NOC_ValidUpto?.ToString("dd/MM/yyyy") @(Model.IsExtendedNOC == true ? " [Extended]" : "")</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="sn">9.</span>
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Water Quality Type</label>
+                                                <span class="ms-2 font-600 text-dark">@Model.WaterQualityDesc</span>
+                                            </td>
+                                            <td>
+                                                <span class="sn">10.</span>
+                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Area Type Category</label>
+                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.AreaTypeCatDesc</span> &nbsp;
+                                                (<label for="ApplicationCode" class="text-uppercase font-400 text-3f">GWRE -  </label>
+                                                <span class="Pdate ms-2 font-600 text-dark">@Model.GWREYears</span>)
+                                            </td>
+                                        </tr>
+                                        <tr class="bg-primary">
+                                            <td colspan="2" class="text-white">
+                                                <span class="text-white sn">11.</span> @if (Model.SwimmingPoolCheck == true && Model.SwimmingPool_QuantumKLD>0)
+                                                {
+                                                    <span>Ground Water Abstraction (Swimming Pool) #</span>
+
+                                                }
+                                                else
+                                                {
+                                                    <span>Ground Water Abstraction Permitted</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" class="p-0" style="border:none;">
+                                                <table class="table table-bordered tbl2">
+                                                    <tbody>
+                                                        <tr class="bg-primary">
+                                                            <td colspan="2" class="text-white text-center">GW Abstraction</td>
+                                                            <td colspan="2" class="text-white text-center">Dewatering</td>
+                                                            <td colspan="2" class="text-white text-center">Total</td>
+                                                        </tr>
+                                                        <tr class="bg-primary">
+                                                            <td class="text-white">m³/day</td>
+                                                            <td class="text-white">m³/year</td>
+                                                            <td class="text-white">m³/day</td>
+                                                            <td class="text-white">m³/year</td>
+                                                            <td class="text-white">m³/day</td>
+                                                            <td class="text-white">m³/year</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="fw-600 text-dark"> @(Model.QuantumKLD - Model.QuantumKLD_dewatering)</td>
+                                                            <td>@(Model.QuantumKLY - Model.QuantumKLY_dewatering)</td>
+                                                            <td class="fw-600 text-dark">@Model.QuantumKLD_dewatering</td>
+                                                            <td>@Model.QuantumKLY_dewatering</td>
+                                                            <td class="fw-600 text-dark">@Model.QuantumKLD</td>
+                                                            <td>@Model.QuantumKLY</td>
+                                                        </tr>
+
+
+                                                        @* <tr>
+                                                        <td class="col-sm-6">Abstraction Quantum</td>
+                                                            <td class="col-sm-3">@(Model.QuantumKLD - Model.DeWateringQuantumKLD)</td>
+                                                            <td class="col-sm-3">@(Model.QuantumKLY - Model.DeWateringQuantumKLY)</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="col-sm-6">DeWatering Quantum</td>
+                                                            <td class="col-sm-3">@Model.DeWateringQuantumKLD</td>
+                                                            <td class="col-sm-3">@Model.DeWateringQuantumKLY</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="col-sm-6">Total Quantum</td>
+                                                            <td class="col-sm-3">@Model.QuantumKLD</td>
+                                                            <td class="col-sm-3">@Model.QuantumKLY</td>
+                                                    </tr> *@
+
+
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                        <tr class="bg-primary">
+                                            <td class="text-white" colspan="2">
+                                                <span class="text-white sn">12.</span> Details of Ground Water Abstraction /Dewatering Structures
+                                            </td>
+                                        </tr>
+
+
+                                        <tr>
+                                            <td colspan="2">
+                                                <table class="table table-bordered tbl2">
+                                                    @{
+                                                        var NoOfExistingGWAbstractionStructures = @Model.applicationExistingGWStructure.Existing_DWCount + @Model.applicationExistingGWStructure.Existing_DCBCount + @Model.applicationExistingGWStructure.Existing_BWCount +
+                                                        @Model.applicationExistingGWStructure.Existing_TWCount + @Model.applicationExistingGWStructure.Existing_MPuCount;
+
+                                                        var NoOfProposedGWAbstractionStructures = @Model.applicationProposedGWStructure.Proposed_DWCount + @Model.applicationProposedGWStructure.Proposed_DCBCount + @Model.applicationProposedGWStructure.Proposed_BWCount +
+                                                        @Model.applicationProposedGWStructure.Proposed_TWCount + @Model.applicationProposedGWStructure.Proposed_MPuCount;
+
+                                                        var TotalNoOfGWAbstractionStructures = NoOfExistingGWAbstractionStructures + NoOfProposedGWAbstractionStructures;
+
+                                                        var Existing_DWCountT = @Model.applicationExistingGWStructure.Existing_DWCount + @Model.applicationProposedGWStructure.Proposed_DWCount;
+                                                        var Existing_DCBCountT = @Model.applicationExistingGWStructure.Existing_DCBCount + @Model.applicationProposedGWStructure.Proposed_DCBCount;
+                                                        var Existing_BWCountT = @Model.applicationExistingGWStructure.Existing_BWCount + @Model.applicationProposedGWStructure.Proposed_BWCount;
+                                                        var Existing_TWCountT = @Model.applicationExistingGWStructure.Existing_TWCount + @Model.applicationProposedGWStructure.Proposed_TWCount;
+                                                        var Existing_MPuCountT = @Model.applicationExistingGWStructure.Existing_MPuCount + @Model.applicationProposedGWStructure.Proposed_MPuCount;
+                                                    }
+                                                    <tbody>
+                                                        @if (Model.eoVerifiedStructures != null && Model.eoVerifiedStructures.ApplicationCode != null && Model.eoVerifiedStructures.ApplicationCode > 0)
+                                                        {
+                                                            <tr>
+                                                                <td colspan="5" class="text-center">
+                                                                    <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Existing</label>
+                                                                    <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.eoVerifiedStructures.NoOfExistingGWAbstractionStructures</span>
+                                                                </td>
+                                                                <td colspan="5" class="text-center">
+                                                                    <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Proposed</label>
+                                                                    <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.eoVerifiedStructures.NoOfProposedGWAbstractionStructures</span>
+                                                                </td>
+                                                                <td colspan="5" class="text-center">
+                                                                    <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Total</label>
+                                                                    <span id="PApplicationCode" class="ms-2 font-600 text-dark">@Model.eoVerifiedStructures.TotalNoOfGWAbstractionStructures</span>
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                        else
+                                                        {
+                                                        <tr>
+                                                            <td colspan="5" class="text-center">
+                                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Existing</label>
+                                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@NoOfExistingGWAbstractionStructures</span>
+                                                            </td>
+                                                            <td colspan="5" class="text-center">
+                                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Proposed</label>
+                                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@NoOfProposedGWAbstractionStructures</span>
+                                                            </td>
+                                                            <td colspan="5" class="text-center">
+                                                                <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Total</label>
+                                                                <span id="PApplicationCode" class="ms-2 font-600 text-dark">@TotalNoOfGWAbstractionStructures</span>
+                                                            </td>
+                                                        </tr>
+                                                        }
+                                                        <tr>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">DW</label> </td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">DCB </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">BW </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">TW </label></td>
+                                                            <td><label for="ApplicationCode" class="font-400 text-3f">Pu </label></td>
+
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">DW </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">DCB </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">BW </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">TW </label></td>
+                                                            <td><label for="ApplicationCode" class="font-400 text-3f">Pu</label></td>
+
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">DW </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">DCB </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">BW </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">TW </label></td>
+                                                            <td><label for="ApplicationCode" class="font-400 text-3f">Pu</label></td>
+
+                                                        </tr>
+                                                        @if (Model.eoVerifiedStructures != null && Model.eoVerifiedStructures.ApplicationCode != null && Model.eoVerifiedStructures.ApplicationCode > 0)
+                                                        {
+                                                            <tr>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.eoVerifiedStructures.Existing_DWCount </label></td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.eoVerifiedStructures.Existing_DCBCount </label></td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.eoVerifiedStructures.Existing_BWCount</label></td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.eoVerifiedStructures.Existing_TWCount</label></td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.eoVerifiedStructures.Existing_MPuCount </label></td>
+
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.eoVerifiedStructures.Proposed_DWCount</label> </td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.eoVerifiedStructures.Proposed_DCBCount </label></td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.eoVerifiedStructures.Proposed_BWCount </label></td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.eoVerifiedStructures.Proposed_TWCount </label></td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.eoVerifiedStructures.Proposed_MPuCount</label></td>
+
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@(Model.eoVerifiedStructures.Existing_DWCount + Model.eoVerifiedStructures.Proposed_DWCount)</label> </td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@(Model.eoVerifiedStructures.Existing_DCBCount + Model.eoVerifiedStructures.Proposed_DCBCount) </label></td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@(Model.eoVerifiedStructures.Existing_BWCount + Model.eoVerifiedStructures.Proposed_BWCount) </label></td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@(Model.eoVerifiedStructures.Existing_TWCount + Model.eoVerifiedStructures.Proposed_TWCount) </label></td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@(Model.eoVerifiedStructures.Existing_MPuCount + Model.eoVerifiedStructures.Proposed_MPuCount)</label></td>
+                                                            </tr>
+                                                        }
+                                                        else
+                                                        {
+                                                        <tr>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.applicationExistingGWStructure.Existing_DWCount </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.applicationExistingGWStructure.Existing_DCBCount </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.applicationExistingGWStructure.Existing_BWCount</label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.applicationExistingGWStructure.Existing_TWCount</label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.applicationExistingGWStructure.Existing_MPuCount </label></td>
+
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.applicationProposedGWStructure.Proposed_DWCount</label> </td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.applicationProposedGWStructure.Proposed_DCBCount </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.applicationProposedGWStructure.Proposed_BWCount </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.applicationProposedGWStructure.Proposed_TWCount </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.applicationProposedGWStructure.Proposed_MPuCount</label></td>
+
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Existing_DWCountT</label> </td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Existing_DCBCountT </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Existing_BWCountT </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Existing_TWCountT </label></td>
+                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Existing_MPuCountT</label></td>
+                                                        </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2">*DW- Dug Well; DCB-Dug-cum-Bore Well; BW-Bore Well; TW-Tube Well; Pu Pumps; </td>
+                                        </tr>
+                                        @if (Model.SwimmingPoolCheck == true && Model.SwimmingPool_QuantumKLD>0)
+                                        {
+                                            <tr>
+                                                <td colspan="2">The ground water requirement of <b> @Model.SwimmingPool_QuantumKLD </b> m3/day is for swimming pool. Commercial rates are applicable as per CGWA guidelines for the said quantum.</td>
+                                            </tr>
+                                        }
+
+                                        @if (Model.applicationType.AppTypeCode == 4)
+                                        {
+                                            <tr class="bg-primary">
+
+                                                <td class="text-white" colspan="2"><span class="text-white">13.</span> No. Of Mine Pits </td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2">
+                                                    <table class="table table-bordered tbl2">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">Existing</label></td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">Proposed</label></td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">Total</label></td>
+                                                            </tr>
+                                                            @if (Model.eoVerifiedStructures != null && Model.eoVerifiedStructures.ApplicationCode != null && Model.eoVerifiedStructures.ApplicationCode > 0)
+                                                            {
+                                                                <tr>
+                                                                    <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.eoVerifiedStructures.Existing_MPCount</label> </td>
+                                                                    <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.eoVerifiedStructures.Proposed_MPCount</label> </td>
+                                                                    <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@(Model.eoVerifiedStructures.Existing_MPCount + Model.eoVerifiedStructures.Proposed_MPCount)</label></td>
+                                                                </tr>
+                                                            }
+                                                            else
+                                                            {
+                                                            <tr>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.NoOfMinePitsExisting</label> </td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Model.NoOfMinePitsProposed</label> </td>
+                                                                <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@(Model.NoOfMinePitsExisting + Model.NoOfMinePitsProposed)</label></td>
+                                                            </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        }
+                                        @if (Model.SchemeId == 1)
+                                        {
+                                            <tr>
+                                                <td class="p-0" colspan="2">
+                                                    <table class="table table-bordered">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td>
+
+                                                                    <p class="mb-0 text-uppercase font-600 text-3f" style="font-size:10px">Scheme Applicapable</p>
+                                                                </td>
+                                                                <td class="text-end pe-2">
+                                                                    <span class="font-600 text-dark me-2">@Model.SchemeName</span>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                }
+                            </table>
+
+                            <div>
+                                @Html.Raw(Model.NOC_Condition)
+                            </div>
+                            <div class="page">
+                                @if (Model.list_EAC_Condition_Remarks != null && @Model.list_EAC_Condition_Remarks.Count != 0)
+                                {
+                                    <p><strong>Specific Compliance conditions</strong></p>
+                                    <p>
+                                        <ul class="list-decimal">
+
+                                            @foreach (var Data in @Model.list_EAC_Condition_Remarks)
+                                            {
+                                                <li>@Data.EAC_Remarks</li>
+                                            }
+
+                                        </ul>
+                                    </p>
+                                }
+                                <div>
+                                    @Html.Raw(Model.NOC_Condition5)
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="footerNew bg-white fontSmall">
+                            <table class="table tbl2 tblFooter bg-white" style="margin-top:10px">
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <p class="text-center text-dark" style="font-size:12px;line-height:1.2;">
+                                                <strong>
+                                                    @Model.comman_HeaderDetail.Org_AddressInHindi / @Model.comman_HeaderDetail.Org_Address
+                                                </strong>
+                                            </p>
+
+                                            <p class="text-center text-dark" style="font-size:12px;line-height:1.2;"><strong>Phone: @Model.comman_HeaderDetail.Org_ContactNo</strong></p>
+                                            <p class="text-center text-dark" style="font-size:12px;line-height:1.2;"><strong>Website: @Model.comman_HeaderDetail.Org_Url</strong></p>
+                                            <p class="text-center text-danger" style="font-size:12px;line-height:1.2;"><strong><span class="d-block">@Model.comman_HeaderDetail.Gov_BlogInHindi</span> <span class="d-block">@Model.comman_HeaderDetail.Gov_Blog</span></strong></p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<input type="hidden" name="GridHtml" />
+
+<script src="~/lib/pdf/html2pdf.bundle.min.js"></script>
+@* <script src="~/lib/pdf/jspdf.umd.min.js"></script>
+<script src="~/lib/pdf/html2canvas.min.js"></script> *@
+@* <script src="~/lib/pdf/jspdf-html2canvas.min.js"></script> *@
+

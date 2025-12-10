@@ -1,0 +1,272 @@
+﻿@using eNiwarn.Domain.Entities.Internal;
+@model IEnumerable<eNiwarn.Domain.Entities.Internal.PendancyReport>
+@{
+    ViewData["Title"] = "Periodwise Summary";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    List<eNiwarn.Domain.Entities.Common.CommonChar> objStatusFilterData = new List<eNiwarn.Domain.Entities.Common.CommonChar>();
+    List<eNiwarn.Domain.Entities.Common.CommonChar> objQuantumFilterData = new List<eNiwarn.Domain.Entities.Common.CommonChar>();
+    List<eNiwarn.Domain.Entities.Common.ApplicationType> objAppType = new List<eNiwarn.Domain.Entities.Common.ApplicationType>();
+    if (ViewBag.StatusFilterData != null)
+    {
+        objStatusFilterData = ViewBag.StatusFilterData;
+    }
+    if (ViewBag.AllAppTypeName != null)
+    {
+        objAppType = ViewBag.AllAppTypeName;
+    }
+    if (ViewBag.QuantumFilterData != null)
+    {
+        objQuantumFilterData = ViewBag.QuantumFilterData;
+    }
+
+    var SearchFild = ViewData["Search_Filed"] as List<eNiwarn.Domain.Entities.Common.CommonChar>;
+    var StausData = "";
+    var AppT = 0;
+    var Quntum = "";
+    if (SearchFild != null)
+    {
+        StausData = SearchFild.Find(x => x.Name == "Status_Search").Value;
+        AppT = Convert.ToInt32(SearchFild.Find(x => x.Name == "ApplicationType").Value);
+        Quntum = SearchFild.Find(x => x.Name == "Quntum_KLD").Value;
+    }
+}
+
+<div class="container-xxl mx-100">
+
+    <div class="card my-3">
+        <div class="card-body">
+            <h2 class="headingH2">Period-wise Application Summary</h2>
+            @using (Html.BeginForm("PeriodWiseSummary", "OrgDashboard", FormMethod.Post))
+            {
+                <div class="row">
+                    <div class="col-lg-3 mb-3">
+                        <label class="form-label" for="Status">Application Status</label>
+                        <select class="form-control" name="Status_Search" id="Status_Search">
+                            <option value="">--Select--</option>
+                            @foreach (var item in objStatusFilterData)
+                            {
+                                if (item.Value == StausData)
+                                {
+                                    <option value="@item.Value" selected>@item.Name </option>
+                                }
+                                else
+                                {
+                                    <option value="@item.Value">@item.Name </option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-lg-3 mb-3">
+                        <label class="form-label" for="ApplicationType">Application Type</label>
+                        <select class="form-control" name="ApplicationType" id="ApplicationType">
+                            <option value="0">--Select--</option>
+                            @foreach (var item in objAppType)
+                            {
+                                if (item.AppTypeCode == AppT)
+                                {
+                                    <option value="@item.AppTypeCode" selected>@item.AppTypeDesc </option>
+                                }
+                                else
+                                {
+                                    <option value="@item.AppTypeCode">@item.AppTypeDesc </option>
+
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-lg-3 mb-3">
+                        <label class="form-label" for="ApplicationType">Quantum</label>
+                        <select class="form-control" name="Quntum_KLD" id="Quntum_KLD">
+                            <option value="">--Select--</option>
+                            @foreach (var item in objQuantumFilterData)
+                            {
+                                if (item.Value == Quntum)
+                                {
+                                    <option value="@item.Value" selected>@item.Name </option>
+                                }
+                                else
+                                {
+                                    <option value="@item.Value">@item.Name </option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-lg-2 mb-2 pt-4">
+                        <button class="btn btn-primary fr" asp-action="PeriodWiseSummary" asp-controller="OrgDashboard" type="submit">Search</button>
+                    </div>
+                </div>
+            }
+            <br />
+            <div class="row">
+                <div class="col-md-12">
+                    <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                        <thead class="bg-primary">
+                            <tr>
+                                <th class="text-white">Sr No.</th>
+                                <th class="text-white">Office</th>
+                                <th class="text-white">Total</th>
+                                <th class="text-white">[0-5] DAYS</th>
+                                <th class="text-white">[6-10] DAYS </th>
+                                <th class="text-white">[11-15] DAYS </th>
+                                <th class="text-white">[16-20] DAYS </th>
+                                <th class="text-white">[21-30] DAYS </th>
+                                <th class="text-white">[31-45] DAYS </th>
+                                <th class="text-white">[46-60] DAYS </th>
+                                <th class="text-white">[61-90] DAYS </th>
+                                <th class="text-white">[91-120] DAYS </th>
+                                <th class="text-white">[>120] DAYS </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.RowNo</td>
+                                        <td>
+                                            @item.OfficeName
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=item.OfficeId,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="TOTAL"})" target="_blank">
+                                                @item.Count_Total
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=item.OfficeId,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_0_5_DAYS"})" target="_blank">
+                                                @item.WITHIN_0_5_DAYS
+                                            </a>
+                                        </td>
+
+                                        <td>
+                                            <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=item.OfficeId,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_6_10_DAYS"})" target="_blank">
+                                                @item.WITHIN_6_10_DAYS
+                                            </a>
+                                        <td>
+                                            <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=item.OfficeId,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_11_15_DAYS"})" target="_blank">
+                                                    @item.WITHIN_11_15_DAYS
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=item.OfficeId,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_16_20_DAYS"})" target="_blank">
+                                                    @item.WITHIN_16_20_DAYS
+                                            </a>
+                                        <td>
+                                            <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=item.OfficeId,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_21_30_DAYS"})" target="_blank">
+                                                        @item.WITHIN_21_30_DAYS
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=item.OfficeId,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_31_45_DAYS"})" target="_blank">
+                                                        @item.WITHIN_31_45_DAYS
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=item.OfficeId,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_46_60_DAYS"})" target="_blank">
+                                                        @item.WITHIN_46_60_DAYS
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=item.OfficeId,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_61_90_DAYS"})" target="_blank">
+                                                        @item.WITHIN_61_90_DAYS
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=item.OfficeId,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_91_120_DAYS"})" target="_blank">
+                                                        @item.WITHIN_91_120_DAYS
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=item.OfficeId,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="MORE_THAN_120_DAYS"})" target="_blank">
+                                                        @item.MORE_THAN_120_DAYS
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                                <tr>
+                                    <td></td>
+                                    <td><strong>TOTAL</strong></td>
+                                    <td>
+                                        <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=0,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="TOTAL"})" target="_blank">
+                                            @Model.Sum(x => x.Count_Total)
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=0,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_0_5_DAYS"})" target="_blank">
+                                            @Model.Sum(x => x.WITHIN_0_5_DAYS)
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=0,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_6_10_DAYS"})" target="_blank">
+                                            @Model.Sum(x => x.WITHIN_6_10_DAYS)
+                                        </a>
+                                    <td>
+                                        <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=0,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_11_15_DAYS"})" target="_blank">
+                                                @Model.Sum(x => x.WITHIN_11_15_DAYS)
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=0,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_16_20_DAYS"})" target="_blank">
+                                                @Model.Sum(x => x.WITHIN_16_20_DAYS)
+                                        </a>
+                                    <td>
+                                        <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=0,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_21_30_DAYS"})" target="_blank">
+                                                    @Model.Sum(x => x.WITHIN_21_30_DAYS)
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=0,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_31_45_DAYS"})" target="_blank">
+                                                    @Model.Sum(x => x.WITHIN_31_45_DAYS)
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=0,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_46_60_DAYS"})" target="_blank">
+                                                    @Model.Sum(x => x.WITHIN_46_60_DAYS)
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=0,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_61_90_DAYS"})" target="_blank">
+                                                    @Model.Sum(x => x.WITHIN_61_90_DAYS)
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=0,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="WITHIN_91_120_DAYS"})" target="_blank">
+                                                    @Model.Sum(x => x.WITHIN_91_120_DAYS)
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("PeriodwiseDetails", "OrgDashboard", new { OfficeId=0,Status_Search=StausData,ApplicationType=AppT,Quntum_KLD=Quntum,WorkingDays="MORE_THAN_120_DAYS"})" target="_blank">
+                                                    @Model.Sum(x => x.MORE_THAN_120_DAYS)
+                                        </a>
+                                    </td>
+                                </tr>
+
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#example').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap",
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false,
+            "bFilter": false,
+            "bInfo": false,
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+        });
+    });
+
+</script>
+

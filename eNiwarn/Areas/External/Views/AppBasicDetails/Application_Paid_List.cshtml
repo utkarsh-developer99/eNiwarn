@@ -1,0 +1,211 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject eNiwarn.Infrastructure.Interface.IUnitOfWork _unitOfWork;
+@{
+    ViewData["Title"] = "Application Paid Details";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+
+<head>
+    <style>
+        .p-man {
+            padding: 8px 3px;
+        }
+
+        select#TimeslotList {
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <div class="card p-4">
+                    <h2 class="headingH2">Application Paid Payment Details </h2>
+                    <div class="table-responsive">
+                        <div class="form-group">
+                            @{
+                                @if (@ViewData["ReturnValue"] != null)
+                                {
+                                    int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                    @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 1)
+                                    {
+                                        <p style="color:green">@ViewData["ReturnMessage"]</p>
+                                    }
+                                    else
+                                    {
+                                        <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                    }
+                                }
+                            }
+                            
+                        </div>
+                        <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <th>Sr No.</th>
+                                    <th>App Code / Application Number</th>
+                                    <th>Project Name</th>
+                                    <th>App Type</th>
+                                    <th>App Purpose</th>
+                                    <th>Create Date</th>
+                                    <th>Self Inspection</th>
+                                    <th>Application Form</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    if (Model != null)
+                                    {
+                                        int Counter = 1;
+                                        foreach (var item in Model)
+                                        {
+                                            var result = @item.Submitted == 0 ? "No" : "Yes";
+                                            <tr>
+                                                <td>@(Counter++)</td>
+                                                <td>
+                                                    <i class="bx bxs-square-rounded draft"></i>
+                                                    <span> @item.ApplicationCode </span>
+                                                    <span>@item.ApplicationNumber</span>
+                                                </td>
+                                                <td>@item.ProjectName</td>
+
+                                                @{
+                                                    if (@item.applicationType.AppTypeCode == 2)
+                                                    {
+                                                        <td class="text-white btn-industry">@item.applicationType.AppTypeDesc</td>
+                                                    }
+                                                    else if (@item.applicationType.AppTypeCode == 3)
+                                                    {
+                                                        <td class="text-white btn-infra">@item.applicationType.AppTypeDesc</td>
+                                                    }
+                                                    else if (@item.applicationType.AppTypeCode == 4)
+                                                    {
+                                                        <td class="text-white btn-mining">@item.applicationType.AppTypeDesc</td>
+                                                    }
+                                                    else if (@item.applicationType.AppTypeCode == 1)
+                                                    {
+                                                        <td class="text-white btn-domestic">@item.applicationType.AppTypeDesc</td>
+                                                    }
+                                                    else if (@item.applicationType.AppTypeCode == 5)
+                                                    {
+                                                        <td class="text-white btn-domestic">@item.applicationType.AppTypeDesc</td>
+                                                    }
+                                                    else if (@item.applicationType.AppTypeCode == 6)
+                                                    {
+                                                        <td class="text-white btn-domestic">@item.applicationType.AppTypeDesc</td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>&nbsp;</td>
+                                                    }
+                                                }
+
+                                                <td>@item.applicationPurpose.AppPurposeDesc</td>
+                                                <td class="dateShort">@item.CreatedOn.ToString("dd-MM-yyyy")</td>
+                                                <td>
+                                                    @{
+                                                        @if ((item.RefAppCode != null || item.RefNOCNumber != null) && item.IsInspectionDone == null)
+                                                        {
+                                                            string DecodeId = "";
+                                                            DecodeId = _unitOfWork.customIDataProtection.Decode(item.ApplicationCode.ToString());
+                                                            <a class="btn btn-warning mt-1" method="post" asp-area="External" asp-action="SelfInspection" asp-controller="SelfInspection" asp-route-ACode="@DecodeId">Process</a>
+                                                        }
+                                                        else
+                                                        {
+                                                            if (item.IsInspectionDone == true)
+                                                            {
+                                                                <span class="btn-success btn-next text-white p-1 rounded"> Submitted On</span> <br />
+                                                                @item.InspectionDate?.ToString("dd-MM-yyyy") <br />
+                                                                @if ((item.RefAppCode != null || item.RefNOCNumber != null) && item.InspectionDate != null && item.IsInspectionDone == true)
+                                                                {
+                                                                    string DecodeId = "";
+                                                                    DecodeId = _unitOfWork.customIDataProtection.Decode(item.ApplicationCode.ToString());
+                                                                    var HrefComp4 = "#";
+                                                                    HrefComp4 = Url.Action("ViewSelfInspection", "SelfInspection", new { Area = "External", ACode = DecodeId });
+                                                                    <a href="@HrefComp4" class="btn btn-primary" title="View Self Inspection Details">
+                                                                        View Inspection
+                                                                    </a>
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (result == "Yes")
+                                                    {
+                                                        <a class="btn btn-primary mt-1" method="post" asp-area="External" asp-action="ApplicationPaymentDetails" asp-controller="AppBasicDetails" asp-route-ApplicationCode="@item.DecodeId">Payment Details</a>
+                                                    }
+                                                    <br />
+                                                    @if (@item.IsPaymentStatus == 0)
+                                                    {
+                                                        <a class="btn btn-primary mt-1" method="post" asp-area="External" asp-action="ApplicationChargePayment" asp-controller="AppBasicDetails" asp-route-ApplicationCode="@item.DecodeId">Payment</a>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @{
+                                                        if (@item.Submitted == null || @item.Submitted == 0)
+                                                        {
+                                                        }
+                                                        else
+                                                        {
+                                                            if (item.ActionId == 0)
+                                                            {
+                                                                <span class="badge bg-info">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 1)
+                                                            {
+                                                                <span class="badge bg-info">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 2)
+                                                            {
+                                                                <span class="badge bg-info">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 3)
+                                                            {
+                                                                <span class="badge bg-info">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 4)
+                                                            {
+                                                                <span class="badge bg-danger">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 5)
+                                                            {
+                                                                <span class="badge bg-info">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 6)
+                                                            {
+                                                                <span class="badge bg-warning">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 7)
+                                                            {
+                                                                <span class="badge bg-info">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="badge bg-danger">@(item.ApplicationStage)</span>
+                                                            }
+                                                            if (item.IsPaymentStatus == 0)
+                                                            {
+                                                                <span class="badge bg-danger">Payment Pending</span>
+                                                            }
+                                                        }
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

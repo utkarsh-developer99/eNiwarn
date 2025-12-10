@@ -1,0 +1,112 @@
+﻿@model List<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+
+@{
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+
+<div class="container-xxl mx-100">
+	<div class="card my-3">
+		<div class="card-body">
+			<!-- Basic Layout & Basic with Icons -->
+			<div class="container">
+				<h2 class="headingH2"> EC AND PENALTY REVISION REQUEST</h2>
+				<div class="table-responsive">
+					<table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+						<thead>
+							<tr class="bg-primary">
+								<th class="text-white">Sr No.</th>
+								<th class="text-white">App Code <br /> Application Number</th>
+								<th class="text-white">Project Name</th>
+								<th class="text-white">App Type<br />App Purpose</th>
+								<th class="text-white">Quantum (KLD)</th>
+								<th class="text-white">Submit Date</th>
+								<th class="text-white">Application Form</th>
+								<th class="text-white">Action</th>
+							</tr>
+						</thead>
+						<tbody>
+							@{
+								if (Model != null)
+								{
+									int Counter = 1;
+									foreach (var item in Model)
+									{
+										var result = @item.Submitted == 0 ? "No" : "Yes";
+										<tr>
+											<td>@(Counter++)</td>
+											<td>
+												<span> @item.ApplicationCode </span> <br />
+												<span>@item.ApplicationNumber</span>
+											</td>
+											<td>@item.ProjectName</td>
+											<td class="text-white btn-industry">
+												@item.applicationType.AppTypeDesc
+												<br />
+												@item.applicationPurpose.AppPurposeDesc
+												(@item.WeatherGWUtilizationDesc)
+											</td>
+											<td>@item.QuantumKLD</td>
+											<td class="dateShort">@item.CreatedOn.ToString("dd-MM-yyyy")</td>
+											<td>
+												@{
+													@Html.ActionLink("View", "EAC_View", "EACNEW", new { ApplicationCode = item.ApplicationCode }, new { target = "_blank", @class = "btn btn-warning mb-2" })
+												}
+											</td>
+											<td>@{
+													if (item.PenaltiesWaveOffRequest_EO == true)// User Bit IsApproved set as PenaltiesWaveOffRequest_EO
+													{
+														<span class="bg-submitted text-white p-1 rounded"> Approved </span>
+													}
+													else if (item.PenaltiesWaveOffRequest_EO == false)
+													{
+														<span class="bg-danger text-white p-1 rounded" title="@(item.ApplicationRemarks)">
+															Rejected <i class='bx bx-message-rounded-dots me-2'></i>
+														 </span>
+													}
+													else
+													{
+														@Html.ActionLink("Process", "ECPenaltyApprovalDetails", "HOD_RD_Approval", new { ApplicationCode = item.ApplicationCode }, new {  @class = "btn btn-info mb-2" })
+													}
+												}</td>
+
+
+										</tr>
+									}
+								}
+							}
+
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+
+
+		</div>
+
+	</div>
+
+	<!-- / Content -->
+</div>
+
+<script type="text/javascript">
+
+	
+	$(document).ready(function () {
+		$('#example').dataTable({
+			"bProcessing": true,
+			"sAutoWidth": false,
+			"bDestroy": true,
+			"sPaginationType": "bootstrap", // full_numbers
+			"iDisplayStart ": 10,
+			"iDisplayLength": 10,
+			"bPaginate": false, //hide pagination
+			"bFilter": false, //hide Search bar
+			"bInfo": false,// hide showing entries
+			"targets": 'no-sort',
+			"bSort": false,
+			"order": []
+			//"order": [[4, "desc"]]
+		});
+	});
+</script>

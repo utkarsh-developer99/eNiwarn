@@ -1,0 +1,377 @@
+﻿@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IHttpContextAccessor Accessor
+@inject IConfiguration _configuration;
+@{
+    int OnlienEACCount = Convert.ToInt32(_configuration.GetSection("AppSettings:EAC_OnlineCount").Value);
+    int ScheduleOnlienEACCount = Convert.ToInt32(Model.EAC_Schedule.OnlineEACCount);
+    var itemdata = ViewData["EAC_Decisions"];
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<head>
+    <style>
+        .p-man {
+            padding: 8px 3px;
+        }
+
+        select#TimeslotList {
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+<head>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <style>
+        .p-man {
+            padding: 8px 3px;
+        }
+
+        select#TimeslotList {
+            border: 1px solid #000;
+        }
+
+        select.text-dark {
+            color: #000 !important;
+            border: 1px solid;
+        }
+    </style>
+</head>
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/TopPartialButtonFilter.cshtml")
+        <div class="card">
+
+            <div class="row">
+                <div class="col-lg-12 p-3">
+                    <h2 class="headingH2 mt-3 mb-5">Approve with Condition EAC</h2>
+                    <div class="">
+                        @*   @await Html.PartialAsync("~/Areas/Internal/Views/Shared/PartialButtonFilter.cshtml") *@
+                        <form class="scroll-y" action="APC_EAC" method="post" id="formProcessingInfra" enctype="multipart/form-data">
+                            <div class="form-group">
+                                @{
+                                    @if (@ViewData["ReturnValue"] != null)
+                                    {
+                                        int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                        @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 1)
+                                        {
+                                            <p style="color:green">@ViewData["ReturnMessage"]</p>
+                                        }
+                                        else
+                                        {
+                                            <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                        }
+                                    }
+                                }
+                            </div>
+                            <div class="container">
+                                <div class="row">
+                                    @if (Model != null)
+                                    {
+                                        @if (Model.ApplicationCode != null)
+                                        {
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Code</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ApplicationCode</span>
+                                                @Html.HiddenFor(@Model => Model.ApplicationCode)
+                                                @Html.HiddenFor(@Model => Model.EAC_Schedule.OnlineEACCount)
+                                                @Html.HiddenFor(@Model => Model.EAC_Schedule.OfflineEacCount)
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Number</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ApplicationNumber</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Type</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.applicationType.AppTypeDesc</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Project Name</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ProjectName</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Quantum (KLD)</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.QuantumKLD</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Area Type Category</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.AreaTypeCatDesc</span>
+                                            </div>
+
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Proposal is for</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.applicationPurpose.AppPurposeDesc</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">EAC Type</label>
+                                                @Html.HiddenFor(@Model => Model.EAC_Details.EAC_ID)
+
+                                                <span id="PApplicationCode" class="inputFields">@Model.EAC_Types.EAC_Type</span>
+                                            </div>
+
+
+
+                                            if (itemdata != null)
+                                            {
+                                                <div class="col-lg-3 mb-3">
+                                                    <label for="EACDecisionList" class="form-label">EAC Decision <span class="text-danger">*</span></label>
+                                                    @Html.DropDownListFor(model => model.EAC_Details.EAC_DecisionCode, new SelectList(ViewBag.EAC_Decisions, "EAC_DecisionCode", "EAC_Decision"), "- -Select- - ", htmlAttributes: new { @class = "form-select" })
+                                                    @Html.ValidationMessageFor(model => model.EAC_Details.EAC_DecisionCode, "", new { @class = "text-danger" })
+                                                </div>
+                                            }
+
+
+                                            @*    <td><label for="PActionStatus" class="form-label">Farword To</label></td>
+                                    <td>
+                                    @Html.DropDownListFor(model => model.EAC_Details.InternalUser_Id, new SelectList(ViewBag.GetListUsers, "UserID", "UserName"),
+                                    "--Select--", htmlAttributes: new { @class = "form-control" })
+
+                                    </td> *@
+
+
+
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="Observationeacid" class="form-label">Observation of EAC <span class="text-danger">*</span></label>
+                                                @Html.TextAreaFor(model => model.EAC_Details.EAC_Observations, new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(model => model.EAC_Details.EAC_Observations, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="Revisedreport" class="form-label">Due Date to Submit Revised Report <span class="text-danger">*</span></label>
+                                                @*  @Html.TextBoxFor(model => model.EAC_Details.RR_DateSubmitted, new { htmlAttributes = new { type = "date", @class = "form-control" } })
+                                        @Html.ValidationMessageFor(model => model.EAC_Details.RR_DateSubmitted) *@
+
+                                                @Html.EditorFor(model => model.EAC_Details.RR_DateSubmitted, new { htmlAttributes = new { @class = "form-control", @type = "text", placeholder = "", @id = "datePikById" } })
+                                                <p class="p_Tag_RR_DateSubmitted"></p>
+                                                @Html.ValidationMessageFor(model => model.EAC_Details.RR_DateSubmitted, "", new { @class = "text-danger" })
+                                            </div>
+
+                                            <div class="col-sm-12 col-md-5 col-lg-4 mb-3">
+                                                <label for="MOMAttachments" class="form-label">Minutes of Meeting <span class="text-danger">*</span></label>
+                                                <table class="table table-borderless">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td class="p-0">
+                                                                <input type="file" id="NocFileName" class="form-control" accept="application/pdf" name="NocFileName" />
+                                                                <p id="FileNameCheckFileIsPdf"></p>
+                                                                <input type="hidden" id="hdnPdfFilePathBeforeSubmit" />
+                                                                @Html.HiddenFor(model => model.states.StateCode)
+
+                                                            </td>
+                                                            <td class="pt-0">
+                                                                <a href="javascript:void(0)" id="hrfBeforeSubmit" onclick="OpenUrl()" class="d-none"><i class="bx bxs-file-pdf text-danger fs-2"></i> </a>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+
+                                            </div>
+
+                                            <div class="col-lg-12 mb-3">
+                                                @if (Convert.ToString(Model.InternalUserId) == @Accessor.HttpContext.Session.GetString("InternalUserId"))
+                                                {
+                                                    <button type="submit" class="btnNext btn bg-decision text-white fr" id="submitButton" onclick="handleSubmit()">Submit</button>
+                                                    <p id="PEACDecisionMessage" class="btnNext btn bg-decision text-white fr"></p>
+                                                }
+                                            </div>
+
+                                        }
+                                    }
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    var fileSelected = false;
+    var uploadClicked = false;
+    $(document).ready(function () {
+        $("#PEACDecisionMessage").hide();
+        $("#datePikById").focus(function () {
+            $(this).attr("readonly", "readonly");
+        });
+        $("#datePikById").blur(function () {
+            $(this).removeAttr("readonly");
+        });
+
+        $("#datePikById").val(`dd/mm/yyyy`);
+        $('#datePikById').datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            minDate: 0,
+            changeMonth: true,
+            changeYear: true,
+        });
+    });
+
+    $("#EAC_Details_EAC_DecisionCode").on("change", function () {
+         $("#submitButton").show();
+         $("#PEACDecisionMessage").hide();
+        if ($("#EAC_Details_EAC_DecisionCode").val() == 2) {
+            $("#EAC_Details_RR_DateSubmitted").removeAttr("disabled");
+        }
+        var  ScheduleOnlienEACCounts=  '@Html.Raw(ScheduleOnlienEACCount)';
+        if ($("#EAC_Details_EAC_DecisionCode").val() == 4) {
+            // alert("aaaa"+OnlienEACCount);
+            // alert("bbbb"+ScheduleOnlienEACCounts);
+            if( ScheduleOnlienEACCounts!=0)
+            {
+                 $("#PEACDecisionMessage").hide();
+                $("#submitButton").show();
+            }
+            else
+            { $("#PEACDecisionMessage").show();
+                $("#submitButton").hide();
+                $("#PEACDecisionMessage").text("sorry you are not eligible to EAC (submission of revised report)")
+            }
+            $("#EAC_Details_RR_DateSubmitted").attr("disabled", "disabled");
+        }
+
+
+    });
+    // Event listener for upload button click
+    $('#btnUpload').click(function () {
+        uploadClicked = true;
+        if (!fileSelected) {
+            alert("Please select a file to upload");
+            return false; // Prevent further actions
+        }
+    });
+    // Event listener for submit button click
+    $('#submitButton').click(function () {
+
+
+        if ($("#datePikById").val() == "" || $("#datePikById").val() == "dd/mm/yyyy" || $("#datePikById").val() == null) {
+            $(".p_Tag_RR_DateSubmitted").html("Please select date");
+            $(".p_Tag_RR_DateSubmitted").css("color", "red");
+            return false;
+        }
+        if ($("#NocFileName").val() == null || $("#NocFileName").val() == "") {
+            $("#FileNameCheckFileIsPdf").html("Please upload a file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+            return false; // Prevent form submission
+        }
+        return true;
+
+    });
+
+    $("#NocFileName:file").change(function () {
+        let originalFileURL = "";
+        let originalFile = this.files[0];
+        let reader = new FileReader();
+        reader.readAsDataURL(originalFile);
+        reader.onload = () => {
+            let json = JSON.stringify({ dataURL: reader.result });
+            // View the file
+            let fileURL = JSON.parse(json).dataURL;
+            originalFileURL = URL.createObjectURL(originalFile);
+        };
+        let files = $('#NocFileName').prop('files');
+        let FileNameCheck = '';
+
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: "../../EACNEW/CheckedPDF",
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'true') {
+                        // Set PdfFilePath
+                        $("#hdnPdfFilePathBeforeSubmit").val(originalFileURL);
+                        $("#hrfBeforeSubmit").removeClass("d-none");
+                        $('#FileNameCheckFileIsPdf').html(response.mesg).css({ "color": "green", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                    else {
+                        $('#FileNameCheckFileIsPdf').html(response.mesg).css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $('#FileNameCheckFileIsPdf').html("Something went wrong" + status).css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            });
+        }
+        else {
+            $('#FileNameCheckFileIsPdf').html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+        }
+    });
+
+    function OpenUrl() {
+        window.open($("#hdnPdfFilePathBeforeSubmit").val());
+    }
+
+    // function handleSubmit() {
+    //     if (confirm('Are you sure, you want to submit data?')) {
+
+    //         var validator = $("#formProcessingInfra").validate();
+    //         if (validator.form() == true) {
+    //             if ($("#NocFileName").val() == "") {
+    //                 event.preventDefault();
+    //                 return false;
+    //             } else {
+    //     showLoader();
+    //                 document.getElementById("formProcessingInfra").submit();
+    //             }
+
+    //         } else {
+    //             $("#FileNameCheckFileIsPdf").html("Please upload file first").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+    //             event.preventDefault();
+    //             return false;
+    //         }
+    //     } else {
+    //         hideLoader();
+    //         event.preventDefault();
+    //     }
+    //     return false; // Prevent default form submission
+    // }
+
+    function handleSubmit() {
+        event.preventDefault();
+        swal({
+            title: 'Are you sure you want to submit the form with the "Approved Subject to Revised Report" decision?',
+            text: 'This approval will be granted, but it is conditional upon the submission of a revised report. The approval will be finalized only after the revised report is received.',
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Yes, submit it!',
+            cancelButtonText: 'No, cancel',
+        }).then(function (isConfirm) {
+            if (isConfirm.value === true) {
+            var validator = $("#formProcessingInfra").validate();
+            if (validator.form() == true) {
+                if ($("#NocFileName").val() == "") {
+                    return false;
+                    }
+                    else {
+        showLoader();
+                    document.getElementById("formProcessingInfra").submit();
+                }
+                }
+                else {
+                $("#FileNameCheckFileIsPdf").html("Please upload file first").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                return false;
+            }
+            }
+            else {
+            hideLoader();
+        }
+        });
+        return false; // Prevent default form submission
+    }
+</script>
+
+
+

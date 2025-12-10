@@ -1,0 +1,150 @@
+﻿/* =====================================================
+   BASE FONTS
+===================================================== */
+
+.fontPdff1 h1,
+.fontPdff1 h2,
+.fontPdff1 h3,
+.fontPdff1 h4,
+.fontPdff1 h5,
+.fontPdff1 h6,
+.fontPdff1 label,
+.fontPdff1 span,
+.fontPdff1 td,
+.fontPdff1 th,
+.fontPdff1 input {
+    font-size: 10px !important;
+    padding: 2px !important;
+}
+
+/* =====================================================
+   TABLE STYLING
+===================================================== */
+
+.fontPdff1 table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+}
+
+.fontPdff1 th,
+.fontPdff1 td {
+    border: 1px solid #ddd !important;
+    word-break: break-word !important;
+    white-space: normal !important;
+    padding: 3px !important;
+}
+
+.fontPdff1 thead {
+    background-color: #0d528b !important;
+}
+
+    .fontPdff1 thead th {
+        color: #fff !important;
+}
+
+.fontPdff1 tbody td {
+    color: #000 !important;
+}
+
+/* =====================================================
+   PAGE CONTROL (MOST IMPORTANT SECTION)
+===================================================== */
+
+@media print {
+
+    /* Each page container */
+    .pdf-page {
+        page-break-before: always !important;
+        page-break-after: always !important;
+        page-break-inside: avoid !important;
+        break-before: page !important;
+        break-after: page !important;
+        break-inside: avoid !important;
+}
+
+    /* First page should NOT start with blank page */
+    .pdf-first-page {
+        page-break-before: auto !important;
+        break-before: auto !important;
+}
+
+    /* Prevent tables from splitting */
+    table {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+}
+
+    thead {
+        display: table-header-group !important;
+}
+
+    tfoot {
+        display: table-footer-group !important;
+}
+
+    tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    td,
+    th {
+        word-wrap: break-word !important;
+        white-space: normal !important;
+    }
+}
+    
+/* =====================================================
+   FIX FOR SMALL TABLE SECTIONS
+===================================================== */
+
+.fontPdff1 .fSmal tr td,
+.fontPdff1 .fSmal tr th {
+        font-size: 8px !important;
+        padding: 1px !important;
+    }
+
+/* =====================================================
+   INPUTS & FORM ELEMENTS
+===================================================== */
+
+.fontPdff1 .inputFields,
+.fontPdff1 .btn {
+        font-size: 8px !important;
+        padding: 2px 5px !important;
+        min-height: 12px;
+    }
+
+    .fontPdff1 input {
+    max-width: 120px;
+    }
+
+/* =====================================================
+   PROCESSING INDEX / ATTACHMENTS
+===================================================== */
+
+.processingIndexSec td,
+.processingIndexSec th {
+    font-size: 8px !important;
+    padding: 1px !important;
+    }
+
+.processingIndexSec #Attachments_TableData tr td {
+    width: 33% !important;
+    max-width: 200px !important;
+    word-break: break-word !important;
+    }
+
+/* =====================================================
+   MISC FIXES
+===================================================== */
+
+textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#textindia span {
+    line-height: 1.4;
+}

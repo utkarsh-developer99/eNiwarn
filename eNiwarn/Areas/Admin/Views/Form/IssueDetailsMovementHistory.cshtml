@@ -1,0 +1,113 @@
+﻿@using System.Web
+@model List<eNiwarn.Domain.Entities.PP.UserHelpDesk>
+
+@{
+    ViewData["Title"] = "AreaTypeCreate";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+<style>
+    .card .table thead th {
+        white-space: normal;
+    } .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+
+    input#datePikByForm::-webkit-calendar-picker-indicator {
+        display: none;
+    }
+</style>
+
+
+<style>
+	.remark-cell {
+		max-width: 250px;
+		white-space: normal;
+		word-wrap: break-word;
+		overflow-wrap: break-word;
+		word-break: break-word;
+	}
+</style>
+<div class="container-xxl mx-100">
+	<div class="card my-3">
+		<div class="card-body">
+			<div class="row bg-f9">
+				<div class="col-xl">
+					<div class="mb-4">
+						<div class="container">
+
+							<h2 class="headingH2">Issue Reports Movement History</h2>
+								<div class="row mt-3 table-responsive">
+									<table id="example" class="dt-table table table-bordered display w-100">
+										<thead>
+											<tr class="bg-primary text-white">
+												<th style="display:none;">ID</th>
+												<th>Sr No.</th>
+												<th>App Code</th>
+												<th>Ticket Number</th>
+												<th>Date</th>
+												<th>From User</th>
+												<th>To User</th>
+												<th>Action</th>
+											    <th>View</th>
+											</tr>
+										</thead>
+										<tbody>
+											@{
+												int J = 1;
+											}
+											@foreach (var item in Model)
+											{
+												<tr>
+													<td style="display:none;">
+														@Html.HiddenFor(m => item.HelpDeskId)
+													    @Html.HiddenFor(m => item.Id)
+													</td>
+													<td>@J</td>
+													@{
+														J++;
+													}
+													<td>@Html.DisplayFor(m => item.ApplicationCode)</td>
+													<td>@Html.DisplayFor(m => item.IssueTicketId)</td>
+													<td>@Convert.ToDateTime(item.ResponseDate).ToString("dd-MM-yyyy")</td>
+												    <td>@Html.DisplayFor(m => item.FromUserName)</td>
+												    <td>@Html.DisplayFor(m => item.ToUserName)</td>
+													<td>@Html.DisplayFor(m => item.Status)</td>
+													@* <td>
+														@{
+															var filePath = item.FilePath;
+														}
+
+														@if (!string.IsNullOrEmpty(filePath))
+														{
+															<a id="@item.Id" target="_blank" href="javascript:void(0)" onclick="OpenPdf('@filePath', '@item.Id')">
+																<i class="bx bxs-file-pdf" style="font-size: 46px; color: red"></i>
+															</a>
+														}
+														else
+														{
+															<span class="text-muted">No Attachment</span>
+														}
+													</td> *@
+												<td><a href="@Url.Action("ViewIssueMovementHistory", "Form", new { id = item.HelpDeskId })" class="btn btn-sm btn-primary me-2">View</a></td>
+												</tr>
+											}
+										</tbody>
+									</table>
+								</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+	
+	function OpenPdf(filePath) {
+		var baseUrl = '@Url.Action("ViewFile", "AllFile")';
+		var url = baseUrl + "?fileName=" + encodeURIComponent(filePath);
+		window.location.href = url;
+	}
+</script>

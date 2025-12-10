@@ -1,0 +1,807 @@
+﻿@using Newtonsoft.Json
+ @model eNiwarn.Domain.Entities.PP.SelfCompliance.SelfComplianceDetailPart2
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var MonitoringStructureType = JsonConvert.SerializeObject(ViewBag.MonitoringStructureType);
+    var MonitoringTypeData = JsonConvert.SerializeObject(ViewBag.MonitoringType);
+    var DWLRData = JsonConvert.SerializeObject(ViewBag.WhetherWFMInstalledData);
+    var SelfComDetails = ViewBag.SelfComplianceDetail as eNiwarn.Domain.Entities.PP.SelfCompliance.SelfComplianceDetail;
+
+}
+<style>
+    .FieldSet_Legend_Piezometer {
+        all: revert;
+    }
+
+    .FieldSet_Legend_AdditionalKey {
+        all: revert;
+    }
+
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+
+    .chosen-drop {
+        min-width: 300px;
+    }
+</style>
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+
+
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+                        @using (Html.BeginForm("UpsertSelfCompliancePart2", "SelfCompliance", FormMethod.Post, new { enctype = "multipart/form-data", id = "Id_FormPost_SCD" }))
+                        {
+                            <div class="container">
+                                <h2 class="headingH2">Self Compliance for NOC Conditions Phase-2</h2>
+                                <p>
+                                    <strong class="text-dark">Note:</strong> <span style="color:#673ab7"><a href="~/pdf/steps_geotagged_photos.pdf" target="_blank"> For information regarding GeoTag Photos please click here.</a></span>
+                                </p>
+                                <fieldset class="FieldSet_Legend_Piezometer mb-3">
+                                    <legend class="FieldSet_Legend_Piezometer">Piezometer Details</legend>
+                                    <div class="row">
+
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="PZ_isConstructed_Part2">Piezometer Constructed<span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.PZ_isConstructed_Part2, new SelectList(ViewBag.PiezometerDropdown, "Int_Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtPZ_isConstructed" })
+                                            @Html.ValidationMessageFor(model => model.PZ_isConstructed_Part2, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="PZ_NoOfStructures_Part2">No Of Structures <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.PZ_NoOfStructures_Part2, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtPZ_NoOfStructures_Part2", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.PZ_NoOfStructures_Part2, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="PZ_Remarks_Part2">Remarks  <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.PZ_Remarks_Part2, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtPZ_Remarks_Part2", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.PZ_Remarks_Part2, "", new { @class = "text-danger" })
+                                        </div>
+
+                                        <div class="col-lg-12 mb-3 PiezometerTable">
+                                            <table class="table table-bordered" id="tblPiezometer">
+                                                <thead>
+                                                <th>#</th>
+                                                <th>Structure Type</th>
+                                                <th>DWLR</th>
+                                                <th>Geo-tagged Photo</th>
+                                                <th>Station Code</th>
+                                                <th>Vendor Name</th>
+                                                <th>Datalogger Id</th>
+                                                <th>Remarks</th>
+                                                <th></th>
+                                                </thead>
+                                                <tbody class="PiezometerTable_Body">
+                                                </tbody>
+                                            </table>
+
+                                            <div class="text-end">
+                                                <input type="button" id="btnPiezometerAddRow" class="btnNext  btn-draft" value="Add Row" onclick="OnPiezometerAddRow()" />
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                @if (Model.ApplicationTypeCode == 4)
+                                {// If Mining Then Hide
+                                    <fieldset class="FieldSet_Legend mb-3">
+                                        <legend class="FieldSet_Legend">Additional Key Well Details</legend>
+                                        <div class="row">
+                                            <div class="col-lg-4 mb-3">
+                                                <label for="AddlKeyWells_isConstructed" class="form-label"> Additional Key Well <span class="text-danger">*</span></label>
+                                                @Html.DropDownListFor(model => model.AddlKeyWells_isConstructed, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtAddlKeyWells_isConstructed" })
+                                                @Html.ValidationMessageFor(model => model.AddlKeyWells_isConstructed, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="AddlKeyWell_NoOfStructures_Part2">No Of Structures <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.AddlKeyWell_NoOfStructures_Part2, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtAddlKeyWell_NoOfStructures_Part2", disabled = "disabled" } })
+                                                @Html.ValidationMessageFor(model => model.AddlKeyWell_NoOfStructures_Part2, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="PZ_Remarks_Part2"> Remarks  <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.AddlKeyWells_Remarks_Part2, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtAddlKeyWells_Remarks_Part2", disabled = "disabled" } })
+                                                @Html.ValidationMessageFor(model => model.AddlKeyWells_Remarks_Part2, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-12 mb-3 AdditionalKeyWellTable">
+                                                <table class="table table-bordered" id="tblAdditionalKeyWell">
+                                                    <thead>
+                                                    <th>#</th>
+                                                    <th>Structure Type</th>
+                                                    <th>Geo-tagged Photo</th>
+                                                    <th>Monitoring Type</th>
+                                                    <th></th>
+                                                    </thead>
+                                                    <tbody class="AdditionalKeyWell_Body">
+                                                    </tbody>
+                                                </table>
+                                                <div class="text-end">
+                                                    <input type="button" id="btnAdditionalKeyWellAddRow" class="btnNext  btn-draft" value="Add Row" onclick="OnAdditionalKeyWellAddRow()" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                }
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Water Quality Details</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="FLMeter_isCalibrated" class="form-label"> Water Quality Analysed by Govt. Approved Lab. <span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.WaterQuality, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtWQIsOk" })
+                                            @Html.ValidationMessageFor(model => model.WaterQuality, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="WaterQualityType" class="form-label"> Water Quality <span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.WaterQualityType, new SelectList(ViewBag.WaterQualityType, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtWQualityType" })
+                                            @Html.ValidationMessageFor(model => model.WaterQualityType, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="WQNoOfSample">No Of Sample <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.WQNoOfSample, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtWQ_NoOfSample", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.WQNoOfSample, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="FLMeter_isCalibrated" class="form-label"> Report Attachment (pdf) <span class="text-danger">*</span></label> 
+                                            @Html.TextBoxFor(model => model.WQAttacmentFile, "", new { @class = "form-control bggray", type = "file", accept = "application/pdf", id = "WQAttacmentFile", disabled="disabled", onchange = "return OnPdfFileUpload(this);" })
+                                            @Html.ValidationMessageFor(model => model.WQAttacmentFile, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="WQRemarks">Remarks  <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.WQRemarks, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtWQRemarks", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.WQRemarks, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Flowmeter Calibrated Details</legend>
+                                    <div class="row">
+
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="FLMeter_isCalibrated" class="form-label"> Flowmeter Calibrated <span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.FLMeter_isCalibrated, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtFLMeter_isCalibrated" })
+                                            @Html.ValidationMessageFor(model => model.FLMeter_isCalibrated, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="FLMeter_isCalibrated" class="form-label"> Date of Calibration <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.FLMeter_CalibrationDate_Part2, new { htmlAttributes = new { @class = "form-control bggray datepicker", disabled = "disabled", type = "text", name = "FLMeter_CalibrationDate_Part2", id = "FLMeter_CalibrationDate_Part2", placeholder = "dd/mm/yyyy", required = "required" } })
+                                            @Html.HiddenFor(model => model.FLMeter_CalibrationDate_Part2, new { id = "FLMeter_CalibrationDate_Part2" })
+                                            @Html.ValidationMessageFor(model => model.FLMeter_CalibrationDate_Part2, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="FLMeter_isCalibrated" class="form-label"> Calibration Certificate (pdf) <span class="text-danger">*</span></label> 
+                                            @Html.TextBoxFor(model => model.FLMeter_CalibrationCertFile, "", new { @class = "form-control bggray", type = "file", accept = "application/pdf", id = "FLMeter_CalibrationCertFile", disabled = "disabled", onchange = "return OnPdfFileUpload(this);" })
+                                            @Html.ValidationMessageFor(model => model.FLMeter_CalibrationCertFile, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="FLMeter_Remarks_Part2">Remarks  <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.FLMeter_Remarks_Part2, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtFLMeter_Remarks_Part2", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.FLMeter_Remarks_Part2, "", new { @class = "text-danger" })
+                                        </div>
+
+                                    </div>
+                                </fieldset>
+
+
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Artificial Recharge/ Rain Water Harvesting/ Water Conservation Details</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mHeight32 mb-3">
+                                            <label for="ARRWH_isImplemented" class="form-label"> Artificial Recharge/ Rain Water Harvesting/ Water Conservation <span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.ARRWH_isImplemented, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtARRWH_isImplemented" })
+                                            @Html.ValidationMessageFor(model => model.ARRWH_isImplemented, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mHeight32 mb-3">
+                                            <label for="FLMeter_isCalibrated" class="form-label"> Report (pdf) <span class="text-danger">*</span></label>
+                                            @Html.TextBoxFor(model => model.ARRWH_ReportFilePath, "", new { @class = "form-control bggray", type = "file", accept = "application/pdf", id = "ARRWH_ReportFilePath", disabled = "disabled", onchange = "return OnPdfFileUpload(this);" })
+                                            @Html.ValidationMessageFor(model => model.ARRWH_ReportFilePath, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mHeight32 mb-3">
+                                            <label for="FLMeter_isCalibrated" class="form-label"> Geotagged Photo  <span class="text-danger">*</span></label>
+                                            @Html.TextBoxFor(model => model.ARRWH_PhotoFilePath, "", new { @class = "form-control bggray", type = "file", id = "ARRWH_PhotoFilePath", disabled = "disabled", onchange = "return OnGeoTaggedFileUpload(this);" })
+                                            @Html.ValidationMessageFor(model => model.ARRWH_PhotoFilePath, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="ARRWH_Remarks_Part2">Remarks  <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.ARRWH_Remarks_Part2, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtARRWH_Remarks_Part2", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.ARRWH_Remarks_Part2, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Sewage Treatment Plant Details</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="STP_isInstalled" class="form-label"> Sewage Treatment Plant Installed <span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.STP_isInstalled, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtSTP_isInstalled" })
+                                            @Html.ValidationMessageFor(model => model.STP_isInstalled, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="FLMeter_isCalibrated" class="form-label">Sewage Treatment Geotagged Photo  <span class="text-danger">*</span></label>
+                                            @Html.TextBoxFor(model => model.STP_PhotoFilePath, "", new { @class = "form-control bggray", type = "file", id = "STP_PhotoFilePath", disabled = "disabled", onchange = "return OnGeoTaggedFileUpload(this);" })
+                                            @Html.ValidationMessageFor(model => model.STP_PhotoFilePath, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="STP_Remarks_Part2">Remarks  <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.STP_Remarks_Part2, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtSTP_Remarks_Part2", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.STP_Remarks_Part2, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Effluent Treatment Plant Details</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="ETP_isInstalled" class="form-label"> Effluent Treatment Plant Installed <span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.ETP_isInstalled, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtETP_isInstalled" })
+                                            @Html.ValidationMessageFor(model => model.ETP_isInstalled, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="ETP_PhotoFilePath" class="form-label">Effluent Treatment Geotagged Photo  <span class="text-danger">*</span></label>                                          
+                                            @Html.TextBoxFor(model => model.ETP_PhotoFilePath, "", new { @class = "form-control bggray", type = "file", id = "ETP_PhotoFilePath", disabled = "disabled", onchange = "return OnGeoTaggedFileUpload(this);" })
+                                            @Html.ValidationMessageFor(model => model.ETP_PhotoFilePath, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="ETP_Remarks_Part2">Remarks  <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.ETP_Remarks_Part2, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtETP_Remarks_Part2", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.ETP_Remarks_Part2, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Other Details</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="ETP_PhotoFilePath" class="form-label">Any Other Attachment  </label>
+                                            @Html.TextBoxFor(model => model.AnyOtherAttachmentFilePath, "", new { @class = "form-control ", type = "file", accept = "application/pdf", id = "AnyOtherAttachmentFilePath", onchange = "return OnPdfFileUpload(this);" })
+                                            
+                                        </div>
+                                        <div class="col-lg-8 mb-3">
+                                            <label class="form-label" for="Remarks_Part2">Remarks  </label>
+                                            @Html.EditorFor(model => model.Remarks_Part2, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtRemarks_Part2" } })
+
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <div class="row">
+                                    <div class="col-lg-12 mb-3">
+                                        <p class="text-danger">
+                                            <span class="fw-bold">Disclaimer:</span>
+                                            <span>In case of violation of any conditions, the applicant shall be liable to pay the penalties as per EPA Section 1986, Section 15A & Table 16.1 & 16.2 of CGWA guidelines dated 24.09.2020 and subsequesnt ammendments thereto</span>
+                                        </p>
+                                    </div>
+                                    <div>
+                                        @if (Model.AppCode != 0)
+                                        {
+                                            @Html.HiddenFor(model => model.StateCode)
+                                            @Html.HiddenFor(model => model.SelfComplianceID)
+                                            @Html.HiddenFor(model => model.AppCode)
+                                            @Html.HiddenFor(model => model.PZDetails, new { id = "hdnPZDetails" })
+                                            @Html.HiddenFor(model => model.KWDetails, new { id = "hdnKWDetails" })
+                                            <div class="my-3 text-end">
+                                                <button type="submit" id="btnDraftSelfCmplianceDetails" class="btnNext btn-next">Submit</button>
+                                            </div>
+                                        }
+
+
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- / Content -->
+</div>
+<script type="text/javascript">
+    var Counter_ForRow = 1;
+    var Counter_ForRow_KW = 1;
+    var PiezometerInputIsOk = true;
+
+    $('#Id_FormPost_SCD').on('submit', function (e) {
+        e.preventDefault(); // Prevent default form submission
+
+        let Msg1 = "Are you sure you want to submit self compliance Detail Part 2?";
+        swal({
+            text: Msg1,
+            imageUrl: '../../images/question.png', // Replace with your own image URL
+            imageWidth: 100,
+            imageHeight: 100,
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Ok',
+            cancelButtonText: "Cancel",
+        }).then(function (isConfirm) {
+            if (isConfirm.value === true) {
+                if($('#Id_FormPost_SCD').valid()) {
+                    showLoader();
+
+        CollectPizometerDetail();
+        CollectAdditionalKWDetail();
+
+        if (!validatePiezometerRows()) {
+            // Validation failed, prevent form submission
+                        hideLoader();
+            return false;
+        }
+
+                    if ('@Model.ApplicationTypeCode' == 4) {
+            if (!validateKeyDetailRows()) {
+                // Validation failed, prevent form submission
+                            hideLoader();
+                return false;
+            }
+        }
+
+                    // Submit the form if all validations pass
+                    $('#Id_FormPost_SCD').off('submit').submit();
+                } else {
+                    hideLoader();
+                    return false;
+                }
+            } else {
+                hideLoader();
+            return false;
+        }
+        }).catch(function (reason) {
+            hideLoader();
+            return false;
+        });
+    });
+
+
+    $(document).ready(function () {
+        var config = {
+            '.chosen-select': {},
+            '.chosen-select-deselect': { allow_single_deselect: true },
+            '.chosen-select-no-single': { disable_search_threshold: 10 },
+            '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+            '.chosen-select-width': { width: "100%" },
+            '.chosen-select': { max_selected_options: 2 }
+        }
+        for (var selector in config) {
+            $(selector).chosen(config[selector]);
+        }
+        $(".chosen-select").bind("chosen:maxselected", function () {
+            BootstrapDialog.alert("Only Maximum 2 Options Selectable");
+        });
+
+        $("a.chosen-single").click(function () {
+            // alert("Hello K");
+            $(this).parents(".table-responsive").addClass("tb-rspnsiv");
+        });
+        $("a.chosen-single").parents("td").siblings("*").hover(function () {
+            // alert("Hello K");
+            $(this).parents(".table-responsive").removeClass("tb-rspnsiv");
+        });
+        $("#FLMeter_CalibrationDate_Part2").val('');
+    });
+    $("#FLMeter_CalibrationDate_Part2").datepicker({
+        dateFormat: 'dd/mm/yy',//check change
+        changeMonth: true,
+        changeYear: true,
+        maxDate: -1,
+    }).val();
+
+    $("#txtPZ_isConstructed").on("change", function () {
+        if (this.value == 1) {
+            OnPiezometerAddRow("FirstRow");
+            $("#txtPZ_NoOfStructures_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#txtPZ_Remarks_Part2").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $(".PiezometerTable_Body").empty();
+            $("#txtPZ_NoOfStructures_Part2").attr("disabled", "disabled").addClass("bggray");
+            $("#txtPZ_Remarks_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#txtPZ_NoOfStructures_Part2").val('');
+        }
+    });
+    $("#txtPZ_NoOfStructures_Part2").on("change", function () {
+        // if (this.value > 0) {
+        //     $(".PiezometerTable").show();
+        // } else {
+        //     $(".PiezometerTable").hide();
+        // }
+    });
+
+    function OnPiezometerAddRow(Type) {
+        var RowCounter = Counter_ForRow;
+        var PZ_NoOfStructures = parseInt($("#txtPZ_NoOfStructures_Part2").val());
+        var TbleBodyRows = $(".PiezometerTable_Body").find("tr").length + 1;
+        if (PZ_NoOfStructures >= TbleBodyRows || Type == "FirstRow") {
+            var htmlt = htmlt + '<tr class="RowClass_' + RowCounter + '">';
+            htmlt = htmlt + '<td>' + TbleBodyRows + '</td>';
+            htmlt = htmlt + '<td>';
+            htmlt = htmlt + ' <select id="MonitoringStructureTypeID_' + RowCounter + '" class="chosen-select MonitoringStructureTypeID" name="MonitoringStructureTypeID[' + RowCounter + ']" required>';
+            htmlt = htmlt + ' </select> ';
+            htmlt = htmlt + ' </td>';
+            htmlt = htmlt + '<td>';
+            htmlt = htmlt + ' <select id="DWLRIsInstalled_' + RowCounter + '" class="chosen-select DWLRIsInstalled" name="DWLRIsInstalled[' + RowCounter + ']" required>';
+            htmlt = htmlt + ' </select> ';
+            htmlt = htmlt + ' </td>';
+            htmlt = htmlt + '<td>';
+            htmlt = htmlt + '      <input id="PhotoPathFile_' + RowCounter + '" type="file" class="form-control PhotoPathFile" placeholder="PhotoPathFile" name="PhotoPathFile[' + RowCounter + ']" onchange="return OnGeoTaggedFileUpload(this);" required/>';
+            htmlt = htmlt + '  </td>';
+            htmlt = htmlt + '  <td>';
+            htmlt = htmlt + '      <input id="StationCode_' + RowCounter + '" type="text" class="form-control StationCode" placeholder="StationCode" name="StationCode[' + RowCounter + ']" required/>';
+            htmlt = htmlt + '  </td>';
+            htmlt = htmlt + '  <td>';
+            htmlt = htmlt + '     <input id="VendorName_' + RowCounter + '" type="text" class="form-control VendorName" placeholder="VendorName" name="VendorName[' + RowCounter + ']" required/>';
+            htmlt = htmlt + '</td>';
+            htmlt = htmlt + ' <td>';
+            htmlt = htmlt + '    <input id="DataloggerID_' + RowCounter + '" type="text" class="form-control DataloggerID" placeholder="DataloggerID" name="DataloggerID[' + RowCounter + ']" required />';
+            htmlt = htmlt + ' </td>';
+            htmlt = htmlt + '<td>';
+            htmlt = htmlt + '  <input id="Remarks_' + RowCounter + '" type="text" class="form-control Remarks" placeholder="Remarks" name="Remarks[' + RowCounter + ']" required/>';
+            htmlt = htmlt + '</td>';
+            htmlt = htmlt + '<td><i class="bx bxs-trash" onclick="RemovePiezometerRow(' + RowCounter + ')"></i></td>'
+            htmlt = htmlt + '</tr>';
+            $(".PiezometerTable_Body").append(htmlt);
+
+            var result = @Html.Raw(MonitoringStructureType);
+            $.each(result, function (i, valD) {
+                $('#MonitoringStructureTypeID_' + RowCounter + '').append('<option value="' + valD.MonitoringStructureTypeID + '">' + valD.MonitoringStructureTypeName + '</option>');
+            });
+            $("#MonitoringStructureTypeID_" + RowCounter + "").val(-1);
+            $("#MonitoringStructureTypeID_" + RowCounter + "").trigger("chosen: updated");
+
+            var DataDwlr = @Html.Raw(DWLRData);
+            $('#DWLRIsInstalled_' + RowCounter + '').append('<option value="-1">-Select-</option>');
+            $.each(DataDwlr, function (i, valD) {
+                $('#DWLRIsInstalled_' + RowCounter + '').append('<option value="' + valD.Value + '">' + valD.Name + '</option>');
+            });
+
+            $("#DWLRIsInstalled_" + RowCounter + "").val(-1);
+            $("#DWLRIsInstalled_" + RowCounter + "").trigger("chosen: updated");
+
+            Counter_ForRow = Counter_ForRow + 1;
+        } else {
+            swal("Error!", "Maximum Number of rows in Piezometer List can not exceed Number of Piezometer Structures.", "error");
+        }
+
+    }
+    function RemovePiezometerRow(RowId) {
+        $(".PiezometerTable_Body").find(".RowClass_" + RowId + "").remove();
+    }
+
+    $("#txtAddlKeyWells_isConstructed").on("change", function () {
+        if (this.value == "Y") {
+            OnAdditionalKeyWellAddRow("FirstRow")
+            $("#txtAddlKeyWell_NoOfStructures_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#txtAddlKeyWells_Remarks_Part2").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#txtAddlKeyWell_NoOfStructures_Part2").attr("disabled", "disabled").addClass("bggray");
+            $("#txtAddlKeyWells_Remarks_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#txtAddlKeyWell_NoOfStructures_Part2").val('');
+            $(".AdditionalKeyWellTable").hide();
+        }
+    });
+
+    $("#txtAddlKeyWell_NoOfStructures_Part2").on("change", function () {
+        if (this.value > 0) {
+            $(".AdditionalKeyWellTable").show();
+        } else {
+            $(".AdditionalKeyWellTable").hide();
+        }
+    });
+    function OnAdditionalKeyWellAddRow(TypeC) {
+        var RowCounterKW = Counter_ForRow_KW;
+        var NoOfStructures = parseInt($("#txtAddlKeyWell_NoOfStructures_Part2").val());
+        var TableRowCount = $(".AdditionalKeyWell_Body").find("tr").length + 1;
+        if (NoOfStructures >= TableRowCount || TypeC == "FirstRow") {
+
+            var htmlt = htmlt + '<tr class="RowClassKW_' + RowCounterKW + '">';
+            htmlt = htmlt + '<td>' + TableRowCount + '</td>';
+            htmlt = htmlt + '<td>';
+            htmlt = htmlt + ' <select id="MonitoringStructureTypeIDKW_' + RowCounterKW + '" class="chosen-select MonitoringStructureTypeID" name="MonitoringStructureTypeID[' + RowCounterKW + ']" required>';
+            htmlt = htmlt + ' </select> ';
+            htmlt = htmlt + ' </td>';
+            htmlt = htmlt + '<td>';
+            htmlt = htmlt + ' <input id="PhotoPathFileKW_' + RowCounterKW + '" type="file" class="form-control PhotoPathFileKW" placeholder="PhotoPathFileKW" name="PhotoPathFileKW[' + RowCounterKW + ']" onchange="return OnGeoTaggedFileUpload(this);" required/>';
+            htmlt = htmlt + '  </td>';
+            htmlt = htmlt + '<td>';
+            htmlt = htmlt + ' <select id="MonitoringTypeKW_' + RowCounterKW + '" class="chosen-select MonitoringType" name="MonitoringType[' + RowCounterKW + ']" required>';
+            htmlt = htmlt + ' </select> ';
+            htmlt = htmlt + ' </td>';
+            htmlt = htmlt + '<td><i class="bx bxs-trash" onclick="RemoveAddlKeyWellRow(' + RowCounterKW + ')"></i></td>'
+            htmlt = htmlt + '</tr>';
+            $(".AdditionalKeyWell_Body").append(htmlt);
+            var result = @Html.Raw(MonitoringStructureType);
+            $.each(result, function (i, valD) {
+                $('#MonitoringStructureTypeIDKW_' + RowCounterKW + '').append('<option value="' + valD.MonitoringStructureTypeID + '">' + valD.MonitoringStructureTypeName + '</option>');
+            });
+            $("#MonitoringStructureTypeIDKW_" + RowCounterKW + "").val(-1);
+            $("#MonitoringStructureTypeIDKW_" + RowCounterKW + "").trigger("chosen: updated");
+
+            var rData = @Html.Raw(MonitoringTypeData);
+            $.each(rData, function (i, valD) {
+                $('#MonitoringTypeKW_' + RowCounterKW + '').append('<option value="' + valD.MonitoringTypeID + '">' + valD.MonitoringTypeName + '</option>');
+            });
+
+            $("#MonitoringTypeKW_" + RowCounterKW + "").val(-1);
+            $("#MonitoringTypeKW_" + RowCounterKW + "").trigger("chosen: updated");
+
+            Counter_ForRow_KW = Counter_ForRow_KW + 1;
+        } else {
+            swal("Error!", "Maximum Number of rows in Additional Key Well List can not exceed Number of Key Well Structures", "error");
+        }
+    }
+    function RemoveAddlKeyWellRow(RowId) {
+        $(".AdditionalKeyWellTable").find(".RowClassKW_" + RowId + "").remove();
+    }
+
+
+    $("#txtFLMeter_isCalibrated").on("change", function () {
+        if (this.value == "Y") {
+            $("#FLMeter_CalibrationDate_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#FLMeter_CalibrationCertFile").removeAttr("disabled").removeClass("bggray");
+            $("#txtFLMeter_Remarks_Part2").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#FLMeter_CalibrationDate_Part2").attr("disabled", "disabled").addClass("bggray");
+            $("#FLMeter_CalibrationCertFile").attr("disabled", "disabled").addClass("bggray");
+            $("#txtFLMeter_Remarks_Part2").removeAttr("disabled").removeClass("bggray");
+        }
+    });
+
+    $("#txtWQIsOk").on("change", function () {
+        $("#txtWQ_NoOfSample").val('');
+        if (this.value == "Y") {
+            $("#txtWQ_NoOfSample").removeAttr("disabled").removeClass("bggray");
+            $("#WQAttacmentFile").removeAttr("disabled").removeClass("bggray");
+            $("#txtWQRemarks").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#txtWQ_NoOfSample").attr("disabled", "disabled").addClass("bggray");
+            $("#WQAttacmentFile").attr("disabled", "disabled").addClass("bggray");
+            $("#txtWQRemarks").removeAttr("disabled").removeClass("bggray");
+
+        }
+    });
+
+    $("#txtARRWH_isImplemented").on("change", function () {
+        if (this.value == "Y") {
+            $("#ARRWH_ReportFilePath").removeAttr("disabled").removeClass("bggray");
+            $("#ARRWH_PhotoFilePath").removeAttr("disabled").removeClass("bggray");
+            $("#txtARRWH_Remarks_Part2").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#ARRWH_ReportFilePath").attr("disabled", "disabled").addClass("bggray");
+            $("#ARRWH_PhotoFilePath").attr("disabled", "disabled").addClass("bggray");
+            $("#txtARRWH_Remarks_Part2").removeAttr("disabled").removeClass("bggray");
+        }
+    });
+
+    $("#txtSTP_isInstalled").on("change", function () {
+        if (this.value == "Y") {
+            $("#STP_PhotoFilePath").removeAttr("disabled").removeClass("bggray");
+            $("#txtSTP_Remarks_Part2").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#STP_PhotoFilePath").attr("disabled", "disabled").addClass("bggray");
+            $("#txtSTP_Remarks_Part2").removeAttr("disabled").removeClass("bggray");
+        }
+    });
+    $("#txtETP_isInstalled").on("change", function () {
+        if (this.value == "Y") {
+            $("#ETP_PhotoFilePath").removeAttr("disabled").removeClass("bggray");
+            $("#txtETP_Remarks_Part2").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#ETP_PhotoFilePath").attr("disabled", "disabled").addClass("bggray");
+            $("#txtETP_Remarks_Part2").removeAttr("disabled").removeClass("bggray");
+        }
+    });
+
+
+    function CollectPizometerDetail() {
+        var PizometerDetail = [];
+        var DataDetailRows = $(".PiezometerTable_Body").find("tr");
+        $.each(DataDetailRows, function (key, value) {
+            var PZDetail = {};
+            PZDetail["MonitoringStructureTypeID"] = $(this).find(".MonitoringStructureTypeID").val();
+            PZDetail["DwlrIsInstalled_String"] = $(this).find(".DWLRIsInstalled").val();
+            PZDetail["Row_No"] = parseInt($(this).attr('class').split('_')[1]);
+            PZDetail["StationCode"] = $(this).find(".StationCode").val();
+            PZDetail["VendorName"] = $(this).find(".VendorName").val();
+            PZDetail["DataloggerID"] = $(this).find(".DataloggerID").val();
+            PZDetail["Remarks"] = $(this).find(".Remarks").val();
+            PizometerDetail.push(PZDetail);
+        });
+        if (PizometerDetail != null) {
+            $("#hdnPZDetails").val(JSON.stringify(PizometerDetail));
+        }
+    }
+
+
+
+    function CollectAdditionalKWDetail() {
+        var KWDetails = [];
+        var KWDetailsRow = $(".AdditionalKeyWell_Body").find("tr");
+        $.each(KWDetailsRow, function (key, value) {
+            var KWDetail = {};
+            KWDetail["Row_No"] = parseInt($(this).attr('class').split('_')[1]);
+            KWDetail["MonitoringStructureTypeID"] = $(this).find(".MonitoringStructureTypeID").val();
+            KWDetail["MonitoringTypeID"] = $(this).find(".MonitoringType").val();
+            KWDetails.push(KWDetail);
+        });
+        if (KWDetails != null) {
+            $("#hdnKWDetails").val(JSON.stringify(KWDetails));
+        }
+    }
+
+
+
+    function OnGeoTaggedFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedGeoTaggedPhoto", "SelfCompliance")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.messsageD, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+
+    function OnPdfFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedPDF", "SelfCompliance")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.messsageD, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+
+    function validatePiezometerRows() {
+        var isValid = true;
+        var NoOfStructures = parseInt($("#txtPZ_NoOfStructures_Part2").val());
+        var TableRowCount = $(".PiezometerTable_Body").find("tr").length;
+
+        if (TableRowCount > 0 && NoOfStructures > 0) {
+            // Check if the number of structures matches the number of rows
+            if (NoOfStructures !== TableRowCount) {
+                swal("Error!", "Add Details of all the Piezometers in the Piezometer Details List.", "error");
+                return false;
+            }
+            // Iterate over each row in the table
+            $(".PiezometerTable_Body tr").each(function () {
+                var $row = $(this);
+                // Check each required field in the row
+                var monitoringStructureTypeID = $row.find(".MonitoringStructureTypeID").val();
+                var dwlrIsInstalled = $row.find(".DWLRIsInstalled").val();
+                var photoPathFile = $row.find(".PhotoPathFile").val();
+                var stationCode = $row.find(".StationCode").val();
+                var vendorName = $row.find(".VendorName").val();
+                var dataloggerID = $row.find(".DataloggerID").val();
+                var remarks = $row.find(".Remarks").val();
+
+                // Check if any of the required fields are empty
+                if (monitoringStructureTypeID === "-1" || dwlrIsInstalled === "-1" || photoPathFile === "" ||
+                    stationCode === "" || vendorName === "" || dataloggerID === "" || remarks === "") {
+                    isValid = false;
+                    return false; // Exit the loop early
+                }
+            });
+            if (!isValid) {
+                swal("Error!", "Please fill in all required fields in the Piezometer Details.", "error");
+                // alert("Please fill in all required fields in the Piezometer Details.");
+            }
+            return isValid;
+        } else {
+            return true;
+        }
+    }
+
+    function validateKeyDetailRows() {
+        var isValid = true;
+        var NoOfStructures = parseInt($("#txtAddlKeyWell_NoOfStructures_Part2").val());
+        var TableRowCount = $(".AdditionalKeyWell_Body").find("tr").length;
+
+        if (TableRowCount > 0 && NoOfStructures > 0) {
+            // Check if the number of structures matches the number of rows
+            if (NoOfStructures !== TableRowCount) {
+                swal("Error!", "Can't add more than or less than Additional key well No Of Structures", "error");
+                return false;
+            }
+
+            // Iterate over each row in the table
+            $(".AdditionalKeyWell_Body tr").each(function () {
+                var $row = $(this);
+                // Check each required field in the row
+                var monitoringStructureTypeID = $row.find(".MonitoringStructureTypeID").val();
+                var photoPathFileKW = $row.find(".PhotoPathFileKW").val();
+                var monitoringType = $row.find(".MonitoringType").val();
+
+                // Check if any of the required fields are empty
+                if (monitoringStructureTypeID === "-1" || photoPathFileKW === "" || monitoringType === "-1") {
+                    isValid = false;
+                    return false; // Exit the loop early
+                }
+            });
+
+            if (!isValid) {
+                swal("Error!", "Please fill in all required fields in the Additional Key Well Details.", "error");
+            }
+
+            return isValid;
+        } else {
+            return true;
+        }
+    }
+    // function ValidatNoOfSample() {
+    //     var StrutureAsPerNoc = Take No Of Structure 
+    //     var NoOfSample = parseInt($("#txtWQ_NoOfSample").val());
+    //     if ('@Html.Raw(SelfComDetails.SlianePartialOrComplete)'!= '') {
+    //         if ((StrutureAsPerNoc < NoOfSample) ){
+    //             swal("Error!", "No of Sample must be grater or equal(<=) to No Of Structure As per NOC.", "error");
+    //             $("#txtWQ_NoOfSample").val('');
+    //         }
+    //     }
+    // }
+
+</script>

@@ -1,0 +1,169 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@model IEnumerable<eNiwarn.Domain.Entities.Common.MailLogs>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<head>
+    <link href="~/jquery/jquery-ui.css" rel="stylesheet" />
+    <script src="~/jquery/jquery-ui.js"></script>
+    <style>
+        .card .table thead th {
+            white-space: normal;
+        }
+
+        .acard {
+            line-height: 80px;
+            display: block;
+            font-size: 24px;
+        }
+
+        input#datePikByForm::-webkit-calendar-picker-indicator {
+            display: none;
+        }
+    </style>
+</head>
+
+
+
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+
+                <div class="card p-4">
+
+                    <h2 class="headingH2">Mail Logs</h2>
+
+                    <div class="form-group">
+                        @{
+                            @if (@TempData["ReturnValue"] != null)
+                            {
+                                int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                @if (Convert.ToInt64(@TempData["ReturnValue"]) != 1)
+                                {
+                                    <p style="color:red">@TempData["ReturnMessage"]</p>
+                                }
+                            }
+                        }
+                    </div>
+                    <form action="MailLog" method="post">
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <label class="control-label text-dark">Application Code</label>
+                                <input type="text" value="" name="ApplicationCode" id="ApplicationCode" class="form-control" />
+
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="control-label text-dark">From</label>
+                                <input type="text" value="" class="form-control" name="FromDate" id="FromDate" readonly />
+
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="control-label text-dark">To</label>
+                                <input type="text" value="" class="form-control" name="ToDate" id="ToDate" readonly />
+
+                            </div>
+                            <div class="col-sm-2">
+                                <p></p>
+                                <button class="btn btn-primary fr" type="submit">Search</button>
+                            </div>
+                        </div>
+
+                    </form>
+
+                    <div class="row mt-3">
+                        <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <th class="text-white">Sr No.</th>
+                                    <th class="text-white">App Code</th>
+                                    <th class="text-white">Mail Type</th>
+                                    <th class="text-white">Subject</th>
+                                    <th class="text-white">Response</th>
+                                    <th class="text-white">Date</th>
+                                    <th class="text-white">IsSuccess</th>
+                                </tr>
+                            </thead>
+
+
+                            <tbody>
+                                @{
+                                    int J = 1;
+                                }
+                                @foreach (var item in Model)
+                                {
+                                    <tr class="odd">
+                                        <td> @J</td> @{
+                                            J++;
+                                        }
+                                        <td class="sorting_1">
+                                            <i class="bx bxs-square-rounded draft"></i>
+                                            @Html.DisplayFor(modelItem => item.ApplicationCode)
+                                        </td>
+                                        <td>@Html.DisplayFor(modelItem => item.MailType)</td>
+                                        <td>@Html.DisplayFor(modelItem => item.Subject)</td>
+                                        <td>@Html.DisplayFor(modelItem => item.MessageResponse)</td>
+
+                                        <td>  @Convert.ToDateTime(item.CreatedOn).ToString("dd-MM-yyyy hh:mm tt")</td>
+                                        <td>
+                                            @if (item.IsSuccess == true)
+                                            {
+                                                <a class="btn btn-success text-white fr">Success</a>
+                                            }
+                                            else                                                
+                                            {
+                                                @using (Html.BeginForm("ResendMail", "MailLog", new { Id = item.ApplicationCode }))
+                                                {
+                                                   @*  <input type="hidden" name="Id" value="@item.ApplicationCode" /> *@
+                                                    <input type="submit" value="Resend" class="btn btn-danger fr" />
+                                                } 
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+
+
+                        </table>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    $(function () {
+        $("#FromDate").datepicker({
+            dateFormat: 'dd/mm/yy', 
+            changeMonth: true,
+            changeYear: true,
+        });
+        $("#ToDate").datepicker({ 
+            dateFormat: 'dd/mm/yy',
+            changeMonth: true,
+            changeYear: true,
+        });
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        // $("#datePikByForm").val(`dd/mm/yyyy`);
+        // $("#datePikByForm").datepicker({
+        //     beforeShowDay: function (date) {
+        //         var formattedDate = $.datepicker.formatDate("yy-mm-dd", date);
+        //         return [dateArr.indexOf(formattedDate) === -1];
+        //     }
+        // });
+
+    });
+</script>

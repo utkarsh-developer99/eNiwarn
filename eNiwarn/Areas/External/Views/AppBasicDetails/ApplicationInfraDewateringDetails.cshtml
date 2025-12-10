@@ -1,0 +1,175 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+@using eNiwarn.Domain.Entities.User;
+ @model eNiwarn.Domain.Entities.PP.ApplicationDewateringExistingDetails
+
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+    Model.ApplicationCode = itemdata.ApplicationCode;
+}
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Dewatering Details</h2>
+</div>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+
+                        <div>
+                            @await Html.PartialAsync("~/Areas/External/Views/AppBasicDetails/_PartialTopMenuIcons.cshtml")
+                        </div>
+
+                        <div class="partialView">
+                            <div class="form-group">
+                                @{
+                                    @if (@TempData["ReturnValue"] != null)
+                                    {
+                                        int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                        @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                        {
+                                            <p style="color:green">@TempData["ReturnMessage"]</p>
+                                        }
+                                        else
+                                        {
+                                            <p style="color:red">@TempData["ReturnMessage"]</p>
+                                        }
+                                    }
+                                }
+                            </div>
+                            @await Html.PartialAsync("_ProjectDetails.cshtml")
+                            <div class="container-xxl" id="appBasicDetailsDiv">
+                               
+                                <!-- Basic Layout & Basic with Icons -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="card card-success mb-0">
+
+                                            <div class="card-body">
+                                                <div class="" id="appBasicDetails">
+
+                                                    <!-- Basic Layout -->
+                                                    <div class="row bg-f9">
+                                                        <div class="col-xl">
+                                                            <div class="mb-4">
+                                                                @using (Html.BeginForm("ApplicationInfraDewateringDetails", "AppBasicDetails", FormMethod.Post, new { enctype = "multipart/form-data", id = "Id_FormPost_ApplicationBDetail" }))
+                                                                {
+                                                                    @Html.HiddenFor(model => model.DecodeId)
+                                                                    @Html.HiddenFor(model => model.ApplicationInfraDewateringCode)
+                                                                    <div class="container">
+                                                                        <h2 class="headingH2">Dewatering Details</h2>
+                                                                        <div class="row">
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label for="DeWateringGWIntersected" class="form-label"> Whether the Groundwater Table will be Intersecting Mine Depth <span class="text-danger">*</span></label>
+                                                                                @Html.DropDownListFor(model => model.DeWateringGWIntersected, new SelectList(ViewBag.DewateringGWIntersected, "Int_Value", "Name"), "- -Select- - ", new { @class = "form-select" })
+                                                                                @Html.ValidationMessageFor(model => model.DeWateringGWIntersected, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                            <div class="mb-3 col-md-6">
+                                                                                <label for="DepthToWaterLevel" class="form-label">Depth to Water level (m bgl):</label>
+                                                                                @Html.EditorFor(model => model.DepthToWaterLevelMBGL, new { htmlAttributes = new { @class = "form-control", id = "txtDepthToWaterLevelMBGL", placeholder = "Enter Depth to Water level" } })
+                                                                                @Html.ValidationMessageFor(model => model.DepthToWaterLevelMBGL, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                            <div class="mb-3 col-md-6">
+                                                                                <label for="DepthDewateringProposed" class="form-label">Depth Upto Which Mining is Proposed (m bgl):</label>
+                                                                                @Html.EditorFor(model => model.DepthDewateringProposedMBGL, new { htmlAttributes = new { @class = "form-control", id = "txtDepthDewateringProposedMBGL", placeholder = "Enter Depth Upto Which dewatering Proposed" } })
+                                                                                @Html.ValidationMessageFor(model => model.DepthDewateringProposedMBGL, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                            <div class="mb-3 col-md-6">
+                                                                                <label for="ProposedUtilizationDewateredWater" class="form-label">Provide details of gainful utilization mentioned in Others (Item No 7 of A2 in Breakup of Water Requirement)</label>
+                                                                                @Html.EditorFor(model => model.ProposedUtilizationOfDewatering, new { htmlAttributes = new { @class = "form-control", type = "text", placeholder = "Enter Proposed Utilization of Dewatered Water" } })
+                                                                                @Html.ValidationMessageFor(model => model.ProposedUtilizationOfDewatering, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                            <div class="mb-3 col-md-3">
+                                                                                <label for="NoOfMinePits" class="form-label">No Of Mine Pits Existing </label>
+                                                                                @Html.EditorFor(model => model.NoOfMinePitsExisting, new { htmlAttributes = new { @class = "form-control",type="text", id = "txtNoOfMinePitsExisting", placeholder = "Enter No Of Mine Pits Existing", onkeydown = "ValidateIntegerValue(event);" } })
+                                                                                @Html.ValidationMessageFor(model => model.NoOfMinePitsExisting, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                            <div class="mb-3 col-md-3">
+                                                                                <label for="NoOfMinePitsProposed" class="form-label">No Of Mine Pits Proposed </label>
+                                                                                @Html.EditorFor(model => model.NoOfMinePitsProposed, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtNoOfMinePitsProposed", placeholder = "Enter No Of Mine Pits Proposed", onkeydown = "ValidateIntegerValue(event);" } })
+                                                                                @Html.ValidationMessageFor(model => model.NoOfMinePitsProposed, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                            <div class="mb-3 col-md-6">
+                                                                                <label for="TotalAreaOfPits" class="form-label">Total Area Of Pits (SQ METER) </label>
+                                                                                @Html.EditorFor(model => model.TotalAreaOfPits, new { htmlAttributes = new { @class = "form-control", id = "txtTotalAreaOfPits", placeholder = "Enter Total Area Of Pits" } })
+                                                                                @Html.ValidationMessageFor(model => model.TotalAreaOfPits, "", new { @class = "text-danger" })
+                                                                            </div>
+
+                                                                        </div>
+
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col-md-12">
+                                                                            <div class="my-3 text-end">
+                                                                                <a href="@Url.Action("GroundWaterAbstractionStructureExisting", "AppBasicDetails" ,new { Area = "External" , appCode =itemdata.DecodeId })" title="Widget View" class="btnNext btn-prev">
+                                                                                    Prev
+                                                                                </a>
+                                                                                <button type="submit" id="btnDraftAppBasicDetails" class="btnNext btn-draft" name="SaveDraft" value="Save" new { onclick="return confirm('Are you sure want to save data and move to next Stage?')" })>Save Draft</button>
+                                                                                <button type="submit" id="btnSaveAppBasicDetails" class="btnNext btn-next" name="SaveDraft" value="Next" new { onclick="return confirm('Are you sure want to save data?')" })>Next</button>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                }
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        var Id = '@Html.Raw(Model.ApplicationInfraDewateringCode)';
+        if (Id == '0' || Id == 0) {
+            $("#txtDepthToWaterLevelMBGL").val('');
+            $("#txtDepthDewateringProposedMBGL").val('');
+            $("#txtNoOfMinePits").val('');
+            $("#txtTotalAreaOfPits").val('');
+        }
+    });
+    function ValidateIntegerValue(e) {
+        // Allow: backspace, delete, tab, escape, enter and .
+        if ($.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) !== -1 ||
+            // Allow: Ctrl+A, Command+A
+            (e.keyCode == 65 && (e.ctrlKey === true || e.metaKey === true)) ||
+            // Allow: home, end, left, right, down, up
+            (e.keyCode >= 35 && e.keyCode <= 40)) {
+            // let it happen, don't do anything
+            return;
+        }
+        // Ensure that it is a number and stop the keypress
+        if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
+            e.preventDefault();
+        }
+    }
+</script>

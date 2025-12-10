@@ -1,0 +1,108 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.User.UserFeedback>
+@{
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+<style>
+    .star-rating {
+        display: inline-block;
+        font-size: 1.5rem;
+        line-height: 1;
+        position: relative;
+        font-family: 'Font Awesome 5 Free';
+        font-weight: 900;
+        letter-spacing: 3px;
+    }
+
+        .star-rating::before {
+            content: "★★★★★";
+            color: #ccc;
+        }
+
+        .star-rating::after {
+            content: "★★★★★";
+            color: #f5c518;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: calc(var(--rating) / 5 * 100%);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+</style>
+<div class="content-wrapper">
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="col-lg-12 mb-4 order-0">
+            <div class="card p-4">
+                <h2 class="headingH2">FeedBack Details</h2>
+                <div class="form-group">
+                    @{
+                        int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                        if (Convert.ToInt64(@TempData["ReturnValue"]) != 1)
+                        {
+                            <p style="color:red">@TempData["ReturnMessage"]</p>
+                        }
+                    }
+                </div>
+                <form action="GetAllFeedbacks" method="post">
+                    <div class="row mt-2">
+                        @await Html.PartialAsync("~/Views/Shared/_Searchingfilter.cshtml")
+                        <button class="btn btn-primary" style="position: absolute; width: auto; left: 53%; transform: translateX(-50%); margin-top: 16px;" type="submit">
+                            Search
+                        </button>
+                    </div>
+                </form>
+                <div class="row mt-3 table-responsive">
+                    <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                        <thead>
+                            <tr class="bg-primary">
+                                <th class="text-white">Sr No.</th>
+                                <th class="text-white">First Name</th>
+                                <th class="text-white">Last Name</th>
+                                <th class="text-white">Mobile NO</th>
+                                <th class="text-white">Date</th>
+                                <th class="text-white">Message</th>
+                                <th class="text-white">Bhuneer Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int J = 1;
+                            }
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@J</td>
+                                    @{
+                                        J++;
+                                    }
+                                    <td>@Html.DisplayFor(m => item.FirstName)</td>
+                                    <td>@Html.DisplayFor(m => item.LastName)</td>
+                                    <td>@Html.DisplayFor(m => item.PhoneNumber)</td>
+                                    <td>@Convert.ToDateTime(item.CreatedOn).ToString("dd-MM-yyyy")</td>
+                                    <td>@Html.DisplayFor(m => item.UserMessage)</td>
+                                    <td>
+                                        <div class="star-rating" style="--rating: @item.Bhunir_rating;" aria-label="Rating: @item.Bhunir_rating"></div>
+                                    </td>
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#PARTIAL_OFFICE_ID').hide();
+        $('#PARTIAL_ApplicationCode').hide();
+    });
+    $(function () {
+        $("#FromDate").datepicker({ dateFormat: 'dd/mm/yy' });
+        $("#ToDate").datepicker({ dateFormat: 'dd/mm/yy' });
+    });
+</script>
+
+

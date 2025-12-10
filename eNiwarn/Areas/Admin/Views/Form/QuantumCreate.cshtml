@@ -1,0 +1,254 @@
+﻿@model eNiwarn.Domain.Entities.Common.Quantum
+@{
+    ViewData["Title"] = "Quantum";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+
+}
+
+<style type="text/css">
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Button trigger modal -->
+            <button type="button" class="btn btn-primary Create" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                Add Quantum
+            </button>
+        </div>
+    </div>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card p-4">
+                <div class="header-elements">
+                    <h1>
+                        Quantum
+                    </h1>
+                </div>
+                <div>
+                    <table id="tdQuantum" class="table table-bordered table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Quantum</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        @*<tbody id="tdQuantum">
+                        </tbody>
+*@                    </table>
+
+                </div>
+            </div>
+        </div>
+        <div>
+            <div>
+
+                <!-- Modal -->
+                <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="staticBackdropLabel">Quantum</h5>
+                                @*  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>*@
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <form id="trQuantum">
+                                            <input type="hidden" value="" name="QuantumCode" id="QuantumCode" />
+
+                                            <div class="form-group mt-3">
+                                                <label for="txtQuantumName">Quantum Name</label>
+
+                                                <input type="text" class="form-control" name="QuantumName" id="QuantumName" oninput="Validationhide();" required />
+                                                <span id="errorMsg" style="color:red"></span>
+                                            </div>
+
+                                            <div class="row gy-3 mt-2">
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-primary" id="btnsave" onclick="myFunctionApplication();">Create</button>
+                                                    <button type="button" class="btn btn-secondary" id="btnclose" data-bs-dismiss="modal">Close</button>
+                                                </div>
+
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <script type="text/javascript">
+            $(document).ready(function () {
+                GetAllQuantumList();
+                GetAllQuantumList1();
+            })
+
+            $("#btnclose").click(function () {
+                $('#btnsave').html('Create');
+                $('#QuantumCode').val("");
+                $('#QuantumName').val("");
+                $("#errorMsg").text('');
+            });
+
+            function GetAllQuantumList() {
+
+                $.ajax({
+                    url: '../../Form/GetQuantumList',
+                    type: "POST",
+                    //data: { "AppCode": AppCode },
+                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+                    success: function (data) {
+                        if (data != null) {
+                            console.log(data);
+
+                            if ($.fn.DataTable.isDataTable('#tdQuantum')) {
+                                $('#tdQuantum').DataTable().destroy();
+                            }
+
+                            $('#tdQuantum').DataTable({
+                                data: data,
+                                columns: [
+                                    { 'data': 'quantumCode' },
+                                    { 'data': 'quantumName' },
+
+                                    {
+                                        'data': 'quantumCode',
+                                        'searchable': false,
+                                        'sortable': false,
+                                        'render': function (quantumCode) {
+                                            return '<button class="btn btn-primary" onclick="btnEdit(' + quantumCode + ')"><i class="bx bx-edit-alt"></i></button> | <button class="btn btn-danger" onclick="btnDelete(' + quantumCode + ')"><i class="bx bx-trash-alt" ></i></button>'
+                                        }
+
+
+                                    }
+
+                                ]
+                            });
+                            //let index = 1;
+                            //$("#tdQuantum").empty();
+                            //for (const item of data) {
+                            //    $("#tdQuantum").append(`
+                            //                                          <tr>
+                            //                                              <td>${index}</td>
+                            //                                                            <td>${item.quantumName}</td>
+                            //                                                                                  <td><button class="btn btn-primary" onclick="btnEdit(${item.quantumCode})"><i class='bx bx-edit-alt'></i></button> | <button class="btn btn-danger" onclick="btnDelete(${item.quantumCode})"><i class='bx bx-trash-alt'></i></button> </td>
+
+                            //                                          </tr>
+
+                            //                                                            `);
+                            //    index++;
+                            //}
+                        }
+                    },
+                    //error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    //    alert('error');
+                    //}
+                });
+            }
+
+            function btnEdit(AppCode) {
+                $.ajax({
+                    type: 'POST',
+                    url: '../../Form/GetQuantumList',
+                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                    data: {
+                        AppCode: AppCode
+                    },
+                    //data: ApplicantTypeCode,
+                    success: function (result) {
+                       
+                        $('#btnsave').html('Update');
+                        $('.Create').click();
+                        $('#QuantumCode').val(result.quantumCode)
+                        $('#QuantumName').val(result.quantumName)
+                    },
+                    error: function () {
+                        alert('Failed to receive the Data');
+                        console.log('Failed ');
+                    }
+                });
+
+                //alert(AppCode);
+            }
+
+            function btnDelete(AppCode) {
+                if (confirm("Do you want to delete this Record?")) {
+                    $.ajax({
+                        type: 'POST',
+                        url: '../../Form/DeleteQuantumByID',
+                        contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                        data: {
+                            AppCode: AppCode
+                        },
+                        //data: ApplicantTypeCode,
+                        success: function (result) {
+                            alert("Record Delete Successfully");
+                            GetAllQuantumList();
+                        },
+                        error: function () {
+                            alert('Failed to receive the Data');
+                            console.log('Failed ');
+                        }
+                    });
+                }
+            }
+
+            function myFunctionApplication() {
+                let QuantumName = $("#QuantumName").val();
+
+                let isVaild = true;
+
+                if (QuantumName == "" || QuantumName == null) {
+                    $("#errorMsg").text('Enter the Quantum Name');
+                    isVaild=false;
+                }
+
+                if (isVaild) {
+                    let quantum = $('#trQuantum').serialize();
+                    $.ajax({
+                        type: 'POST',
+                        url: '../../Form/QuantumCreate',
+                        contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                        data: quantum,
+                        success: function (result) {
+                            GetAllQuantumList();
+                            $('#btnsave').html('Create');
+                            $('#btnclose').click();
+
+                        },
+                        error: function () {
+                            alert('Failed to receive the Data');
+                            console.log('Failed ');
+                        }
+                    });
+                }
+
+            }
+
+            function Validationhide() {
+
+                $("#errorMsg").text('');
+            }
+
+
+
+        </script>
+
+
+
+    </div>
+</div>

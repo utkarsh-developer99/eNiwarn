@@ -1,0 +1,286 @@
+﻿@using eNiwarn.Domain.Entities.User;
+@using eNiwarn.Domain.Entities.PP;
+@using eNiwarn.Domain.Entities.Common;
+@model eNiwarn.Domain.Entities.Payment.OnlinePayment;
+@inject eNiwarn.Infrastructure.Interface.IUnitOfWork _unitOfWork;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var AppBasicDetails = ViewData["AppBasicDetails"] as eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+
+}
+
+
+
+<style>
+    body, .content-wrapper {
+        background-color: #fff;
+    }
+
+    .tablehideCSRF td, tablehideCSRF th {
+        font-size: 14px;
+    }
+
+    .bg-theme {
+        background-color: #0D528B !important;
+    }
+
+    .svgParent svg {
+        height: 75px;
+    }
+
+    .tablehideCSRF td, .tablehideCSRF th {
+        border: 1px solid #d3d3d3;
+        border-collapse: collapse;
+        font-size: 16px;
+    }
+
+    ul.list-decimal1 li {
+        line-height: 1.5;
+        font-size: 13px;
+    }
+
+    img.nic-footer-logo {
+        height: 40px;
+        width: auto;
+    }
+
+    footer#footerSite {
+        height: 64px;
+        bottom: 0;
+        width: 100%;
+    }
+
+    @@media (min-width: 991px) {
+        footer#footerSite {
+            position: fixed;
+        }
+    }
+
+    .logo_text, .logo_text h1 {
+        line-height: 1.3;
+        font-size: 15px;
+        margin-bottom: 0;
+    }
+</style>
+<div class="bg-white border-bottom py-1">
+    <div class="container">
+        <div class="row">
+            @* <div class="col-md-7 col-lg-8">
+            <div class="d-flex justify-content-md-center justify-content-lg-start svgParent">
+            @await Html.PartialAsync("~/Views/Shared/PartialSatyamevLogo.cshtml")
+            <div class="logo_text pt-2">
+            <strong lang="hi">@itemdata[0].Ministry_NameInHindi, @itemdata[0].Org_NameInHindi</strong>
+            <h1>@itemdata[0].Ministry_Name, <br />@itemdata[0].Org_Name</h1>
+            </div>
+            </div>
+            </div> *@
+            <div class="col-md-5 col-lg-4 text-end">
+                <a href="#">
+                    @await Html.PartialAsync("~/Views/Shared/PartialLogo.cshtml")
+                </a>
+                @*  <h3 class="logo-subheading" style="text-transform: uppercase;">
+                <span class="char">N</span>OC <span class="char">I</span>ssuance for <span class="char">Wa</span>te<span class="char">r</span> <span class="char">A</span>bstractio<span class="char">n</span>
+                </h3> *@
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-xxl stepesworking mt-5">
+    <!-- Basic Layout & Basic with Icons -->
+
+    <div class="row">
+        <div class="offset-3 col-md-6">
+            <div class="card mb-0">
+                <div class="card-body">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <h2 class="headingH2 mb-5">Payment Status</h2>
+                                <input class="form-control" type="hidden" id="hideCSRF" value="" />
+                                @if (TempData["InvoiceByteArray"] != null)
+                                {
+                                    <input type="hidden" id="base64String" value="@TempData["InvoiceByteArray"]" />
+
+                                }
+                                <input class="form-control" type="hidden" id="DecodeId" value="@Model.DecodeId" name="DecodeId" />
+                                <table class="table table-bordered tablehideCSRF">
+                                    <thead class="">
+                                        <tr>
+                                            <td class="text-center text-white" colspan="2">
+                                                Payment Details
+                                            </td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="col-sm-6">
+                                                <span for="ApplicationCode" class="text-uppercase font-400 text-3f">Application Name:</span>
+                                            </td>
+                                            <td class="">
+                                                <label for="IblAppName" id="IblAppName" class="ms-2 font-600 text-dark">@AppBasicDetails.ProjectName</label>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="">
+                                                <span for="ApplicationCode" class="text-uppercase font-400 text-3f">Application Number:</span>
+                                            </td>
+                                            <td class="">
+                                                <label for="IbAppNo" id="IbAppNo" class="ms-2 font-600 text-dark">@AppBasicDetails.ApplicationNumber</label>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="">
+                                                <span for="ApplicationCode" class="text-uppercase font-400 text-3f">Amount:</span>
+                                            </td>
+                                            <td class="">
+                                                <label for="IblAmount" id="IblAmount" class="ms-2 font-600 text-dark">@Model.PaidAmount</label>
+                                            </td>
+                                        </tr>
+                                        @*  <tr>
+                                        <td class="">
+                                        <span for="ApplicationCode" class="text-uppercase font-400 text-3f">Invoice Id:</span>
+                                        </td>
+                                        <td class="">
+                                        <label for="lblReferNo" id="lblReferNo" class="ms-2 font-600 text-dark">54</label>
+                                        </td>
+                                        </tr> *@
+                                        <tr>
+                                            <td class="">
+                                                <span for="ApplicationCode" class="text-uppercase font-400 text-3f">Transaction Id:</span>
+                                            </td>
+                                            <td class="">
+                                                <label for="lblReferNo" id="lblReferNo" class="ms-2 font-600 text-dark">@Model.TransactionRefNo</label>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="">
+                                                <span for="ApplicationCode" class="text-uppercase font-400 text-3f">Transaction Date:</span>
+                                            </td>
+                                            <td class="">
+                                                <label for="IbiTime" id="IbiTime" class="ms-2 font-600 text-dark">@Model.CreatedOn</label>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="">
+                                                <span for="ApplicationCode" class="text-uppercase font-400 text-3f">Transaction Status:</span>
+                                            </td>
+                                            <td class="">
+                                                <label for="IblTransStatus" id="IblTransStatus" class="ms-2 font-600 text-dark">@Model.StatusXX</label>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="" colspan="2">
+                                                <p><strong class="text-dark mb-2">Note:</strong></p>
+                                                <ul class="list-decimal1 mt-2">
+                                                    <li class="font-400">1.) Please keep these information for future reference</li>
+                                                    <li class="font-400">2.) If applicable penalty will be communicated after final scrutiny of application via email</li>
+                                                    <li class="font-400">3.) Please wait while we are processing your payment, it may take upto 30 mintues</li>
+                                                    <li class="font-400">4.) Payment can be terminated forcefully by clicking terminate button on view payment</li>
+                                                    <li class="font-400">5.) Track your payment- <a href="#" target="_blank">Click here</a> and use mobile number</li>
+                                                    <p>You will be redirected in <span id="countdown">10</span> seconds...</p>
+                                                    <li>
+                                                        <div id="div_btn">
+                                                            <button id="downloadButton">Download Invoice</button>
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<footer class="mt-auto" id="footerSite">
+    <div class="bg-theme">
+        <div class="container py-2">
+            <div class="row">
+
+                <div class="col-md-4">
+                    <p class="text-white mb-0 d-flex">
+                        <span class="align-self-center me-2"> © 2024 Designed & Developed By</span>
+                        <a class="text-white text-decoration-none" href="https://www.nic.in/" target="_blank">
+                            <img class="nic-footer-logo" src="~/images/nicLogo.png" />
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</footer>
+
+<script type="text/javascript">
+
+    // Automatically trigger the download when the page loads
+    // window.onload = function () {
+    //     window.location.href = '@Url.Action("DownloadInvoice")';
+    // };
+
+    $(document).ready(function () {
+        $('#downloadButton').click(function () {
+            var base64String = $('#base64String').val();
+
+            var link = document.createElement('a');
+            link.href = 'data:application/pdf;base64,' + base64String;
+            link.download = 'Receipt.pdf'; // Set the desired file name and extension
+            link.click();
+        }).click(); // Automatically click the button on page load
+
+
+    });
+
+
+
+</script>
+
+
+@*
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var DecodeIdD = '@Html.Raw(_unitOfWork.customIDataProtection.Decode(Model.ApplicationCode.ToString()))';
+        var returnValue = '@Html.Raw((Model.PaymentStatus == EnumComman.PaymentStatus.SUCCESS))';
+        console.log(returnValue);
+        //if (returnValue.toLowerCase() == 'true') {
+        if (1 == 1) {
+            // var returnMessage = "@TempData["ReturnMessage"]";
+            // swal(returnMessage, {
+            //     icon: "success",
+            //     buttons: {
+            //         confirm: {
+            //             className: 'btn btn-success'
+            //         }
+            //     },
+            //     closeOnClickOutside: false,
+            //     closeOnEsc: false,
+            // }).then((value) => {
+            //     //showLoader();
+            //     var currentUrl = window.location.href;
+            //     var baseUrl = currentUrl.substring(0, currentUrl.lastIndexOf('/'));
+            //     var relativePath = "PaymentStatus/PaymentReceipts?ApplicationCode=@Model.ApplicationCode&StateCode=@AppBasicDetails.StateCode&ReceiptId=@Model.MerchantBatchCode";
+            //     console.log(relativePath);
+
+            //     window.location.href = relativePath;
+            // });
+            //  var currentUrl = window.location.href;
+            //var baseUrl = currentUrl.substring(0, currentUrl.lastIndexOf('/'));
+            var relativePath = "/PaymentStatus/PaymentReceipts?ApplicationCode=" + DecodeIdD + "&StateCode=@AppBasicDetails.states.StateCode&ReceiptId=@Model.MerchantBatchCode";
+            console.log(relativePath);
+
+            window.location.href = relativePath;
+        }
+        else {
+            alert("Payment failed");
+        }
+
+    });
+
+</script> *@

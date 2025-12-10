@@ -1,0 +1,129 @@
+﻿ @using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+</style>
+
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/TopPartialButtonFilter.cshtml")
+                <div class="card p-4">
+
+                    <h2 class="headingH2">Application for EAC Decision</h2>
+                    @await Html.PartialAsync("~/Areas/Internal/Views/Shared/PartialButtonFilter.cshtml")
+                    <div class="form-group">
+                        @{
+                            @if (@TempData["ReturnValue"] != null)
+                            {
+                                int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                {
+                                    <p style="color:green">@TempData["ReturnMessage"]</p>
+                                }
+                                else
+                                {
+                                    <p style="color:red">@TempData["ReturnMessage"]</p>
+                                }
+                            }
+                        }
+                    </div>
+                    <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                        <thead>
+                            <tr class="bg-primary">
+                                <th class="text-white">Sr No.</th>
+                                <th class="text-white">App Code</th>
+                                <th class="text-white">App Number</th>
+                                <th class="text-white">Project Name</th>
+                                <th class="text-white">App Type</th>
+                                <th class="text-white">Proposal for</th>
+                                <th class="text-white">Quantum</th>
+                                <th class="text-white">Area Type Category</th>
+                                <th class="text-white">EAC Type</th>
+                                <th class="text-white">Received Date</th>
+                                <th class="text-white">EAC Date</th>
+                                <th class="text-white">Action</th>
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+                            @{
+                                int J = 1;
+                            }
+                            @foreach (var item in Model)
+                            {
+                                <tr class="odd">
+                                    <td> @J</td> @{
+                                        J++;
+                                    }
+                                    <td class="sorting_1">
+                                        <i class="bx bxs-square-rounded draft"></i>
+                                        @Html.DisplayFor(modelItem => item.ApplicationCode)
+                                    </td>
+                                    <td>@Html.DisplayFor(modelItem => item.ApplicationNumber)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.ProjectName)</td>
+                                    <td> @Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.applicationPurpose.AppPurposeDesc)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.QuantumKLD)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.AreaTypeCatDesc)</td>
+                                    <td></td>
+                                    <td>  @Convert.ToDateTime(item.SubmittedDate).ToString("dd-MM-yyyy")</td>
+                                    <td></td>
+                                    <td>
+                                        @Html.ActionLink("Approve", "EACDecision", new
+                                            {
+                                                ApplicationCode = item.ApplicationCode
+                                            }, new
+                                            {
+                                                @class = "btn btn-primary text-white btn-sm my-1 p-1"
+                                            })
+                                        @Html.ActionLink("APC", "EACDecision", new
+                                            {
+                                                ApplicationCode = item.ApplicationCode
+                                            }, new
+                                            {
+                                                @class = "btn btn-domestic text-white btn-sm my-1 p-1"
+                                            })
+                                        @Html.ActionLink("Reshedule", "ReScheduleEAC", new { ApplicationCode = item.ApplicationCode }, new
+                                            {
+                                                @class = "btn btn-success text-white btn-sm my-1 p-1"
+                                            })
+                                        @Html.ActionLink("Reject", "EACReject", new { ApplicationCode = item.ApplicationCode }, new
+                                            {
+                                                @class = "btn btn-danger text-white btn-sm my-1 p-1"
+                                            })
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

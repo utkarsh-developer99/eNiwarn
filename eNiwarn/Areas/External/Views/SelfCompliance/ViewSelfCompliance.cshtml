@@ -1,0 +1,1300 @@
+﻿@using eNiwarn.Domain.Entities.Common
+@using eNiwarn.Domain.Entities.PP
+@using eNiwarn.Domain.Entities.PP.SelfCompliance
+@using eNiwarn.Domain.Entities.User
+@model List<eNiwarn.Domain.Entities.PP.SelfCompliance.SelfComplianceDetail>
+@{
+    ViewData["Title"] = "ViewSelfCompliance";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+
+@{
+    var data = ViewData["UserData"] as Users;
+    var finalSubmissionViewModelList = ViewData["SelfComplianceList"] as eNiwarn.Domain.Entities.PP.SelfCompliance.SelfComplianceDetail;
+    var GW_DataBreakup = ViewBag.BreakupGWRquirement as ApplicationWaterRequirements;
+    var waterFlowMeter = ViewBag.workflowMeterData as List<WorkFlowMeterDetails>;
+    var GroundWaterAbstraction = ViewBag.groundwaterabstraction as List<GWAbstractionStructDetail>;
+    var PiezometerDetails = ViewBag.piezometerdetails as List<SelfCompPZDetails>;
+    var KeywellDetails = ViewBag.keywelldetails as List<SelfCompKeyWellDetail>;
+    var Counter = 1;
+    var Counter1 = 1;
+    var Counter2 = 1;
+    var Counter3 = 1;
+    var Counter4 = 1;
+}
+<style type="text/css">
+
+    .pdfStyle * {
+        font-size: 10px !IMPORTANT;
+        line-height: 13px !important;
+    }
+
+    .pdfStyle h1 {
+        font-size: 14px !important;
+    }
+
+    #tblFinalSubmission thead th, #tblFinalSubmission thead td {
+        color: #fff !important;
+    }
+
+    /*   .pdfStyle thead th, .pdfStyle thead td {
+                            padding: 3px 4px !important
+                        } */
+    .pdfStyle thead {
+        background-color: rgb(13, 82, 139) !IMPORTANT;
+    }
+
+    /*     #tblFinalSubmission {
+                    width: -webkit-fill-available;
+                } */
+
+    #tblFinalSubmission table {
+        width: 100%;
+        page-break-inside: auto;
+    }
+
+    #tblFinalSubmission tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+
+    #tblFinalSubmission td, #tblFinalSubmission th {
+        word-wrap: break-word;
+    }
+
+    .pdfStyle td, .pdfStyle th {
+        padding: 3px !important;
+    }
+
+    #tblFinalSubmission {
+        position: relative; /* or static */
+        top: 0;
+        margin-top: 0px;
+        padding-top: 0px;
+    }
+</style>
+<style type="text/css" id="mediacss">
+    .compliance-image {
+        font-size: 30px;
+        color: #0d528b;
+    }
+
+    .compliance-pdf {
+        font-size: 30px;
+        color: red;
+    }
+</style>
+
+<div class="container-xxl mt-3" id="FinalSubmissionDiv1">
+
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-success mb-0">
+                <div class="card-body">
+
+                    <div class="col-md-12 text-end">
+                        @if (finalSubmissionViewModelList != null)
+                        {
+                            <input type="hidden" name="ApplicationCode" id="ApplicationCode" value="@finalSubmissionViewModelList.AppCode" />
+                        }
+                        <p class="printicon">
+                            <a id="btnExport"><i class='bx bxs-file-pdf'></i></a>
+                            <a onclick='handlePrint()'><i class='bx bx-printer'></i></a>
+                        </p>
+
+                    </div>
+                    <div class="col-md-12 my-3">
+                        <input type="hidden" class="form-control" />
+                    </div>
+
+                    <div class="col-sm-12 reportFormData tablePrint" id="tblFinalSubmission">
+
+
+                        <table class="table tbl-main" cellspacing="0" cellpadding="0">
+                            @if (finalSubmissionViewModelList != null)
+                            {
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <h2 class="text-dark text-center headingH2"> <span>Self Compliance for NOC Conditions Phase-1 </span></h2>
+                                            @if (@finalSubmissionViewModelList.ApplicationNumber != null)
+                                            {
+                                                <h5 class="text-dark text-center d-flex justify-content-between">
+                                                    <span class="mb-0">Due Date: @finalSubmissionViewModelList.DueDatePart1.ToString("dd/MM/yyyy")</span>
+                                                    <span class="mb-0">Submission Date: @finalSubmissionViewModelList.SubmitDatePart1?.ToString("dd/MM/yyyy")</span>
+                                                </h5>
+                                            }
+                                            else
+                                            {
+                                                <h5 class="text-dark text-center">
+                                                    Temporary Application Number :
+                                                    @if (@finalSubmissionViewModelList.ApplicationNumber != null)
+                                                    {
+                                                        <span>@finalSubmissionViewModelList.AppCode</span>
+                                                    }
+                                                </h5>
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <table class="table table-bordered table-collapsed">
+                                                <thead>
+                                                    <tr>
+                                                        <th colspan="3">Application Basic Details</th>
+                                                    </tr>
+
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td><strong>PROJECT NAME: </strong><span>@finalSubmissionViewModelList.ProjectName</span></td>
+                                                        <td><strong>APPLICATION CODE: </strong><span>@finalSubmissionViewModelList.AppCode</span></td>
+                                                        <td><strong>APPLICATION NUMBER: </strong> <span>@finalSubmissionViewModelList.ApplicationNumber</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><strong>NOC NUMBER: </strong> <span>@finalSubmissionViewModelList.NOCNumber</span></td>
+                                                        <td><strong>NOC VALID FROM: </strong> <span>@finalSubmissionViewModelList.NOCStartDate.ToString("dd/MM/yyyy")</span></td>
+                                                        <td><strong>NOC VALID TO: </strong> <span>@finalSubmissionViewModelList.NOCEndDate.ToString("dd/MM/yyyy")</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><strong>APPLICATION TYPE: </strong> <span>@finalSubmissionViewModelList.ApplicationTypeName</span></td>
+                                                        <td><strong>APP SUBTYPE: </strong> <span>@finalSubmissionViewModelList.AppSubTypeName</span></td>
+                                                        <td>
+                                                            <strong>EXISTING STRUCTURES AS PER NOC: </strong> <span>
+                                                                @finalSubmissionViewModelList.ExistingGWStructureCount
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <strong>PROPOSED STRUCTURES AS PER NOC: </strong> <span>
+                                                                @finalSubmissionViewModelList.ProposedGWStructureCount
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <strong>TOTAL STRUCTURES AS PER NOC: </strong> <span>
+                                                                @finalSubmissionViewModelList.StructureCount
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <strong>DAILY GROUND WATER QUANTUM (KLD): </strong> <span>
+                                                                @finalSubmissionViewModelList.QuantumTotalPerDay
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <strong>ANNUAL GROUND WATER QUANTUM (KLD): </strong> <span>@finalSubmissionViewModelList.AnnualQuantum</span>
+                                                        </td>
+                                                        <td colspan="2"></td>
+                                                    </tr>
+                                                    @if (1 == 2)
+                                                    {
+                                                        <tr>
+                                                            <td colspan="3">
+                                                                <table class="table table-bordered">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th>#</th>
+                                                                            <th>Activity</th>
+                                                                            <th>NO. OF OPERATIONAL DAYS IN A YEAR </th>
+                                                                            <th>EXITING QUANTUM (M3 /DAY) </th>
+                                                                            <th>EXITING QUANTUM (M3 /YEAR)</th>
+                                                                            <th>PROPOSED QUANTUM (M3 /DAY)</th>
+                                                                            <th>PROPOSED QUANTUM (M3 /YEAR)</th>
+                                                                            <th>TOTAL QUANTUM (M3 /DAY)</th>
+                                                                            <th>TOTAL QUANTUM (M3 /YEAR)</th>
+                                                                        </tr>
+                                                                    </thead>
+
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td colspan="9"><h5 class="text-primary mb-0 text-center">Net Ground Water Requirement (C)</h5></td>
+                                                                        </tr>
+                                                                        @if (GW_DataBreakup != null)
+                                                                        {
+                                                                            @foreach (var item in GW_DataBreakup.GroundWaterRequirement.OrderBy(x => x.SortOrder))
+                                                                            {
+                                                                                <tr>
+                                                                                    <td>@Counter</td>
+                                                                                    <td>
+                                                                                        <label class="col-form-label RequirementWaterRequirementActivityName">@item.WaterRequirementActivityName</label>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <input type="text" min="0" onkeydown="ValidateIntegerValue(event);"
+                                                                                               class="form-control RequirementNoOfOperationalDays bggray"
+                                                                                               value="@item.NoOfOperationalDays" disabled>
+                                                                                    </td>
+                                                                                    <td>
+
+                                                                                        <input type="text" min="0" onkeydown="ValidateIntegerValue(event);"
+                                                                                               class="form-control RequirementExitingQuantumPerDay bggray"
+                                                                                               value="@item.ExitingQuantumPerDay" id="exis-@item.WaterRequirementActivityCode" disabled>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <input type="text" min="0" onkeydown="ValidateIntegerValue(event);"
+                                                                                               class="form-control RequirementExitingQuantumPerYear bggray"
+                                                                                               value="@item.ExitingQuantumPerYear" id="exis-@item.WaterRequirementActivityCode" disabled>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <input type="text" min="0" onkeydown="ValidateIntegerValue(event);"
+                                                                                               class="form-control RequirementProposedQuantumPerDay bggray"
+                                                                                               value="@item.ProposedQuantumPerDay" id="prop-@item.WaterRequirementActivityCode">
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <input type="text" min="0" onkeydown="ValidateIntegerValue(event);"
+                                                                                               class="form-control RequirementProposedQuantumPerYear bggray"
+                                                                                               value="@item.ProposedQuantumPerYear" id="prop-@item.WaterRequirementActivityCode" disabled>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <input type="text" onkeydown="ValidateIntegerValue(event);" min="0"
+                                                                                               class="form-control RequirementQuantumTotalPerDay bggray"
+                                                                                               value="@item.QuantumTotalPerDay" id="data-@item.WaterRequirementActivityCode" disabled>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <input type="text" onkeydown="ValidateIntegerValue(event);" min="0"
+                                                                                               class="form-control RequirementAnnualQuantum bggray" placeholder=""
+                                                                                               value="@item.AnnualQuantum" disabled>
+                                                                                    </td>
+                                                                                </tr>
+                                                                                Counter = Counter + 1;
+                                                                            }
+                                                                            <tr style="">
+                                                                                <td></td>
+                                                                                <td><label class="col-form-label"><strong>TOTAL (Ground Water Requirement)</strong></label></td>
+                                                                                <td></td>
+                                                                                <td>
+                                                                                    <input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.ExitingQuantumPerDay))"
+                                                                                           class="form-control  bggray fw-bold" disabled>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.ExitingQuantumPerYear))"
+                                                                                           class="form-control bggray fw-bold" disabled>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.ProposedQuantumPerDay))"
+                                                                                           class="form-control  bggray fw-bold" disabled>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.ProposedQuantumPerYear))"
+                                                                                           class="form-control  bggray fw-bold" disabled>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.QuantumTotalPerDay))"
+                                                                                           class="form-control bggray fw-bold" disabled />
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.AnnualQuantum))"
+                                                                                           class="form-control bggray fw-bold" disabled />
+                                                                                </td>
+                                                                            </tr>
+                                                                        }
+                                                                    </tbody>
+
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <table class="table table-bordered table-collapsed">
+                                                <thead>
+                                                    <tr>
+                                                        <th colspan="3">WATER FLOW METER</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>
+                                                            <strong>NUMBER OF STRUCTURES: </strong><span>@finalSubmissionViewModelList.GWAbstractionStructuresNos</span>
+                                                        </td>
+                                                        @if (finalSubmissionViewModelList.WFMOutletTypeCode == 1)
+                                                        {
+                                                            <td colspan="2"><strong>WATER FLOW METER OUTLET TYPE: </strong><span>@finalSubmissionViewModelList.WFMOutletType</span></td>
+                                                        }
+                                                        else
+                                                        {
+                                                            <td><strong>WATER FLOW METER OUTLET TYPE: </strong><span>@finalSubmissionViewModelList.WFMOutletType</span></td>
+                                                            <td><strong>NUMBER OF OUTLETS: </strong><span>@finalSubmissionViewModelList.CommonOutletValue</span></td>
+                                                        }
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <strong>WHETHER WATER FLOW METER INSTALLED: </strong>
+                                                            @if (finalSubmissionViewModelList.WFMInstalled == true)
+                                                            {
+                                                                <span>YES</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>NO</span>
+                                                            }
+                                                        </td>
+                                                        <td><strong>NUMBER OF FLOW METER INSTALLED: </strong><span>@finalSubmissionViewModelList.WFMInstalledNos</span></td>
+                                                        <td><strong>REMARKS: </strong><span>@finalSubmissionViewModelList.WFMRemarks</span></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3">
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Meter ID / Well Type</th>
+                                                        <th>Aquifer Type / Principal Aquifer / Major Aquifer</th>
+                                                        <th>Lifting Device/ Drilling Agency Details</th>
+                                                        <th>Data Logger ID / Installation Date</th> 
+                                                        <th>Geo Tagged /File (Pdf) /File (Excel)</th>
+                                                        <th>Remarks</th>
+                                                </thead>
+                                                <tbody>
+                                                    @if (waterFlowMeter != null)
+                                                    {
+                                                        foreach (var item in waterFlowMeter)
+                                                        {
+                                                            var waterAttachment = "WaterFlow" + Counter1;
+
+                                                            <tr>
+                                                                <td>@Counter1</td>
+                                                                <td>@item.MeterID<br />@item.TypeOfAbstStructDesc</td>
+
+                                                                <td>@item.AquiferType<br />@item.PrincipalAquifer <br />@item.MajorAquifer</td>
+                                                                <td>@item.LiftingDeviceDesc <br />@item.DrillingAgencyDetails</td>
+                                                                <td>@item.DataLoggerID<br />@item.WFMInstallationDate.ToString("dd/MM/yyyy")</td> 
+                                                                <td>
+                                                                    <a id="@waterAttachment" href="javascript:void(0)" target="_blank"
+                                                                       onclick="OpenPdf('@item.GeoTaggedPhotoPath','@waterAttachment')">
+                                                                        <i class="bx bxs-file-image compliance-image"></i>
+                                                                    </a> 
+
+                                                                    @if (item.DataFilePdfPath != null && item.DataFilePdfPath != "")
+                                                                    {
+                                                                        var DataFilePdfPath = "DataFilePdfPath" + Counter1;
+
+                                                                        <a target="_blank" href="javascript:void(0)" id="@DataFilePdfPath"
+                                                                           onclick="OpenPdf('@item.DataFilePdfPath','@DataFilePdfPath')">
+                                                                            <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                                                        </a>
+                                                                    }
+                                                                    @if (item.DataFileExcelPath != null && item.DataFileExcelPath != "")
+                                                                    {
+                                                                        var DataFileExcelPath = "DataFileExcelPath" + Counter1;
+                                                                        <a target="_blank" href="javascript:void(0)" id="@DataFileExcelPath"
+                                                                           onclick="OpenPdf('@item.DataFileExcelPath','@DataFileExcelPath')">
+                                                                            <i class="bx bxs-file" style="font-size: 30px;color:red"></i>
+                                                                        </a>
+                                                                    }
+                                                                    <br />
+                                                                    @item.Latitude - @item.Longitude
+                                                                </td>
+                                                                <td>@item.Remarks</td>
+                                                            </tr>
+                                                            Counter1++;
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <tr>
+                                                            <td colspan="8">No data available</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>
+                                            <table class="table table-bordered table-collapsed">
+                                                <thead>
+                                                    <tr>
+                                                        <th colspan="3">Ground Water Abstraction Structure Details</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td colspan="3">
+                                                            <table class="table table-bordered">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th>Structure</th>
+                                                                        <th>Meter Id</th>
+                                                                        <th>Construction Date</th>
+                                                                        <th>Geo Tagged</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @{
+                                                                        if (GroundWaterAbstraction != null)
+                                                                        {
+                                                                            foreach (var item in GroundWaterAbstraction)
+                                                                            {
+                                                                                var GroundWaterAttachment = "GroundWaterAttachment" + Counter2;
+                                                                                <tr>
+                                                                                    <td>@Counter2</td>
+                                                                                    <td>@item.TypeOfAbstStructDesc</td>
+                                                                                    <td>@item.MeterID Id</td>
+                                                                                    <td>@item.ConstructionDate.ToString("dd/MM/yyyy")</td> 
+                                                                                    <td>
+                                                                                        <a id="@GroundWaterAttachment" href="javascript:void(0)" target="_blank"
+                                                                                           onclick="OpenPdf('@item.PhotoPath','@GroundWaterAttachment')">
+                                                                                            <i class="bx bxs-file-image compliance-image"></i>
+                                                                                        </a><br />
+                                                                                        @item.Latitute - @item.Longitute
+                                                                                    </td>
+                                                                                </tr>
+                                                                                Counter2++;
+                                                                            }
+                                                                        }
+                                                                    }
+
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    @if (@finalSubmissionViewModelList.AnnualQuantum > 10)
+                                    {
+                                    <tr>
+                                        <td>
+                                            <table class="table table-bordered table-collapsed">
+                                                <thead>
+                                                    <tr>
+                                                        <th colspan="3">Telemetry Details</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                        @if (finalSubmissionViewModelList.TelementryInstalled == 1)
+                                                    {
+                                                        <tr>
+                                                            <td><strong>TELEMETRY SYSTEM INSTALLED: </strong><span>YES</span></td>
+                                                            <td><strong>REMARKS: </strong><span>@finalSubmissionViewModelList.TelemetryRemarks</span></td>
+                                                            <td><strong>VENDOR NAME: </strong> <span>@finalSubmissionViewModelList.TelemetryVendorDetail.VendorName</span></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><strong>VENDOR EMAIL: </strong> <span>@finalSubmissionViewModelList.TelemetryVendorDetail.VendorEmail</span></td>
+                                                            <td><strong>VENDOR CONTACT NO.: </strong> <span>@finalSubmissionViewModelList.TelemetryVendorDetail.VendorContactNo</span></td>
+                                                            <td><strong>VENDOR TELEMETRY Url: </strong> <span>@finalSubmissionViewModelList.TelemetryVendorDetail.TelemetryUrl</span></td>
+                                                        </tr>
+                                                        <tr> 
+                                                            <td><strong>VENDOR TELEMETRY ID: </strong> <span>@finalSubmissionViewModelList.TelemetryVendorDetail.TelemetryID</span></td>
+                                                            <td><strong>VENDOR TELEMETRY PASSWORD: </strong> <span>@finalSubmissionViewModelList.TelemetryVendorDetail.TelemetryPassword</span></td>
+                                                                @if (finalSubmissionViewModelList.TelemetryVendorDetail.TelFilePdfPath != null && finalSubmissionViewModelList.TelemetryVendorDetail.TelFilePdfPath != "")
+                                                                {
+                                                                    <td>
+                                                                        <strong>TELEMETRY ATTACHNENT (PDF): </strong>
+                                                                        <a href="javascript:void(0)" target="_blank" id="TelFilePdfPath_1"
+                                                                           onclick="OpenPdf('@finalSubmissionViewModelList.TelemetryVendorDetail.TelFilePdfPath','TelFilePdfPath_1')">
+                                                                            <i class="bx bxs-file-pdf compliance-pdf"></i>
+                                                                        </a><span class="d-block text-dark"></span>
+                                                                    </td>
+                                                                }
+                                                        </tr>
+                                                    }
+                                                        else if (finalSubmissionViewModelList.TelementryInstalled == 2)
+                                                    {
+                                                        <tr>
+                                                            <td><strong>TELEMETRY SYSTEM INSTALLED: </strong><span>NO</span></td>
+                                                            <td><strong>REMARKS: </strong><span>@finalSubmissionViewModelList.TelemetryRemarks</span></td>
+                                                        </tr>
+                                                    }
+                                                        else
+                                                        {
+                                                            <tr>
+                                                                <td><strong>TELEMETRY SYSTEM INSTALLED: </strong><span>Not Applicable</span></td>
+                                                                <td><strong>REMARKS: </strong><span>@finalSubmissionViewModelList.TelemetryRemarks</span></td>
+                                                            </tr>
+                                                        }
+                                                      
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    }
+                                    <tr class="page">
+                                        <td>
+                                            <h2 class="text-dark text-center headingH2">
+                                                <span>Self Compliance for NOC Conditions Phase-2 </span>
+                                            </h2>
+                                            @if (finalSubmissionViewModelList != null)
+                                            {
+                                                @if (@finalSubmissionViewModelList.ApplicationNumber != null)
+                                                {
+                                                    <h5 class="text-dark text-center d-flex justify-content-between">
+                                                        <p class="mb-0">Due Date: @finalSubmissionViewModelList.DueDatePart2.ToString("dd/MM/yyyy")</p>
+                                                        <p class="mb-0">Submission Date: @finalSubmissionViewModelList.SubmitDatePart2?.ToString("dd/MM/yyyy")</p>
+                                                    </h5>
+                                                }
+                                                else
+                                                {
+                                                    <h5 class="text-dark text-center">
+                                                        Temporary Application Number :
+                                                        @if (@finalSubmissionViewModelList.ApplicationNumber != null)
+                                                        {
+                                                            <span>@finalSubmissionViewModelList.AppCode</span>
+                                                        }
+                                                    </h5>
+                                                }
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <table class="table table-bordered table-collapsed">
+                                                <thead>
+                                                    <tr>
+                                                        <th colspan="3">Piezometer Details</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @if (PiezometerDetails != null && PiezometerDetails.Count != 0)
+                                                    {
+                                                        <tr>
+                                                            <td colspan="3">
+                                                                <table class="table table-bordered">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th>#</th>
+                                                                            <th>Structure Type</th>
+                                                                            <th>DWLR</th>
+                                                                            <th>Geo-tagged Photo</th>
+                                                                            <th>Station Code</th>
+                                                                            <th>Vendor Name</th>
+                                                                            <th>Datalogger Id</th>
+                                                                            <th>Remarks</th>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        @foreach (var item in PiezometerDetails)
+                                                                        {
+                                                                            var PiezometerAttachment = "PiezometerAttachment" + Counter3;
+
+                                                                            <tr>
+                                                                                <td>@Counter3</td>
+                                                                                <td>@item.MonitoringStructureTypeName</td>
+                                                                                @if (item.DwlrIsInstalled == true)
+                                                                                {
+                                                                                    <td>YES</td>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <td>NO</td>
+                                                                                }
+                                                                                @if (item.PhotoPath!=null && item.PhotoPath != "")
+                                                                                {
+                                                                                <td>
+                                                                                    <a href="javascript:void(0)" target="_blank" id="@PiezometerAttachment"
+                                                                                       onclick="OpenPdf('@item.PhotoPath', '@PiezometerAttachment')">
+                                                                                        <i class="bx bxs-file-image compliance-image"></i>
+                                                                                    </a><span class="d-block text-dark"></span>
+                                                                                </td>
+                                                                                }
+                                                                                <td>@item.StationCode</td>
+                                                                                <td>@item.VendorName</td>
+                                                                                <td>@item.DataloggerID</td>
+                                                                                <td>@item.Remarks</td>
+                                                                            </tr>
+                                                                            Counter3++;
+                                                                        }
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                    else
+                                                    {
+                                                        <tr>
+                                                            <td><strong>PIEZOMETER CONSTRUCTED: </strong><span>@finalSubmissionViewModelList.SelfComplianceDetailPart2.PZ_isConstructed</span></td>
+                                                            <td><strong>REMARKS: </strong><span>@finalSubmissionViewModelList.SelfComplianceDetailPart2.PZ_Remarks_Part2</span></td>
+                                                        </tr>
+                                                    }
+
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                                @if (KeywellDetails!=null && KeywellDetails.Count > 0)
+                                {
+                                    <tr>
+                                        <td>
+                                            <table class="table table-bordered table-collapsed">
+                                                <thead>
+                                                    <tr>
+                                                        <th colspan="3">Additional Key well Details</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td colspan="3">
+                                                            <table class="table table-bordered">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th>Structure Type</th>
+                                                                        <th>Geo-tagged Photo</th>
+                                                                        <th>Monitoring Type</th>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @if (KeywellDetails != null)
+                                                                    {
+                                                                        @foreach (var item in KeywellDetails)
+                                                                        {
+                                                                            var KeywellAttachment = "KeywellAttachment" + Counter4;
+
+                                                                            <tr>
+                                                                                <td>@Counter4</td>
+                                                                                <td>@item.MonitoringStructureTypeName</td>
+                                                                                @if (item.PhotoPath != null && item.PhotoPath != "")
+                                                                                {
+                                                                                <td>
+                                                                                    <a href="javascript:void(0)" target="_blank" id="@KeywellAttachment"
+                                                                                       onclick="OpenPdf('@item.PhotoPath', '@KeywellAttachment')">
+                                                                                        <i class="bx bxs-file-image compliance-image"></i>
+                                                                                    </a><span class="d-block text-dark"></span>
+                                                                                </td>
+                                                                                }
+                                                                                <td>@item.MonitoringType</td>
+                                                                            </tr>
+                                                                            Counter4++;
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <tr>
+                                                                            <td colspan="4">No data available</td>
+                                                                        </tr>
+                                                                    }
+
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                }
+                                <tr>
+                                    <td>
+                                        <table class="table table-bordered table-collapsed">
+                                            <thead>
+                                                <tr>
+                                                    <th colspan="3">Water Quality Details</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.WQIsOk == true)
+                                                {
+                                                    <tr>
+                                                        <td><strong>WATER QUALITY ANALYSED BY GOVT. APPROVED LAB.: </strong><span>YES</span></td>
+                                                        <td><strong>WATER QUALITY: </strong><span>@finalSubmissionViewModelList.SelfComplianceDetailPart2.WaterQualityType</span></td>
+                                                        <td><strong>NO OF SAMPLE: </strong> <span>@finalSubmissionViewModelList.SelfComplianceDetailPart2.WQNoOfSample</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="3">
+                                                            <strong>REPORT ATTACHMENT (PDF): </strong>
+                                                            @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.WQAttacmentFilePath != null && finalSubmissionViewModelList.SelfComplianceDetailPart2.WQAttacmentFilePath != "")
+                                                            {
+                                                            <a href="javascript:void(0)" target="_blank" id="WQAttachment"
+                                                               onclick="OpenPdf('@finalSubmissionViewModelList.SelfComplianceDetailPart2.WQAttacmentFilePath','WQAttachment')">
+                                                                <i class="bx bxs-file-pdf compliance-pdf"></i>
+                                                            </a>
+                                                            <span class="d-block text-dark"></span>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+                                                else
+                                                {
+                                                    <tr>
+                                                        <td><strong>WATER QUALITY ANALYSED BY GOVT. APPROVED LAB.: </strong><span>NO</span></td>
+                                                        <td><strong>WATER QUALITY: </strong><span>@finalSubmissionViewModelList.SelfComplianceDetailPart2.WaterQualityType</span></td>
+                                                        <td><strong>REMARKS:</strong><span>@finalSubmissionViewModelList.SelfComplianceDetailPart2.WQRemarks</span></td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <table class="table table-bordered table-collapsed">
+                                            <thead>
+                                                <tr>
+                                                    <th colspan="3">Flowmeter Calibrated Details</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.FLMeter_isCalibrated_Part2 == true)
+                                                {
+                                                    <tr>
+                                                        <td><strong>FLOWMETER CALIBRATED: </strong><span>YES</span></td>
+                                                        <td>
+                                                            <strong>DATE OF CALIBRATION: </strong>
+                                                            <span>@finalSubmissionViewModelList.SelfComplianceDetailPart2.FLMeter_CalibrationDate_Part2?.ToString("dd/MM/yyyy")</span>
+                                                        </td>
+                                                        <td>
+                                                            <strong>CALIBRATION CERTIFICATE (PDF): </strong>
+                                                            @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.FLMeter_CalibrationCertFilePath_Part2 != null && finalSubmissionViewModelList.SelfComplianceDetailPart2.FLMeter_CalibrationCertFilePath_Part2 != "")
+                                                            {
+                                                            <a href="javascript:void(0)" target="_blank" id="FlowmeterAttachment"
+                                                               onclick="OpenPdf('@finalSubmissionViewModelList.SelfComplianceDetailPart2.FLMeter_CalibrationCertFilePath_Part2','FlowmeterAttachment')">
+                                                                <i class="bx bxs-file-pdf compliance-pdf"></i>
+                                                            </a><span class="d-block text-dark"></span>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+                                                else
+                                                {
+                                                    <tr>
+                                                        <td><strong>FLOWMETER CALIBRATED: </strong><span>NO</span></td>
+                                                        <td><strong>REMARKS:</strong><span>@finalSubmissionViewModelList.SelfComplianceDetailPart2.FLMeter_Remarks_Part2</span></td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <table class="table table-bordered table-collapsed">
+                                            <thead>
+                                                <tr>
+                                                    <th colspan="3">Artificial Recharge/Rain Water Harvesting/Water Conservation Details</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.ARRWH_isImplemented_Part2 == true)
+                                                {
+                                                    <tr>
+                                                        <td><strong>ARTIFICIAL RECHARGE/RAIN WATER HARVESTING/ WATER CONSERVATION DETAILS: </strong><span>YES</span></td>
+                                                        <td>
+                                                            <strong>REPORT (PDF): </strong>
+                                                            @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.ARRWH_ReportFilePath_Part2 != null && finalSubmissionViewModelList.SelfComplianceDetailPart2.ARRWH_ReportFilePath_Part2 != "")
+                                                            {
+                                                            <a href="javascript:void(0)" target="_blank" id="ARRWH_Attachment"
+                                                               onclick="OpenPdf('@finalSubmissionViewModelList.SelfComplianceDetailPart2.ARRWH_ReportFilePath_Part2','ARRWH_Attachment')">
+                                                                <i class="bx bxs-file-pdf compliance-pdf"></i>
+                                                                </a>
+                                                                <span class="d-block text-dark"></span>
+                                                            }
+                                                        </td>
+                                                        <td>
+                                                            <strong>GEOTAGGED PHOTO: </strong>
+                                                            @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.ARRWH_PhotoFilePath_Part2 != null && finalSubmissionViewModelList.SelfComplianceDetailPart2.ARRWH_PhotoFilePath_Part2 != "")
+                                                            {
+                                                            <a target="_blank" href="javascript:void(0)" id="ARRWH_Attachment1"
+                                                               onclick="OpenPdf('@finalSubmissionViewModelList.SelfComplianceDetailPart2.ARRWH_PhotoFilePath_Part2','ARRWH_Attachment1')">
+                                                                <i class="bx bxs-file-image compliance-image"></i>
+                                                            </a><span class="d-block text-dark"></span>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+                                                else
+                                                {
+                                                    <tr>
+                                                        <td><strong>ARTIFICIAL RECHARGE/RAIN WATER HARVESTING/ WATER CONSERVATION DETAILS: </strong><span>NO</span></td>
+                                                        <td>
+                                                            <strong>REMARKS:</strong><span>@finalSubmissionViewModelList.SelfComplianceDetailPart2.ARRWH_Remarks_Part2</span>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <table class="table table-bordered table-collapsed">
+                                            <thead>
+                                                <tr>
+                                                    <th colspan="3">Sewage Treatment Plant Details</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.STP_isInstalled_Part2 == true)
+                                                    {
+                                                        <td>
+                                                            <strong>SEWAGE TREATMENT PLANT INSTALLED: </strong><span>YES</span>
+                                                        </td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>
+                                                            <strong>SEWAGE TREATMENT PLANT INSTALLED: </strong><span>NO</span>
+                                                        </td>
+                                                    }
+                                                    @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.STP_isInstalled_Part2 == true)
+                                                    {
+                                                        <td>
+                                                            <strong>SEWAGE TREATMENT GEOTAGGED PHOTO: </strong>
+                                                            @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.STP_PhotoFilePath_Part2!=null && finalSubmissionViewModelList.SelfComplianceDetailPart2.STP_PhotoFilePath_Part2!="")
+                                                            {
+                                                            <a target="_blank" href="javascript:void(0)" id="STP_Attachment"
+                                                               onclick="OpenPdf('@finalSubmissionViewModelList.SelfComplianceDetailPart2.STP_PhotoFilePath_Part2','STP_Attachment')">
+                                                                <i class="bx bxs-file-image compliance-image"></i>
+                                                                </a>
+                                                                <span class="d-block text-dark"></span>
+                                                            }
+                                                        </td>
+                                                    }
+                                                    @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.STP_isInstalled_Part2 == false)
+                                                    {
+                                                        <td><strong>REMARKS:</strong><span>@finalSubmissionViewModelList.SelfComplianceDetailPart2.STP_Remarks_Part2</span></td>
+                                                    }
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <table class="table table-bordered table-collapsed">
+                                            <thead>
+                                                <tr>
+                                                    <th colspan="3">Effluent Treatment Plant Details</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.ETP_isInstalled_Part2 == true)
+                                                    {
+                                                        <td>
+                                                            <strong>EFFLUENT TREATMENT PLANT DETAILS: </strong><span>YES</span>
+                                                        </td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>
+                                                            <strong>EFFLUENT TREATMENT PLANT DETAILS: </strong><span>NO</span>
+                                                        </td>
+                                                    }
+                                                    @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.ETP_isInstalled_Part2 == true)
+                                                    {
+                                                        <td>
+                                                            <strong>EFFLUENT TREATMENT GEOTAGGED PHOTO: </strong>
+                                                            @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.ETP_PhotoFilePath_Part2 != null && finalSubmissionViewModelList.SelfComplianceDetailPart2.ETP_PhotoFilePath_Part2 != "")
+                                                            {
+                                                            <a href="javascript:void(0)" target="_blank" id="ETP_Attachment"
+                                                               onclick="OpenPdf('@finalSubmissionViewModelList.SelfComplianceDetailPart2.ETP_PhotoFilePath_Part2','ETP_Attachment')">
+                                                                <i class="bx bxs-file-image compliance-image"></i>
+                                                            </a><span class="d-block text-dark"></span>
+                                                            }
+                                                        </td>
+                                                    }
+                                                    @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.ETP_isInstalled_Part2 == false)
+                                                    {
+                                                        <td><strong>REMARKS:</strong><span>@finalSubmissionViewModelList.SelfComplianceDetailPart2.ETP_Remarks_Part2</span></td>
+                                                    }
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                                @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.AnyOtherAttachmentFilePath != null || finalSubmissionViewModelList.SelfComplianceDetailPart2.Remarks_Part2
+                               != null)
+                                {
+                                    <tr>
+                                        <td>
+                                            <table class="table table-bordered table-collapsed">
+                                                <thead>
+                                                    <tr>
+                                                        <th colspan="3">Others</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.AnyOtherAttachmentFilePath_Part2 != null)
+                                                        {
+                                                            <td>
+                                                                <strong>ANY OTHER ATTACHMENT: </strong>
+                                                                @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.AnyOtherAttachmentFilePath_Part2 != null && finalSubmissionViewModelList.SelfComplianceDetailPart2.AnyOtherAttachmentFilePath_Part2 != "")
+                                                                {
+                                                                <a href="javascript:void(0)" target="_blank" id="Other_Attachment"
+                                                                   onclick="OpenPdf('@finalSubmissionViewModelList.SelfComplianceDetailPart2.AnyOtherAttachmentFilePath_Part2','Other_Attachment')">
+                                                                    <i class="bx bxs-file-pdf compliance-pdf"></i>
+                                                                </a><span class="d-block text-dark"></span>
+                                                                }
+                                                            </td>
+                                                        }
+                                                        @if (finalSubmissionViewModelList.SelfComplianceDetailPart2.Remarks_Part2 != null)
+                                                        {
+                                                            <td colspan="2"><strong>REMARKS: </strong><span>@finalSubmissionViewModelList.SelfComplianceDetailPart2.Remarks_Part2</span></td>
+                                                        }
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                }
+
+                                @if (finalSubmissionViewModelList.ApplicationTypeCode == 2 && finalSubmissionViewModelList.QuantumTotalPerDay > 100)
+                                {
+                                    <tr>
+                                        <td>
+                                            <h2 class="text-dark text-center headingH2"> <span>Self Compliance for NOC Conditions Phase-3 </span></h2>
+                                            @if (finalSubmissionViewModelList != null)
+                                            {
+                                                @if (@finalSubmissionViewModelList.ApplicationNumber != null)
+                                                {
+                                                    <h5 class="text-dark text-center d-flex justify-content-between">
+                                                        <p class="mb-0">Due Date: @finalSubmissionViewModelList.DueDatePart3?.ToString("dd/MM/yyyy")</p>
+                                                        <p class="mb-0">Submission Date: @finalSubmissionViewModelList.SubmitDatePart3?.ToString("dd/MM/yyyy")</p>
+                                                    </h5>
+                                                }
+                                                else
+                                                {
+                                                    <h5 class="text-dark text-center">
+                                                        Temporary Application Number :
+                                                        @if (@finalSubmissionViewModelList.ApplicationNumber != null)
+                                                        {
+                                                            <span>@finalSubmissionViewModelList.AppCode</span>
+                                                        }
+                                                    </h5>
+                                                }
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <table class="table table-bordered table-collapsed">
+                                                <thead>
+                                                    <tr>
+                                                        <th colspan="3">Details</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @if (finalSubmissionViewModelList.SelfComplianceDetailPart3.WaterAudit_isConducted_Part3 == true)
+                                                    {
+                                                        <tr>
+                                                            <td><strong>WATER AUDIT CONDUCTED: </strong><span>YES</span></td>
+                                                            <td>
+                                                                <strong>ATTACH REPORT: </strong>
+                                                                @if (finalSubmissionViewModelList.SelfComplianceDetailPart3.WaterAudit_ReportFilePath_Part3 != null && finalSubmissionViewModelList.SelfComplianceDetailPart3.WaterAudit_ReportFilePath_Part3 != "")
+                                                                {
+                                                                <a href="javascript:void(0)" target="_blank" id="Detail_Attachment"
+                                                                   onclick="OpenPdf('@finalSubmissionViewModelList.SelfComplianceDetailPart3.WaterAudit_ReportFilePath_Part3','Detail_Attachment')">
+                                                                    <i class="bx bxs-file-pdf compliance-pdf"></i>
+                                                                </a><span class="d-block text-dark"></span>
+                                                                }
+                                                            </td>
+                                                            <td>
+                                                                <strong>REDUCTION QUANTUM IN PERCENTAGE: </strong> <span>
+                                                                    @finalSubmissionViewModelList.SelfComplianceDetailPart3.WaterAudit_ReductionPercentage
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><strong>KLD: </strong><span>@finalSubmissionViewModelList.SelfComplianceDetailPart3.WaterAudit_KLD</span></td>
+                                                            <td colspan="2"><strong>KLY: </strong><span>@finalSubmissionViewModelList.SelfComplianceDetailPart3.WaterAudit_KLY</span></td>
+                                                        </tr>
+                                                    }
+                                                    else
+                                                    {
+                                                        <tr>
+                                                            <td><strong>WATER AUDIT CONDUCTED: </strong><span>NO</span></td>
+                                                            <td><strong>REMARKS: </strong><span>@finalSubmissionViewModelList.SelfComplianceDetailPart3.WaterAudit_Remarks_Part3</span></td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* <script src="~/lib/pdf/jspdf.umd.min.js"></script>
+<script src="~/lib/pdf/html2canvas.min.js"></script>
+<script src="~/lib/pdf/jspdf-html2canvas.min.js"></script> *@
+<script src="~/lib/pdf/html2pdf.bundle.min.js"></script>
+<script type="text/javascript">
+    let page = $('#tblFinalSubmission');
+    let mediacss = `@@media print {
+                                                            .printicon, button.btn.btn-primary, button.btnNext.btn-prev,nav#layout-navbar {
+                                                                visibility: hidden;
+                                                            }
+
+                                                            .ppFormHeadingMainOne, #progressbarId, #progressbar, .btn-prev, .final-submit {
+                                                                visibility: hidden;
+                                                            }
+
+                                                            #FinalSubmissionDiv1 {
+                                                                visibility: visible;
+                                                                position: absolute;
+                                                                left: 0;
+                                                                top: 0;
+                                                            }
+
+                                                            td,th,p,h5,span {
+                                                                font-size: 12px !important;
+                                                            }
+
+                                                            h2{
+                                                                font-size:1.125rem !important;
+                                                            }
+
+                                                            td i.bx.bxs-file-pdf {
+                                                                font-size: 30px !important;
+                                                            }
+
+                                                            table td, table th {
+                                                                max-width: 200px;
+                                                            }
+
+                                                            #tblFinalSubmission table td table{
+                                                                page-break-inside:auto;
+                                                            }
+
+                                                            #FinalSubmissionDiv1,#FinalSubmissionDiv1 .row > .col-12{
+                                                                padding:0;
+                                                            }
+
+                                                            #tblFinalSubmission table td table tr{
+                                                                page-break-inside:avoid;
+                                                                page-break-after:auto;
+                                                            }
+
+                                                            .print-p0 table td, .print-p0 table th {
+                                                                padding: 4px 2px;
+                                                            }
+
+                                                            .breakW{
+                                                                display:inline;
+                                                            }}`;
+
+    $(document).ready(function () {
+        $(".divImgas_NocFile").hide();
+        pdfViewLink("#Id_ExistingNOCAttFilePath");
+        pdfViewLink("#Id_CompletionCertificateFilePath");
+        $(".btnNext,.btn-prev").click(function () {
+            $("#mediacss").html('');
+        });
+        $("#appCodeReport").html($("#ApplicationCode").val());
+    @* let btn = document.getElementById('btnExport');
+
+            $("#btnExport").click(function () {
+            html2PDF(page, {
+            jsPDF: {
+            format: 'a4',
+            },
+            imageType: 'image/jpeg',
+            output: './pdf/report.pdf'
+            });
+            }); *@
+            });
+
+    function pdfViewLink(id) {
+        if ($(id).val() != '') {
+            var idVal = $(id).val();
+            var ExistingNOC_Path1 = "../../AppBasicDetails/ViewFilePage?fileName=" + encodeURIComponent(idVal);
+            $(id).siblings(".divImgas_NocFile").show();
+            $(id).siblings(".divImgas_NocFile").html('<a target="_blank" href="' + ExistingNOC_Path1 + '"><i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i></a><span class="d-block text-dark"></span>');
+        }
+    }
+
+    function finalSubmit(StateCode) {
+        let approvalIdCode = $("#approvalIdCode").val();
+        let investorRequestIdCode = $("#investorRequestIdCode").val();
+        let investorSWSIdCode = $("#investorSWSIdCode").val();
+        let investorProjectId = $("#investorProjectId").val();
+        let PageValidate = true;
+        let gTotal = $("#td_grandTotalQuantumTotal").text();
+        if (parseFloat(gTotal) <= 10) {
+            if (!confirm('After the Submission of Application no modification in the Application will be Allowed. Your NOC Generating Now!') == true) {
+                PageValidate = false;
+            }
+        } else {
+            if (!confirm('After the Submission of Application no modification in the Application will be Allowed. You will be Redirect to the Payment Gateway!') == true) {
+                PageValidate = false;
+            }
+        }
+        if (PageValidate == true) {
+            var appCode = $("#ApplicationCode").val();
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("FinalSubmissionByAppaCodeUpdate", "AppBasicDetails")',
+                data: {
+                    AppCode: appCode,
+                    StateCode: StateCode,
+                },
+                success: function (result) {
+                    if (result.outputID != 0) {
+                        if (parseFloat(gTotal) <= 10) {
+                            alert("Your NOC Generate Successfully");
+                            window.location.href = result.redirectUrl;
+                        }
+                        else {
+                            alert("Your Application Submit Successfully");
+                            window.location.href = result.redirectUrl;
+                        }
+                        if (approvalIdCode != undefined) {
+                            window.location.href = `../../ProfileDashboard/NSWSUser?InvestorSWSId=${investorSWSIdCode}&InvestorRequestId=${investorRequestIdCode}&ApprovalId=${approvalIdCode}&ProjectId=${investorProjectId}`;
+                        }
+                    }
+                    else {
+                        alert(result.errorMessage);
+                    }
+                },
+                error: function (error) {
+                    console.error(error);
+                }
+            });
+        }
+    }
+
+    function handlePrint(event) {
+        $("#mediacss").html(mediacss);
+        window.print();
+    }
+
+    // #region charge Calculation
+    function GetApplicationRateCalculatedClickMe() {
+        var ApplicationCode = $("#AppCodeFind").val();
+        $.ajax({
+            url: '../../PP/GetApplicationRateCalculated',
+            type: 'POST',
+            dataType: 'json',
+            data: { ApplicationCode: ApplicationCode },
+            success: function (response) {
+                console.log(response);
+                if (response.length != 0) {
+                    $("#lblSubmittedDate").text(response.submittedDate);
+                    $("#lblApplicationTypeCode").html(response.applicationTypeCode);
+                    $("#lblApplicationPurposeCode").html(response.applicationPurposeCode);
+                    $("#lblDateOfCommencement").html(response.dateOfCommencement);
+                    $("#lblAreaTypeCatCode").html(response.areaTypeCatCode);
+                    $("#lblQuantumKLD").html(response.quantumKLD);
+                    $("#lblQuantumKLDY").html(response.quantumKLDY);
+                    $("#lblSubmittedDate").html(response.submittedDate);
+                    $("#lblRate").html(response.gwAbstractionRates);
+                    $("#lblECYear").html(response.ecYear);
+                    $("#lblrateECKLD").html(response.rateECKLD);
+                    $("#lblDeterrenceFactor").html(response.deterrenceFactor);
+                    $("#lblGWAbstractionCharge").html(response.gWAbstractionCharge);
+                    $("#lblexistingApplicationCharge").html(response.existingApplicationCharge);
+                    $("#btnChargeCalNext").hide();
+                    $("#btnChargeCalPrev").hide();
+                }
+            },
+            error: function () {
+            }
+        });
+    }
+
+    function SP_PP_ApplicationMovementHistoryValidate(StateCode) {
+        var ApplicationCode = $("#AppCodeFind").val();
+        $.ajax({
+            url: '../../PP/SP_PP_ApplicationMovementHistoryValidate',
+            type: 'POST',
+            dataType: 'json',
+            data: { ApplicationCode: ApplicationCode },
+            success: function (response) {
+                if (response != 0) {
+                    finalSubmit(StateCode);
+                }
+                else {
+                    alert("Sorry Your Application Not Ready For Submission Your Query Is Forward to Administration And Your Application Code = " + ApplicationCode);
+                    return false;
+                }
+            },
+            error: function () {
+            }
+        });
+    }
+
+    function FinalSubmission_PrevButtionClick(StateCode) {
+        var ApplicationCode = $("#AppCodeFind").val();
+        $.ajax({
+            url: '../../AppBasicDetails/FinalSubmission_PrevButtionClick',
+            type: 'POST',
+            dataType: 'json',
+            data: { ApplicationCode: ApplicationCode },
+            success: function (response) {
+                window.location.href = response.url;
+                return false;
+            },
+            error: function () {
+            }
+        });
+    }
+
+    function OpenPdf(fullPath, attachmentID) {
+        var url = "../../SelfCompliance/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(attachmentID).href = url;
+    }
+
+</script>
+<script type="text/javascript">
+    let btn = document.getElementById("btnExport");
+    btn.addEventListener("click", function () {
+        downloadPdf();
+    });
+    function downloadPdf() {
+        var element = document.getElementById('tblFinalSubmission');
+        $(".loaderGif").show();
+        $(".loaderGif").siblings("div").hide();
+        $("#tblFinalSubmission").addClass("pdfStyle");
+
+        // element.style.width = "-webkit-fill-available";
+        html2pdf().from(element)
+            .set({
+                pagebreak: {
+                    mode: ['avoid-all', 'css', 'legacy'], // Ensure page breaks don't cut content
+                    before: '.page'  // Break before elements with the class "page"
+                },
+                margin: [0.5, 0.2, 0.5, 0.2],
+                filename: 'generatedPdf.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'A4', orientation: 'portrait' },
+                output: './pdf/report.pdf'
+
+            }).toPdf().get('pdf').then((pdf) => {
+                // const totalPages = pdf.internal.getNumberOfPages();
+                // const watermarkText = "Central Ground Water Authority, Delhi";
+                // const opacity = .15;
+                // const widthPage = pdf.internal.pageSize.width / 2;
+                // const heightPage = pdf.internal.pageSize.height / 2;
+                // pdf.setPage(1);
+                // pdf.setFont('Public Sans', 'bold');
+                // pdf.setFontSize(26);
+                // pdf.setTextColor(0, 0, 0);
+                // pdf.setGState(new pdf.GState({ opacity: opacity }));
+                // pdf.text(watermarkText, widthPage + 1, heightPage + 2, {
+                //     align: 'center',
+                //     angle: 45
+                // });
+                // pdf.setFontSize(10);
+                pdf.save('generatedPdf.pdf');
+                $("#tblFinalSubmission").removeClass("pdfStyle");
+                $(".loaderGif").hide();
+                $(".loaderGif").siblings("div").show();
+                $("#overlay").hide();
+                var pdfData = pdf.output('blob');
+                var formData = new FormData();
+                formData.append('pdf', pdfData, 'generatedPdf.pdf'); // Append the generated PDF
+                formData.append('ApplicationCode', 2); // Append ApplicationCode
+                formData.append('StateCode', 10); // Append StateCode
+            }).catch(err => console.error(err));
+    }
+</script>

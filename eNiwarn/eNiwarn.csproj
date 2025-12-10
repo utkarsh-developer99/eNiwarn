@@ -1,0 +1,115 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <TypeScriptCompileOnSaveEnabled>True</TypeScriptCompileOnSaveEnabled>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <TypeScriptCompileOnSaveEnabled>True</TypeScriptCompileOnSaveEnabled>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+   <AspNetCoreHostingModel>OutOfProcess</AspNetCoreHostingModel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Areas\Internal\Views\Shared\hm1t30al.vew~" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AspNetCore.Reporting" Version="2.1.0" />
+    <PackageReference Include="EPPlus" Version="7.0.5" />
+    <PackageReference Include="itext7" Version="7.2.6" />
+    <PackageReference Include="MetadataExtractor" Version="2.8.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="7.0.5" />
+    <PackageReference Include="Microsoft.Exchange.WebServices" Version="2.2.0" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="6.0.17" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="QRCoder" Version="1.4.1" />
+    <PackageReference Include="System.CodeDom" Version="8.0.0" />
+    <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+    <PackageReference Include="System.IO" Version="4.3.0" />
+    <PackageReference Include="System.Security.Permissions" Version="9.0.0" />
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\eNiwarn.Domain\eNiwarn.Domain.csproj" />
+    <ProjectReference Include="..\eNiwarn.Infrastracture\eNiwarn.Infrastructure.csproj" />
+    <ProjectReference Include="..\eNiwarn.ReportsDetail\eNiwarn.ReportsDetail.csproj" />
+
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Api\" />
+    <Folder Include="Areas\External\Views\PPGrievance\" />
+    <Folder Include="Areas\Internal\Views\RateCalculation\" />
+    <Folder Include="Areas\Internal\Views\User_Internals\" />
+    <Folder Include="Data\" />
+    <Folder Include="wwwroot\lib\bootstrap\" />
+    <Folder Include="wwwroot\lib\bootstrap\dist\js\" />
+    <Folder Include="wwwroot\lib\jquery-validation-unobtrusive\" />
+    <Folder Include="wwwroot\lib\jquery-validation\" />
+    <Folder Include="wwwroot\lib\jquery-validation\dist\" />
+    <Folder Include="wwwroot\lib\jquery\" />
+    <Folder Include="wwwroot\lib\jquery\dist\" />
+    <Folder Include="wwwroot\UsersDocuments\" />
+    <Folder Include="wwwroot\UsersDocuments\7\2023\" />
+    <Folder Include="wwwroot\UsersDocuments\7\2024\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Areas\Internal\Views\GrievanceResponse\AddGrievanceResponse.cshtml" />
+    <None Include="Areas\Internal\Views\GrievanceResponse\GetGrievanceDetail.cshtml" />
+    <None Include="Areas\Internal\Views\GrievanceResponse\GetGrievanceResponseDetail.cshtml" />
+    <None Include="Areas\Internal\Views\GrievanceResponse\GrievanceList.cshtml" />
+    <None Include="Areas\Internal\Views\GrievanceResponse\GrievanceResponseList.cshtml" />
+    <None Include="Views\Grievance\Add.cshtml" />
+    <None Include="Views\Grievance\AddGrievance.cshtml" />
+    <None Include="Views\Grievance\AddGrievance2.cshtml" />
+    <None Include="Views\Grievance\GetGrievanceDetail.cshtml" />
+    <None Include="Views\Grievance\Grievance.cshtml" />
+    <None Include="Views\Grievance\Grievance2.cshtml" />
+    <None Include="Views\Grievance\GrievanceAttachment.cshtml" />
+    <None Include="Views\Grievance\OTP_Verify.cshtml" />
+    <None Include="Views\Grievance\SendOTP.cshtml" />
+    <None Include="Views\Grievance\TrackGrievance.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Properties\Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="wwwroot\Reports\GenerateInvoice.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Update="wwwroot\Reports\GenerateInvoiceWithDetails.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Update="wwwroot\Reports\Generate_Exemption.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Update="wwwroot\Reports\Generate_NOC.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Update="wwwroot\Reports\PaymentReceipt.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

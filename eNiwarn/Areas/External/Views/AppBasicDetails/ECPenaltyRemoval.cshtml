@@ -1,0 +1,133 @@
+﻿ @model eNiwarn.Domain.Entities.PP.ECAndPenaltyRemoval
+@{
+    ViewBag.Title = "Request For EC & Penalty Remove";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons --> 
+            <div class="container">
+                @using (Html.BeginForm("ECPenaltyRemoval", "AppBasicDetails", FormMethod.Post, new { enctype = "multipart/form-data", id = "Id_FormPost_ECPenalty" }))
+                {
+                    <h2 class="headingH2">REQUEST FOR EC AND PENALTY REVISION </h2>
+                    <fieldset class="FieldSet_Legend mb-3">
+                        <legend class="FieldSet_Legend">EC And Penalty Details</legend>
+                        <div class="row">
+
+                            <div class="col-lg-3 mb-3">
+                                <label for="ApplicationCode" class="form-label"> ApplicationCode  <span class="text-danger">*</span></label>
+                                @Html.EditorFor(model => model.ApplicationCode, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text",  @readonly = true, } })
+                            </div>
+                            <div class="col-lg-3 mt-4">
+                                <label for="IsECRemoved" class="form-label"> Request For Waiveoff EC  </label>
+                                @Html.HiddenFor(model => model.IsECRemoved, new { id = "hdnIsECRemoved", data_val = "false" })
+                                @Html.CheckBoxFor(model => model.IsECRemoved, new { @class = "form-check-input RequiredCheck", type = "checkbox", id = "IsECRemoved", name = "IsECRemoved" })
+                            </div>
+                            <div class="col-lg-3 mt-4">
+                                <label for="IsLatePenaltyRemoved" class="form-label"> Request For Late Penalty Waiveoff </label>
+                                @Html.HiddenFor(model => model.IsLatePenaltyRemoved, new { id = "hdnIsLatePenaltyRemoved", data_val = "false" })
+                                @Html.CheckBoxFor(model => model.IsLatePenaltyRemoved, new { @class = "form-check-input RequiredCheck", type = "checkbox", id = "IsLatePenaltyRemoved", name = "IsLatePenaltyRemoved" })
+                            </div>
+                            <div class="col-lg-3 mb-3">
+                                <label for="FilePathPdf" class="form-label">Attachment (pdf) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    @Html.TextBoxFor(model => model.FilePathPdf, "", new { @class = "form-control", type = "file", id = "FilePathPdf", accept = "application/pdf", onchange = "return OnPdfFileUpload(this);" })
+                                    @if (Model.FilePath != "" && Model.FilePath != null)
+                                    {
+                                        var FilePath = eNiwarn.Models.CheckFile.Encrypt(Model.FilePath);
+                                        <a target="_blank" href="javascript:void(0)" onclick="OpenPdf('@FilePath','FilePath_1')" id="FilePath_1">
+                                            <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                        </a>
+                                    }
+                                </div>
+                                @Html.ValidationMessageFor(model => model.FilePathPdf, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-lg-12 mb-3">
+                                <label class="form-label" for="Remarks">Remarks  <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="Remarks" name="Remarks" type="text" rows="2" required style="height: 60%;">@Model.Remarks</textarea>
+                                @Html.ValidationMessageFor(model => model.Remarks, "", new { @class = "text-danger" })
+                            </div>
+
+                        </div>
+                    </fieldset> 
+                    <div class="row">
+                        <div>
+                            @Html.HiddenFor(model => model.ApplicationCode) 
+                            @Html.HiddenFor(model => model.PP_AppliedBy_StateCode) 
+                            <div class="my-3 text-end">
+                                <button type="submit" class="btn btn-primary" name="SaveDraft1" value="Submit" id="btnPrevious">Submit</button>
+                                <button type="submit" class="btn btn-danger" name="SaveDraft1" value="Cancel"> Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+
+
+        </div>
+
+    </div>
+
+    <!-- / Content -->
+</div>
+<script type="text/javascript">
+
+    function OnPdfFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedPDF", "SelfInspection")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.messsageD, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+       $("#IsECRemoved").click(function () {
+            if ($("#IsECRemoved").prop("checked") == true) {
+                $("#hdnIsECRemoved").val(true);
+            } else {
+                $("#hdnIsECRemoved").val(false);
+            } 
+        });
+        $("#IsLatePenaltyRemoved").click(function () {
+            if ($("#IsLatePenaltyRemoved").prop("checked") == true) {
+                $("#hdnIsLatePenaltyRemoved").val(true);
+            } else {
+                $("#hdnIsLatePenaltyRemoved").val(false);
+            }
+        });
+         function OpenPdf(fullPath, attachmentID) {
+        var url = "../../SelfCompliance/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(attachmentID).href = url;
+    }
+</script>

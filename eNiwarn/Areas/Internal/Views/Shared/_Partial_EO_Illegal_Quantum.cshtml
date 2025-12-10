@@ -1,0 +1,51 @@
+﻿@using eNiwarn.Domain.Entities.Internal
+@using eNiwarn.Domain.Entities.PP.SelfCompliance
+@{
+    var data = ViewBag.EO_illegal_Quantum as List<ExcessQuantumWDByAppCode>;
+    var Counter = 1;
+}
+
+
+<div class="pt-2">
+    <div class="form-group">
+        &nbsp;
+    </div>
+
+
+    <div class="col-sm-12 reportFormData tablePrint" id="tblFinalSubmission">
+        <h5 class="text-dark text-center">
+            <span>
+                EO - Impose EC / Arrear (as applicable) on Illegal Quantum
+            </span>
+        </h5>
+
+        <table class="table table-bordered table-collapsed" cellspacing="0" cellpadding="0">
+            <thead>
+                <tr class="bg-primary">
+                    <th class="text-white w-500">#</th>
+                    <th class="text-white w-500">From Date</th>
+                    <th class="text-white w-500">To Date</th>
+                    <th class="text-white w-500">Excess Quantum (KLD)</th>
+                    <th class="text-white w-500">No Of Days</th>
+                </tr>
+
+            </thead>
+            <tbody id="Attachments_TableData">
+                @if (data != null && data.Count > 0)
+                {
+                    foreach (var item in data)
+                    {
+                        <tr>
+                            <td>@Counter</td>
+                            <td>@item.StartDate.ToString("dd/MM/yyyy")</td>
+                            <td>@item.EndDate.ToString("dd/MM/yyyy")</td>
+                            <td>@item.ExcessQuantumKLD</td>
+                            <td>@item.NoOfDays</td>
+                        </tr>
+                        Counter++;
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

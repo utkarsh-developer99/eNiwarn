@@ -1,0 +1,58 @@
+﻿@using eNiwarn.Domain.Entities.PP
+@* @model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails *@
+
+@{
+
+    // var appData = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+    var appData = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+
+}
+<style type="text/css">
+    .appTopInfo {
+        background-color: #fff;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+        border: 1px solid #d3d3d3;
+    }
+
+        .appTopInfo .col-6 {
+            border-right: 1px solid #eee;
+        }
+
+            .appTopInfo .col-6:last-child {
+                border-right: none;
+            }
+</style>
+
+
+@if (appData != null)
+{
+    <div class="container-xxl appTopInfo">
+        <div class="row">
+            <div class="col-md col-sm-4 col-6">
+                <label class="form-label text-dark">
+                    Application Code / Application Number <span class="fw-600 d-block">@appData.ApplicationCode ( @appData.ApplicationNumber )</span>
+                </label>
+            </div>
+            <div class="col-md col-sm-4 col-6">
+                <label class="form-label text-dark">Project Name <span class="fw-600 d-block">@appData.ProjectName</span></label>
+            </div>
+            <div class="col-md col-sm-4 col-6">
+                <label class="form-label text-dark">Application Type <span class="fw-600 d-block">@appData.applicationType.AppTypeDesc</span></label>
+            </div>
+            <div class="col-md col-sm-4 col-6">
+                <label class="form-label text-dark">Application Sub Type <span class="fw-600 d-block">@appData.applicationSubType.AppSubTypeName</span></label>
+            </div>
+            @if (@appData.RefNOCNumber != null)
+            {
+                <div class="col-md col-sm-4 col-6">
+                    <label class="form-label text-dark">Ref NOC Number <span class="fw-600 d-block">@appData.RefNOCNumber</span></label>
+                </div>
+            }
+            <div class="col-md col-sm-4 col-6">
+                <label class="form-label text-dark">Applied Date <span class="fw-600 d-block">@appData.CreatedOn.ToString("dd/MM/yyyy")</span></label>
+            </div>
+        </div>
+    </div>
+}

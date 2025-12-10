@@ -1,0 +1,103 @@
+﻿@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+
+    var Model = new List<SelectListItem>
+    {
+        new SelectListItem{ Text="CATI", Value = "CATI" , Selected = true },
+        new SelectListItem{ Text="CAWI", Value = "CAWI" },
+        new SelectListItem{ Text="CLT", Value = "CLT" },
+         new SelectListItem{ Text="F2F", Value = "F2F" },
+         new SelectListItem{ Text="B2B", Value = "B2B" },
+         new SelectListItem{ Text="Opinion Poll", Value = "Opinion Poll" },
+         new SelectListItem{ Text="Exit Interview", Value = "Exit Interview" },
+         new SelectListItem{ Text="Other", Value = "Other" },
+    };
+}
+
+
+
+<div>
+    <form>
+        <h1>
+            helo Test App
+            <input type="hidden" value="@TempData["myData"]" id="AppCode" />
+
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label" for="CompanyNameCode">Project Name</label><span class="text-danger">*</span>
+                @Html.DropDownList("AccountId", (IEnumerable<SelectListItem>)ViewBag.Accounts, null, new { @class ="form-control select2 form-select" })
+
+                @Html.DropDownList("Models", Model, null, new { @id = "Models", @class = "select2 form-select"  })
+                <br />
+                @*   @Html.DropDownListFor(m => m.companyProfile.CompanyID, new SelectList(ViewBag.CompanyName,"---select---")) *@
+                @Html.DropDownList("MySkills", (IEnumerable<SelectListItem>)ViewBag.MySkills)
+
+                @Html.DropDownList("MySkills2", new SelectList(ViewBag.MySkillEnum, "Value", "Text"), new {@id = "Models", @class = "select2 form-select"})
+
+                <br>
+                <p>
+                    Populating With Json Data
+                </p>
+                @Html.DropDownList("FromJson", new SelectList(Enumerable.Empty<SelectListItem>()))
+
+                @Html.DropDownList("MySkillsrr", (IEnumerable<SelectListItem>)ViewData["DBMySkills"])
+            </div>
+
+        </h1>
+        <button type="button" onclick="AppBasic();">Save</button>
+
+    </form>
+</div>
+
+<script src="~/jquery/jquery.min.js"></script>
+
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+      
+
+        });
+
+    function AppBasic() {
+        let id = $('#AppCode').val();
+        alert("hii");
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("TestApp","Home")',
+           // url: '../Home/TestApp',
+            data: { "appCode": id },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            success: function (data) {
+                alert("success");
+              //  var url = '@Url.Action("TestGWReq","Home")?AppCode' +id   //"../Home/TestGWReq";
+               // var url = '@Url.Action("TestGWReq", "Home")';   //"../Home/TestGWReq";
+                // var url_redirect = '@Url.Action("TestGWReq", "Home", new { AppCode = "00replace00" })';
+
+                // url_redirect = url_redirect.replace("00replace00", id);
+                // window.location.href = url_redirect;
+                if (data.result = 'Redirect') {
+                    window.location = data.url;
+                }
+
+
+                // url = url + '?Appcode=' + id;
+                // window.location.href = url;
+                return false;
+
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                alert(errorThrown);
+                // $("#messageForErrorAppBasic").html('error');
+            }
+        });
+    }
+
+
+
+    </script>

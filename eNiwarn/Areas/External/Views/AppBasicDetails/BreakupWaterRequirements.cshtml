@@ -1,0 +1,2036 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@inject IConfiguration Configuration
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+@{
+	Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+	var data = ViewData["UserData"] as Users;
+
+	var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+	var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+	var ApplicationTypeName = itemdata.applicationType.AppTypeDesc;
+	var DisableIfNewGW = (itemdata.WeatherGWUtilizationDesc == "New Project") ? "disabled" : "";
+	var DisableIfNewGWForClass = (itemdata.WeatherGWUtilizationDesc == "New Project") ? "bggray" : "";
+	var IsDewatringAvailable = itemdata.DewateringUse;
+	var IsDrinkingDomesticAvailable = itemdata.DrinkingDomesticUse;
+	var IsComercialUse = itemdata.CommercialUse;
+	var IsIntegratedNOCApplication = false;
+	IsIntegratedNOCApplication = (itemdata.IntegratedTypeId != null && itemdata.IntegratedTypeId > 0) ? true : false;
+
+	// var ProjectType = itemdata.GWUtilizationPurposeCode;
+	var GreenBeltCheck = itemdata.GreenBeltCheck;
+	var GreenBeltAreaData = itemdata.GreenBeltArea;
+	var ToleranceInPercentage = Convert.ToInt32(Configuration.GetSection("AppSettings")["ToteranceForBreakupWaterInPerc"]);
+	var GW_BreakupWater = ViewBag.BreakupGWRquirement as ApplicationWaterRequirements;
+
+	var IsEnableOnlyDrinkingDomestic = false;
+	if (itemdata.applicationType.AppTypeCode == 2 && itemdata.AreaTypeCatDesc.ToUpper() == "OVER EXPLOITED" && (itemdata.DewateringUse == false && itemdata.DrinkingDomesticUse == true && itemdata.CommercialUse == false))
+	{
+		IsEnableOnlyDrinkingDomestic = true;
+	}
+
+	var Dewatering_12 = "";
+	var Dewatering_22 = "";
+	var Dewatring_23 = "";
+	var DrinkingDomesticClss = "";
+	var RecycledWaterGeneratedClss = "";
+	var SurfaceClass = "";
+	var WaterSupplyClass = "";
+	var Drinking_Domestic_Use_32 = "";
+	var Industrial_Use_51 = "";
+	var DrinkingDomesticClssApply = false;
+	var SurfaceOrWaterSupplyApply = false;
+	var SwimmingPoolCheckVal = "";
+	var SwimmingPoolCheckVal_SecA = "";
+	if (GW_BreakupWater != null && GW_BreakupWater.GroundWaterRequirement.Exists(x => x.WaterRequirementActivityCode == 12))
+	{
+		Dewatering_12 = GW_BreakupWater.GroundWaterRequirement.Find(x => x.WaterRequirementActivityCode == 12).ActivityClass;
+	}
+	if (GW_BreakupWater != null && GW_BreakupWater.GroundWaterRequirement.Exists(x => x.WaterRequirementActivityCode == 22))
+	{
+		Dewatering_22 = GW_BreakupWater.GroundWaterRequirement.Find(x => x.WaterRequirementActivityCode == 22).ActivityClass;
+	}
+	if (GW_BreakupWater != null && GW_BreakupWater.GroundWaterRequirement.Exists(x => x.WaterRequirementActivityCode == 23))
+	{
+		Dewatring_23 = GW_BreakupWater.GroundWaterRequirement.Find(x => x.WaterRequirementActivityCode == 23).ActivityClass;
+	}
+
+	if (GW_BreakupWater != null && GW_BreakupWater.GroundWaterRequirement.Exists(x => x.WaterRequirementActivityCode == 48) && itemdata.SwimmingPoolCheck == true && itemdata.AreaTypeCatDesc != "Over Exploited")
+	{
+		SwimmingPoolCheckVal = GW_BreakupWater.GroundWaterRequirement.Find(x => x.WaterRequirementActivityCode == 48).ActivityClass;
+	}
+
+	if (GW_BreakupWater != null && GW_BreakupWater.WaterUsage.Exists(x => x.WaterRequirementActivityCode == 24 || x.WaterRequirementActivityCode == 34 || x.WaterRequirementActivityCode == 36))
+	{
+		DrinkingDomesticClssApply = true;
+		DrinkingDomesticClss = GW_BreakupWater.WaterUsage.Find(x => x.WaterRequirementActivityCode == 24 || x.WaterRequirementActivityCode == 34 || x.WaterRequirementActivityCode == 36).ActivityClass;
+	}
+	if (GW_BreakupWater != null && GW_BreakupWater.WaterAvailability.Exists(x => x.WaterRequirementActivityCode == 7 || x.WaterRequirementActivityCode == 17 || x.WaterRequirementActivityCode == 41))
+	{
+		RecycledWaterGeneratedClss = GW_BreakupWater.WaterAvailability.Find(x => x.WaterRequirementActivityCode == 7 || x.WaterRequirementActivityCode == 17 || x.WaterRequirementActivityCode == 41).ActivityClass;
+	}
+	if (GW_BreakupWater != null && GW_BreakupWater.WaterAvailability.Exists(x => x.WaterRequirementActivityCode == 5 || x.WaterRequirementActivityCode == 15 || x.WaterRequirementActivityCode == 39))
+	{
+		SurfaceOrWaterSupplyApply = true;
+		SurfaceClass = GW_BreakupWater.WaterAvailability.Find(x => x.WaterRequirementActivityCode == 5 || x.WaterRequirementActivityCode == 15 || x.WaterRequirementActivityCode == 39).ActivityClass;
+	}
+	if (GW_BreakupWater != null && GW_BreakupWater.WaterAvailability.Exists(x => x.WaterRequirementActivityCode == 6 || x.WaterRequirementActivityCode == 16 || x.WaterRequirementActivityCode == 40))
+	{
+		SurfaceOrWaterSupplyApply = true;
+		WaterSupplyClass = GW_BreakupWater.WaterAvailability.Find(x => x.WaterRequirementActivityCode == 6 || x.WaterRequirementActivityCode == 16 || x.WaterRequirementActivityCode == 40).ActivityClass;
+	}
+	if (GW_BreakupWater != null && GW_BreakupWater.WaterUsage.Exists(x => x.WaterRequirementActivityCode == 32))
+	{
+		Drinking_Domestic_Use_32 = GW_BreakupWater.WaterUsage.Find(x => x.WaterRequirementActivityCode == 32).ActivityClass;
+	}
+	if (GW_BreakupWater != null && GW_BreakupWater.WaterUsage.Exists(x => x.WaterRequirementActivityCode == 51))
+	{
+		Industrial_Use_51 = GW_BreakupWater.WaterUsage.Find(x => x.WaterRequirementActivityCode == 51).ActivityClass;
+	}
+	if (GW_BreakupWater != null && GW_BreakupWater.WaterUsage.Exists(x => x.WaterRequirementActivityCode == 52) && itemdata.SwimmingPoolCheck == true && itemdata.AreaTypeCatDesc != "Over Exploited")
+	{
+		SwimmingPoolCheckVal_SecA = GW_BreakupWater.WaterUsage.Find(x => x.WaterRequirementActivityCode == 52).ActivityClass;
+	}
+	var OnlyDrinkingDomesticEnableIn_ASection=false;
+	if(itemdata.DewateringUse == false && itemdata.DrinkingDomesticUse == true && itemdata.CommercialUse == false)
+    {
+		OnlyDrinkingDomesticEnableIn_ASection = true;
+	}
+
+}
+
+<style>
+	nav#layout-navbar {
+		box-shadow: none;
+		background-color: transparent !important;
+		margin-top: 0;
+	}
+
+	.TbgColor {
+		background-color: rgb(13 42 139 / 18%) !important;
+		font-size: larger !important;
+	}
+
+	.ntable tr td {
+		padding: 3px 4px !important;
+	}
+
+	.chosen-container {
+		width: 100% !important;
+		text-align: left !important;
+	}
+
+	.chosen-drop {
+		min-width: 300px;
+	}
+
+	form#FormBreakupofWaterRequirementSerialize input {
+		max-width: none !important;
+	}
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="ppFormHeadingMainOne">
+	<h2 class="">Application Form</h2>
+</div>
+<div class="wrap-main">
+	<div class="container-xxl mt-2">
+		<!-- Basic Layout & Basic with Icons -->
+		<div class="row">
+			<div class="col-12">
+				<div class="card my-3">
+					<div class="card-body">
+
+						<div>
+							@await Html.PartialAsync("_PartialTopMenuIcons.cshtml")
+						</div>
+
+						<div class="partialView">
+							<div class="form-group">
+								@{
+									@if (@TempData["ReturnValue"] != null)
+									{
+										int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+										@if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+										{
+											<p style="color:green">@TempData["ReturnMessage"]</p>
+										}
+										else
+										{
+											<p style="color:red">@TempData["ReturnMessage"]</p>
+										}
+									}
+								}
+							</div>
+
+							@await Html.PartialAsync("_ProjectDetails.cshtml")
+
+							<div class="" id="BreakupofWaterRequirement">
+								<h2 class="headingH2">Breakup of Water Requirement</h2>
+								<form class="row" id="FormBreakupofWaterRequirementSerialize">
+									<div class="col-md-12">
+
+										<p>
+											<strong>Note:- </strong>
+											<span style="color:#673ab7">* Net Ground Water Requirement must be equal to (=)  [Total Water Requirement] minus (-) [Water Availability from other Sources other than Ground Water] [C=A-B].</span>
+
+										</p>
+									</div>
+									<div class="table-responsive text-nowrap">
+										<input id="AppWaterRequirementUsageID" name="AppWaterRequirementUsageID" type="hidden" />
+										@if (itemdata != null)
+										{
+											<input id="ApplicationCode" name="ApplicationCode" type="hidden" value="@itemdata.DecodeId" />
+											@*  <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="0" /> *@
+										}
+
+										<table class="table table-bordered ntable">
+											<thead>
+												<tr>
+													<th>#</th>
+													<th>Activity</th>
+													<th>No. of Operational <br />Days in a Year</th>
+													<th>Existing Quantum <br />(m<sup>3</sup> /Day)</th>
+													<th>Existing Quantum <br />(m<sup>3</sup> /Year)</th>
+													@if (itemdata.applicationPurpose.AppPurposeCode == 2)
+													{
+														<th>Change In Quantum </th>
+													}
+													<th>Proposed Quantum <br />(m<sup>3</sup> /Day)</th>
+													<th>Proposed Quantum <br />(m<sup>3</sup> /Year)</th>
+													<th>Total Quantum  <br />(m<sup>3</sup> /Day)</th>
+													<th>Annual Quantum  <br />(m<sup>3</sup> /Year)</th>
+												</tr>
+											</thead>
+											@{
+												int Counter = 0;
+												if (ViewBag.BreakupGWRquirement != null)
+												{
+
+													var GW_DataBreakup = ViewBag.BreakupGWRquirement as ApplicationWaterRequirements;
+
+													<tbody id="tbodyUsage">
+														<tr>
+															@{
+																<td colspan="9"><h5 class="text-primary mb-0 text-center">Total Water Requirement (A)</h5></td>
+															}
+														</tr>
+														<tr>
+															@{
+																if (GW_DataBreakup.WaterUsage.Exists(x => x.GroupOrder == 1 && x.AppTypeCode == 4 && x.WaterRequirementCategoryCode == 3))
+																{
+																	<td colspan="9"><h5 class="text-primary mb-0 text-center">Drinking and Domestic Use (A1)</h5></td>
+																}
+
+															}
+														</tr>
+													</tbody>
+													<tbody id="waterRequiredUsae1">
+														@{
+															decimal TUsExitingQuantumPerDay = 0;
+															decimal TUsExitingQuantumPerYear = 0;
+															decimal TUsProposedQuantumPerDay = 0;
+															decimal TUsProposedQuantumPerYear = 0;
+															decimal TUsRequirementQuantumTotalPerDay = 0;
+															decimal TUsRequirementNoOfOperationalDays = 0;
+															decimal TUsRequirementAnnualQuantum = 0;
+															List<ApplicationWaterRequirement> ListOfWR = new List<ApplicationWaterRequirement>();
+															Counter = 0;
+															if (GW_DataBreakup.WaterUsage.Exists(x => x.GroupOrder == 1 && x.AppTypeCode == 4 && x.WaterRequirementCategoryCode == 3))
+															{
+																ListOfWR = GW_DataBreakup.WaterUsage.Where(x => x.GroupOrder == 1 && x.AppTypeCode == 4 && x.WaterRequirementCategoryCode == 3).ToList();
+
+																if (@itemdata.SwimmingPoolCheck == false || @itemdata.SwimmingPoolCheck == null || itemdata.AreaTypeCatDesc == "Over Exploited")
+																{
+																	ListOfWR = ListOfWR.Where(x => x.WaterRequirementActivityCode != 52).ToList();// Remove Swimming Pool
+																}
+																@if (OnlyDrinkingDomesticEnableIn_ASection == true)
+																{
+																	ListOfWR = ListOfWR.Where(x => x.WaterRequirementActivityCode == 24 || x.WaterRequirementActivityCode == 32 || x.WaterRequirementActivityCode == 34 || x.WaterRequirementActivityCode == 36 || x.WaterRequirementActivityCode == 45).ToList();
+																}
+																foreach (var item in ListOfWR.OrderBy(x => x.SortOrder))
+																{
+																	Counter += 1;
+																	var SetDisableIfNoDrinkingDomestic = "";
+																	var bggrayClass_NoDD = "";
+																	var exisDrink = "";
+																	var propDrink = "";
+																	var totalDrink = "";
+																	var ChangeInQuatm = "";
+																	if (item.WaterRequirementCategoryCode == 3 && item.WaterRequirementActivityCode == 24 && IsDrinkingDomesticAvailable == true)
+																	{
+																		exisDrink = "exisDrink";
+																		propDrink = "propDrink";
+																		totalDrink = "totalDrink";
+																		ChangeInQuatm = "ChangeInQuatm_" + @item.ActivityClass;
+																		<script>
+																			jQuery(document).ready(function ($) {
+																			kbc(".exisDrink", ".propDrink", ".totalDrink",".@ChangeInQuatm");
+																			$('.exisDrink,.propDrink').on("input", function (e) {
+																			kbc(".exisDrink", ".propDrink", ".totalDrink",".@ChangeInQuatm");
+																			});
+																			});
+																		</script>
+																	}
+																	if (item.ChangeInQuantum == 0 || item.ChangeInQuantum == 1)
+																	{
+																		TUsProposedQuantumPerDay = (TUsProposedQuantumPerDay) + (item.ProposedQuantumPerDay);
+																		TUsProposedQuantumPerYear = (TUsProposedQuantumPerYear) + (item.ProposedQuantumPerYear);
+																	}
+																	else
+																	{
+																		TUsProposedQuantumPerDay = (TUsProposedQuantumPerDay) - (item.ProposedQuantumPerDay);
+																		TUsProposedQuantumPerYear = (TUsProposedQuantumPerYear) - (item.ProposedQuantumPerYear);
+																	}
+																	TUsRequirementQuantumTotalPerDay = (TUsRequirementQuantumTotalPerDay) + (item.QuantumTotalPerDay);
+																	TUsRequirementAnnualQuantum = (TUsRequirementAnnualQuantum) + (item.AnnualQuantum);
+																	TUsRequirementNoOfOperationalDays = (TUsRequirementNoOfOperationalDays) + (item.NoOfOperationalDays);
+																	<tr class="WaterUsage">
+																		<td>@Counter</td>
+																		<td style="width:100px!important">
+																			<span style="text-wrap:balance" class="col-sm-2 col-form-label WaterRequiredUsaeWaterRequirementActivityName">@item.WaterRequirementActivityName </span>
+																			<input type='hidden' value="@item.AppWaterRequirementID" class='hdnWaterRequiredUsaeAppWaterRequirementID' />
+																			<input type='hidden' value="@item.WaterRequirementActivityCode" class='hdnWaterRequiredUsaeWaterRequirementActivityCode' />
+																			<input type='hidden' value="@item.WaterRequirementCategoryCode" class='hdnWaterRequiredUsaeWaterRequirementCategoryCode' />
+																		</td>
+																		<td><input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeNoOfOperationalDays @bggrayClass_NoDD" value="@item.NoOfOperationalDays" @SetDisableIfNoDrinkingDomestic></td>
+																		<td>
+																			@{
+																				TUsExitingQuantumPerDay = (TUsExitingQuantumPerDay) + (item.ExitingQuantumPerDay);
+																			}
+																			<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeExitingQuantumPerDay @exisDrink @bggrayClass_NoDD" value="@item.ExitingQuantumPerDay" @SetDisableIfNoDrinkingDomestic>
+																		</td>
+																		<td>
+																			@{
+																				TUsExitingQuantumPerYear = (TUsExitingQuantumPerYear) + (item.ExitingQuantumPerYear);
+																			}
+																			<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeExitingQuantumPerYear bggray @exisDrink" value="@item.ExitingQuantumPerYear" disabled>
+																		</td>
+																		@if (itemdata.applicationPurpose.AppPurposeCode == 2)
+																		{
+																			<td>
+																				<select class="chosen-select col-sm-12  SelectChangeInQuantumWaterRequired @ChangeInQuatm @item.ActivityClass" name="SelectChangeInQuantum">
+																					<option value="0">-Select-</option>
+																					<option value="1">Increase</option>
+																					<option value="2">Decrease</option>
+																				</select>
+																				<script>
+																					jQuery(document).ready(function ($) {
+																					UpdateSelectValue('SelectChangeInQuantumWaterRequired', '@item.ActivityClass', @item.ChangeInQuantum);
+																					});
+																				</script>
+																			</td>
+																		}
+																		<td>
+																			<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeProposedQuantumPerDay @propDrink  @bggrayClass_NoDD" value="@item.ProposedQuantumPerDay" @SetDisableIfNoDrinkingDomestic>
+																		</td>
+																		<td>
+																			<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeProposedQuantumPerYear bggray @propDrink" value="@item.ProposedQuantumPerYear" disabled>
+																		</td>
+																		<td>
+																			<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeQuantumTotalPerDay bggray fw-600 @totalDrink @item.ActivityClass" value="@item.QuantumTotalPerDay" disabled>
+																		</td>
+																		<td><input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeAnnualQuantum  bggray fw-600" placeholder="" value="@item.AnnualQuantum" disabled></td>
+																	</tr>
+																}
+
+															}
+
+															ListOfWR = new List<ApplicationWaterRequirement>();
+															if (GW_DataBreakup.WaterUsage.Exists(x => x.AppTypeCode == 4 && x.WaterRequirementCategoryCode == 3 && x.GroupOrder != 1))
+															{
+																ListOfWR = GW_DataBreakup.WaterUsage.Where(x => x.GroupOrder != 1 && x.AppTypeCode == 4 && x.WaterRequirementCategoryCode == 3).ToList();
+																<tr>
+																	<td colspan="9"><h5 class="text-primary mb-0 text-center">Gainful Utilization of Mine Dewater /Abstration (A2)</h5></td>
+																</tr>
+															}
+															else
+															{
+																ListOfWR = GW_DataBreakup.WaterUsage;
+															}
+															if (@itemdata.SwimmingPoolCheck == false || @itemdata.SwimmingPoolCheck == null || itemdata.AreaTypeCatDesc == "Over Exploited")
+															{
+																ListOfWR = ListOfWR.Where(x => x.WaterRequirementActivityCode != 52).ToList();// Remove Swimming Pool
+															}
+															@if (OnlyDrinkingDomesticEnableIn_ASection == true)
+															{
+																ListOfWR = ListOfWR.Where(x => x.WaterRequirementActivityCode == 24 || x.WaterRequirementActivityCode == 32 || x.WaterRequirementActivityCode == 34 || x.WaterRequirementActivityCode == 36 || x.WaterRequirementActivityCode == 45).ToList();
+															}
+
+															foreach (var item in ListOfWR.OrderBy(x => x.SortOrder))
+															{
+																Counter += 1;
+																var SetDisableIfNoDrinkingDomestic = "";
+																var bggrayClass_NoDD = "";
+
+																var exisDrink = "";
+																var propDrink = "";
+																var totalDrink = "";
+																var ChangeInQuatm = "";
+																if (item.WaterRequirementCategoryCode == 3 && (item.WaterRequirementActivityCode == 24 || item.WaterRequirementActivityCode == 34 || item.WaterRequirementActivityCode == 36) && IsDrinkingDomesticAvailable == true)
+																{
+																	exisDrink = "exisDrink";
+																	propDrink = "propDrink";
+																	totalDrink = "totalDrink";
+																	ChangeInQuatm = "ChangeInQuatm_" + @item.ActivityClass;
+
+																	<script>
+																		jQuery(document).ready(function ($) {
+																		kbc(".exisDrink", ".propDrink", ".totalDrink",".@ChangeInQuatm");
+																		$('.exisDrink,.propDrink').on("input", function (e) {
+																		kbc(".exisDrink", ".propDrink", ".totalDrink",".@ChangeInQuatm");
+																		});
+																		});
+																	</script>
+																}
+																var SetDisableIf_Dewatering = "";
+																var Set_bggray_Class = "";
+																var SetValue = 0;
+																if (IsDewatringAvailable == false && itemdata.applicationType.AppTypeCode == 3 && item.WaterRequirementActivityCode == 35)
+																{
+																	SetDisableIf_Dewatering = "disabled";
+																	Set_bggray_Class = "bggray";
+
+																	item.ExitingQuantumPerDay = 0;
+																	item.ProposedQuantumPerDay = 0;
+																	item.NoOfOperationalDays = 0;
+																	item.QuantumTotalPerDay = 0;
+																	item.AnnualQuantum = 0;
+																}
+																if (IsEnableOnlyDrinkingDomestic == true)
+																{
+																	if (itemdata.applicationType.AppTypeCode == 2 && item.WaterRequirementActivityCode == 34)
+																	{
+																		SetDisableIf_Dewatering = "";
+																		Set_bggray_Class = "";
+																	}
+																	else
+																	{
+																		SetDisableIf_Dewatering = "disabled";
+																		Set_bggray_Class = "bggray";
+
+																		item.ExitingQuantumPerDay = 0;
+																		item.ProposedQuantumPerDay = 0;
+																		item.NoOfOperationalDays = 0;
+																		item.QuantumTotalPerDay = 0;
+																		item.AnnualQuantum = 0;
+																	}
+																}
+																if (item.ChangeInQuantum == 0 || item.ChangeInQuantum == 1)
+																{
+																	TUsProposedQuantumPerDay = (TUsProposedQuantumPerDay) + (item.ProposedQuantumPerDay);
+																	TUsProposedQuantumPerYear = (TUsProposedQuantumPerYear) + (item.ProposedQuantumPerYear);
+																}
+																else
+																{
+																	TUsProposedQuantumPerDay = (TUsProposedQuantumPerDay) - (item.ProposedQuantumPerDay);
+																	TUsProposedQuantumPerYear = (TUsProposedQuantumPerYear) - (item.ProposedQuantumPerYear);
+																}
+																TUsRequirementQuantumTotalPerDay = (TUsRequirementQuantumTotalPerDay) + (item.QuantumTotalPerDay);
+																TUsRequirementAnnualQuantum = (TUsRequirementAnnualQuantum) + (item.AnnualQuantum);
+																TUsRequirementNoOfOperationalDays = (TUsRequirementNoOfOperationalDays) + (item.NoOfOperationalDays);
+																<tr class="WaterUsage">
+																	<td>@Counter</td>
+																	<td style="width:100px!important">
+																		<span style="text-wrap:balance" class="col-sm-2 col-form-label WaterRequiredUsaeWaterRequirementActivityName">@item.WaterRequirementActivityName </span>
+																		<input type='hidden' value="@item.AppWaterRequirementID" class='hdnWaterRequiredUsaeAppWaterRequirementID' />
+																		<input type='hidden' value="@item.WaterRequirementActivityCode" class='hdnWaterRequiredUsaeWaterRequirementActivityCode' />
+																		<input type='hidden' value="@item.WaterRequirementCategoryCode" class='hdnWaterRequiredUsaeWaterRequirementCategoryCode' />
+																	</td>
+																	<td><input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeNoOfOperationalDays @bggrayClass_NoDD @Set_bggray_Class" value="@item.NoOfOperationalDays" @SetDisableIfNoDrinkingDomestic @SetDisableIf_Dewatering></td>
+																	<td>
+																		@{
+																			TUsExitingQuantumPerDay = (TUsExitingQuantumPerDay) + (item.ExitingQuantumPerDay);
+																		}
+																		<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeExitingQuantumPerDay @exisDrink @bggrayClass_NoDD @Set_bggray_Class" value="@item.ExitingQuantumPerDay" @SetDisableIfNoDrinkingDomestic @SetDisableIf_Dewatering>
+																	</td>
+																	<td>
+																		@{
+																			TUsExitingQuantumPerYear = (TUsExitingQuantumPerYear) + (item.ExitingQuantumPerYear);
+																		}
+																		<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeExitingQuantumPerYear @exisDrink bggray" value="@item.ExitingQuantumPerYear" disabled>
+																	</td>
+																	@if (itemdata.applicationPurpose.AppPurposeCode == 2)
+																	{
+																		<td>
+																			<select class="chosen-select col-sm-12  SelectChangeInQuantumWaterRequired @ChangeInQuatm @item.ActivityClass" name="SelectChangeInQuantum">
+																				<option value="0">-Select-</option>
+																				<option value="1">Increase</option>
+																				<option value="2">Decrease</option>
+																			</select>
+																			<script>
+																				jQuery(document).ready(function ($) {
+																				UpdateSelectValue('SelectChangeInQuantumWaterRequired', '@item.ActivityClass', @item.ChangeInQuantum);
+																				});
+																			</script>
+																		</td>
+																	}
+																	<td>
+																		<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeProposedQuantumPerDay @propDrink @bggrayClass_NoDD @Set_bggray_Class" value="@item.ProposedQuantumPerDay" @SetDisableIfNoDrinkingDomestic @SetDisableIf_Dewatering>
+																	</td>
+																	<td>
+																		<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeProposedQuantumPerYear @propDrink bggray" value="@item.ProposedQuantumPerYear" disabled>
+																	</td>
+																	<td>
+
+																		<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeQuantumTotalPerDay @totalDrink bggray fw-600 @item.ActivityClass" value="@item.QuantumTotalPerDay" disabled>
+																	</td>
+																	<td><input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterRequiredUsaeAnnualQuantum  bggray fw-600 @item.ActivityClass" placeholder="" value="@item.AnnualQuantum" disabled></td>
+																</tr>
+
+															}
+
+															<tr>
+																<td></td>
+																<td><label class="col-sm-2 col-form-label"><strong>TOTAL (Usage)</strong></label></td>
+																<td></td>
+																<td><input type="text" value="@TUsExitingQuantumPerDay" class="form-control bggray fw-600" id="TotalUsaeexitingQuantumPerDay" disabled></td>
+																<td><input type="text" value="@TUsExitingQuantumPerYear" class="form-control bggray fw-600" id="TotalUsaeexitingQuantumPerYear" disabled></td>
+																@if (itemdata.applicationPurpose.AppPurposeCode == 2)
+																{
+																	<td> </td>
+																}
+																<td><input type="text" value="@TUsProposedQuantumPerDay" class="form-control bggray fw-600" id="TotalUsaeproposedQuantumPerDay" disabled></td>
+																<td><input type="text" value="@TUsProposedQuantumPerYear" class="form-control bggray fw-600" id="TotalUsaeproposedQuantumPerYear" disabled></td>
+																<td><input type="text" value="@TUsRequirementQuantumTotalPerDay" class="form-control fw-bold TbgColor" id="TotalUsaequantumTotalPerDay" disabled /></td>
+																<td><input type="text" value="@TUsRequirementAnnualQuantum" class="form-control fw-bold TbgColor" id="TotalUsaeannualQuantum" disabled /></td>
+															</tr>
+														}
+
+													</tbody>
+
+													<tbody id="tbodyAvailability">
+														<tr>
+															<td colspan="9"><h5 class="text-primary mb-0 text-center">Water Availability from other Sources other than Ground Water (B)</h5></td>
+														</tr>
+													</tbody>
+
+													<tbody id="waterReqDetailsBody1">
+
+														@{
+
+
+															decimal TAvExitingQuantumPerDay = 0;
+															decimal TAvExitingQuantumPerYear = 0;
+															decimal TAvProposedQuantumPerDay = 0;
+															decimal TAvProposedQuantumPerYear = 0;
+															decimal TAvRequirementQuantumTotalPerDay = 0;
+															decimal TAvRequirementNoOfOperationalDays = 0;
+															decimal TAvRequirementAnnualQuantum = 0;
+
+															Counter = 0;
+															foreach (var item in GW_DataBreakup.WaterAvailability.OrderBy(x => x.SortOrder))
+															{
+																Counter += 1;
+
+
+																var exisDrink_B = "";
+																var propDrink_B = "";
+																var totalDrink_B = "";
+																var ChangeInQuatm_B = "";
+																if (item.WaterRequirementCategoryCode == 2 && (item.WaterRequirementActivityCode == 7 || item.WaterRequirementActivityCode == 17 || item.WaterRequirementActivityCode == 41) && IsDrinkingDomesticAvailable == true)
+																{
+																	exisDrink_B = "exisDrink_B";
+																	propDrink_B = "propDrink_B";
+																	totalDrink_B = "totalDrink_B";
+																	ChangeInQuatm_B = "ChangeInQuatm_B_" + @item.ActivityClass;
+
+																	<script>
+																		jQuery(document).ready(function ($) {
+																		kbc_BSection(".exisDrink_B", ".propDrink_B", ".totalDrink_B",".@ChangeInQuatm_B");
+																		$('.exisDrink_B,.propDrink_B').on("input", function (e) {
+																		kbc_BSection(".exisDrink_B", ".propDrink_B", ".totalDrink_B",".@ChangeInQuatm_B");
+																		});
+																		});
+																	</script>
+																}
+
+
+																//  TAvExitingQuantumPerDay = (TAvExitingQuantumPerDay) + (item.ExitingQuantumPerDay);
+																// TAvExitingQuantumPerYear = (TAvExitingQuantumPerYear) + (item.ExitingQuantumPerYear);
+																if (item.ChangeInQuantum == 0 || item.ChangeInQuantum == 1)
+																{
+																	TAvProposedQuantumPerDay = (TAvProposedQuantumPerDay) + (item.ProposedQuantumPerDay);
+																	TAvProposedQuantumPerYear = (TAvProposedQuantumPerYear) + (item.ProposedQuantumPerYear);
+																}
+																else
+																{
+																	TAvProposedQuantumPerDay = (TAvProposedQuantumPerDay) - (item.ProposedQuantumPerDay);
+																	TAvProposedQuantumPerYear = (TAvProposedQuantumPerYear) - (item.ProposedQuantumPerYear);
+																}
+																TAvRequirementQuantumTotalPerDay = (TAvRequirementQuantumTotalPerDay) + (item.QuantumTotalPerDay);
+																TAvRequirementAnnualQuantum = (TAvRequirementAnnualQuantum) + (item.AnnualQuantum);
+																TAvRequirementNoOfOperationalDays = (TAvRequirementNoOfOperationalDays) + (item.NoOfOperationalDays);
+																<tr class='WaterAvailability'>
+																	<td>@Counter</td>
+																	<td style="width:100px!important">
+																		<span style="text-wrap:balance" class="col-sm-2 col-form-label WaterAvailabilityWaterRequirementActivityName">@item.WaterRequirementActivityName </span>
+																		<input type='hidden' value="@item.AppWaterRequirementID" class='hdnWaterAvailabilityappWaterRequirementID' />
+																		<input type='hidden' value="@item.WaterRequirementActivityCode" class='hdnWaterAvailabilityActivityCode' />
+																		<input type='hidden' value="@item.WaterRequirementCategoryCode" class='hdnWaterAvailabilityCategoryCode' />
+																	</td>
+																	<td><input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterAvailabilityNoOfOperationalDays @item.ActivityClass" value="@item.NoOfOperationalDays"></td>
+																	<td>
+																		@{
+																			TAvExitingQuantumPerDay = (TAvExitingQuantumPerDay) + (item.ExitingQuantumPerDay);
+																		}
+																		<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterAvailabilityExitingQuantumPerDay @exisDrink_B @item.ActivityClass" value="@item.ExitingQuantumPerDay">
+
+																	</td>
+																	<td>
+																		@{
+																			TAvExitingQuantumPerYear = (TAvExitingQuantumPerYear) + (item.ExitingQuantumPerYear);
+																		}
+																		<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterAvailabilityExitingQuantumPerYear bggray @exisDrink_B @item.ActivityClass" value="@item.ExitingQuantumPerYear" disabled>
+																	</td>
+																	@if (itemdata.applicationPurpose.AppPurposeCode == 2)
+																	{
+																		<td>
+																			<select class="chosen-select col-sm-12  SelectChangeInQuantumWaterAvailability @ChangeInQuatm_B @item.ActivityClass" name="SelectChangeInQuantum">
+																				<option value="0">-Select-</option>
+																				<option value="1">Increase</option>
+																				<option value="2">Decrease</option>
+																			</select>
+																			<script>
+																				jQuery(document).ready(function ($) {
+																				UpdateSelectValue('SelectChangeInQuantumWaterAvailability', '@item.ActivityClass', @item.ChangeInQuantum);
+																				});
+																			</script>
+																		</td>
+																	}
+																	<td>
+																		<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterAvailabilityProposedQuantumPerDay @propDrink_B @item.ActivityClass" value="@item.ProposedQuantumPerDay">
+
+																	</td>
+																	<td> <input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control WaterAvailabilityProposedQuantumPerYear bggray @propDrink_B @item.ActivityClass" value="@item.ProposedQuantumPerYear" disabled></td>
+																	<td>
+																		<input type="text" onkeydown="ValidateIntegerValue(event);" min="0" class="form-control WaterAvailabilityQuantumTotalPerDay bggray fw-600 @totalDrink_B @item.ActivityClass" value="@item.QuantumTotalPerDay" disabled>
+																	</td>
+
+																	<td><input type="text" onkeydown="ValidateIntegerValue(event);" min="0" class="form-control WaterAvailabilityAnnualQuantum bggray fw-600 @item.ActivityClass" placeholder="" value="@item.AnnualQuantum" disabled></td>
+																</tr>
+
+															}
+															<tr>
+																<td></td>
+																<td><label class="col-sm-2 col-form-label"><strong>TOTAL (Availability)</strong></label></td>
+																<td></td>
+																<td><input type="text" class="form-control bggray fw-600" value="@TAvExitingQuantumPerDay" id="TotalAvailabilityexitingQuantumPerDay" disabled></td>
+																<td><input type="text" class="form-control bggray fw-600" value="@TAvExitingQuantumPerYear" id="TotalAvailabilityexitingQuantumPerYear" disabled></td>
+																@if (itemdata.applicationPurpose.AppPurposeCode == 2)
+																{
+																	<td> </td>
+																}
+																<td><input type="text" class="form-control bggray fw-600" value="@TAvProposedQuantumPerDay" id="TotalAvailabilityproposedQuantumPerDay" disabled></td>
+																<td><input type="text" class="form-control bggray fw-600" value="@TAvProposedQuantumPerYear" id="TotalAvailabilityproposedQuantumPerYear" disabled></td>
+																<td><input type="text" class="form-control fw-bold TbgColor" value="@TAvRequirementQuantumTotalPerDay" id="TotalAvailabilityquantumTotalPerDay" disabled /></td>
+																<td><input type="text" class="form-control fw-bold TbgColor" value="@TAvRequirementAnnualQuantum" id="TotalAvailabilityannualQuantum" disabled /></td>
+															</tr>
+														}
+
+													</tbody>
+
+													<tbody id="tbodyRequirement">
+														<tr>
+															<td colspan="9"><h5 class="text-primary mb-0 text-center">Net Ground Water Requirement (C)</h5></td>
+														</tr>
+													</tbody>
+
+													<tbody id="BreakupofWaterRequirementBody1">
+														<tr>
+															@{
+																var TotalQValue = Convert.ToDecimal(@itemdata.nbcDataDetail.TotalRequirementKLD); //+ Convert.ToDecimal(@itemdata.nonNBCDataDetail.TotalRequirementKLD);
+																var TotalFWValue = Convert.ToDecimal(@itemdata.nbcDataDetail.TotalFreshWaterRequirementKLD);// Total fresh Of NBC+ Non NBC
+																var TotalTWValue = Convert.ToDecimal(@itemdata.nbcDataDetail.TotalTreatedWaterRequirementKLD); //Total Treated Of NBC+ Non NBC
+															}
+															<td><input type="hidden" value="@TotalQValue" id="GetTotalKLD" /></td>
+															<td><input type="hidden" value="@TotalFWValue" id="GetTotalFWKLD" /></td>
+															<td><input type="hidden" value="@TotalTWValue" id="GetTotalTWKLD" /></td>
+														</tr>
+														@{
+															decimal TReExitingQuantumPerDay = 0;
+															decimal TReExitingQuantumPerYear = 0;
+															decimal TReProposedQuantumPerDay = 0;
+															decimal TReProposedQuantumPerYear = 0;
+															decimal TReRequirementQuantumTotalPerDay = 0;
+															decimal TReRequirementNoOfOperationalDays = 0;
+															decimal TReRequirementAnnualQuantum = 0;
+															Counter = 0;
+														}
+														@{
+															var ListData_C = GW_DataBreakup.GroundWaterRequirement;
+															if (@itemdata.SwimmingPoolCheck == false || @itemdata.SwimmingPoolCheck == null || itemdata.AreaTypeCatDesc == "Over Exploited")
+															{
+																ListData_C = GW_DataBreakup.GroundWaterRequirement.Where(x => x.WaterRequirementActivityCode != 48).ToList();// Remove Swimming Pool
+															}
+														}
+														@foreach (var item in ListData_C.OrderBy(x => x.SortOrder))
+														{
+															Counter += 1;
+															var SetDisableIfDewatering = "";
+															var Set_bggrayClass = "";
+															var SetValue = 0;
+
+															if (IsDewatringAvailable == false && itemdata.applicationType.AppTypeCode == 3 && item.WaterRequirementActivityCode == 12)
+															{// 12=Dewatering
+																SetDisableIfDewatering = "disabled";
+																Set_bggrayClass = "bggray";
+
+																item.ExitingQuantumPerDay = 0;
+																item.ExitingQuantumPerYear = 0;
+																item.ProposedQuantumPerDay = 0;
+																item.ProposedQuantumPerYear = 0;
+																item.NoOfOperationalDays = 0;
+																item.QuantumTotalPerDay = 0;
+																item.AnnualQuantum = 0;
+															}
+															if (IsDrinkingDomesticAvailable == false && (item.WaterRequirementActivityCode == 24 || item.WaterRequirementActivityCode == 34 || item.WaterRequirementActivityCode == 36) && item.AppTypeCode != 1)
+															{// Drinking Domestic==24,34,36
+																SetDisableIfDewatering = "disabled";
+																Set_bggrayClass = "bggray";
+
+																item.ExitingQuantumPerDay = 0;
+																item.ExitingQuantumPerYear = 0;
+																item.ProposedQuantumPerDay = 0;
+																item.ProposedQuantumPerYear = 0;
+																item.NoOfOperationalDays = 0;
+																item.QuantumTotalPerDay = 0;
+																item.AnnualQuantum = 0;
+															}
+
+															if (item.AppTypeCode == 4 && itemdata.applicationSubType.AppSubTypeCode == 8 && item.WaterRequirementActivityCode == 22)
+															{
+																SetDisableIfDewatering = "disabled";
+																Set_bggrayClass = "bggray";
+
+																item.ExitingQuantumPerDay = 0;
+																item.ExitingQuantumPerYear = 0;
+																item.ProposedQuantumPerDay = 0;
+																item.ProposedQuantumPerYear = 0;
+																item.NoOfOperationalDays = 0;
+																item.QuantumTotalPerDay = 0;
+																item.AnnualQuantum = 0;
+															}
+
+															if (IsDewatringAvailable == false && item.AppTypeCode == 4 && (item.WaterRequirementActivityCode == 22 || item.WaterRequirementActivityCode == 23))
+															{
+																//SetDisableIfDewatering = "disabled";
+																//Set_bggrayClass = "bggray";
+
+																// item.ExitingQuantumPerDay = 0;
+																// item.ExitingQuantumPerYear = 0;
+																// item.ProposedQuantumPerDay = 0;
+																// item.ProposedQuantumPerYear = 0;
+																// item.NoOfOperationalDays = 0;
+																// item.QuantumTotalPerDay = 0;
+																// item.AnnualQuantum = 0;
+															}
+
+
+															if (item.WaterRequirementActivityCode == 2 || item.WaterRequirementActivityCode == 12 || item.WaterRequirementActivityCode == 33)
+															{
+																if (itemdata.DrinkingDomesticUse == true)
+																{
+																	if (DisableIfNewGW != "")
+																	{
+																		item.ExitingQuantumPerDay = 0;
+																		item.ExitingQuantumPerYear = 0;
+																		item.QuantumTotalPerDay = item.ProposedQuantumPerDay;
+																		item.AnnualQuantum = item.ProposedQuantumPerYear;
+
+																	}
+																	if (item.ChangeInQuantum == 0 || item.ChangeInQuantum == 1)
+																	{
+																		TReProposedQuantumPerDay = TReProposedQuantumPerDay + item.ProposedQuantumPerDay;
+																		TReProposedQuantumPerYear = TReProposedQuantumPerYear + item.ProposedQuantumPerYear;
+																	}
+																	else
+																	{
+																		TReProposedQuantumPerDay = TReProposedQuantumPerDay - item.ProposedQuantumPerDay;
+																		TReProposedQuantumPerYear = TReProposedQuantumPerYear - item.ProposedQuantumPerYear;
+																	}
+
+																	TReRequirementQuantumTotalPerDay = (TReRequirementQuantumTotalPerDay) + (item.QuantumTotalPerDay);
+																	TReRequirementAnnualQuantum = (TReRequirementAnnualQuantum) + (item.AnnualQuantum);
+																	TReRequirementNoOfOperationalDays = (TReRequirementNoOfOperationalDays) + (item.NoOfOperationalDays);
+
+																	<tr class='BreakupofWaterRequirement'>
+																		<td>@Counter</td>
+																		<td style="width:100px!important">
+																			<span style="text-wrap:balance" class="col-sm-2 col-form-label RequirementWaterRequirementActivityName">@item.WaterRequirementActivityName</span>
+																			<input type='hidden' value="@item.AppWaterRequirementID" class='hdnWaterRequirementActivity' />
+																			<input type='hidden' value="@item.WaterRequirementActivityCode" class='hdnWaterRequirementActivityCode' />
+																			<input type='hidden' value="@item.WaterRequirementCategoryCode" class='hdnwaterRequirementCategoryCode' />
+																		</td>
+																		<td><input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementNoOfOperationalDays @item.ActivityClass bggray" value="@item.NoOfOperationalDays" disabled></td>
+																		<td>
+																			@{
+																				TReExitingQuantumPerDay = (TReExitingQuantumPerDay) + (@item.ExitingQuantumPerDay);
+
+																			}
+																			<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementExitingQuantumPerDay  @item.ActivityClass @Set_bggrayClass @DisableIfNewGWForClass" value="@item.ExitingQuantumPerDay" id="exis-@item.WaterRequirementActivityCode" @SetDisableIfDewatering @DisableIfNewGW>
+
+																		</td>
+																		<td>
+																			@{
+																				TReExitingQuantumPerYear = (TReExitingQuantumPerYear) + (@item.ExitingQuantumPerYear);
+																			}
+																			<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementExitingQuantumPerYear  @item.ActivityClass @Set_bggrayClass @DisableIfNewGWForClass" value="@item.ExitingQuantumPerYear" id="exis-@item.WaterRequirementActivityCode">
+
+																		</td>
+																		@if (itemdata.applicationPurpose.AppPurposeCode == 2)
+																		{
+																			<td>
+																				<select class="chosen-select col-sm-12  SelectChangeInQuantumRequirement @item.ActivityClass" name="SelectChangeInQuantum">
+																					<option value="0">-Select-</option>
+																					<option value="1">Increase</option>
+																					<option value="2">Decrease</option>
+																				</select>
+																				<script>
+																					jQuery(document).ready(function ($) {
+																					UpdateSelectValue('SelectChangeInQuantumRequirement', '@item.ActivityClass', @item.ChangeInQuantum);
+																					});
+																				</script>
+																			</td>
+																		}
+																		<td>
+																			<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementProposedQuantumPerDay  @item.ActivityClass @Set_bggrayClass" value="@item.ProposedQuantumPerDay" id="prop-@item.WaterRequirementActivityCode" @SetDisableIfDewatering>
+																		</td>
+																		<td> <input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementProposedQuantumPerYear  @item.ActivityClass @Set_bggrayClass" value="@item.ProposedQuantumPerYear" id="prop-@item.WaterRequirementActivityCode" @SetDisableIfDewatering></td>
+																		<td>
+																			<input type="text" onkeydown="ValidateIntegerValue(event);" min="0" class="form-control RequirementQuantumTotalPerDay bggray fw-600  @item.ActivityClass" value="@item.QuantumTotalPerDay" id="data-@item.WaterRequirementActivityCode" disabled>
+
+																		</td>
+
+																		<td><input type="text" onkeydown="ValidateIntegerValue(event);" min="0" class="form-control RequirementAnnualQuantum bggray fw-600 @item.ActivityClass" placeholder="" value="@item.AnnualQuantum" disabled></td>
+																	</tr>
+
+																}
+																else
+																{
+																	if (DisableIfNewGW != "")
+																	{
+																		item.ExitingQuantumPerDay = 0;
+																		item.ExitingQuantumPerYear = 0;
+																		item.QuantumTotalPerDay = item.ProposedQuantumPerDay;
+																		item.AnnualQuantum = item.ProposedQuantumPerYear;
+																	}
+																	if (item.ChangeInQuantum == 0 || item.ChangeInQuantum == 1)
+																	{
+																		TReProposedQuantumPerDay = TReProposedQuantumPerDay + item.ProposedQuantumPerDay;
+																		TReProposedQuantumPerYear = TReProposedQuantumPerYear + item.ProposedQuantumPerYear;
+																	}
+																	else
+																	{
+																		TReProposedQuantumPerDay = TReProposedQuantumPerDay - item.ProposedQuantumPerDay;
+																		TReProposedQuantumPerYear = TReProposedQuantumPerYear - item.ProposedQuantumPerYear;
+																	}
+
+																	TReRequirementQuantumTotalPerDay = (TReRequirementQuantumTotalPerDay) + (item.QuantumTotalPerDay);
+																	TReRequirementAnnualQuantum = (TReRequirementAnnualQuantum) + (item.AnnualQuantum);
+																	TReRequirementNoOfOperationalDays = (TReRequirementNoOfOperationalDays) + (item.NoOfOperationalDays);
+
+
+																	<tr class='BreakupofWaterRequirement'>
+																		<td>@Counter</td>
+																		<td style="width:100px!important">
+																			<span style="text-wrap:balance" class="col-sm-2 col-form-label RequirementWaterRequirementActivityName">@item.WaterRequirementActivityName</span>
+																			<input type='hidden' value="@item.AppWaterRequirementID" class='hdnWaterRequirementActivity' />
+																			<input type='hidden' value="@item.WaterRequirementActivityCode" class='hdnWaterRequirementActivityCode' />
+																			<input type='hidden' value="@item.WaterRequirementCategoryCode" class='hdnwaterRequirementCategoryCode' />
+																		</td>
+																		<td><input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementNoOfOperationalDays @item.ActivityClass bggray" value="@item.NoOfOperationalDays" disabled></td>
+																		<td>
+																			@{
+																				TReExitingQuantumPerDay = (TReExitingQuantumPerDay) + (@item.ExitingQuantumPerDay);
+
+																			}
+																			<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementExitingQuantumPerDay @item.ActivityClass @Set_bggrayClass @DisableIfNewGWForClass" value="@item.ExitingQuantumPerDay" @SetDisableIfDewatering @DisableIfNewGW>
+																		</td>
+																		<td>
+																			@{
+																				TReExitingQuantumPerYear = (TReExitingQuantumPerYear) + (@item.ExitingQuantumPerYear);
+																			}
+																			<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementExitingQuantumPerYear @item.ActivityClass @Set_bggrayClass @DisableIfNewGWForClass" value="@item.ExitingQuantumPerYear" @SetDisableIfDewatering @DisableIfNewGW>
+																		</td>
+																		@if (itemdata.applicationPurpose.AppPurposeCode == 2)
+																		{
+																			<td>
+																				<select class="chosen-select col-sm-12  SelectChangeInQuantumRequirement @item.ActivityClass" name="SelectChangeInQuantum">
+																					<option value="0">-Select-</option>
+																					<option value="1">Increase</option>
+																					<option value="2">Decrease</option>
+																				</select>
+																				<script>
+																					jQuery(document).ready(function ($) {
+																					UpdateSelectValue('SelectChangeInQuantumRequirement', '@item.ActivityClass', @item.ChangeInQuantum);
+																					});
+																				</script>
+																			</td>
+																		}
+																		<td>
+																			<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementProposedQuantumPerDay @item.ActivityClass @Set_bggrayClass" value="@item.ProposedQuantumPerDay" @SetDisableIfDewatering>
+
+																		</td>
+																		<td> <input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementProposedQuantumPerYear @item.ActivityClass @Set_bggrayClass" value="@item.ProposedQuantumPerYear" @SetDisableIfDewatering></td>
+																		<td>
+																			<input type="text" onkeydown="ValidateIntegerValue(event);" min="0" class="form-control RequirementQuantumTotalPerDay bggray fw-600 @item.ActivityClass" value="@item.QuantumTotalPerDay" disabled>
+
+																		</td>
+																		<td><input type="text" onkeydown="ValidateIntegerValue(event);" min="0" class="form-control RequirementAnnualQuantum bggray fw-600 @item.ActivityClass" placeholder="" value="@item.AnnualQuantum" disabled></td>
+																	</tr>
+																}
+
+															}
+															else
+															{
+																if (DisableIfNewGW != "")
+																{
+																	item.ExitingQuantumPerDay = 0;
+																	item.ExitingQuantumPerYear = 0;
+																	item.QuantumTotalPerDay = item.ProposedQuantumPerDay;
+																	item.AnnualQuantum = item.ProposedQuantumPerYear;
+																}
+																if (item.ChangeInQuantum == 0 || item.ChangeInQuantum == 1)
+																{
+																	TReProposedQuantumPerDay = TReProposedQuantumPerDay + item.ProposedQuantumPerDay;
+																	TReProposedQuantumPerYear = TReProposedQuantumPerYear + item.ProposedQuantumPerYear;
+																}
+																else
+																{
+																	TReProposedQuantumPerDay = TReProposedQuantumPerDay - item.ProposedQuantumPerDay;
+																	TReProposedQuantumPerYear = TReProposedQuantumPerYear - item.ProposedQuantumPerYear;
+																}
+
+																TReRequirementQuantumTotalPerDay = (TReRequirementQuantumTotalPerDay) + (item.QuantumTotalPerDay);
+																TReRequirementAnnualQuantum = (TReRequirementAnnualQuantum) + (item.AnnualQuantum);
+																TReRequirementNoOfOperationalDays = (TReRequirementNoOfOperationalDays) + (item.NoOfOperationalDays);
+
+
+																<tr class='BreakupofWaterRequirement'>
+																	<td>@Counter</td>
+																	<td style="width:100px!important">
+																		<span style="text-wrap:balance" class="col-sm-2 col-form-label RequirementWaterRequirementActivityName">@item.WaterRequirementActivityName</span>
+																		<input type='hidden' value="@item.AppWaterRequirementID" class='hdnWaterRequirementActivity' />
+																		<input type='hidden' value="@item.WaterRequirementActivityCode" class='hdnWaterRequirementActivityCode' />
+																		<input type='hidden' value="@item.WaterRequirementCategoryCode" class='hdnwaterRequirementCategoryCode' />
+																	</td>
+																	<td><input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementNoOfOperationalDays @item.ActivityClass bggray" value="@item.NoOfOperationalDays" disabled></td>
+																	<td>
+																		@{
+																			TReExitingQuantumPerDay = (TReExitingQuantumPerDay) + (@item.ExitingQuantumPerDay);
+
+																		}
+																		<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementExitingQuantumPerDay @item.ActivityClass @Set_bggrayClass @DisableIfNewGWForClass" value="@item.ExitingQuantumPerDay" @SetDisableIfDewatering @DisableIfNewGW>
+																	</td>
+																	<td>
+																		@{
+																			TReExitingQuantumPerYear = (TReExitingQuantumPerYear) + (@item.ExitingQuantumPerYear);
+																		}
+																		<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementExitingQuantumPerYear @item.ActivityClass @Set_bggrayClass @DisableIfNewGWForClass" value="@item.ExitingQuantumPerYear" @SetDisableIfDewatering @DisableIfNewGW>
+																	</td>
+																	@if (itemdata.applicationPurpose.AppPurposeCode == 2)
+																	{
+																		<td>
+																			<select class="chosen-select col-sm-12  SelectChangeInQuantumRequirement @item.ActivityClass" name="SelectChangeInQuantum">
+																				<option value="0">-Select-</option>
+																				<option value="1">Increase</option>
+																				<option value="2">Decrease</option>
+																			</select>
+																			<script>
+																				jQuery(document).ready(function ($) {
+																					UpdateSelectValue('SelectChangeInQuantumRequirement', '@item.ActivityClass', @item.ChangeInQuantum);
+																				});
+																			</script>
+																		</td>
+																	}
+																	<td>
+																		<input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementProposedQuantumPerDay @item.ActivityClass @Set_bggrayClass" value="@item.ProposedQuantumPerDay" @SetDisableIfDewatering>
+
+																	</td>
+																	<td> <input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementProposedQuantumPerYear @item.ActivityClass @Set_bggrayClass" value="@item.ProposedQuantumPerYear" @SetDisableIfDewatering></td>
+																	<td>
+																		<input type="text" onkeydown="ValidateIntegerValue(event);" min="0" class="form-control RequirementQuantumTotalPerDay bggray fw-600 @item.ActivityClass" value="@item.QuantumTotalPerDay" disabled>
+																	</td>
+
+																	<td><input type="text" onkeydown="ValidateIntegerValue(event);" min="0" class="form-control RequirementAnnualQuantum bggray fw-600 @item.ActivityClass" placeholder="" value="@item.AnnualQuantum" disabled></td>
+																</tr>
+															}
+														}
+
+														<tr>
+															<td></td>
+															<td><label class="col-sm-2 col-form-label"><strong>TOTAL (Ground Water Requirement)</strong></label></td>
+															<td></td>
+															<td><input type="text" value="@TReExitingQuantumPerDay" class="form-control  bggray fw-600" id="TotalRequirementexitingQuantumPerDay" disabled></td>
+															<td><input type="text" value="@TReExitingQuantumPerYear" class="form-control  bggray fw-600" id="TotalRequirementexitingQuantumPerYear" disabled></td>
+															@if (itemdata.applicationPurpose.AppPurposeCode == 2)
+															{
+																<td> </td>
+															}
+															<td><input type="text" value="@TReProposedQuantumPerDay" class="form-control  bggray fw-600" id="TotalRequirementproposedQuantumPerDay" disabled></td>
+															<td><input type="text" value="@TReProposedQuantumPerYear" class="form-control  bggray fw-600" id="TotalRequirementproposedQuantumPerYear" disabled></td>
+															<td><input type="text" value="@TReRequirementQuantumTotalPerDay" class="form-control fw-bold TbgColor" id="TotalRequirementquantumTotalPerDay" disabled /></td>
+
+															<td><input type="text" value="@TReRequirementAnnualQuantum" class="form-control fw-bold TbgColor" id="TotalRequirementannualQuantum" disabled /></td>
+														</tr>
+
+													</tbody>
+
+												}
+
+											}
+
+
+
+
+										</table>
+									</div>
+
+									<div class="col-lg-12 my-3">
+										<p id="messageForErrorWaterRequirement" style="color:forestgreen"></p>
+										<p id="StatusForErrorWaterRequirement" style="color:red;font-weight:bold;font-size:large;"></p>
+										<p id="RemarkForErrorWaterRequirement" style="color:red;"></p>
+
+									</div>
+									<p class="text-danger p-0" id="gwValShould"></p><br /> <p class="text-danger p-0" id="gwValShould_BSection"></p>
+									@* <button type="button" onclick="addBreakupofWaterRequirement();" class="btnNext btn-next">Save</button>*@
+									<div class="my-3 text-end">
+										@if (itemdata.ApplicationStatus1 == 1 || itemdata.ApplicationStatus1 == 2 || itemdata.ApplicationStatus1==3)
+										{
+										@if (itemdata.DrinkingDomesticUse == true)
+										{
+											@if (itemdata.applicationType.AppTypeCode != 1)
+											{
+
+												<a href="@Url.Action("AppNBCDetails", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.DecodeId })" title="Widget View" class="btnNext btn-prev">
+													Prev
+												</a>
+											}
+											else
+											{
+												<a href="@Url.Action("AppProjectLocation", "ProjectLocation" ,new { Area = "External" , appCode = itemdata.DecodeId })" title="Widget View" class="btnNext btn-prev">
+													Prev
+												</a>
+											}
+
+
+										}
+										else
+										{
+											<a href="@Url.Action("AppProjectLocation", "ProjectLocation" ,new { Area = "External" , appCode = itemdata.DecodeId })" title="Widget View" class="btnNext btn-prev">
+												Prev
+											</a>
+										}
+
+
+										<button type="button" onclick="addBreakupofWaterRequirementDraft();" class="btnNext btn-draft">Save Draft</button>
+										<button type="button" onclick="addBreakupofWaterRequirementNext();" class="btnNext btn-next">next</button>
+										}
+									</div>
+
+								</form>
+								<!-- Basic Layout & Basic with Icons -->
+							</div>
+
+						</div>
+
+					</div>
+
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+</div>
+<!-- / Content -->
+</div>
+
+
+
+
+@section Scripts {
+	<script type="text/javascript">
+		function kbc(exis, prop, total,ChangeInQuatm) {
+			let d = 0;
+			if(parseInt($(ChangeInQuatm).val())==0||parseInt($(ChangeInQuatm).val())==1||parseInt($(ChangeInQuatm).val())==null||parseInt($(ChangeInQuatm).val())==""||$(ChangeInQuatm).val()==undefined){
+			 d = parseFloat($(exis).val()) + parseFloat($(prop).val());
+			}else{
+				 d = parseFloat($(exis).val())- parseFloat($(prop).val());
+			}
+
+			//  let d1 = parseFloat($("#GetTotalFWKLD").val());
+			let d1 = parseFloat($("#GetTotalKLD").val());
+			if (d == d1) {
+				$("button.btnNext.btn-next").removeAttr("disabled").removeClass("bg-secondary");
+				$("#gwValShould").html("");
+				$(total).css("border-color", "#d9dee3");
+			} else {
+				$("button.btnNext.btn-next").attr("disabled", true).addClass("bg-secondary");
+				$("#gwValShould").html("Total Water requirement for Drinking/Domestic use does not match with the details/breackup given in Drinking Domestic Use tab.(Total Water Requirement(KLD) - " + d1 + ") Please update the details in Drinking Domestic Use tab to proceed further.");
+				$(total).css("border-color", "red");
+			}
+		}
+
+		function kbc_BSection(exis, prop, total,ChangeInQuatm_B) {
+			let d =0;
+			if(parseInt($(ChangeInQuatm_B).val())==0||parseInt($(ChangeInQuatm_B).val())==1|| parseInt($(ChangeInQuatm_B).val())==null||parseInt($(ChangeInQuatm_B).val())=="" || $(ChangeInQuatm_B).val()==undefined)
+			{
+				 d = parseFloat($(exis).val()) + parseFloat($(prop).val());
+			}else{
+				 d = parseFloat($(exis).val()) - parseFloat($(prop).val());
+			}
+			let TreatedWater = parseFloat($("#GetTotalTWKLD").val());
+			if (d >= TreatedWater) {
+				$("button.btnNext.btn-next").removeAttr("disabled").removeClass("bg-secondary");
+				$("#gwValShould_BSection").html("");
+				$(total).css("border-color", "#d9dee3");
+			} else {
+				$("button.btnNext.btn-next").attr("disabled", true).addClass("bg-secondary");
+				$("#gwValShould_BSection").html("The Value of Recycled Water Generated/Used should be greater than or equal to Total Treated Water Specified in NBC form (Total Treated Water (KLD) - " + TreatedWater + ").");
+				$(total).css("border-color", "red");
+			}
+		}
+
+		function UpdateSelectValue(className, class2, valueD) {
+			$("." + className + "." + class2).val(valueD);
+		}
+		 
+		jQuery(document).ready(function ($) {
+			$("#StatusForErrorWaterRequirement").html(localStorage.getItem("StatusForErrorWaterRequirement"));
+			$("#RemarkForErrorWaterRequirement").html(localStorage.getItem("RemarkForErrorWaterRequirement"));
+
+			$(".RequirementNoOfOperationalDays,.WaterAvailabilityNoOfOperationalDays,.WaterRequiredUsaeNoOfOperationalDays").keyup(function () {
+
+				if ($(this).val() <= 365) {
+					// console.log("ok");
+					$(this).css("border-color", "inherit");
+				}
+				else {
+					alert("Please enter less than 365 days");
+					$(this).val(0);
+					$(this).css("border-color", "red");
+				}
+			});
+
+			var config = {
+				'.chosen-select': {},
+				'.chosen-select-deselect': { allow_single_deselect: true },
+				'.chosen-select-no-single': { disable_search_threshold: 10 },
+				'.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+				'.chosen-select-width': { width: "100%" },
+				'.chosen-select': { max_selected_options: 2 }
+			}
+			for (var selector in config) {
+				$(selector).chosen(config[selector]);
+			}
+			$(".chosen-select").bind("chosen:maxselected", function () {
+				BootstrapDialog.alert("Only Maximum 2 Options Selectable");
+			});
+
+			$("a.chosen-single").click(function () {
+				// alert("Hello K");
+				$(this).parents(".table-responsive").addClass("tb-rspnsiv");
+			});
+			$("a.chosen-single").parents("td").siblings("*").hover(function () {
+				// alert("Hello K");
+				$(this).parents(".table-responsive").removeClass("tb-rspnsiv");
+			});
+		});
+
+		function addBreakupofWaterRequirementDraft() {
+			addBreakupofWaterRequirement("Draft");
+			//  $('#xyzdraft').val(1);
+		}
+		function addBreakupofWaterRequirementNext(id) {
+			$("#gwValShould").html(" ");
+			let CheckGTotal = $("#TotalRequirementannualQuantum").val();
+			if (CheckGTotal != "0.00" && CheckGTotal != "" && CheckGTotal != "0") {
+				addBreakupofWaterRequirement("Next");
+			} else {
+				$("#gwValShould").html(" Please Calculate Data for Total Requirement annual Quantum first");
+				return false;
+			}
+		}
+
+		$(document).on('change', '.RequirementExitingQuantumPerDay', function () {
+			RequirementCalculated();
+		});
+		$(document).on('change', '.RequirementProposedQuantumPerDay', function () {
+			RequirementCalculated();
+		});
+		$(document).on('change', '.RequirementExitingQuantumPerYear', function () {
+			RequirementCalculated();
+		});
+		$(document).on('change', '.RequirementProposedQuantumPerYear', function () {
+			RequirementCalculated();
+		});
+
+		// $(document).on('change', '.RequirementNoOfOperationalDays', function () {
+		//     RequirementCalculated();
+		// });
+		$(document).on('change', '.SelectChangeInQuantumRequirement', function () {
+			RequirementCalculated();
+		});
+
+		$(document).on('change', '.WaterAvailabilityExitingQuantumPerDay', function () {
+			WaterAvailabilityCalculated();
+		});
+		$(document).on('change', '.WaterAvailabilityProposedQuantumPerDay', function () {
+			WaterAvailabilityCalculated();
+		});
+		$(document).on('change', '.WaterAvailabilityNoOfOperationalDays', function () {
+			WaterAvailabilityCalculated();
+		});
+		$(document).on('change', '.SelectChangeInQuantumWaterAvailability', function () {
+			WaterAvailabilityCalculated();
+		});
+
+		$(document).on('change', '.WaterRequiredUsaeExitingQuantumPerDay', function () {
+			WaterRequiredUsaeCalculated();
+		});
+		$(document).on('change', '.WaterRequiredUsaeProposedQuantumPerDay', function () {
+			WaterRequiredUsaeCalculated();
+		});
+		$(document).on('change', '.WaterRequiredUsaeNoOfOperationalDays', function () {
+			WaterRequiredUsaeCalculated();
+		});
+		$(document).on('change', '.SelectChangeInQuantumWaterRequired', function () {
+			WaterRequiredUsaeCalculated();
+		});
+
+		function RequirementCalculated() {
+			var TotalExitingQuantumPerDay = 0;
+			var TotalExitingQuantumPerYear = 0;
+			var TotalProposedQuantumPerDay = 0;
+			var TotalProposedQuantumPerYear = 0;
+			var TRequirementQuantumTotalPerDay = 0;
+			var TRequirementNoOfOperationalDays = 0;
+			var TotalRequirementAnnualQuantum = 0;
+
+			for (i = 0; i < $(".RequirementExitingQuantumPerDay").length; i++) {
+				var TotalValue = 0;
+				var MainTotal = 0;
+				var ExitingQuantumPerDay = 0;
+				var ExitingQuantumPerYear = 0;
+				var ProposedQuantumPerDay = 0;
+				var ProposedQuantumPerYear = 0;
+				var RequirementNoOfOperationalDays = 0;
+				var TotalQPerDay = 0;
+				var TotalQPerYear = 0;
+
+				var ChangeInQuantumId = 0;
+				if (@itemdata.applicationPurpose.AppPurposeCode== 2) {
+					ChangeInQuantumId = $(".SelectChangeInQuantumRequirement")[i].value;
+				}
+
+				if ($(".RequirementExitingQuantumPerDay")[i].value == "") {
+					ExitingQuantumPerDay = 0;
+				}
+				else {
+					ExitingQuantumPerDay = $(".RequirementExitingQuantumPerDay")[i].value;
+				}
+
+				if ($(".RequirementProposedQuantumPerDay")[i].value == "") {
+					ProposedQuantumPerDay = 0;
+				}
+				else {
+					ProposedQuantumPerDay = $(".RequirementProposedQuantumPerDay")[i].value;
+				}
+				// if ($(".RequirementNoOfOperationalDays")[i].value == "") {
+				//     RequirementNoOfOperationalDays = 0;
+				// }
+				// else {
+				//     RequirementNoOfOperationalDays = $(".RequirementNoOfOperationalDays")[i].value;
+				// }
+
+				// ExitingQuantumPerYear = RequirementNoOfOperationalDays * ExitingQuantumPerDay;
+				// ProposedQuantumPerYear = RequirementNoOfOperationalDays * ProposedQuantumPerDay;
+
+				ExitingQuantumPerYear = parseFloat(($(".RequirementExitingQuantumPerYear")[i].value == '') ? 0 : $(".RequirementExitingQuantumPerYear")[i].value);
+				ProposedQuantumPerYear = parseFloat(($(".RequirementProposedQuantumPerYear")[i].value == '') ? 0 : $(".RequirementProposedQuantumPerYear")[i].value);
+
+				//  $(".RequirementExitingQuantumPerYear")[i].value = ExitingQuantumPerYear.toFixed(2);
+				// $(".RequirementProposedQuantumPerYear")[i].value = ProposedQuantumPerYear.toFixed(2);
+				if (ChangeInQuantumId == 0 || ChangeInQuantumId == 1) {
+					TotalQPerDay = parseFloat(ExitingQuantumPerDay) + parseFloat(ProposedQuantumPerDay);
+					TotalQPerYear = parseFloat(ExitingQuantumPerYear.toFixed(2)) + parseFloat(ProposedQuantumPerYear.toFixed(2));
+				} else {
+					TotalQPerDay = parseFloat(ExitingQuantumPerDay) - parseFloat(ProposedQuantumPerDay);
+					TotalQPerYear = parseFloat(ExitingQuantumPerYear.toFixed(2)) - parseFloat(ProposedQuantumPerYear.toFixed(2));
+				}
+				$(".RequirementQuantumTotalPerDay")[i].value = TotalQPerDay.toFixed(2);
+				$(".RequirementAnnualQuantum")[i].value = TotalQPerYear.toFixed(2);
+
+				TotalExitingQuantumPerDay = parseFloat(TotalExitingQuantumPerDay) + parseFloat(ExitingQuantumPerDay);
+				TotalExitingQuantumPerYear = parseFloat(TotalExitingQuantumPerYear) + parseFloat(ExitingQuantumPerYear);
+				if (ChangeInQuantumId == 0 || ChangeInQuantumId == 1) {
+					TotalProposedQuantumPerDay = parseFloat(TotalProposedQuantumPerDay) + parseFloat(ProposedQuantumPerDay);
+					TotalProposedQuantumPerYear = parseFloat(TotalProposedQuantumPerYear) + parseFloat(ProposedQuantumPerYear);
+
+				} else {
+					TotalProposedQuantumPerDay = parseFloat(TotalProposedQuantumPerDay) - parseFloat(ProposedQuantumPerDay);
+					TotalProposedQuantumPerYear = parseFloat(TotalProposedQuantumPerYear) - parseFloat(ProposedQuantumPerYear);
+				}
+				TRequirementQuantumTotalPerDay = parseFloat(TRequirementQuantumTotalPerDay) + parseFloat(TotalQPerDay);
+				TotalRequirementAnnualQuantum = parseFloat(TotalRequirementAnnualQuantum) + parseFloat(TotalQPerYear);
+
+			}
+			$("#TotalRequirementexitingQuantumPerDay").val(TotalExitingQuantumPerDay.toFixed(2));
+			$("#TotalRequirementexitingQuantumPerYear").val(TotalExitingQuantumPerYear.toFixed(2));
+			$("#TotalRequirementproposedQuantumPerDay").val(TotalProposedQuantumPerDay.toFixed(2));
+			$("#TotalRequirementproposedQuantumPerYear").val(TotalProposedQuantumPerYear.toFixed(2));
+			$("#TotalRequirementquantumTotalPerDay").val(TRequirementQuantumTotalPerDay.toFixed(2));
+			//$("#TotalRequirementnoOfOperationalDays").val(TRequirementNoOfOperationalDays);
+			$("#TotalRequirementannualQuantum").val(TotalRequirementAnnualQuantum.toFixed(2));
+		};
+
+		function WaterAvailabilityCalculated() {
+
+			var TExitingQuantumPerDay = 0;
+			var TExitingQuantumPerYear = 0;
+			var TProposedQuantumPerDay = 0;
+			var TProposedQuantumPerYear = 0;
+			var TRequirementQuantumTotalPerDay = 0;
+			var TRequirementNoOfOperationalDays = 0;
+			var TRequirementAnnualQuantum = 0;
+
+			for (i = 0; i < $(".WaterAvailabilityExitingQuantumPerDay").length; i++) {
+				var TotalValue = 0;
+				var MainTotal = 0;
+				var ExitingQuantumPerDay = 0;
+				var ExitingQuantumPerYear = 0;
+				var ProposedQuantumPerDay = 0;
+				var ProposedQuantumPerYear = 0;
+				var RequirementNoOfOperationalDays = 0;
+				var TotalQPerDay = 0;
+				var TotalQPerYear = 0;
+
+				var ChangeInQuantumId = 0;
+				if (@itemdata.applicationPurpose.AppPurposeCode== 2) {
+					ChangeInQuantumId = $(".SelectChangeInQuantumWaterAvailability")[i].value;
+				}
+
+				if ($(".WaterAvailabilityExitingQuantumPerDay")[i].value == "") {
+					ExitingQuantumPerDay = 0;
+				}
+				else {
+					ExitingQuantumPerDay = $(".WaterAvailabilityExitingQuantumPerDay")[i].value;
+				}
+				if ($(".WaterAvailabilityProposedQuantumPerDay")[i].value == "") {
+					ProposedQuantumPerDay = 0;
+				}
+				else {
+					ProposedQuantumPerDay = $(".WaterAvailabilityProposedQuantumPerDay")[i].value;
+				}
+				if ($(".WaterAvailabilityNoOfOperationalDays")[i].value == "") {
+					RequirementNoOfOperationalDays = 0;
+				}
+				else {
+					RequirementNoOfOperationalDays = $(".WaterAvailabilityNoOfOperationalDays")[i].value;
+				}
+
+				ExitingQuantumPerYear = RequirementNoOfOperationalDays * ExitingQuantumPerDay;
+				ProposedQuantumPerYear = RequirementNoOfOperationalDays * ProposedQuantumPerDay;
+
+				$(".WaterAvailabilityExitingQuantumPerYear")[i].value = ExitingQuantumPerYear.toFixed(2);
+				$(".WaterAvailabilityProposedQuantumPerYear")[i].value = ProposedQuantumPerYear.toFixed(2);
+
+				if (ChangeInQuantumId == 0 || ChangeInQuantumId == 1) {
+					TotalQPerDay = parseFloat(ExitingQuantumPerDay) + parseFloat(ProposedQuantumPerDay);
+					TotalQPerYear = parseFloat(ExitingQuantumPerYear.toFixed(2)) + parseFloat(ProposedQuantumPerYear.toFixed(2));
+				} else {
+					TotalQPerDay = parseFloat(ExitingQuantumPerDay) - parseFloat(ProposedQuantumPerDay);
+					TotalQPerYear = parseFloat(ExitingQuantumPerYear.toFixed(2)) - parseFloat(ProposedQuantumPerYear.toFixed(2));
+				}
+				$(".WaterAvailabilityQuantumTotalPerDay")[i].value = TotalQPerDay.toFixed(2);
+				$(".WaterAvailabilityAnnualQuantum")[i].value = TotalQPerYear.toFixed(2);
+
+
+				TExitingQuantumPerDay = parseFloat(TExitingQuantumPerDay) + parseFloat(ExitingQuantumPerDay);
+				TExitingQuantumPerYear = parseFloat(TExitingQuantumPerYear) + parseFloat(ExitingQuantumPerYear);
+				TRequirementNoOfOperationalDays = parseFloat(TRequirementNoOfOperationalDays) + parseFloat(RequirementNoOfOperationalDays);
+				if (ChangeInQuantumId == 0 || ChangeInQuantumId == 1) {
+					TProposedQuantumPerDay = parseFloat(TProposedQuantumPerDay) + parseFloat(ProposedQuantumPerDay);
+					TProposedQuantumPerYear = parseFloat(TProposedQuantumPerYear) + parseFloat(ProposedQuantumPerYear);
+				} else {
+					TProposedQuantumPerDay = parseFloat(TProposedQuantumPerDay) - parseFloat(ProposedQuantumPerDay);
+					TProposedQuantumPerYear = parseFloat(TProposedQuantumPerYear) - parseFloat(ProposedQuantumPerYear);
+				}
+				TRequirementQuantumTotalPerDay = parseFloat(TRequirementQuantumTotalPerDay) + parseFloat(TotalQPerDay);
+				TRequirementAnnualQuantum = parseFloat(TRequirementAnnualQuantum) + parseFloat(TotalQPerYear);
+			}
+			$("#TotalAvailabilityexitingQuantumPerDay").val(TExitingQuantumPerDay.toFixed(2));
+			$("#TotalAvailabilityexitingQuantumPerYear").val(TExitingQuantumPerYear.toFixed(2));
+			$("#TotalAvailabilityproposedQuantumPerDay").val(TProposedQuantumPerDay.toFixed(2));
+			$("#TotalAvailabilityproposedQuantumPerYear").val(TProposedQuantumPerYear.toFixed(2));
+			$("#TotalAvailabilityquantumTotalPerDay").val(TRequirementQuantumTotalPerDay.toFixed(2));
+			$("#TotalAvailabilityannualQuantum").val(TRequirementAnnualQuantum.toFixed(2));
+		};
+
+		function WaterRequiredUsaeCalculated() {
+
+			var TExitingQuantumPerDay = 0;
+			var TExitingQuantumPerYear = 0;
+			var TProposedQuantumPerDay = 0;
+			var TProposedQuantumPerYear = 0;
+			var TRequirementQuantumTotalPerDay = 0;
+			var TRequirementNoOfOperationalDays = 0;
+			var TRequirementAnnualQuantum = 0;
+
+			var Nare = 0;
+			for (i = 0; i < $(".WaterRequiredUsaeExitingQuantumPerDay").length; i++) {
+				var TotalValue = 0;
+				var MainTotal = 0;
+				var ExitingQuantumPerDay = 0;
+				var ExitingQuantumPerYear = 0;
+				var ProposedQuantumPerDay = 0;
+				var ProposedQuantumPerYear = 0;
+				var RequirementNoOfOperationalDays = 0;
+				var TotalQPerDay = 0;
+				var TotalQPerYear = 0;
+				var OtherTotal = 0;
+				var ChangeInQuantumId = 0;
+
+				if (@itemdata.applicationPurpose.AppPurposeCode== 2) {
+					ChangeInQuantumId = $(".SelectChangeInQuantumWaterRequired")[i].value;
+				}
+				if ($(".WaterRequiredUsaeExitingQuantumPerDay")[i].value == "") {
+					ExitingQuantumPerDay = 0
+				}
+				else {
+					ExitingQuantumPerDay = $(".WaterRequiredUsaeExitingQuantumPerDay")[i].value;
+				}
+
+				if ($(".WaterRequiredUsaeProposedQuantumPerDay")[i].value == "") {
+					ProposedQuantumPerDay = 0;
+				}
+				else {
+					ProposedQuantumPerDay = $(".WaterRequiredUsaeProposedQuantumPerDay")[i].value;
+				}
+
+				if ($(".WaterRequiredUsaeNoOfOperationalDays")[i].value == "") {
+					RequirementNoOfOperationalDays = 0;
+				}
+				else {
+					RequirementNoOfOperationalDays = $(".WaterRequiredUsaeNoOfOperationalDays")[i].value;
+				}
+
+				ExitingQuantumPerYear = RequirementNoOfOperationalDays * ExitingQuantumPerDay;
+				ProposedQuantumPerYear = RequirementNoOfOperationalDays * ProposedQuantumPerDay;
+				$(".WaterRequiredUsaeExitingQuantumPerYear")[i].value = ExitingQuantumPerYear.toFixed(2);
+				$(".WaterRequiredUsaeProposedQuantumPerYear")[i].value = ProposedQuantumPerYear.toFixed(2);
+
+				if (ChangeInQuantumId == 0 || ChangeInQuantumId == 1) {
+					TotalQPerDay = parseFloat(ExitingQuantumPerDay) + parseFloat(ProposedQuantumPerDay);
+					TotalQPerYear = parseFloat(ExitingQuantumPerYear.toFixed(2)) + parseFloat(ProposedQuantumPerYear.toFixed(2));
+				} else {
+					TotalQPerDay = parseFloat(ExitingQuantumPerDay) - parseFloat(ProposedQuantumPerDay);
+					TotalQPerYear = parseFloat(ExitingQuantumPerYear.toFixed(2)) - parseFloat(ProposedQuantumPerYear.toFixed(2));
+				}
+
+				$(".WaterRequiredUsaeQuantumTotalPerDay")[i].value = TotalQPerDay.toFixed(2);
+				$(".WaterRequiredUsaeAnnualQuantum")[i].value = TotalQPerYear.toFixed(2);
+
+				TExitingQuantumPerDay = parseFloat(TExitingQuantumPerDay) + parseFloat(ExitingQuantumPerDay);
+				TExitingQuantumPerYear = parseFloat(TExitingQuantumPerYear) + parseFloat(ExitingQuantumPerYear);
+				TRequirementNoOfOperationalDays = parseFloat(TRequirementNoOfOperationalDays) + parseFloat(RequirementNoOfOperationalDays);
+				if (ChangeInQuantumId == 0 || ChangeInQuantumId == 1) {
+					TProposedQuantumPerDay = parseFloat(TProposedQuantumPerDay) + parseFloat(ProposedQuantumPerDay);
+					TProposedQuantumPerYear = parseFloat(TProposedQuantumPerYear) + parseFloat(ProposedQuantumPerYear);
+				} else {
+					TProposedQuantumPerDay = parseFloat(TProposedQuantumPerDay) - parseFloat(ProposedQuantumPerDay);
+					TProposedQuantumPerYear = parseFloat(TProposedQuantumPerYear) - parseFloat(ProposedQuantumPerYear);
+				}
+				TRequirementQuantumTotalPerDay = parseFloat(TRequirementQuantumTotalPerDay) + parseFloat(TotalQPerDay);
+				TRequirementAnnualQuantum = parseFloat(TRequirementAnnualQuantum) + parseFloat(TotalQPerYear);
+			}
+			$("#TotalUsaeexitingQuantumPerDay").val(TExitingQuantumPerDay.toFixed(2));
+			$("#TotalUsaeexitingQuantumPerYear").val(TExitingQuantumPerYear.toFixed(2));
+			$("#TotalUsaeproposedQuantumPerDay").val(TProposedQuantumPerDay.toFixed(2));
+			$("#TotalUsaeproposedQuantumPerYear").val(TProposedQuantumPerYear.toFixed(2));
+			$("#TotalUsaequantumTotalPerDay").val(TRequirementQuantumTotalPerDay.toFixed(2));
+			$("#TotalUsaeannualQuantum").val(TRequirementAnnualQuantum.toFixed(2));
+		};
+
+		function addBreakupofWaterRequirement(Save_Type) {
+
+			if (TotalValidation()) {
+				// var resultC = confirm("Are you sure want to submit Breakup of Water Requirement data?");
+
+				let Msg1 = "Are you sure want to submit Breakup of Water Requirement data?";
+				swal({
+					// title: Msg1, //"Apply for Renewal?",
+					text: Msg1,
+					// type: "warning",
+					imageUrl: '../../images/question.png', // Replace with your own image URL
+					imageWidth: 100,
+					imageHeight: 100,
+					showCancelButton: true,
+					confirmButtonColor: '#DD6B55',
+					confirmButtonText: 'Ok',
+					cancelButtonText: "Cancel",
+				}).then(function (isConfirm) {
+					if (isConfirm.value === true) {
+						//  $("#Id_FormPost_ApplicationBDetail").submit();
+						showLoader();
+						var ApplicationCode = $("#ApplicationCode").val();
+						var ManApplicationWaterRequirement = {};
+						var GroundWaterRequirements = [];
+						var GroundWaterRequirementRows = $(".BreakupofWaterRequirement");
+						$.each(GroundWaterRequirementRows, function (key, value) {
+							var GroundWaterRequirement = {};
+							GroundWaterRequirement["AppWaterRequirementID"] = $(this).find(".hdnWaterRequirementActivity").val();
+							GroundWaterRequirement["DecodeId"] = ApplicationCode;
+							GroundWaterRequirement["WaterRequirementActivityName"] = "";
+							GroundWaterRequirement["WaterRequirementActivityCode"] = $(this).find(".hdnWaterRequirementActivityCode").val();
+							GroundWaterRequirement["WaterRequirementCategoryCode"] = $(this).find(".hdnwaterRequirementCategoryCode").val();
+							GroundWaterRequirement["ExitingQuantumPerDay"] = ($(this).find(".RequirementExitingQuantumPerDay").val() === undefined || $(this).find(".RequirementExitingQuantumPerDay").val() === null || $(this).find(".RequirementExitingQuantumPerDay").val() === '') ? 0 : $(this).find(".RequirementExitingQuantumPerDay").val();
+							GroundWaterRequirement["ExitingQuantumPerYear"] = ($(this).find(".RequirementExitingQuantumPerYear").val() === undefined || $(this).find(".RequirementExitingQuantumPerYear").val() === null || $(this).find(".RequirementExitingQuantumPerYear").val() === '') ? 0 : $(this).find(".RequirementExitingQuantumPerYear").val();
+							GroundWaterRequirement["ChangeInQuantum"] = ($(this).find(".SelectChangeInQuantumRequirement").length > 0) ? $(this).find(".SelectChangeInQuantumRequirement").val() : 0;
+							GroundWaterRequirement["ProposedQuantumPerDay"] = ($(this).find(".RequirementProposedQuantumPerDay").val() === undefined || $(this).find(".RequirementProposedQuantumPerDay").val() === null || $(this).find(".RequirementProposedQuantumPerDay").val() === '') ? 0 : $(this).find(".RequirementProposedQuantumPerDay").val();
+							GroundWaterRequirement["ProposedQuantumPerYear"] = ($(this).find(".RequirementProposedQuantumPerYear").val() === undefined || $(this).find(".RequirementProposedQuantumPerYear").val() === null || $(this).find(".RequirementProposedQuantumPerYear").val() === '') ? 0 : $(this).find(".RequirementProposedQuantumPerYear").val();
+							GroundWaterRequirement["QuantumTotalPerDay"] = ($(this).find(".RequirementQuantumTotalPerDay").val() === undefined || $(this).find(".RequirementQuantumTotalPerDay").val() === null || $(this).find(".RequirementQuantumTotalPerDay").val() === '') ? 0 : $(this).find(".RequirementQuantumTotalPerDay").val();
+							GroundWaterRequirement["NoOfOperationalDays"] = ($(this).find(".RequirementNoOfOperationalDays").val() === undefined || $(this).find(".RequirementNoOfOperationalDays").val() === null || $(this).find(".RequirementNoOfOperationalDays").val() === '') ? 0 : $(this).find(".RequirementNoOfOperationalDays").val();
+							GroundWaterRequirement["AnnualQuantum"] = ($(this).find(".RequirementAnnualQuantum").val() === undefined || $(this).find(".RequirementAnnualQuantum").val() === null || $(this).find(".RequirementAnnualQuantum").val() === '') ? 0 : $(this).find(".RequirementAnnualQuantum").val();
+							GroundWaterRequirements.push(GroundWaterRequirement);
+						});
+						ManApplicationWaterRequirement["GroundWaterRequirement"] = GroundWaterRequirements;
+						var WaterAvailabilitys = [];
+						var WaterAvailabilityRows = $(".WaterAvailability");
+						$.each(WaterAvailabilityRows, function (key, value) {
+							var WaterAvailability = {};
+							WaterAvailability["AppWaterRequirementID"] = $(this).find(".hdnWaterAvailabilityappWaterRequirementID").val();
+							WaterAvailability["DecodeId"] = ApplicationCode;
+							WaterAvailability["WaterRequirementActivityName"] = "";
+							WaterAvailability["WaterRequirementActivityCode"] = $(this).find(".hdnWaterAvailabilityActivityCode").val();
+							WaterAvailability["WaterRequirementCategoryCode"] = $(this).find(".hdnWaterAvailabilityCategoryCode").val();
+							WaterAvailability["ExitingQuantumPerDay"] = ($(this).find(".WaterAvailabilityExitingQuantumPerDay").val() === undefined || $(this).find(".WaterAvailabilityExitingQuantumPerDay").val() === null || $(this).find(".WaterAvailabilityExitingQuantumPerDay").val() === '') ? 0 : $(this).find(".WaterAvailabilityExitingQuantumPerDay").val();
+							WaterAvailability["ExitingQuantumPerYear"] = ($(this).find(".WaterAvailabilityExitingQuantumPerYear").val() === undefined || $(this).find(".WaterAvailabilityExitingQuantumPerYear").val() === null || $(this).find(".WaterAvailabilityExitingQuantumPerYear").val() === '') ? 0 : $(this).find(".WaterAvailabilityExitingQuantumPerYear").val();
+							WaterAvailability["ChangeInQuantum"] = ($(this).find(".SelectChangeInQuantumWaterAvailability").length > 0) ? $(this).find(".SelectChangeInQuantumWaterAvailability").val() : 0;
+							WaterAvailability["ProposedQuantumPerDay"] = ($(this).find(".WaterAvailabilityProposedQuantumPerDay").val() === undefined || $(this).find(".WaterAvailabilityProposedQuantumPerDay").val() === null || $(this).find(".WaterAvailabilityProposedQuantumPerDay").val() === '') ? 0 : $(this).find(".WaterAvailabilityProposedQuantumPerDay").val();
+							WaterAvailability["ProposedQuantumPerYear"] = ($(this).find(".WaterAvailabilityProposedQuantumPerYear").val() === undefined || $(this).find(".WaterAvailabilityProposedQuantumPerYear").val() === null || $(this).find(".WaterAvailabilityProposedQuantumPerYear").val() === '') ? 0 : $(this).find(".WaterAvailabilityProposedQuantumPerYear").val();;
+							WaterAvailability["QuantumTotalPerDay"] = ($(this).find(".WaterAvailabilityQuantumTotalPerDay").val() === undefined || $(this).find(".WaterAvailabilityQuantumTotalPerDay").val() === null || $(this).find(".WaterAvailabilityQuantumTotalPerDay").val() === '') ? 0 : $(this).find(".WaterAvailabilityQuantumTotalPerDay").val();
+							WaterAvailability["NoOfOperationalDays"] = ($(this).find(".WaterAvailabilityNoOfOperationalDays").val() === undefined || $(this).find(".WaterAvailabilityNoOfOperationalDays").val() === null || $(this).find(".WaterAvailabilityNoOfOperationalDays").val() === '') ? 0 : $(this).find(".WaterAvailabilityNoOfOperationalDays").val();
+							WaterAvailability["AnnualQuantum"] = ($(this).find(".WaterAvailabilityAnnualQuantum").val() === undefined || $(this).find(".WaterAvailabilityAnnualQuantum").val() === null || $(this).find(".WaterAvailabilityAnnualQuantum").val() === '') ? 0 : $(this).find(".WaterAvailabilityAnnualQuantum").val();
+							WaterAvailabilitys.push(WaterAvailability);
+						});
+						ManApplicationWaterRequirement["WaterAvailability"] = WaterAvailabilitys;
+
+						var WaterUsages = [];
+						var WaterUsageRows = $(".WaterUsage");
+						$.each(WaterUsageRows, function (key, value) {
+							var WaterUsage = {};
+							WaterUsage["AppWaterRequirementID"] = $(this).find(".hdnWaterRequiredUsaeAppWaterRequirementID").val();
+							WaterUsage["DecodeId"] = ApplicationCode;
+							WaterUsage["WaterRequirementActivityName"] = "";
+							WaterUsage["WaterRequirementActivityCode"] = $(this).find(".hdnWaterRequiredUsaeWaterRequirementActivityCode").val();
+							WaterUsage["WaterRequirementCategoryCode"] = $(this).find(".hdnWaterRequiredUsaeWaterRequirementCategoryCode").val();
+							WaterUsage["ExitingQuantumPerDay"] = ($(this).find(".WaterRequiredUsaeExitingQuantumPerDay").val() === undefined || $(this).find(".WaterRequiredUsaeExitingQuantumPerDay").val() === null || $(this).find(".WaterRequiredUsaeExitingQuantumPerDay").val() === '') ? 0 : $(this).find(".WaterRequiredUsaeExitingQuantumPerDay").val();
+							WaterUsage["ExitingQuantumPerYear"] = ($(this).find(".WaterRequiredUsaeExitingQuantumPerYear").val() === undefined || $(this).find(".WaterRequiredUsaeExitingQuantumPerYear").val() === null || $(this).find(".WaterRequiredUsaeExitingQuantumPerYear").val() === '') ? 0 : $(this).find(".WaterRequiredUsaeExitingQuantumPerYear").val();
+							WaterUsage["ChangeInQuantum"] = ($(this).find(".SelectChangeInQuantumWaterRequired").length > 0) ? $(this).find(".SelectChangeInQuantumWaterRequired").val() : 0;
+							WaterUsage["ProposedQuantumPerDay"] = ($(this).find(".WaterRequiredUsaeProposedQuantumPerDay").val() === undefined || $(this).find(".WaterRequiredUsaeProposedQuantumPerDay").val() === null || $(this).find(".WaterRequiredUsaeProposedQuantumPerDay").val() === '') ? 0 : $(this).find(".WaterRequiredUsaeProposedQuantumPerDay").val();
+							WaterUsage["ProposedQuantumPerYear"] = ($(this).find(".WaterRequiredUsaeProposedQuantumPerYear").val() === undefined || $(this).find(".WaterRequiredUsaeProposedQuantumPerYear").val() === null || $(this).find(".WaterRequiredUsaeProposedQuantumPerYear").val() === '') ? 0 : $(this).find(".WaterRequiredUsaeProposedQuantumPerYear").val();
+							WaterUsage["QuantumTotalPerDay"] = ($(this).find(".WaterRequiredUsaeQuantumTotalPerDay").val() === undefined || $(this).find(".WaterRequiredUsaeQuantumTotalPerDay").val() === null || $(this).find(".WaterRequiredUsaeQuantumTotalPerDay").val() === '') ? 0 : $(this).find(".WaterRequiredUsaeQuantumTotalPerDay").val();
+							WaterUsage["NoOfOperationalDays"] = ($(this).find(".WaterRequiredUsaeNoOfOperationalDays").val() === undefined || $(this).find(".WaterRequiredUsaeNoOfOperationalDays").val() === null || $(this).find(".WaterRequiredUsaeNoOfOperationalDays").val() === '') ? 0 : $(this).find(".WaterRequiredUsaeNoOfOperationalDays").val();
+							WaterUsage["AnnualQuantum"] = ($(this).find(".WaterRequiredUsaeAnnualQuantum").val() === undefined || $(this).find(".WaterRequiredUsaeAnnualQuantum").val() === null || $(this).find(".WaterRequiredUsaeAnnualQuantum").val() === '') ? 0 : $(this).find(".WaterRequiredUsaeAnnualQuantum").val();
+							WaterUsages.push(WaterUsage);
+						});
+						ManApplicationWaterRequirement["WaterUsage"] = WaterUsages;
+						var Error = "";
+
+						if (ManApplicationWaterRequirement.WaterUsage.length != 0) {
+							for (var i = 0; i < ManApplicationWaterRequirement.WaterUsage.length; i++) {
+								var UsageQuantumTotalPerDay = ManApplicationWaterRequirement.WaterUsage[i].QuantumTotalPerDay;
+								var UsageNoOfOperationalDays = ManApplicationWaterRequirement.WaterUsage[i].NoOfOperationalDays;
+								if (UsageQuantumTotalPerDay == "0" || UsageQuantumTotalPerDay == "0.00" || UsageQuantumTotalPerDay == 0 || UsageQuantumTotalPerDay == 0.00) {
+									UsageQuantumTotalPerDay = "0";
+								}
+								if (UsageNoOfOperationalDays == "0" || UsageNoOfOperationalDays == "" || UsageNoOfOperationalDays == "0.00" || UsageNoOfOperationalDays == 0 || UsageNoOfOperationalDays == 0.00) {
+									UsageNoOfOperationalDays = "0";
+								}
+								if ((UsageQuantumTotalPerDay == "0" && UsageNoOfOperationalDays != "0") || (UsageQuantumTotalPerDay != "0" && UsageNoOfOperationalDays == "0")) {
+
+									Error = Error + ' Please Enter Exiting Quantum Per Day OR Proposed Quantum Per Day ,';
+									$(".WaterRequiredUsaeExitingQuantumPerDay")[i].style.border = "1px solid red";
+									$(".WaterRequiredUsaeProposedQuantumPerDay")[i].style.border = "1px solid red";
+									$(".WaterRequiredUsaeNoOfOperationalDays")[i].style.border = "1px solid red";
+								}
+								else {
+									$(".WaterRequiredUsaeExitingQuantumPerDay")[i].style.border = "1px solid #d9dee3";
+									$(".WaterRequiredUsaeProposedQuantumPerDay")[i].style.border = "1px solid #d9dee3";
+									$(".WaterRequiredUsaeNoOfOperationalDays")[i].style.border = "1px solid #d9dee3";
+								}
+							}
+						}
+
+						if (ManApplicationWaterRequirement.WaterAvailability.length != 0) {
+							for (var i = 0; i < ManApplicationWaterRequirement.WaterAvailability.length; i++) {
+								var AvailabilityQuantumTotalPerDay = ManApplicationWaterRequirement.WaterAvailability[i].QuantumTotalPerDay;
+								var AvailabilityNoOfOperationalDays = ManApplicationWaterRequirement.WaterAvailability[i].NoOfOperationalDays;
+								if (AvailabilityQuantumTotalPerDay == "0" || AvailabilityQuantumTotalPerDay == "0.00" || AvailabilityQuantumTotalPerDay == 0 || AvailabilityQuantumTotalPerDay == 0.00) {
+									AvailabilityQuantumTotalPerDay = "0";
+								}
+								if (AvailabilityNoOfOperationalDays == "0" || AvailabilityNoOfOperationalDays == "" || AvailabilityNoOfOperationalDays == "0.00" || AvailabilityNoOfOperationalDays == 0 || AvailabilityNoOfOperationalDays == 0.00) {
+									AvailabilityNoOfOperationalDays = "0";
+								}
+								if ((AvailabilityQuantumTotalPerDay == "0" && AvailabilityNoOfOperationalDays != "0") || (AvailabilityQuantumTotalPerDay != "0" && AvailabilityNoOfOperationalDays == "0")) {
+
+									Error = Error + ' Please Enter Exiting Quantum Per Day OR Proposed Quantum Per Day ,';
+									$(".WaterAvailabilityExitingQuantumPerDay")[i].style.border = "1px solid red";
+									$(".WaterAvailabilityProposedQuantumPerDay")[i].style.border = "1px solid red";
+									$(".WaterAvailabilityNoOfOperationalDays")[i].style.border = "1px solid red";
+								}
+								else {
+									$(".WaterAvailabilityExitingQuantumPerDay")[i].style.border = "1px solid #d9dee3";
+									$(".WaterAvailabilityProposedQuantumPerDay")[i].style.border = "1px solid #d9dee3";
+									$(".WaterAvailabilityNoOfOperationalDays")[i].style.border = "1px solid #d9dee3";
+								}
+							}
+						}
+
+						// if (ManApplicationWaterRequirement.GroundWaterRequirement.length != 0) {
+						//     for (var i = 0; i < ManApplicationWaterRequirement.GroundWaterRequirement.length; i++) {
+						//         var RequirementQuantumTotalPerDay = ManApplicationWaterRequirement.GroundWaterRequirement[i].QuantumTotalPerDay;
+						//         var RequirementNoOfOperationalDays = ManApplicationWaterRequirement.GroundWaterRequirement[i].NoOfOperationalDays;
+						//         if (RequirementQuantumTotalPerDay == "0" || RequirementQuantumTotalPerDay == "0.00" || RequirementQuantumTotalPerDay == 0 || RequirementQuantumTotalPerDay == 0.00) {
+						//             RequirementQuantumTotalPerDay = "0";
+						//         }
+						//         if (RequirementNoOfOperationalDays == "0" || RequirementNoOfOperationalDays == "" || RequirementNoOfOperationalDays == "0.00" || RequirementNoOfOperationalDays == 0 || RequirementNoOfOperationalDays == 0.00) {
+						//             RequirementNoOfOperationalDays = "0";
+						//         }
+						//         if ((RequirementQuantumTotalPerDay == "0" && RequirementNoOfOperationalDays != "0") || (RequirementQuantumTotalPerDay != "0" && RequirementNoOfOperationalDays == "0")) {
+
+						//             Error = Error + ' Please Enter Exiting Quantum Per Day OR Proposed Quantum Per Day ,';
+						//             $(".RequirementExitingQuantumPerDay")[i].style.border = "1px solid red";
+						//             $(".RequirementProposedQuantumPerDay")[i].style.border = "1px solid red";
+						//             $(".RequirementNoOfOperationalDays")[i].style.border = "1px solid red";
+						//         }
+						//         else {
+						//             $(".RequirementExitingQuantumPerDay")[i].style.border = "1px solid #d9dee3";
+						//             $(".RequirementProposedQuantumPerDay")[i].style.border = "1px solid #d9dee3";
+						//             $(".RequirementNoOfOperationalDays")[i].style.border = "1px solid #d9dee3";
+						//         }
+						//     }
+						//}
+
+						if (Error != "") {
+						}
+						else {
+							localStorage.setItem("RemarkForErrorWaterRequirement", "");
+							localStorage.setItem("StatusForErrorWaterRequirement", "");
+							$.ajax({
+								url: '@Url.Action("BreakupWaterRequirementsPost", "AppBasicDetails")',
+								dataType: "json",
+								type: "POST",
+								data: { "ApplicationWaterRequirement": JSON.stringify(ManApplicationWaterRequirement), "Save_Type": Save_Type },
+								contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+								success: function (data) {
+									if (data.outputID == 0 && data.status == "" && data.status == null) {
+										alert(data.errorMessage);
+										return false;
+									} else {
+										if (data.status == "Not Allowed") {
+											$("#StatusForErrorWaterRequirement").html(data.status);
+											$("#RemarkForErrorWaterRequirement").html(data.remark);
+											localStorage.setItem("RemarkForErrorWaterRequirement", data.remark);
+											localStorage.setItem("StatusForErrorWaterRequirement", data.status);
+											window.location.reload();
+											return false;
+										}
+										else {
+											localStorage.setItem("RemarkForErrorWaterRequirement", "");
+											localStorage.setItem("StatusForErrorWaterRequirement", "");
+
+											if (data.status == "Exempted") {
+												// var rResult = confirm("Your Application is eligible for Exemption Certificate. \n Exemption Criteria: " + data.remark);
+												// if (rResult) {
+												//     if (data.result = 'Redirect') {
+												//         window.location = data.url;
+												//     }
+												// } else {
+												//     return false;
+												// }
+												let msssageD = "Your Application is eligible for Exemption Certificate. \n Exemption Criteria: " + data.remark;
+
+												swal({
+													//title: msssageD, //"Apply for Renewal?",
+													text: msssageD,
+													//type: "warning",
+													showCancelButton: true,
+													confirmButtonColor: '#DD6B55',
+													confirmButtonText: 'Ok',
+													//cancelButtonText: "Cancel",
+												}).then(function (isConfirm) {
+													if (isConfirm.value === true) {
+														if (data.result = 'Redirect') {
+															window.location = data.url;
+														}
+													}
+													else {
+														return false;
+													}
+												}).catch(function (reason) {
+													return false;
+												});
+
+											}
+											else if (data.status == "Allowed") {
+												window.location = data.url;
+												return true;
+											}
+
+										}
+										return false;
+									}
+								},
+								error: function (err) {
+									$("#messageForErrorWaterRequirement").html(err);
+									//  GetAppWaterRequirementDetails(ApplicationCode);
+									return false;
+								}
+							});
+						}
+						hideLoader();
+					} else {
+						return false;
+					}
+				}).catch(function (reason) {
+					return false;
+				});
+
+
+
+			}
+		}
+
+		function ValidateIntegerValue(e) {
+			// Allow: backspace, delete, tab, escape, enter and .
+			if ($.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) !== -1 ||
+				// Allow: Ctrl+A, Command+A
+				(e.keyCode == 65 && (e.ctrlKey === true || e.metaKey === true)) ||
+				// Allow: home, end, left, right, down, up
+				(e.keyCode >= 35 && e.keyCode <= 40)) {
+				// let it happen, don't do anything
+				return;
+			}
+			// Ensure that it is a number and stop the keypress
+			if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
+				e.preventDefault();
+			}
+		}
+
+		function TotalValidation() {
+			var Tolerance = 0;
+			Tolerance = parseInt(@Html.Raw(ToleranceInPercentage));
+			var IsDewatring = '@Html.Raw(IsDewatringAvailable)';
+			var IsComercial = '@Html.Raw(IsComercialUse)';
+			var IsDrinkingDomestic = '@Html.Raw(IsDrinkingDomesticAvailable)';
+			var DewateringValue = 0;
+
+			var TotalRequirementquantumTotalPerDay = 0;
+			var TotalUsaequantumTotalPerDay = 0;
+			var TotalAvailabilityquantumTotalPerDay = 0;
+			TotalRequirementquantumTotalPerDay = parseFloat($("#TotalRequirementquantumTotalPerDay").val());
+			TotalUsaequantumTotalPerDay = parseFloat($("#TotalUsaequantumTotalPerDay").val());
+			TotalAvailabilityquantumTotalPerDay = parseFloat($("#TotalAvailabilityquantumTotalPerDay").val());
+
+			var TotalUsaeannualQuantum = 0;
+			var TotalAvailabilityannualQuantum = 0;
+			var TotalRequirementannualQuantum = 0;
+			TotalUsaeannualQuantum = parseFloat($("#TotalUsaeannualQuantum").val());
+			TotalAvailabilityannualQuantum = parseFloat($("#TotalAvailabilityannualQuantum").val());
+			TotalRequirementannualQuantum = parseFloat($("#TotalRequirementannualQuantum").val());
+
+			var error = "";
+
+			if (@itemdata.applicationPurpose.AppPurposeCode== 2) {
+				var Message_GroundWaterRequirement = "";
+				var GroundWaterRequirementRows = $(".BreakupofWaterRequirement");
+				$.each(GroundWaterRequirementRows, function (key, value) {
+					var GroundWaterRequirement = {};
+					GroundWaterRequirement["ChangeInQuantum"] = ($(this).find(".SelectChangeInQuantumRequirement").length > 0) ? $(this).find(".SelectChangeInQuantumRequirement").val() : 0;
+					GroundWaterRequirement["ProposedQuantumPerDay"] = ($(this).find(".RequirementProposedQuantumPerDay").val() === undefined || $(this).find(".RequirementProposedQuantumPerDay").val() === null || $(this).find(".RequirementProposedQuantumPerDay").val() === '') ? 0 : $(this).find(".RequirementProposedQuantumPerDay").val();
+					GroundWaterRequirement["QuantumTotalPerDay"] = ($(this).find(".RequirementQuantumTotalPerDay").val() === undefined || $(this).find(".RequirementQuantumTotalPerDay").val() === null || $(this).find(".RequirementQuantumTotalPerDay").val() === '') ? 0 : $(this).find(".RequirementQuantumTotalPerDay").val();
+					var ActiName = $(this).find(".RequirementWaterRequirementActivityName").text();
+					if (GroundWaterRequirement.ProposedQuantumPerDay > 0) {
+						if (!(GroundWaterRequirement.ChangeInQuantum > 0)) {
+							Message_GroundWaterRequirement = Message_GroundWaterRequirement + "Please Select Change in Quantum of " + ActiName + " for Section (C) \n";
+						}
+					}
+					if (GroundWaterRequirement.QuantumTotalPerDay < 0) {
+						Message_GroundWaterRequirement = Message_GroundWaterRequirement + " Total Quantum of " + ActiName + " for Section (C) must be greater than zero (0). \n";
+					}
+				});
+
+				var WaterAvailabilityRows = $(".WaterAvailability");
+				$.each(WaterAvailabilityRows, function (key, value) {
+					var WaterAvailability = {};
+					WaterAvailability["ChangeInQuantum"] = ($(this).find(".SelectChangeInQuantumWaterAvailability").length > 0) ? $(this).find(".SelectChangeInQuantumWaterAvailability").val() : 0;
+					WaterAvailability["ProposedQuantumPerDay"] = ($(this).find(".WaterAvailabilityProposedQuantumPerDay").val() === undefined || $(this).find(".WaterAvailabilityProposedQuantumPerDay").val() === null || $(this).find(".WaterAvailabilityProposedQuantumPerDay").val() === '') ? 0 : $(this).find(".WaterAvailabilityProposedQuantumPerDay").val();
+					WaterAvailability["QuantumTotalPerDay"] = ($(this).find(".WaterAvailabilityQuantumTotalPerDay").val() === undefined || $(this).find(".WaterAvailabilityQuantumTotalPerDay").val() === null || $(this).find(".WaterAvailabilityQuantumTotalPerDay").val() === '') ? 0 : $(this).find(".WaterAvailabilityQuantumTotalPerDay").val();
+					var ActiName = $(this).find(".WaterAvailabilityWaterRequirementActivityName").text();
+					if (WaterAvailability.ProposedQuantumPerDay > 0) {
+						if (!(WaterAvailability.ChangeInQuantum > 0)) {
+							Message_GroundWaterRequirement = Message_GroundWaterRequirement + "Please Select Change in Quantum of " + ActiName + " for Section (B) \n";
+						}
+					}
+					if (WaterAvailability.QuantumTotalPerDay < 0) {
+						Message_GroundWaterRequirement = Message_GroundWaterRequirement + " Total Quantum of " + ActiName + " for Section (B) must be greater than zero (0). \n";
+					}
+				});
+
+				var WaterUsageRows = $(".WaterUsage");
+				$.each(WaterUsageRows, function (key, value) {
+					var WaterUsage = {};
+					WaterUsage["ChangeInQuantum"] = ($(this).find(".SelectChangeInQuantumWaterRequired").length > 0) ? $(this).find(".SelectChangeInQuantumWaterRequired").val() : 0;
+					WaterUsage["ProposedQuantumPerDay"] = ($(this).find(".WaterRequiredUsaeProposedQuantumPerDay").val() === undefined || $(this).find(".WaterRequiredUsaeProposedQuantumPerDay").val() === null || $(this).find(".WaterRequiredUsaeProposedQuantumPerDay").val() === '') ? 0 : $(this).find(".WaterRequiredUsaeProposedQuantumPerDay").val();
+					WaterUsage["QuantumTotalPerDay"] = ($(this).find(".WaterRequiredUsaeQuantumTotalPerDay").val() === undefined || $(this).find(".WaterRequiredUsaeQuantumTotalPerDay").val() === null || $(this).find(".WaterRequiredUsaeQuantumTotalPerDay").val() === '') ? 0 : $(this).find(".WaterRequiredUsaeQuantumTotalPerDay").val();
+					var ActiName = $(this).find(".WaterRequiredUsaeWaterRequirementActivityName").text();
+					if (WaterUsage.ProposedQuantumPerDay > 0) {
+						if (!(WaterUsage.ChangeInQuantum > 0)) {
+							Message_GroundWaterRequirement = Message_GroundWaterRequirement + " Please Select Change in Quantum of " + ActiName + " for Section (A) \n";
+						}
+					}
+					if (WaterUsage.QuantumTotalPerDay < 0) {
+						Message_GroundWaterRequirement = Message_GroundWaterRequirement + " Total Quantum of " + ActiName + " for Section (A) must be greater than zero (0). \n";
+					}
+				});
+
+				if (Message_GroundWaterRequirement != "") {
+					alert(Message_GroundWaterRequirement);
+					return false;
+				}
+			}
+
+
+			if (@itemdata.applicationType.AppTypeCode == 3 && IsDewatring == 'True') {
+				DewateringValue = ($(".RequirementAnnualQuantum.@Dewatering_12").val() === undefined || $(".RequirementAnnualQuantum.@Dewatering_12").val() === "") ? 0 : parseFloat($(".RequirementAnnualQuantum.@Dewatering_12").val());
+				if (DewateringValue <= 0) {
+					error = "Dewatering value should be greater than 0.";
+				}
+
+			}
+
+			var SwimmingValue = 0;
+			if (@itemdata.applicationType.AppTypeCode == 3 && '@Html.Raw(itemdata.SwimmingPoolCheck)' == 'True' && '@Html.Raw(itemdata.AreaTypeCatDesc)'!="Over Exploited") {
+				SwimmingValue = ($(".RequirementAnnualQuantum.@SwimmingPoolCheckVal").val() === undefined || $(".RequirementAnnualQuantum.@SwimmingPoolCheckVal").val() === "") ? 0 : parseFloat($(".RequirementAnnualQuantum.@SwimmingPoolCheckVal").val());
+				if (SwimmingValue <= 0) {
+					error = "Swimming Pool value should be greater than 0 in Section (C). ";
+				}
+
+			}
+
+			var SwimmingValue1 = 0;
+			if (@itemdata.applicationType.AppTypeCode == 3 && '@Html.Raw(itemdata.SwimmingPoolCheck)' == 'True' &&   '@Html.Raw(itemdata.AreaTypeCatDesc)'!="Over Exploited") {
+				SwimmingValue1 = ($(".WaterRequiredUsaeAnnualQuantum.@SwimmingPoolCheckVal_SecA").val() === undefined || $(".WaterRequiredUsaeAnnualQuantum.@SwimmingPoolCheckVal_SecA").val() === "") ? 0 : parseFloat($(".WaterRequiredUsaeAnnualQuantum.@SwimmingPoolCheckVal_SecA").val());
+				if (SwimmingValue1 <= 0) {
+					error = "Swimming Pool value should be greater than 0 in Section (A). ";
+				}
+
+			}
+
+
+
+			if (@itemdata.applicationType.AppTypeCode == 4 && IsDewatring == 'True') {
+				if (IsDewatring == 'True') {
+					var DewateringValue_23 = ($(".RequirementAnnualQuantum.@Dewatring_23").val() === undefined || $(".RequirementAnnualQuantum.@Dewatring_23").val() === "") ? 0 : parseFloat($(".RequirementAnnualQuantum.@Dewatring_23").val());
+					if (!(DewateringValue_23 > 0)) {
+						error = "Ground Water Seepage Component of Dewatering should be greater than 0.";
+					}
+				}
+				// Underground Mine- 8 App Subtype
+				if (@itemdata.applicationSubType.AppSubTypeCode!= 8 && IsDewatring == 'True') {
+					var DewateringValue = ($(".RequirementAnnualQuantum.@Dewatering_22").val() === undefined || $(".RequirementAnnualQuantum.@Dewatering_22").val() === "") ? 0 : parseFloat($(".RequirementAnnualQuantum.@Dewatering_22").val());
+					if (!(DewateringValue > 0)) {
+						error = "Rainfall Component of Dewatering should be greater than 0.";
+					}
+				}
+
+			}
+
+			if ('@Html.Raw(IsDrinkingDomesticAvailable)' == 'True' && '@Html.Raw(DrinkingDomesticClssApply)' == 'True') {
+				//  var NBCData = parseFloat($("#GetTotalFWKLD").val());
+				var NBCData = parseFloat($("#GetTotalKLD").val());
+				var DrinkingDomesticValue = ($(".WaterRequiredUsaeQuantumTotalPerDay.@DrinkingDomesticClss").val() === undefined || $(".WaterRequiredUsaeQuantumTotalPerDay.@DrinkingDomesticClss").val() === "") ? 0 : parseFloat($(".WaterRequiredUsaeQuantumTotalPerDay.@DrinkingDomesticClss").val());
+				if (!(DrinkingDomesticValue > 0 && DrinkingDomesticValue.toFixed(2) == NBCData.toFixed(2))) {
+					error = "Total Water requirement for Drinking/Domestic use does not match with the details/breackup given in Drinking Domestic Use tab.(Total Water Requirement (KLD) - " + NBCData + ") Please update the details in Drinking Domestic Use tab to proceed further.";
+				}
+				var NBCTretedData = parseFloat($("#GetTotalTWKLD").val());
+				var RecycledWaterGenerated_UsedVal = ($(".WaterAvailabilityQuantumTotalPerDay.@RecycledWaterGeneratedClss").val() === undefined || $(".WaterAvailabilityQuantumTotalPerDay.@RecycledWaterGeneratedClss").val() === "") ? 0 : parseFloat($(".WaterAvailabilityQuantumTotalPerDay.@RecycledWaterGeneratedClss").val());
+				if (!(Number(RecycledWaterGenerated_UsedVal.toFixed(2)) >= Number(NBCTretedData.toFixed(2)))) {
+					error = "The Value of Recycled Water Generated/Used should be greater than or equal to Total Treated Water Specified in NBC form (Total Treated Water Requirement (KLD) - " + NBCTretedData + ").";
+				}
+
+			}
+			else {
+				if ('@Html.Raw(SurfaceOrWaterSupplyApply)' == 'True') {
+					var DrinkingDomesticValue = ($(".WaterRequiredUsaeQuantumTotalPerDay.@DrinkingDomesticClss").val() === undefined || $(".WaterRequiredUsaeQuantumTotalPerDay.@DrinkingDomesticClss").val() === "") ? 0 : parseFloat($(".WaterRequiredUsaeQuantumTotalPerDay.@DrinkingDomesticClss").val());
+					var SurfaceData = ($(".WaterAvailabilityQuantumTotalPerDay.@SurfaceClass").val() === undefined || $(".WaterAvailabilityQuantumTotalPerDay.@SurfaceClass").val() === "") ? 0 : parseFloat($(".WaterAvailabilityQuantumTotalPerDay.@SurfaceClass").val());
+					var WaterSupplyData = ($(".WaterAvailabilityQuantumTotalPerDay.@WaterSupplyClass").val() === undefined || $(".WaterAvailabilityQuantumTotalPerDay.@WaterSupplyClass").val() === "") ? 0 : parseFloat($(".WaterAvailabilityQuantumTotalPerDay.@WaterSupplyClass").val());
+					var TSurfaceAndWaterSupplyData = SurfaceData + WaterSupplyData;
+					// if ((!TSurfaceAndWaterSupplyData > 0) && DrinkingDomesticValue > 0) {
+					//     error = "Please fill Water Availability or else Check Drinking Domestic usage in Application Basic Detail Page & Fill NBC Requirement."
+					// }
+					// Again  Change 29/12/24
+					if (DrinkingDomesticValue > 0) {
+						if (!(TSurfaceAndWaterSupplyData >= DrinkingDomesticValue)) {
+							//error = "Please fill Water Availability or else Check Drinking Domestic usage in Application Basic Detail Page & Fill NBC Requirement."
+							error="Water Availability from other Sources (Surface Water Availability + Other Agencies) (Section -B) should be greater than or equal to  Total Water Requirement for Drinking And Domestic Use (Section-A) or else Check Drinking Domestic usage in Application Basic Detail Page & Fill NBC Requirement.";
+						}
+					}
+				}
+			}
+
+			var DayUsageAvailble = (TotalUsaequantumTotalPerDay - TotalAvailabilityquantumTotalPerDay);
+			if (!(TotalRequirementquantumTotalPerDay.toFixed(2) == DayUsageAvailble.toFixed(2))) {
+				error = "Invalid Total Quantum(m3/day): Net Ground Water Requirement must be equal to (=)  [Total Water Requirement] minus (-) [Water Availability from other Sources other than Ground Water] [C=A-B]";
+			}
+
+			var YearUsageAvailble = (TotalUsaeannualQuantum - TotalAvailabilityannualQuantum);
+			// var TotalMax = 0;
+			// var TotalMin = 0;
+			// TotalMax = YearUsageAvailble + YearUsageAvailble * (parseFloat(Tolerance) / 100);
+			// TotalMin = YearUsageAvailble - YearUsageAvailble * (parseFloat(Tolerance) / 100);
+			// if (!(TotalRequirementannualQuantum >= TotalMin && TotalRequirementannualQuantum <= TotalMax)) {
+			//     error = "Invalid Annual Quantum(m3/year): Net Ground Water Requirement must be within (+/-) " + Tolerance + "% of ([Total Water Requirement] minus (-) [Water Availability from other Sources other than Ground Water]) i.e. [NET TOTAL ANNUAL QUANTUM BETWEEN '" + TotalMin + "' AND '" + TotalMax + "'].";
+			// }
+
+			// Total will be exact match Without Tolerance
+			if (!(YearUsageAvailble.toFixed(2) == TotalRequirementannualQuantum.toFixed(2))) {
+				error = "Invalid Annual Quantum(m3/year): Net Ground Water Requirement must equal to (=)  [Total Water Requirement] minus (-) [Water Availability from other Sources other than Ground Water] [C=A-B]";
+			}
+
+
+
+			var WeatherGWUtilizationDesc = '@Html.Raw(@itemdata.WeatherGWUtilizationDesc)';
+			if (WeatherGWUtilizationDesc == "Existing Project") {
+
+				var TotalAvailabilityexitingQuantumPerDay = 0;
+				var TotalRequirementexitingQuantumPerDay = 0;
+				TotalAvailabilityexitingQuantumPerDay = parseFloat($("#TotalAvailabilityexitingQuantumPerDay").val());
+				TotalRequirementexitingQuantumPerDay = parseFloat($("#TotalRequirementexitingQuantumPerDay").val());
+				if (TotalAvailabilityexitingQuantumPerDay > 0 || TotalRequirementexitingQuantumPerDay > 0) {
+					// OK
+				} else {
+					error = "Total Water Aavailablity (Existing Quantum) Or Total Net Ground Water Requirement (Existing Quantum) must be greate than zero (0).";
+				}
+			}
+			var GreenBeltCheck_1 = '@Html.Raw(@itemdata.GreenBeltCheck)';
+			if (GreenBeltCheck_1 == 'True') {
+				var GreenBeltAreaData = 0;
+				GreenBeltAreaData = parseFloat('@Html.Raw(@itemdata.GreenBeltArea)');
+				if ($(".WaterRequiredUsaeQuantumTotalPerDay").hasClass("GreenBeltDevelopment")) {
+					if (@itemdata.applicationType.AppTypeCode != 1) {
+						var GBeltData = parseFloat($(".WaterRequiredUsaeQuantumTotalPerDay.GreenBeltDevelopment").val());
+						if (GBeltData <= ((GreenBeltAreaData * 5) / 1000)) {
+							// OK
+						} else {
+							error = "Total Water Requirement for Greenbelt Development (m3/day) must be less than equal to [Greenbelt Development Area * 5]/1000)";
+						}
+					}
+				}
+			} else {
+				if ($(".WaterRequiredUsaeQuantumTotalPerDay").hasClass("GreenBeltDevelopment")) {
+					if (@itemdata.applicationType.AppTypeCode != 1) {
+						var GBeltData = parseFloat($(".WaterRequiredUsaeQuantumTotalPerDay.GreenBeltDevelopment").val());
+						var BKLD = ($("#TotalAvailabilityquantumTotalPerDay").val() === undefined || $("#TotalAvailabilityquantumTotalPerDay").val() === 0 || $("#TotalAvailabilityquantumTotalPerDay").val() === null) ? 0 : $("#TotalAvailabilityquantumTotalPerDay").val();
+						var TotalKLDBSection = parseFloat(BKLD); // B Section Total KLD
+						if (GBeltData > 0) {
+							if (!(TotalKLDBSection >= GBeltData))
+								error = "Total Quantum (m3/day) of Water Availability (B Section) is greater or euqal to Greenbelt Development (m3/day) (A Section)";
+						}
+					}
+				}
+			}
+
+			// Exact Match KLD AND KLY On Renew Case
+			if (@itemdata.applicationPurpose.AppPurposeCode== 2) {
+				if (@itemdata.QuantumKLD!= TotalRequirementquantumTotalPerDay) {
+					error = "Total Quantum [" + TotalRequirementquantumTotalPerDay + "] (m3/day) must be equal to Final Quantum [" + @itemdata.QuantumKLD+"] (m3/day) Of Application Basic Detail Page";
+				}
+				// if(@itemdata.QuantumKLY!=TotalRequirementannualQuantum){
+				//       error="Annual Quantum ["+TotalRequirementannualQuantum+"] (m3/year) must be equal to Final Quantum  ["+@itemdata.QuantumKLY+"](m3/year) Of Application Basic Detail Page";
+				// }
+
+			}
+
+			// ---------------------- KLD ------------------------------------------------------
+			var TotalUsaeexitingQuantumPerDay = parseFloat($("#TotalUsaeexitingQuantumPerDay").val()); //A
+			var TotalAvailabilityexitingQuantumPerDay = parseFloat($("#TotalAvailabilityexitingQuantumPerDay").val()); // B
+			var TotalRequirementexitingQuantumPerDay = parseFloat($("#TotalRequirementexitingQuantumPerDay").val()); //C
+
+			var TotalUsaeproposedQuantumPerDay = parseFloat($("#TotalUsaeproposedQuantumPerDay ").val()); //A
+			var TotalAvailabilityproposedQuantumPerDay = parseFloat($("#TotalAvailabilityproposedQuantumPerDay ").val()); //B
+			var TotalRequirementproposedQuantumPerDay = parseFloat($("#TotalRequirementproposedQuantumPerDay ").val()); //C
+
+			var ExistingQTotl = TotalUsaeexitingQuantumPerDay - TotalAvailabilityexitingQuantumPerDay;
+			if (!(TotalRequirementexitingQuantumPerDay.toFixed(2) == ExistingQTotl.toFixed(2))) {
+				error = "Invalid Existing Quantum(m3/day): Net Ground Water Requirement must be equal to (=)  [Total Water Requirement] minus (-) [Water Availability from other Sources other than Ground Water] [C=A-B]";
+			}
+
+			var ProposedQuantum = TotalUsaeproposedQuantumPerDay - TotalAvailabilityproposedQuantumPerDay;
+			if (!(TotalRequirementproposedQuantumPerDay.toFixed(2) == ProposedQuantum.toFixed(2))) {
+				error = "Invalid Proposed Quantum(m3/day): Net Ground Water Requirement must be equal to (=)  [Total Water Requirement] minus (-) [Water Availability from other Sources other than Ground Water] [C=A-B]";
+			}
+
+
+			//----------------------------------------- KLY-----------------------------------------------
+			var TotalUsaeexitingQuantumPerYear = parseFloat($("#TotalUsaeexitingQuantumPerYear").val()); //A
+			var TotalAvailabilityexitingQuantumPerYear = parseFloat($("#TotalAvailabilityexitingQuantumPerYear").val()); // B
+			var TotalRequirementexitingQuantumPerYear = parseFloat($("#TotalRequirementexitingQuantumPerYear").val()); //C
+
+			var TotalUsaeproposedQuantumPerYear = parseFloat($("#TotalUsaeproposedQuantumPerYear").val()); //A
+			var TotalAvailabilityproposedQuantumPerYear = parseFloat($("#TotalAvailabilityproposedQuantumPerYear").val()); //B
+			var TotalRequirementproposedQuantumPerYear = parseFloat($("#TotalRequirementproposedQuantumPerYear").val()); //C
+
+			var ExistingQTotlKLY = TotalUsaeexitingQuantumPerYear - TotalAvailabilityexitingQuantumPerYear;
+			if (!(TotalRequirementexitingQuantumPerYear.toFixed(2) == ExistingQTotlKLY.toFixed(2))) {
+				error = "Invalid Existing Quantum(m3/year): Net Ground Water Requirement must be equal to (=)  [Total Water Requirement] minus (-) [Water Availability from other Sources other than Ground Water] [C=A-B]";
+			}
+
+			var ProposedQuantumKLY = TotalUsaeproposedQuantumPerYear - TotalAvailabilityproposedQuantumPerYear;
+			if (!(TotalRequirementproposedQuantumPerYear.toFixed(2) == ProposedQuantumKLY.toFixed(2))) {
+				error = "Invalid Proposed Quantum(m3/year): Net Ground Water Requirement must be equal to (=)  [Total Water Requirement] minus (-) [Water Availability from other Sources other than Ground Water] [C=A-B]";
+			}
+
+
+			if (@itemdata.applicationType.AppTypeCode == 1 && IsDrinkingDomestic == 'True') {
+				var DrinkingValue = ($(".WaterRequiredUsaeQuantumTotalPerDay.@Drinking_Domestic_Use_32").val() === undefined || $(".WaterRequiredUsaeQuantumTotalPerDay.@Drinking_Domestic_Use_32").val() === "") ? 0 : parseFloat($(".WaterRequiredUsaeQuantumTotalPerDay.@Drinking_Domestic_Use_32").val());
+				if (!DrinkingValue > 0) {
+					error = "Total Water requirement for Drinking/Domestic Use should be greater than 0.";
+				}
+			}
+
+			if (@itemdata.applicationType.AppTypeCode == 1 && IsComercial == 'True') {
+				var IndustrialValue = ($(".WaterRequiredUsaeQuantumTotalPerDay.@Industrial_Use_51").val() === undefined || $(".WaterRequiredUsaeQuantumTotalPerDay.@Industrial_Use_51").val() === "") ? 0 : parseFloat($(".WaterRequiredUsaeQuantumTotalPerDay.@Industrial_Use_51").val());
+				if (!IndustrialValue > 0) {
+					error = "Total Water requirement for Industrial Use should be greater than 0.";
+				}
+			}
+			 var IsIntegratedApp = '@Html.Raw(IsIntegratedNOCApplication)';
+			 if(IsIntegratedApp=='True'){
+				  if(!TotalRequirementexitingQuantumPerDay>0){
+					   error = "Total Water requirement existing Quantum (C) should be greater than 0.";
+				  }
+			 }
+
+
+
+			if (error != "") {
+				// alert(error);
+				swal({ text: error, icon: 'error', confirmButtonColor: '#DD6B55', confirmButtonText: 'Ok', });
+				return false;
+			} else {
+				return true;
+			}
+		}
+
+	</script>
+}

@@ -1,0 +1,240 @@
+﻿@model string;
+
+<div class="container-xxl my-3" id="">
+
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+
+            <div class="card card-success mb-0">
+
+                <div class="card-body">
+                    <div class="" id="ChargeCalculations">
+                        <!-- Basic Layout -->
+                        <div class="row bg-f9">
+                            <div class="col-xl">                               
+                                <div class="mb-4">
+                                    <div class="container">
+                                        <h4 class="text-dark">Charge Calculations</h4>
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered bg-white">
+                                      
+                                                @*<thead class="table-active">
+                                                <tr>
+                                                <td>S.No</td>
+                                                <td colspan="2">Charge Calculations</td>
+                                                </tr>
+
+                                                </thead>*@
+                                                <tbody>                                                   
+                                                    <tr>
+                                                        <td>1</td>
+                                                        <td class="text-primary">Date Of Submission</td>
+
+                                                        <td><label class="form-label" id="lblSubmittedDate" for="lblSubmittedDate"></label></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>2</td>
+                                                        <td>Application Type</td>
+
+                                                        <td><label class="form-label" id="lblApplicationTypeCode" for="lblApplicationTypeCode"></label></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>3</td>
+                                                        <td>Application Purpose </td>
+
+                                                        <td><label class="form-label" id="lblApplicationPurposeCode" for="lblApplicationPurposeCode"></label></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>4</td>
+                                                        <td>Whether Ground Water Utilization for</td>
+
+                                                        <td><label class="form-label" id="lbl" for="lbl"></label></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>5</td>
+                                                        <td class="text-success">Date of Commencement</td>
+
+                                                        <td><label class="form-label" id="lblDateOfCommencement" for="lblDateOfCommencement"></label></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>6</td>
+                                                        <td>Block(Area Type Category)</td>
+
+                                                        <td><label class="form-label" id="lblAreaTypeCatCode" for="lblAreaTypeCatCode"></label></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>7</td>
+                                                        <td class="text-warning">Quantum(KLD)</td>
+
+                                                        <td><label class="form-label" id="lblQuantumKLD" for="lblQuantumKLD"></label></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>8</td>
+                                                        <td><span class="submitted">Quantum(KLY)</span></td>
+
+                                                        <td><label class="form-label" id="lblQuantumKLDY" for="lblQuantumKLDY"></label></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>9</td>
+                                                        <td><span class="pending">@@Rate</span></td>
+                                                        <td>
+                                                            <label class="form-label" id="lblRate" for="lblRate"></label> &nbsp;&nbsp;&nbsp;
+                                                            <a class="text-primary text-decoration-none" href="#" data-bs-toggle="modal" data-bs-target="#modalToggle">View</a></td>
+
+                                                    </tr>
+                                                    <tr>
+                                                        <td>10</td>
+                                                        <td><span class="query">Days Of Illegal Abstraction</span><br />[(<span class="text-primary">Date Of Submission (S.No 1)</span> ) - (<span class="text-success">Date of Commencement (S.No 5)</span>)]</td>
+
+                                                        <td><label class="form-label" id="lblSubmittedDate" for="lblSubmittedDate"></label></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>11</td>
+                                                        <td><span class="rejected">@@EC Years</span><br />[(<span class="query">Days Of Illegal Abstraction (S.No 10)</span>)/365]</td>
+
+                                                        <td><label class="form-label" id="lblECYear" for="lblECYear"></label></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>12</td>
+                                                        <td><span class="closed">@@EC Rate</span></td>
+                                                        <td><label class="form-label" id="lblrateECKLD" for="lblrateECKLD"></label>&nbsp;&nbsp;&nbsp;<a class="text-primary text-decoration-none" href="#" data-bs-toggle="modal" data-bs-target="#modalToggle">View EC Rate</a></td>
+
+                                                    </tr>
+                                                    <tr>
+                                                        <td>13</td>
+                                                        <td><span class="draft">@@Deterrent Factor</span></td>
+                                                        <td><label class="form-label" id="lblDeterrenceFactor" for="lblDeterrenceFactor"></label> &nbsp;&nbsp;&nbsp; <a class="text-primary text-decoration-none" href="#" data-bs-toggle="modal" data-bs-target="#modalToggle">View Deterrent Factor</a></td>
+
+                                                    </tr>
+                                                    <tr>
+                                                        <td>14</td>
+                                                        <td><span class="approved">Abstraction Charges</span><br />(<span class="pending">@@Rate</span>(S.No 9) * <span class="submitted">Quantum(KLY) (S.No 8)</span>)</td>
+                                                        <td><label class="form-label" id="lblGWAbstractionCharge" for="lblGWAbstractionCharge"></label></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>15</td>
+                                                        <td><span class="text-danger">Environmental Compensation</span><br />[<span class="submitted">Quantum(KLY) (S.No 8)</span> *<span class="rejected">@@EC Years (S.No 11)</span> * <span class="pending">@@Rate (S.No 9)</span> * <span class="draft">@@Deterrent Factor (S.No 13)</span>]</td>                                                        
+                                                        <td><label class="form-label" id="lbl" for="lbl"></label></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>16</td>
+                                                        <td>Total Charges<br />[<span class="approved">Abstraction Charges (S.No 14)</span> + <span class="text-danger">Environmental Compensation (S.No 15)</span>]</td>
+
+                                                        <td><label class="form-label" id="lblexistingApplicationCharge" for="lblexistingApplicationCharge"></label></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        <div class="my-3 text-end btn-pos-abs">
+                                            @if (Model == "PopModel")
+                                            {
+                                                
+                                            }
+                                            else
+                                            {
+                                                <button type="button" id="btnChargeCalPrev" class="btnNext btn-prev">Prev</button>
+                                                <button type="button" id="btnChargeCalNext" onclick="addChargeCalNext();" class="btnNext btn-next">Next</button>
+
+                                            }
+
+                                        
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        @*Start Modal*@
+                        <div class="modal fade" id="modalToggle" aria-labelledby="modalToggleLabel" tabindex="-1" style="display: none;" aria-hidden="true">
+                            <div class="modal-dialog modal-xl modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        @*<h5 class="modal-title" id="modalToggleLabel">Modal 1</h5>*@
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <table class="table table-bordered table-striped">
+                                            <thead class="table-active">
+                                                <tr>
+                                                    <th rowspan="2" style="vertical-align:top">S.No</th>
+                                                    <th style="vertical-align:top;border-bottom:0"><span>Category Of area</span></th>
+                                                    <th colspan="4">Quantum Of Ground Water Withdrawal</th>
+                                                </tr>
+                                                <tr>
+                                                    <th style="vertical-align:bottom;border-top:0; text-align:right;">/<span>Ground Water Use</span></th>
+                                                    <th><pre><</pre> 200 <br />m<sup>3</sup>/day</th>
+                                                    <th>200 to <pre><</pre> 1000 <br />m<sup>3</sup>/day</th>
+                                                    <th>1000 to <pre><</pre> 5000 <br />m<sup>3</sup>/day</th>
+                                                    <th>5000 m<sup>3</sup>/day and above</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>Safe</td>
+                                                    <td>1.0</td>
+                                                    <td>2.0</td>
+                                                    <td>3.0</td>
+                                                    <td>4.0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>Semi Critical</td>
+                                                    <td>1.0</td>
+                                                    <td>2.0</td>
+                                                    <td>3.0</td>
+                                                    <td>4.0</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    @*<div class="modal-footer">
+                                    <button class="btn btn-primary" data-bs-target="#modalToggle2" data-bs-toggle="modal" data-bs-dismiss="modal">
+                                    Open second modal
+                                    </button>
+                                    </div>*@
+                                </div>
+                            </div>
+                        </div>
+                        @*End Modal*@
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+      //  GetApplicationRateCalculated();
+    });
+
+    //#region Next and darf Buttom used fun
+    // function addDeWaterAppExistingStructureDraft() {
+    //     addDeWaterStructureDetailsExisting();
+    //     $('#xyzdraft').val(1);
+    // }
+
+    function addChargeCalNext() {
+        if ($('#xyzdraft').val() == 1) {
+            // console.log("draft");
+            $('#xyz').val(1);
+        } else {           
+            //  console.log("xyz");
+            if ($('#xyz').val() == 0) {
+                $('#xyz').val(1);
+            }
+        }
+    }
+
+    //#endregion
+
+
+
+</script>

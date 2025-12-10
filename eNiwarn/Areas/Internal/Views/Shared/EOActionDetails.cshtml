@@ -1,0 +1,107 @@
+﻿@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+
+@inject IHttpContextAccessor Accessor
+
+@{
+    // Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+
+    var modelData = ViewData["UserData"];
+}
+
+<div class="my-3" id="mh100">
+    <div class="container-xxl px-0">
+        <div class="">
+            <div class="row">
+                <div class="col-md-12 my-3 text-end printicon">
+                    <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+                </div>
+                <div class="col-md-12 reportFormData tablePrint PdfDivSection px-0" id="tblFinalSubmission">
+                @* <div class="col-lg-12 px-0"> *@
+                    <div class="">
+                        @*<h2 class="headingH2">Check Application Eligibility</h2>*@
+
+                        <form id="formProcessingIndustry">
+                            <input id="inputProcessing" type="hidden" value="infraProcessingField" />
+                        </form>
+                        <form class="scroll-y" action="EvaluationProcess" method="post" id="formProcessingInfra">
+                            <table class="table tbl-pawan">
+                             @{
+                               if (Model != null)
+                                { 
+                                    if (Model.iN_EvaluationOfficerActionDetailsS != null)
+                                    {
+                                        int index23 = 1;
+                                         
+                                            <tr class="indusProcessingField">
+                                                <td style="border-bottom: none;">
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered">
+                                                            <tbody>
+                                                                <tr>
+                                                                    <th colspan="7" class="text-dark">Evaluation Officer Action Details</th>
+                                                                </tr>
+
+                                                                <tr class="bg-primary">
+                                                                    <td class="text-white">Sr No.</td>
+                                                                    <td class="text-white">From User</td>
+
+                                                                    <td class="text-white">To User</td>
+                                                                    <td class="text-white">Action Comment</td>
+                                                                    <td class="text-white">Noting Officer</td>
+                                                                    <td class="text-white">Status</td>
+                                                                    <td class="text-white">Date</td>
+																	<td class="text-white">Attachment</td>
+                                                                </tr>
+                                                            </tbody>
+                                                            <tbody id="GroundwaterAbstractionStructureProposed_TableData">
+                                                                @foreach (var item in Model.iN_EvaluationOfficerActionDetailsS)
+                                                                {
+                                                                    <tr>
+                                                                        <td style="width:5%">@index23</td>
+                                                                        <td style="width:12%">@item.FromUser</td>
+                                                                        <td style="width:13%">@item.EvaluationOfficerName</td>
+                                                                        <td style="width:25%">@item.ActionComment</td>
+                                                                        <td style="width:25%">@item.NotingOfficer</td>
+                                                                        <td style="width:10%">@item.StatusName</td>
+                                                                        <td style="width:10%"> @Convert.ToDateTime(@item.CreatedOn).ToString("dd-MM-yyyy")</td> 
+																		<td>
+																			@if (!string.IsNullOrEmpty(item.FilePath))
+																			{
+																				<a class="text-danger pdfFileLink" href="javascript:void(0)" onclick="openPDF('@item.FilePath')">
+																					<i class="bx bxs-file-pdf text-danger fs-2"></i>
+																				</a>
+																			}
+																		</td>
+
+                                                                    </tr>
+                                                                    index23++;
+                                                                }
+
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        
+                                    }
+                                  }
+                                }
+                            </table>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script type="text/javascript">
+	function openPDF(fullPath) {
+		//var url = "@Url.Action("ViewFile", "EvaluationProcess")?fileName=" + encodeURIComponent(fullPath);
+        var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+		window.open(url, '_blank');
+	}
+
+</script>

@@ -1,0 +1,918 @@
+﻿@*  @model eNiwarn.Domain.Entities.PP.FinalSubmissionViewModel
+@inject IHttpContextAccessor Accessor *@
+@using System.Text
+@using Microsoft.Extensions.Configuration
+@using eNiwarn.Domain.Entities.Admin.Form;
+@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@inject eNiwarn.Infrastructure.Interface.IUnitOfWork _unitOfWork;
+ @inject IConfiguration _configuration;
+@* @model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails *@
+    @model IEnumerable< eNiwarn.Domain.Entities.Internal.EvaluationProcess.EO_AttachmentRemarks>
+    @inject IHttpContextAccessor Accessor
+
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var InspectionRaiseQuery = ViewBag.RaiseQueryInspectionData as List<eNiwarn.Domain.Entities.Common.SelfCompliance.RaiseQuerySelfInspection>;
+    var SelfInspectionRaiseQueryCount = InspectionRaiseQuery.Where(x => x.QueryResponseByPP == null && x.ResponseDate == null).Count();
+
+    var queryDetails = ViewBag.RaiseQueryApplicationDetail as List<eNiwarn.Domain.Entities.Internal.RaiseQueryDetail>
+                       ?? new List<eNiwarn.Domain.Entities.Internal.RaiseQueryDetail>();
+
+    var raiseQueryDetail = queryDetails.FirstOrDefault(); // Get the first item if available
+    long ImageSize = Convert.ToInt64(_configuration.GetSection("AppSettings:ImageSize").Value);
+}
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+<!-- Basic Layout -->
+<style type="text/css">
+    #AttachmentsFieldsTBody tr td:nth-child(5) {
+        width: auto;
+    }
+
+    .AttachmentsFields .btn {
+        margin-left: -42px;
+    }
+
+    tbody#AttachmentsFieldsTBody tr td:nth-child(7) {
+        /* width: 160px; */
+        max-width: 160px;
+    }
+
+    @@media (min-width: 1000px) {
+        tbody#AttachmentsFieldsTBody tr td:nth-child(1) {
+            min-width: 200px;
+        }
+    }
+</style>
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-12 p-3">
+                    <div class="p-3">
+                        <form id="formProcessingIndustry">
+                            <input id="inputProcessing" type="hidden" value="infraProcessingField" />
+                        </form>
+                        <div class="form-group">
+                            @{
+                                @if (@TempData["ReturnValue"] != null)
+                                {
+                                    int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                    @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                    {
+                                        <p style="color:green">@TempData["ReturnMessage"]</p>
+                                    }
+                                    else
+                                    {
+                                        <p style="color:red">@TempData["ReturnMessage"]</p>
+                                    }
+                                }
+                            }
+                        </div>
+                        @using (Html.BeginForm("QueryraisedAction", "ExRaisedQuery", FormMethod.Post, new { enctype = "multipart/form-data", id = "FormAttachmentsSerialize" }))
+                        {
+                            @* <form class="row" id="FormAttachmentsSerialize" method="post" action="QueryraisedAction" enctype="multipart/form-data"> *@
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    if (item.ApplicationNumber != "")
+                                    {
+                                        <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="@item.ApplicationCode" />
+                                        <input id="ApplicationNumber" name="ApplicationNumber" type="hidden" value="@item.ApplicationNumber" />
+
+                                        <input id="JsonData" name="JsonData" type="hidden" />
+                                        break;
+                                    }
+                                }
+                            }
+                            <div class="col-md-12 text-dark text-center mb-3">
+                                <h2 class="headingH2">Query Raised by Evaluation Officer </h2>
+                            </div>
+                            <table class="table table-bordered accordion" id="tblAccAppBasicDetail">
+                                <tbody class="card accordion-item active" style="box-shadow:none;">
+                                    <tr class="accordion-header" id="headingOne11">
+                                        <td colspan="4" type="button" class="accordion-button bg-primary w-100 rounded-0">
+                                            <span class="text-white">
+                                                Application Basic Details
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr id="accOne11" class="accordion-collapse collapse show" data-bs-parent="#tblAccAppBasicDetail">
+                                        <td class="accordion-body d-block p-0 w-100" colspan="4">
+                                            <table class="table table-bordered">
+                                                <tbody>
+                                                    <tr>
+                                                        <td><strong> <label for="PState" class="form-label fw-bold">Application Code</label></strong></td>
+                                                        <td>
+                                                            @if (raiseQueryDetail.AppTypeDesc != null)
+                                                            {
+                                                                <span id="PApplicationCodecvccv" class="inputFields">@raiseQueryDetail.ApplicationCode</span>
+                                                            }
+                                                        </td>
+                                                        <td><strong> <label for="PState" class="form-label fw-bold">Application Number</label></strong></td>
+                                                        <td>
+                                                            @if (raiseQueryDetail.ApplicationNumber != null)
+                                                            {
+                                                                <span id="PApplicationNumber" class="inputFields">@raiseQueryDetail.ApplicationNumber</span>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+
+                                                        <td><strong> <label for="PState" class="form-label fw-bold">Application Type</label></strong></td>
+                                                        <td>
+                                                            @if (raiseQueryDetail.AppTypeDesc != null)
+                                                            {
+                                                                <span id="PApplicationCodecvccv" class="inputFields">@raiseQueryDetail.AppTypeDesc</span>
+                                                            }
+                                                        </td>
+                                                        <td><strong><label for="PDApplicationNumber" class="form-label fw-bold">App SubType Name</label></strong></td>
+                                                        <td>
+                                                            @if (raiseQueryDetail.AppSubTypeName != null)
+                                                            {
+                                                                <span id="ApplicationNumber" class="inputFields">@raiseQueryDetail.AppSubTypeName</span>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><strong><label for="PWetQUANTUMKLD" class="form-label fw-bold">QUANTUM KLD</label></strong></td>
+                                                        <td>
+                                                            @if (raiseQueryDetail.QuantumKLD != null)
+                                                            {
+                                                                <span id="QuantumKLD" class="inputFields">@raiseQueryDetail.QuantumKLD</span>
+                                                            }
+                                                        </td>
+                                                        <td><strong><label for="PWetQUANTUMKLY" class="form-label fw-bold">QUANTUM KLY</label></strong></td>
+                                                        <td>
+                                                            @if (raiseQueryDetail.QuantumKLY != null)
+                                                            {
+                                                                <span id="QuantumKLY" class="inputFields">@raiseQueryDetail.QuantumKLY</span>
+                                                            }
+                                                        </td>
+                                                    </tr>
+
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="table-responsive AttachmentsFields">
+                                <table class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Attachment Name</th>
+                                            @* <th>INFORMATION</th> *@
+                                            <th>Old<br />File</th>
+                                            <th>EO Remarks</th>
+                                            <th>Upload New File</th>
+                                            <th>Query Response</th>
+                                            @* <th>New<br />File</th> *@
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="AttachmentsFieldsTBody">
+                                        @{
+                                            if (Model != null)
+                                            {
+
+                                                string mField = "*";
+                                                string mField1 = "";
+                                                foreach (var item in Model)
+                                                {
+
+                                                    var requiredField = (@item.RequiredFeild == "Y") ? "required" : "";
+                                                    var remark_id = "Remark" + @item.AttachmentName;
+                                                    var FileSize_id = "Size," + @item.AttachmentID;
+                                                    var input_RequiredFeild = "RequiredFeild," + @item.AttachmentID;
+                                                    var Btn_id = "btnUpload" + @item.AttachmentName;
+                                                    var DivImg_cls = "divImgas" + @item.AttachmentID;
+                                                    var p_Tag_cls = "p" + @item.AttachmentID;
+                                                    var Response = "RemarksID," + item.AttachmentTypeCode + "," + @item.AttachmentID;
+
+                                                    if (item.AttachmentID != 0 || item.AttachmentTypeCode == "69")
+                                                    {
+
+                                                        <tr>
+                                                            <td>
+                                                                @{
+                                                                    string Required = (@item.RequiredFeild == "Y") ? @mField : @mField1;
+                                                                    if (@item.NewFilePath != "RdifI6kUDtqkVK2apRBo8g==")
+                                                                    {
+                                                                        Required = mField;
+                                                                        requiredField = "required";
+                                                                        if (Required != "*")
+                                                                        {
+                                                                            requiredField = "";
+                                                                        }
+
+                                                                    }
+
+
+                                                                }
+                                                                <label for="@item.AttachmentName" class="form-label">
+                                                                    @item.AttachmentName
+                                                                    @if (@Required != "")
+                                                                    {
+                                                                        <span class="text-danger dangerClass" id="spanDanger">@Required</span>
+                                                                    }
+
+
+                                                                </label>
+                                                                <br />
+                                                                <input type="hidden" value="@item.RequiredFeild" id="@input_RequiredFeild" name="@input_RequiredFeild">
+                                                                <input type="hidden" value="@item.MaxSize_MB" id="@FileSize_id" name="@FileSize_id">
+
+                                                                <span class="d-none">@item.MaxSize_MB</span>
+                                                                <span class="text-red font-small">@item.MaxSize_MB MB(PDF Only)</span>
+                                                            </td>
+
+
+                                                            <td class="p-0" style="width:43px;">
+                                                                @{
+                                                                    var Otherpdf = "Pdf" + item.AttachmentID;
+                                                                }
+                                                                <ul class="ulBasic" id="PMandatoryDocumnets">
+                                                                    <li>
+                                                                        @if (item.FilePath != "")
+                                                                        {
+                                                                            <a class="text-danger pdfFileLink" id="@Otherpdf" href="javascript:void(0)" target="_blank" onclick="openEncryptedFile('@item.NewFilePath',@item.AttachmentID)"><i class="bx bxs-file-pdf text-danger fs-2"></i></a>
+                                                                        }
+                                                                    </li>
+                                                                </ul>
+                                                            </td>
+
+
+                                                            <td class="p-1" style="width:23%;">
+                                                                @Html.TextAreaFor(model => item.EO_Remarks, new { @class = "w-100 EO_Remarks" })
+                                                            </td>
+                                                            @{
+
+
+                                                            }
+                                                            <td style="width:20%;">
+                                                                <input class="form-control" type="file" id="@item.AttachmentID" name="FileName,@item.AttachmentTypeCode,@item.AttachmentID,@item.MaxSize_MB" accept="application/pdf"
+                                                                @requiredField>
+
+
+
+                                                                <div class="text-end">
+                                                                </div>
+                                                                <p class="@p_Tag_cls"></p>
+
+                                                            </td>
+                                                            <td class="p-1" style="width:23%;">
+                                                                <textarea class="w-100" value="" placeholder="Enter the 1000 characters in words " maxlength="1000" id="@Response" name="@Response"></textarea>
+                                                            </td>
+                                                            @*   <td class="p-0" style="width:43px;">
+                                        <div class="@DivImg_cls" id="ImageSourceWaterAvailability">
+                                        </div>
+                                        </td>*@
+                                                        </tr>
+
+                                                    }
+
+                                                }
+
+                                            }
+                                        }
+
+                                    </tbody>
+                                    @if (InspectionRaiseQuery != null && InspectionRaiseQuery.Count > 0)
+                                    {
+
+                                        <tbody>
+                                            <tr>
+                                                <td colspan="5" class="p-0 border-0">
+                                                    <table class="table table-bordered table-striped">
+                                                        <thead>
+                                                            <tr class="bg-white">
+                                                                <td colspan="5">
+                                                                    <h4 class="headingH2" style="font-size: 22px;">Self Inspection Raise Query</h4>
+                                                                    <p>
+                                                                        <strong class="text-dark">Note:</strong> <span style="color:#673ab7">Please Update Self Inspection Raise Query By Clicking Update Button with relevant data.</span>
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Page</th>
+                                                                <th>Query</th>
+                                                                <th>QueryDate</th>
+                                                                <th>Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var item in InspectionRaiseQuery)
+                                                            {
+                                                                <tr>
+                                                                    <td class="text-dark">@(InspectionRaiseQuery.IndexOf(item) + 1)</td>
+                                                                    <td class="text-dark">@item.Description</td>
+                                                                    <td class="text-dark">@item.QueryRemarks</td>
+                                                                    <td class="text-dark">@item.QueryRaiseDate.ToString("dd-MM-yyyy")</td>
+                                                                    <td class="">
+
+                                                                        @if (item.QueryResponseByPP == null && item.ResponseDate == null)
+                                                                        {
+                                                                            var DecodeId = _unitOfWork.customIDataProtection.Decode(item.ApplicationCode.ToString());
+                                                                            <p class="mb-0 text-center mt-4">
+                                                                                <a href="@Url.Action(item.ActionName, item.ControllerName ,new { Area = "External" , ACode = DecodeId,RaiseQuerySelfInspectionId=item.RaiseQuerySelfInspectionId})" title="Process Update @item.Name" class="btn btn-warning">
+                                                                                    Update
+                                                                                </a>
+                                                                            </p>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <p class="mb-0 text-center">
+                                                                                <span class="btn-success text-center text-white p-1 rounded"> Submitted On</span> <br />
+                                                                                @item.ResponseDate?.ToString("dd-MM-yyyy")
+                                                                            </p>
+                                                                        }
+
+
+                                                                    </td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    }
+                                    <tbody id="AttachmentsFieldsTBody1">
+                                        @{
+                                            bool BtnValidate = true;
+                                            if (Model != null)
+                                            {
+                                                foreach (var item in Model)
+                                                {
+                                                    BtnValidate = Convert.ToBoolean(item.QueryStatus);
+
+                                                    var remark_id = "Remark" + @item.AttachmentName;
+                                                    if (item.AttachmentID == 0 && item.AttachmentTypeCode != "69")
+                                                    {
+
+                                                        <tr>
+                                                            <td class="form-label text-dark">EO Remarks:</td>
+                                                            <td colspan="9">
+                                                                @Html.TextAreaFor(model => item.QueryRemarks, new { @class = "w-100 EO_Remarks", rows = 5 })
+                                                            </td>
+
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="form-label text-dark">Response:</td>
+                                                            <td colspan="9">
+                                                                @Html.TextAreaFor(model => item.QueryResponse, new { maxlength = 1000, placeholder = "Enter the 1000 characters in words", @class = "w-100", rows = 5 })
+                                                                 @Html.ValidationMessageFor(model => item.QueryResponse, "", new { @class = "text-danger" })
+                                                            </td>
+                                                        </tr>
+
+                                                    }
+
+
+                                                }
+
+                                            }
+                                        }
+                                    </tbody>
+
+
+                                </table>
+                            </div>
+                            <div class="my-3 text-center ">
+                                <input type="hidden" id="AttachmentTypeCode" />
+                                <input type="hidden" id="OldPath" />
+                                @{
+                                    if (BtnValidate == false)
+                                    {
+                                        <button type="submit" class="btnNext btn-next">Submit Response</button>
+                                        // <button type="button" class="btnNext btn-next">Submit Response</button>
+                                    }
+                                }
+                            </div>
+                            @*  </form> *@
+                        }
+
+
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<style type="text/css">
+    .processingIndex .layout-page {
+        /* padding-left: 0 !important; */
+        margin-left: 0;
+    }
+
+    ul#PMandatoryDocumnets {
+        list-style-type: none;
+        padding-left: 5px;
+    }
+</style>
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("textarea#item_EO_Remarks, textarea#item_QueryRemarks").addClass("bggray").attr("disabled", "disabled");
+        $('tbody#tbdyEOAttachment input[type="hidden"]').each(function () {
+            let btrue = $(this).attr("value");
+            let itemS = $(this);
+            if (btrue == "true") {
+                itemS.siblings('input[type="checkbox"]').attr("checked", "checked")
+            }
+
+        });
+
+
+    });
+
+
+    $('#FormAttachmentsSerialize').on('submit', function (e) {
+
+        //
+        let FormSerialize = $("#FormAttachmentsSerialize").serializeArray();
+        console.log(JSON.stringify(FormSerialize));
+
+        var attachement = [];
+        var SizeArray = [];
+        var obj = {};
+
+        var FormDataObj = new FormData();
+
+        $.each(FormSerialize, function (i, pair) {
+            let [a, b, c] = pair.name.split(",");
+            if (a === 'RemarksID') {
+                obj["ApplicationCode"] = $('#ApplicationCode').val();
+                obj["Remark"] = pair.value;
+                obj["AttachmentTypeCode"] = b;
+                obj["AttachmentID"] = c;
+                obj["FileAttName"] = $('#' + c).attr("name");
+                obj["StateCode"] = '@Html.Raw(ViewBag.statecode)';
+                attachement.push(obj);
+                obj = {};
+
+            }
+
+            if (a === 'Size') {
+                let checkSize = ''; FileSizeAdd = '';
+                //obj["ApplicationCode"] = $('#ApplicationCode').val();
+                checkSize = parseFloat(pair.value) * parseFloat(1024) * parseFloat(1024);
+                obj["AttachmentID"] = b;
+                let files = $("#" + b).prop('files');
+                if (files.length > 0) {
+                    FileSizeAdd = files[0].size;
+
+                    if (FileSizeAdd <= checkSize) {
+                        $('.p' + b).html('');
+                        obj["checkedFile"] = true;
+                        for (var i = 0; i < files.length; i++) {
+                            FormDataObj.append("FileName", files[i]);
+                        }
+                        SizeArray.push(FormDataObj);
+                    }
+                    else {
+                        obj["checkedFile"] = false;
+                        e.preventDefault();
+                        $('.p' + b).html('Attachmented Pdf less then size ' + parseFloat(pair.value) + ' MB' + ' and is to' + parseInt(FileSizeAdd / parseFloat(1024) / parseFloat(1024)) + ' MB').addClass("text-danger");
+                    }
+
+                }
+
+                SizeArray.push(obj);
+                obj = {};
+            }
+
+
+        });
+
+
+        //Console.log(JSON.stringify(SizeArray))
+
+        // $.each($("input[type='file']")[0].files, function (i, file) {
+        // 	data.append('file', file);
+        // });
+
+
+        $('#JsonData').val(JSON.stringify(attachement))
+
+
+        // for (var i = 0; i < files.length; i++) {
+        // 	attachment.append("FileName", files[i]);
+        // 	FileNameCheck = files[i];
+        // }
+
+        // let SizeFile = $("#Size" + id).text();
+        // let files = $("#" + id).prop('files');
+
+        // const kb = 1024
+        // const FileSizeAdd = files[0].size
+
+        // const checkSize = parseFloat(SizeFile) * parseFloat(kb) * parseFloat(kb);
+
+        // if (FileSizeAdd <= checkSize) {
+        // 	let FileNameCheck = '';
+
+        // 	//var attachment = new FormData();
+        // 	for (var i = 0; i < files.length; i++) {
+        // 		attachment.append("FileName", files[i]);
+        // 		FileNameCheck = files[i];
+        // 	}
+        // 	var appCode = $('#ApplicationCode').val();
+        // }
+
+        if (@SelfInspectionRaiseQueryCount> 0) {
+            alert("Please Complete SelfInspection Raised Query");
+            e.preventDefault();
+            return false;
+        }
+
+    });
+
+
+</script>
+
+
+<script type="text/javascript">
+
+    let inputProcessing = $("#inputProcessing").val();
+    if (inputProcessing == 'indusProcessingField') {
+        $(".indusProcessingField").show();
+        $(".infraProcessingField, .minProcessingField").hide();
+    }
+    if (inputProcessing == 'infraProcessingField') {
+        $("indusProcessingField, .infraProcessingField").show();
+        $(".minProcessingField").hide();
+    }
+    if (inputProcessing == 'minProcessingField') {
+        $(".minProcessingField,.indusProcessingField").show();
+        $(".infraProcessingField").hide();
+    }
+    $(document).ready(function () {
+        $('.chk').change(function () {
+            if (this.checked)
+                showDetail(this.value);
+            else
+                just_hide(this.value);
+        });
+        //finalSubmit();
+        $("table.table").parent().addClass("table-responsive");
+    });
+    function SetActionDetail() {
+        var rowCount = $('#tbdyEOAttachment tr').length;
+        var IsValidate = 0;
+        for (var i = 0; i <= rowCount; i++) {
+            if ($("#applicationBasicDetails_EOAttachment_" + i + "__IsLatestDoc").is(":checked") == true) {
+                IsValidate = 1;
+            }
+            if (IsValidate == 1) {
+                $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val(5);
+
+                $("#trRaiseQuery").show();
+                $("#trActionComment").hide();
+                $("#trNotingOfficer").hide();
+            }
+            else {
+                $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val("");
+                $("#trRaiseQuery").hide();
+                $("#trActionComment").show();
+                $("#trNotingOfficer").show();
+            }
+        }
+
+    }
+
+    $("#a").click(function () {
+        $("#comp").load("/External/PP/ProcessingNewIndustry");
+
+    })
+    $("#b").click(function () {
+        $("#comp").load("/External/PP/PPUser");
+    })
+
+    $("#trRaiseQuery").hide();
+    $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").on("change", function () {
+        if ($("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val() == "5") {
+            $("#trRaiseQuery").show();
+            $("#trActionComment").hide();
+            $("#trNotingOfficer").hide();
+
+        }
+        else {
+            $("#trRaiseQuery").hide();
+            $("#trActionComment").show();
+            $("#trNotingOfficer").show();
+
+        }
+    })
+    $("#BtnSubmit").click(function () {
+
+        var rowCount = $('#tbdyEOAttachment tr').length;
+        for (var i = 0; i <= rowCount; i++) {
+            if ($("#applicationBasicDetails_EOAttachment_" + i + "__IsLatestDoc").is(":checked") == true) {
+                var ActionStatus = $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val(5);
+                $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").prop("disabled", true);
+
+                $("#trRaiseQuery").show();
+                $("#trActionComment").hide();
+                $("#trNotingOfficer").hide();
+
+
+                if ($("#applicationBasicDetails_EOAttachment_" + i + "__EO_Remarks").val() == "") {
+                    alert("Raised Query Enter must");
+                    var ActionStatus1 = $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus option:selected").val();
+                    if (ActionStatus1 != 5) {
+                        alert("Please Select Action Status Raised Query");
+                    }
+
+                    // $("#applicationBasicDetails_EOAttachment_" + i + "__EO_Remarks").focus();
+                    // $("#applicationBasicDetails_EOAttachment_" + i + "__EO_Remarks").style.border = "1px solid red";
+                    return false;
+                }
+                else {
+                    //$("#applicationBasicDetails_EOAttachment_" + i + "__EO_Remarks").style.border = "1px solid #d9dee3";
+                }
+            }
+        }
+
+    });
+
+    function attachmentsFieldsTBodyNext() {
+        var countIndex = 0;
+
+        var form = $(this);
+        let FormSerialize = $("#FormAttachmentsSerialize").serializeArray();
+        console.log(JSON.stringify(FormSerialize));
+
+        alert($('input[name=file]').val()); //Here I am able to get the fakepath...
+        alert(form.serialize());
+
+        let SizeFile = $("#Size" + id).text();
+        let files = $("#" + id).prop('files');
+
+        const kb = 1024
+        const FileSizeAdd = files[0].size
+
+        const checkSize = parseFloat(SizeFile) * parseFloat(kb) * parseFloat(kb);
+
+        if (FileSizeAdd <= checkSize) {
+            let FileNameCheck = '';
+
+            var attachment = new FormData();
+            for (var i = 0; i < files.length; i++) {
+                attachment.append("FileName", files[i]);
+                FileNameCheck = files[i];
+            }
+            var appCode = $('#ApplicationCode').val();
+        }
+
+        var attachement = [];
+        var obj = {};
+        $.each(FormSerialize, function (i, pair) {
+            let [a, b] = pair.name.split("D");
+            if (a === 'RemarksI') {
+                obj["ApplicationCode"] = $('#ApplicationCode').val();
+                obj["Remark"] = pair.value;
+                obj["AttachmentID"] = b;
+                attachement.push(obj);
+                obj = {};
+            }
+        });
+        var JsonString = JSON.stringify(FormSerialize)
+        console.log(JsonString);
+
+
+
+        // for (let i = 0; i < $("#AttachmentsFieldsTBody tr").length; i++) {
+
+        //     if ($(`#AttachmentsFieldsTBody tr:nth-child(${i + 1}) #ImageSourceWaterAvailability`).html().trim() == '') {
+        //         if ($(`#AttachmentsFieldsTBody tr:nth-child(${i + 1}) td label span`).hasClass("dangerClass")) {
+        //             countIndex = 1;
+        //             $(`#AttachmentsFieldsTBody tr:nth-child(${i + 1}) td input[type="file"]`).css("border", "2px solid red");
+        //         }
+        //     } else {
+        //         $(`#AttachmentsFieldsTBody tr:nth-child(${i + 1}) td input[type="file"]`).css("border", "1px solid #d9dee3");
+
+
+        //     }
+        // }
+
+
+        //  if (countIndex == 0) {
+        //  finalSubmitQuery();
+        //  }
+    }
+    function finalSubmitQuery() {
+
+
+
+        var appCode = $("#ApplicationCode").val();
+        var Remarks = $('#RemarksID1').val();
+
+        let FormSerialize = $("#FormAttachmentsSerialize").serializeArray();
+        console.log(FormSerialize);
+
+        var attachement = [];
+        var obj = {};
+        $.each(FormSerialize, function (i, pair) {
+            let [a, b] = pair.name.split("D");
+            if (a === 'RemarksI') {
+                obj["ApplicationCode"] = $('#ApplicationCode').val();
+                obj["Remark"] = pair.value;
+                obj["AttachmentID"] = b;
+                attachement.push(obj);
+                obj = {};
+            }
+        });
+        var JsonString = JSON.stringify(FormSerialize)
+        console.log(JsonString);
+
+
+        $('#applicationCodeById').text(appCode);
+        $('#RemarksID1').text(Remarks);
+
+        if (appCode > 0) {
+            $.ajax({
+                url: '@Url.Action("FinalSubmissionByQueryRaised", "ExRaisedQuery")',
+                type: 'POST',
+                dataType: "json",
+                data: { "ApplicationCode": appCode, "Remarks": Remarks, "dataJsonString": JsonString, },
+                success: function (response) {
+                    if (response.outputID == 1) {
+                        alert(response.errorMessage);
+                        var url = "../../External/ExRaisedQuery/RaisedQueryEo";
+                        window.location.href = url;
+                    }
+                    $('#errorMsgFinalSubmission').html(response.errorMessage).css("color", "red");
+
+                    return false;
+                    // alert("You Submitted Final Data");
+                    //
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+    }
+
+</script>
+
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        ApplicationAttachmentsByAppCode();
+
+
+    });
+    function ApplicationAttachmentsByAppCode() {
+        var appCode = $('#ApplicationCode').val();
+        var appNumber = $('#ApplicationNumber').val();
+
+        $('#applicationCodeById').text(appCode);
+        $('#applicationNumber1').text(appNumber);
+        //  alert('call= ' + appCode);
+        $.ajax({
+            //  url: '../../PP/ApplicationAttachmentsByAppCode',
+            url: '@Url.Action("ApplicationAttachmentsByAppCode", "ExRaisedQuery")',
+            dataType: "json",
+            type: "POST",
+            data: { "ApplicationCode": appCode, "ApplicationNumber": appNumber },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            success: function (response) {
+
+                var result = response
+                if (response.length != 0) {
+                    let index = 1;
+                    for (var Counter = 0; Counter < response.length; Counter++) {
+                        $(".divImgas" + result[Counter].attachmentTypeCode).html('<p><a target="_blank" href="../../' + result[Counter].fullPath + '"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span></p>');
+                        $('#OldPath' + result[Counter].attachmentTypeCode).val(result[Counter].fullPath)
+                    }
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function btnUploadAffidavitFun(id, attachmentTypeCode, StateCode) {
+
+        let oldPathData = $("#OldPath" + id).val();
+        let SizeFile = $("#Size" + id).text();
+        let files = $("#" + id).prop('files'); 
+        const kb = 1024;
+        const FileSizeAdd = files[0].size;
+        const checkSize = @Html.Raw(ImageSize);
+
+        if (FileSizeAdd <= checkSize) {
+            let FileNameCheck = '';
+
+            var attachment = new FormData();
+            for (var i = 0; i < files.length; i++) {
+                attachment.append("FileName", files[i]);
+                FileNameCheck = files[i];
+            }
+            var appCode = $('#ApplicationCode').val();
+            var OldPath = $("#item_FilePath").val();
+            // var Remark = $('#RemarksID').val();
+            var Remark = $('#RemarksID' + attachmentTypeCode + id).val();
+            attachment.append('ApplicationCode', appCode);
+            attachment.append('AttachmentID', id);
+            attachment.append('AttachmentTypeCode', attachmentTypeCode);
+            attachment.append('StateCode', StateCode);
+            attachment.append('Remark', Remark);
+            attachment.append('OldPath', OldPath);
+
+            if (FileNameCheck != '') {
+                var X = files[0]['name'].split('.').pop();
+                let Y = X.toUpperCase();
+                if (Y === 'PDF') {
+                    $(".divImgas" + id).empty();
+                    uploadImageNewBy(attachment, "../../ExRaisedQuery/AppAttachment", "POST", id);
+                    $(".p" + id).empty();
+                }
+                else {
+                    $(".p" + id).html("Please Attached PDF Files Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            }
+            else {
+                $(".p" + id).html("Please Attached PDF file to upload file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+            }
+        }
+        else {
+            $(".p" + id).html("Please Attached PDF and Files LessThen Size 5Mb Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+        }
+    }
+
+    function uploadImageNewBy(attachment, newUrl, methodType, id) {
+        //	alert(attachment+ newUrl+ methodType+ id);
+        $.ajax({
+            url: newUrl,
+            type: methodType,
+            data: attachment,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                //let aara = response.replaceAll("\", "'//'");
+                //alert(attachment + newUrl + methodType + id);
+                // console.log(response);
+
+                let oldpath = 'OldPath' + id;
+                var imageUrl = '../../External/ExRaisedQuery/ViewFile?fileName=' + encodeURIComponent(response);
+                $("#OldPath" + id).val(response);
+                var UpperCase = response.split('.').pop();
+                let extension = UpperCase.toUpperCase();
+                $(".divImgas" + id).empty();
+
+                if (imageUrl !== '') {
+                    $("#newPdfLinks").attr("href", imageUrl);
+                    $(".divImgas" + id).html(' <p><a target="_blank" href="' + imageUrl + '"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span></p>');
+                    $(".p" + id).html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                } else if (extension === '' || extension === '') {
+                    // alert("Please attached pdf file if");
+                    $(".p" + id).html("Please attached pdf file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                } else {
+                    // alert("Please attached pdf only else");
+                    $(".p" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            },
+            error: function (xhr, status, error) {
+                //alert('Something went wrong');
+                $(".p" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+            }
+        });
+    }
+
+    function ImgFunc(ir) {
+        let url = ir;
+        // url = url.replaceAll("\", "'//'");
+        //  alert(ir);
+        $('.modalbtn').click();
+        $('#modelImageShow').attr('src', url);
+    }
+
+    function openEncryptedFile(encryptedFilePath, AttachmentID) {
+        var url = "../../ExRaisedQuery/ViewFile?fileName=" + encodeURIComponent(encryptedFilePath);
+        document.getElementById("Pdf" + AttachmentID).href = url;
+    }
+
+
+</script>
+
+
+

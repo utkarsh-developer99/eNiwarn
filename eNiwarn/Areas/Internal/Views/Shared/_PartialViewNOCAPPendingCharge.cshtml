@@ -1,0 +1,634 @@
+﻿@using eNiwarn.Domain.Entities.Common
+@using eNiwarn.Domain.Entities.Payment
+
+<link href="~/css/site.css" rel="stylesheet" />
+@{
+    var finaNOCAP_Charge_DetailssList = ViewData["NOCAP_Charge_Details"] as List<NOCAP_Charge_Details>;
+    var finalSubmissionViewModelList = ViewData["NOCAP_Charge_Verification"] as dynamic;
+    eNiwarn.Domain.Entities.PP.ApplicationBasicDetails AppBasicDetail = new eNiwarn.Domain.Entities.PP.ApplicationBasicDetails();
+    AppBasicDetail = ViewBag.ApplicationBasicDetail;
+    List<ApplicationType> applicationType = new List<ApplicationType>();
+    applicationType = ViewBag.AllAppTypeName;
+    List<ApplicationSubType> applicationSubTypes = new List<ApplicationSubType>();
+    applicationSubTypes = ViewBag.AllApplicationSubType;
+
+}
+
+<style type="text/css" id="mediacss">
+    .compliance-image {
+        font-size: 30px;
+        color: #0d528b;
+    }
+
+    .compliance-pdf {
+        font-size: 30px;
+        color: red;
+    }
+
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+</style>
+
+<div class="container-xxl mt-3" id="FinalSubmissionDivNOCAP_Charge_Detailss">
+
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="card-body">
+
+        <div class="col-md-12 text-end">
+@* 
+            <p class="printicon">
+                <a id="btnExport"><i class='bx bxs-file-pdf'></i></a>
+                <a onclick='handlePrint()'><i class='bx bx-printer'></i></a>
+            </p> *@
+
+        </div>
+        <div class="col-md-12 my-3">
+            <input type="hidden" class="form-control" />
+        </div>
+        @* <div class="col-md-12 my-3 text-end printicon">
+        <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+        </div>*@
+        <div class="col-md-12 my-3 d-flex justify-content-between align-items-center printicon">
+            <a target="_blank" href="@Url.Action("PendingChargeVerificationView", "Common", new {Area="", AppCode = @AppBasicDetail.ApplicationCode })"
+               class="btn btn-primary mt-1 delete-link">
+               View NOCAP Charge Verification Details
+            </a>
+            <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+        </div>
+        <div class="col-sm-12 reportFormData tablePrint PdfDivSection" id="tblFinalSubmission">
+            <h2 class="text-dark text-center headingH2"> <span>NOCAP Pending Charges</span></h2>
+
+
+
+            <div class="my-3 table-responsive">
+                @if (AppBasicDetail != null)
+                {
+                    @* <table class="table table-bordered tbl-pawan bg-white">
+                <tr>
+                <td colspan="2" class="table-responsive p-0"> *@
+                    <table class="table table-bordered table-design2 mb-3">
+                        <tbody>
+                            <tr>
+                                <td colspan="4" class="bg-primary text-center"><span><label class="form-label fw-bold text-white">Application Basic Details</label></span></td>
+                            </tr>
+                            <tr>
+
+                                <td><strong> <label for="PState" class="form-label fw-bold">Application Code</label></strong></td>
+                                <td>
+                                    @if (AppBasicDetail.ApplicationCode != null)
+                                    {
+                                        <span id="PApplicationCodecvccv" class="inputFields">@AppBasicDetail.ApplicationCode</span>
+                                        <input type="hidden" value="@AppBasicDetail.ApplicationCode" id="ApplicationCode" />
+                                    }
+                                </td>
+                                <td><strong><label for="PDApplicationNumber" class="form-label fw-bold">Application Number</label></strong></td>
+                                <td>
+                                    @if (AppBasicDetail.ApplicationNumber != null)
+                                    {
+                                        <span id="ApplicationNumber" class="inputFields">@AppBasicDetail.ApplicationNumber</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+
+                                <td><strong> <label for="PSAppPurposeDesc" class="form-label fw-bold">NOCAP Ref NOC NUMBER</label></strong></td>
+                                <td>
+                                    @if (AppBasicDetail.AppPurposeDesc != null)
+                                    {
+                                        <span id="AppPurposeDesc" class="inputFields">@AppBasicDetail.RefNOCNumber</span>
+                                    }
+                                </td>
+                                <td><strong> <label for="PState" class="form-label fw-bold">Application Type</label></strong></td>
+                                <td>
+                                    @* <select id="ApplicationTypeCode" class="form-select inputFields" name="ApplicationTypeCode" disabled> *@
+                                    @* <option value="">--Select--</option> *@
+                                    @foreach (ApplicationType item in applicationType)
+                                    {
+                                        @if (item.AppTypeCode == AppBasicDetail.ApplicationTypeCode)
+                                        {
+                                            <input class="inputFields" value="@item.AppTypeDesc" />
+
+                                        }
+
+                                    }
+                                    @* </select> *@
+
+                                </td>
+
+                            </tr>
+
+                            <tr>
+
+                                <td><strong><label for="PDAppSubTypeName" class="form-label fw-bold">Application Sub Type</label></strong></td>
+                                <td>
+                                    @* <select id="AppSubTypeCodeDropdown" class="form-select inputFields" name="AppSubTypeCode" disabled> *@
+                                    @foreach (ApplicationSubType item in applicationSubTypes)
+                                    {
+                                        @if (item.AppSubTypeCode == @AppBasicDetail.AppSubTypeCode)
+                                        {
+                                            <input class="inputFields" value="@item.AppSubTypeName" />
+
+                                        }
+
+                                    }
+                                    @* </select> *@
+
+
+                                </td>
+                                <td><strong> <label for="PSProjectName" class="form-label fw-bold">Project Name</label></strong></td>
+                                <td>
+                                    @if (AppBasicDetail.ProjectName != null)
+                                    {
+                                        <span id="ProjectName" class="inputFields">@AppBasicDetail.ProjectName</span>
+                                    }
+                                </td>
+
+                            </tr>
+                            <tr>
+                                <td><strong> <label for="PState" class="form-label fw-bold">NOC Valid FROM</label></strong></td>
+                                <td>
+
+                                    <span id="PApplicationCodecvccv" class="inputFields">@AppBasicDetail.SubmittedDate_NOCValidFrom?.ToString("dd/MM/yyyy")</span>
+                                </td>
+                                <td><strong><label for="PDApplicationNumber" class="form-label fw-bold">NOC Up To</label></strong></td>
+                                <td>
+                                    <span id="ApplicationNumber" class="inputFields">@AppBasicDetail.NOC_ValidUpto?.ToString("dd/MM/yyyy")</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong> <label for="PSAppTypeCatDesc" class="form-label fw-bold">Project Type</label></strong></td>
+                                <td>
+                                    @if (AppBasicDetail.AppTypeCatDesc != null)
+                                    {
+                                        <span id="AppTypeCatDesc" class="inputFields">@AppBasicDetail.AppTypeCatDesc</span>
+                                    }
+                                </td>
+                                <td><strong> <label for="PSAppTypeCatDesc" class="form-label fw-bold">GW Usage Only For Drinking Domestic</label></strong></td>
+                                <td class="form-check">
+                                    @if (@AppBasicDetail.DrinkingDomesticUse)
+                                    {
+                                        <span class="inputFields">Yes</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="inputFields">No</span>
+                                    }
+
+
+                                    @* <label class="form-check-label" for="defaultCheck1"> Unchecked </label> *@
+                                </td>
+
+                            </tr>
+                            <tr>
+                                <td><strong><label for="PWetQUANTUMKLD">QUANTUM KLD</label></strong></td>
+                                <td>
+                                    @if (AppBasicDetail.QuantumKLD != null)
+                                    {
+                                        <span id="QuantumKLD" class="inputFields">@AppBasicDetail.QuantumKLD</span>
+                                    }
+                                </td>
+                                <td><strong><label for="PWetQUANTUMKLY">QUANTUM KLY</label></strong></td>
+                                <td>
+                                    @if (AppBasicDetail.QuantumKLD != null)
+                                    {
+                                        <span id="QuantumKLY" class="inputFields">@AppBasicDetail.QuantumKLY</span>
+                                    }
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong><label for="PWStateName">State</label></strong></td>
+                                <td>
+                                    @if (AppBasicDetail.StateName != null)
+                                    {
+                                        <span id="StateName" class="inputFields">@AppBasicDetail.StateName</span>
+                                    }
+                                </td>
+                                <td><strong><label for="PWDistrictName">District</label></strong></td>
+                                <td>
+                                    @if (AppBasicDetail.DistrictName != null)
+                                    {
+                                        <span id="DistrictName" class="inputFields">@AppBasicDetail.DistrictName</span>
+                                    }
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong><label for="PWBlockCode">Sub District</label></strong></td>
+                                <td>
+                                    @if (AppBasicDetail.BlockCode != null)
+                                    {
+                                        <span id="BlockName" class="inputFields">@AppBasicDetail.BlockName</span>
+                                    }
+                                </td>
+                                <td colspan="2"></td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                    @*   </td>
+                </tr>
+                </table> *@
+                }
+                <div class="table-responsive">
+                    @*   <table id="" class="table table-bordered display" style="width:100%">
+                    <thead>
+                    <tr class="bg-primary">
+                    <th class="text-white">Sr No.</th>
+
+                    <th class="text-white">PaymentHead Name</th>
+                    <th class="text-white">Amount(₹) </th>
+                    <th class="text-white">From Date </th>
+                    <th class="text-white">To Date </th>
+                    <th class="text-white">Applied Rebate</th>
+                    <th class="text-white">Charge Calculation</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @if (@finaNOCAP_Charge_DetailssList != null)
+                    {
+                    int Counts = 1;
+                    @foreach (var item in @finaNOCAP_Charge_DetailssList)
+                    {
+
+                    <tr>
+                    <td>@Counts</td>
+                    <td>@item.PaymentHeadName</td>
+                    <td>@item.Amount</td>
+                    <td>@item.FromDate?.ToString("dd/MM/yyyy")</td>
+                    <td>@item.ToDate?.ToString("dd/MM/yyyy")</td>
+
+                    <td>@item.AppliedRebate</td>
+                    <td>
+                    <a id="ActionView_@Counts" type="button" class="text-primary ActionView ms-2 cursor-pointer" onclick="ActionCalculate(this)" data-cal="View" data-bs-toggle="modal" data-bs-target="#modalCenter"><i class='bx bx-calculator font-24'></i></a>
+                    </td>
+                    </tr>
+                    Counts++;
+                    }
+                    }
+                    </tbody>
+                    </table> *@
+                    <table id="example1" class="dt-table1 table table-bordered display mb-3" style="width:100%">
+                        <thead>
+                            <tr class="bg-primary">
+                                <th class="text-white">Sr No.</th>
+
+                                <th class="text-white">PaymentHead Name</th>
+
+                                <th class="text-white">From Date </th>
+                                <th class="text-white">To Date </th>
+                                <th class="text-white">Quantum KLD </th>
+                                <th class="text-white">Quantum KLY </th>
+                                <th class="text-white">Amount (₹) </th>
+                                @*  <th class="text-white">Payment Received</th> *@
+                                <th class="text-white">Applied Rebate</th>
+                                <th class="text-white">Charge Calculation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (@finaNOCAP_Charge_DetailssList != null)
+                            {
+                                int Counts = 1;
+                                @foreach (var item in @finaNOCAP_Charge_DetailssList)
+                                {
+
+                                    <tr>
+                                        <td>@Counts</td>
+                                        <td>@item.PaymentHeadName</td>
+
+                                        <td>@item.FromDate?.ToString("dd/MM/yyyy")</td>
+                                        <td>@item.ToDate?.ToString("dd/MM/yyyy")</td>
+                                        <td>@item.QuantumKLD</td>
+                                        <td>@item.QuantumKLY</td>
+                                        <td>@item.Amount</td>
+                                        @* <td>@item.PaymentCharge</td> *@
+                                        <td>@item.AppliedRebate</td>
+                                        <td>
+                                            <a id="ActionView_@Counts" type="button" class="text-primary ActionView ms-2 cursor-pointer" onclick="ActionCalculate(this)" data-appcode="@item.ApplicationCode" data-cal="View" data-bs-toggle="modal" data-bs-target="#modalCenter"><i class='bx bx-calculator font-24'></i></a>
+                                        </td>
+                                        <td class="d-none">@item.PaymentHeadCode</td>
+                                        <td class="d-none">@item.ApplicationCode</td>
+                                    </tr>
+
+                                    Counts++;
+                                }
+                            }
+
+                        </tbody>
+                    </table>
+                    @if (@finalSubmissionViewModelList != null)
+                    {
+                        <fieldset>
+                            <legend>NOCAP Charges</legend>
+                            <div class="row">
+                                <input type="hidden" value="@finalSubmissionViewModelList.ApplicationCode" name="ApplicationCode" id="ApplicationCode" />
+                                <input type="hidden" value="@finalSubmissionViewModelList.ApplicationTypeCode" name="ApplicationTypeCode" id="ApplicationTypeCode" />
+                                <input type="hidden" value="@finalSubmissionViewModelList.AppSubTypeCode" name="AppSubTypeCode" id="AppSubTypeCode" />
+                                <input type="hidden" value="@(finalSubmissionViewModelList.DrinkingDomesticUse ? "true" : "false")" name="DrinkingDomesticUse" id="DrinkingDomesticUse" />
+
+                                <div class="col-lg">
+                                    <label for="Remarks" id="TotalCharge1" class="form-label d-block">Total Charge :-</label>
+                                    @* <label for="TotalCharge" id="TotalCharge" class="form-label">@Model.TotalCharge</label> *@
+                                    <span id="TotalCharge" class="inputFields">@finalSubmissionViewModelList.TotalCharge</span>
+                                </div>
+                                <div class="col-lg">
+                                    <label for="Remarks" class="form-label d-block">Total Payment :- </label>
+                                    <span class="inputFields">@finalSubmissionViewModelList.TotalPaymentCharge</span>
+                                </div>
+
+                                <div class="col-lg">
+                                    <label for="Remarks" class="form-label d-block">Pending Charge :-</label>
+                                    <span for="TotalPendingCharge" id="TotalPendingCharge" class="inputFields">@finalSubmissionViewModelList.TotalPendingCharge</span>
+                                </div>
+
+
+                            </div>
+
+                        </fieldset>
+
+                        <fieldset>
+                            <table class="table table-bordered table-collapsed">
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <strong>Inspecting Officer from Regional Office: </strong>
+                                            <br />
+                                            <span>@finalSubmissionViewModelList.EO_UserName</span>
+                                            <br />
+                                            <span>@finalSubmissionViewModelList.EO_CreateDate?.ToString("dd/MM/yyyy")</span>
+
+                                        </td>
+
+                                        <td class="text-end">
+                                            <strong>Regional Director: </strong>
+                                            <br />
+                                            <span>@finalSubmissionViewModelList.HOD_UserName</span>
+                                            <br />
+                                            <span>@finalSubmissionViewModelList.HOD_ApprovedDate?.ToString("dd/MM/yyyy")</span>
+                                        </td>
+
+                                    </tr>
+
+
+                                </tbody>
+                            </table>
+
+
+                        </fieldset>
+
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal -->
+<div class="modal fade" id="modalCenter" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-center text-primary" id="modalCenterTitle">NOCAP Charge Verification Details</h5>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered">
+                    <thead class="ViewDetailsEC">
+                        <tr>
+                            <td class="text-white bg-primary">From Date	</td>
+                            <td class="text-white bg-primary">To Date	</td>
+                            <td class="text-white bg-primary">Category (GWRE Year)</td>
+                            <td class="text-white bg-primary">EC Rate	</td>
+                            <td class="text-white bg-primary">EC Period Year</td>
+                            <td class="text-white bg-primary">Quantum (KLY)	</td>
+                            <td class="text-white bg-primary">Deterrence Factor	</td>
+                            <td class="text-white bg-primary">EC Charges</td>
+                        </tr>
+                    </thead>
+                    <thead class="ViewDetailsGwCharges">
+                        <tr>
+                            <td class="text-white bg-primary">From Date	</td>
+                            <td class="text-white bg-primary">To Date	</td>
+                            <td class="text-white bg-primary">Category (GWRE Year)	</td>
+                            <td class="text-white bg-primary">GW Abstraction Rate	</td>
+                            <td class="text-white bg-primary">Quantum (KLD)	</td>
+                            <td class="text-white bg-primary">Quantum (KLY)	</td>
+                            <td class="text-white bg-primary">Period in Days (in Years)	</td>
+                            <td class="text-white bg-primary">GW Charges </td>
+                            <td class="text-white bg-primary">Final GW Charges </td>
+                        </tr>
+                    </thead>
+                    <tbody id="ViewDetailsGwCharges"></tbody>
+                    <tbody id="ViewDetailsEC">
+
+                        @{
+
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/pdf/jspdf.umd.min.js"></script>
+<script src="~/lib/pdf/html2canvas.min.js"></script>
+<script src="~/lib/pdf/jspdf-html2canvas.min.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        let page = $('#tblFinalSubmission');
+
+        // Define the media CSS as a string
+        let mediacss = `@@media print {
+                            .printicon, button.btn.btn-primary, button.btnNext.btn-prev,nav#layout-navbar {
+                                visibility: hidden;
+                            }
+
+                            .ppFormHeadingMainOne, #progressbarId, #progressbar, .btn-prev, .final-submit {
+                                visibility: hidden;
+                            }
+
+                                #FinalSubmissionDivNOCAP_Charge_Detailss {
+                                visibility: visible;
+                                position: absolute;
+                                left: 0;
+                                top: 0;
+                            }
+
+                            td, th, p, h5, span {
+                                font-size: 12px !important;
+                            }
+
+                            h2 {
+                                font-size: 1.125rem !important;
+                            }
+
+                            td i.bx.bxs-file-pdf {
+                                font-size: 30px !important;
+                            }
+
+                            table td, table th {
+                                max-width: 200px;
+                            }
+
+                            #tblFinalSubmission table td table {
+                                page-break-inside: auto;
+                            }
+
+                              #FinalSubmissionDivNOCAP_Charge_Detailss, #FinalSubmissionDivNOCAP_Charge_Detailss .row > .col-12 {
+                                padding: 0;
+                            }
+
+                            #tblFinalSubmission table td table tr {
+                                page-break-inside: avoid;
+                                page-break-after: auto;
+                            }
+
+                            .print-p0 table td, .print-p0 table th {
+                                padding: 4px 2px;
+                            }
+
+                            .breakW {
+                                display: inline;
+                            }
+                        }`;
+
+        // Hide image links initially
+        $(".divImgas_NocFile").hide();
+        pdfViewLink("#Id_ExistingNOCAttFilePath");
+        pdfViewLink("#Id_CompletionCertificateFilePath");
+
+        // Handle button clicks
+        $(".btnNext,.btn-prev").click(function () {
+            $("#mediacss").html('');
+        });
+
+        $("#appCodeReport").html($("#ApplicationCode").val());
+
+        // Export button click event
+        $("#btnExport").click(function () {
+            html2PDF(page, {
+                jsPDF: {
+                    format: 'a4',
+                },
+                imageType: 'image/jpeg',
+                output: './pdf/report.pdf'
+            });
+        });
+
+        // Function to view PDF link
+        function pdfViewLink(id) {
+            if ($(id).val() != '') {
+                var idVal = $(id).val();
+                var ExistingNOC_Path1 = "../../AppBasicDetails/ViewFilePage?fileName=" + encodeURIComponent(idVal);
+                $(id).siblings(".divImgas_NocFile").show();
+                $(id).siblings(".divImgas_NocFile").html('<a target="_blank" href="' + ExistingNOC_Path1 + '"><i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i></a><span class="d-block text-dark"></span>');
+            }
+        }
+
+
+
+        // Handle print event
+        function handlePrint(event) {
+            $("#mediacss").html(mediacss);
+            window.print();
+        }
+    });
+
+    function ActionCalculate(element) {
+        // $('.ActionCalculate').click(function () {
+
+        var row = $(element).closest('tr');
+        var appCode = element.getAttribute("data-appcode");
+        var formData = {
+            ApplicationCode: appCode,
+            ApplicationTypeCode: $('#ApplicationTypeCode').val(),
+            AppSubTypeCode: $('#AppSubTypeCode').val(),
+            IsDrinkingDomesticUse: $("#DrinkingDomesticUse").val(),
+            FromDate: row.find('td:eq(2)').text(), // From Date
+            ToDate: row.find('td:eq(3)').text(), // To Date
+            QuantumKLD: row.find('td:eq(4)').text(), // Quantum KLD
+            QuantumKLY: row.find('td:eq(5)').text(), // Quantum KLY
+            AppliedRebate: row.find('td:eq(7)').text(), // Applied Rebate
+            PaymentHeadCode: row.find('td:eq(9)').text() // Hidden column
+
+
+        };
+        //  console.log(formData);
+
+        var PaymentDetail = JSON.stringify(formData);
+        //  console.log(PaymentDetail);
+        $.ajax({
+            type: 'POST',
+            url: '@Url.Action("PaymentHeadCalculate", "Common")',
+
+            //url: '@Url.Action("PaymentHeadCalculate", "RenewableNOCAPPayment")',
+            // url: '/RenewableNOCAPPayment/PaymentHeadCalculate', // URL of your controller action
+            data: { formData: PaymentDetail },        // Convert formData to JSON
+            dataType: 'json',
+            success: function (response) {
+                let details = response.item4;
+                if (details != null) {
+                    $(".ViewDetailsEC,.ViewDetailsGwCharges").hide();
+                    $("#ViewDetailsEC").html('');
+                    $("#ViewDetailsGwCharges").html('');
+                    for (let item of details) {
+                        console.log(item);
+                        if (item.ec != null && item.ec != "") {
+                            $(".ViewDetailsEC").show();
+                            let fDate = item.fromDate.split(" ")[0];
+                            let tDate = item.toDate.split(" ")[0];
+                            let html = ` <tr>
+                                                                                                        <td><label class="form-label text-dark"><span class="fw-600 d-block">${fDate}	</span></label></td>
+                                                                                                        <td><label class="form-label text-dark"><span class="fw-600 d-block">${tDate}	</span></label></td>
+                                                                                                        <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.category}	</span></label></td>
+                                                                                                        <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.ecRate}	</span></label></td>
+                                                                                                        <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.ecPeriod_Years}	</span></label></td>
+                                                                                                        <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.quantumKLY}	</span></label></td>
+                                                                                                        <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.deterrenceFactor}	</span></label></td>
+                                                                                                        <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.ec}</span></label></td>
+                                                                                                    </tr>`;
+                            $("#ViewDetailsEC").append(html);
+                        }
+                        if (item.gwCharges != null && item.gwCharges != "") {
+                            $(".ViewDetailsGwCharges").show();
+                            let fDate = item.fromDate.split(" ")[0];
+                            let tDate = item.toDate.split(" ")[0];
+                            let html = ` <tr>
+                                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${fDate}	</span></label></td>
+                                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${tDate}	</span></label></td>
+                                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.category}	</span></label></td>
+                                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.gwAbstractionRate}	</span></label></td>
+                                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.quantumKLD}	</span></label></td>
+                                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.quantumKLY}	</span></label></td>
+                                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.period_Days_Years}	</span></label></td>
+                                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.gwCharges}</span></label></td>
+                                                                                                              <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.finalGWCharges}</span></label></td>
+                                                                                                        </tr>`;
+                            $("#ViewDetailsGwCharges").append(html);
+                        }
+
+                    }
+                }
+
+            },
+            error: function (xhr, status, error) {
+                console.error(error);
+            }
+        });
+
+    }
+
+</script>
+

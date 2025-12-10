@@ -1,0 +1,399 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@using eNiwarn.Domain.Entities.PP;
+@using eNiwarn.Domain.Entities.Admin.Form;
+@using eNiwarn.Domain.Entities.Common;
+﻿@using eNiwarn.Domain.Entities.User;
+
+@model IEnumerable<eNiwarn.Domain.Entities.Internal.EAC.EAC_Details>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IHttpContextAccessor Accessor
+@{
+    //  ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var itemdata = ViewData["EACDetails"];
+    var ActiveLink = ViewData["LinkActiveClass"] as FinalSubmissionViewModel;
+    // var EACdata = ViewData["EACTimeSlot"];
+}
+<head>
+    @* <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>   *@
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <style>
+        .p-man {
+            padding: 8px 3px;
+        }
+
+        select#TimeslotList {
+            border: 1px solid #000;
+        }
+
+        select.text-dark {
+            color: #000 !important;
+            border: 1px solid;
+        }
+    </style>
+</head>
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-6 p-3">
+                    <div class="">
+                        <form class="scroll-y" action="ScheduleEAC" method="post" id="formProcessingInfra">
+                            <table class="table tbl-pawan table-bordered">
+                                <thead>
+                                    <tr>
+                                        <td colspan="4">
+                                            <h2 class="text-dark mt-3">EAC Decision</h2>
+                                        </td>
+                                </thead>
+                                <tbody>
+                                    @if (itemdata != null && ActiveLink != null)
+                                    {
+                                        @if (ActiveLink.applicationBasicDetails.ApplicationCode != null)
+                                        {
+                                            <tr>
+                                                <td> <label for="ApplicationCode" class="form-label">Application Code</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.ApplicationCode)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.ApplicationCode</span>
+                                                    <span id="aa" class="d-none">@ActiveLink.applicationBasicDetails.ApplicationCode</span>
+
+                                                </td>
+                                                <td> <label for="ApplicationCode" class="form-label">Application Number</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.ApplicationNumber)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.ApplicationNumber</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> <label for="ApplicationCode" class="form-label">Application Type</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.applicationType.AppTypeDesc)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.applicationType.AppTypeDesc</span>
+                                                </td>
+                                                <td> <label for="ApplicationCode" class="form-label">Project Name</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.companyProfile.CompanyName)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.companyProfile.CompanyName</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> <label for="ApplicationCode" class="form-label">Quantum (KLD)</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.QuantumKLD)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.QuantumKLD</span>
+                                                </td>
+                                                <td> <label for="ApplicationCode" class="form-label">Area Type Category</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.AreaTypeCatDesc)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.AreaTypeCatDesc</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> <label for="ApplicationCode" class="form-label">Proposal is for</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.applicationPurpose.AppPurposeDesc)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.applicationPurpose.AppPurposeDesc</span>
+                                                </td>
+                                                <td> <label for="ApplicationCode" class="form-label">EAC Type</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.IsEAC)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.IsEAC</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                @{
+                                                    if (itemdata != null)
+                                                    {
+                                                        <td><label for="EACDecisionList" class="form-label">EAC Decision :</label></td>
+                                                        <td>
+                                                            <select id="EACDecisionList" class="form-control w-100">
+                                                                <option>-- Select --</option>
+                                                            </select>
+
+                                                        </td>
+                                                    }
+                                                }
+                                            </tr>
+                                            <tr>
+                                                <td><label for="Observationeacid" class="form-label">Observation of EAC:</label></td>
+                                                <td>
+                                                    <textarea value="" placeholder="Enter the 1000 characters in words" class="w-100" maxlength="1000" id="Observationeacid"></textarea>
+                                                </td>
+                                                <td><label for="Revisedreport" class="form-label">Days to Submit Revised Report :</label></td>
+                                                <td>
+                                                    <textarea value="" class="w-100" maxlength="1000" id="Revisedreport"></textarea>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td><label for="MOMAttachments" class="form-label">Minutes of Meeting <span class="text-danger">*</span></label></td>
+                                                <td colspan="2">
+                                                    <table class="table table-borderless">
+                                                        <tbody>
+                                                            <tr id="MOMAttachmentsTr">
+
+                                                                <td>
+                                                                    <input class="form-control" type="file" id="MOMAttachments" name="MOMAttachments">
+                                                                    <input type="hidden" id="oldPathMOMAttachments" name="oldPathMOMAttachments">
+                                                                    <div class="text-end">
+                                                                        <button type="button" id="btnUploadMOMAttachments" onclick="btnUploadAffidavitFunBasicDetails(0)" class="d-none btn btn-success btn-sm"><i class="bx bx-upload"></i></button>
+                                                                    </div>
+                                                                    <p id="RequiredfileMOMAttachments"></p>
+                                                                </td>
+                                                                <td class="tdMOMAttachments d-none">
+                                                                    <div class="divImgas" id="ImageSourceMOMAttachments">
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="4">
+                                                    <button type="button" class="btnNext btn-next" onclick="finalSubmit();">Submit</button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 px-0">
+                     
+                    <div class="accordion mt-3 mx-3" id="accordionExample">
+                        <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingOne">
+                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionOne" aria-expanded="true" aria-controls="accordionOne">
+                                    Application Summary
+                                </button>
+                            </h2>
+
+                            <div id="accordionOne" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                    <div class="processingIndex" id="procesiingIndexDiv">
+                                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/ProcessingIndex.cshtml")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingTwo">
+                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="false" aria-controls="accordionTwo">
+                                    Charge Calculated  Sheet
+                                </button>
+                            </h2>
+                            <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                    <div class="ApplicationRateCalculated" id="ApplicationRateCalculated">
+                                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/RateCalculation.cshtml")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingThree">
+                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionThree" aria-expanded="false" aria-controls="accordionThree">
+                                    EAC Summary
+                                </button>
+                            </h2>
+                            <div id="accordionThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionThree">
+                                <div class="accordion-body">
+                                    <div class="ApplicationRateCalculated" id="ApplicationRateCalculated">
+                                        @* @await Html.PartialAsync("~/Areas/Internal/Views/EACSummary.cshtml") *@
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingFour">
+                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionFour" aria-expanded="false" aria-controls="accordionFour">
+                                    Application Movement History
+                                </button>
+                            </h2>
+                            <div id="accordionFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#accordionFour">
+                                <div class="accordion-body">
+                                    @await Html.PartialAsync("~/Areas/Internal/Views/Shared/EOActionDetails.cshtml")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <iframe class="my-2" src="" name="iframe_a" id="iframe_a" height="100%" width="100%" title="Iframe Example"></iframe>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+@* @if (itemdata != null)
+{
+    <script>
+        var dateArr = [];
+        var disabledDates = @Html.Raw(Json.Serialize(itemdata));
+        for (const item of disabledDates) {
+            dateArr.push(item.date.split("T")[0]);
+        }
+    </script>
+} *@
+@if (itemdata != null)
+{
+    <script>
+        var dateArrEACDecision = [];
+
+        var EACDecision = @Html.Raw(Json.Serialize(itemdata));
+        for (const item of EACDecision) {
+            dateArrEACDecision.push(item.eaC_Decision);
+        }
+        for (const item of dateArrEACDecision) {
+            $("#EACDecisionList").append(`<option>${item}</option>`)
+        }
+    </script>
+}
+<script>
+    $(document).ready(function () {
+        // $("#MOMAttachments").on('change', function () {
+        //     $("#btnUploadMOMAttachments").click();
+        // });
+
+        $("#datePikById").datepicker({
+            beforeShowDay: function (date) {
+                var formattedDate = $.datepicker.formatDate("yy-mm-dd", date);
+                return [dateArr.indexOf(formattedDate) === -1];
+            }
+        });
+    });
+
+
+    function btnUploadAffidavitFunBasicDetails(OutputAppCode) {
+        let oldPathData = $("#oldPathMOMAttachments").val();
+        let files = $("#MOMAttachments").prop('files');
+        let FileNameCheck = '';
+        let SizeFile = '2MB';
+        const kb = 1024
+        const FileSizeAdd = files[0].size
+        const checkSize = parseFloat(SizeFile) * parseFloat(kb) * parseFloat(kb);
+
+        if (FileSizeAdd <= checkSize) {
+            var attachment = new FormData();
+            for (var i = 0; i < files.length; i++) {
+                attachment.append("FileName", files[i]);
+                FileNameCheck = files[i];
+            }
+            var appCode = $('#aa').text();
+            attachment.append('ApplicationCode', appCode);
+            attachment.append('OldPath', oldPathData);
+            if (FileNameCheck != '') {
+                var X = files[0]['name'].split('.').pop();
+                let Y = X.toUpperCase();
+                if (Y === 'PDF' || Y === 'pdf') {
+                    $(".divImgas").empty();
+                    $.ajax({
+                        url: '@Url.Action("AppAttachmentBasicDetails", "EACList")',
+                        type: "POST",
+                        data: attachment,
+                        processData: false,
+                        contentType: false,
+                        success: function (response) {
+                            
+                            var imageUrl = 'UsersDocuments/' + response;
+                            $("#oldPathMOMAttachments").val(imageUrl);
+
+                            var UpperCase = response.split('.').pop();
+                            let extension = UpperCase.toUpperCase();
+                            $(".divImgas").empty();
+
+                            if (extension === 'PDF') {
+                                $("#ImageSourceMOMAttachments").html(' <p><a target="_blank" href="' + imageUrl + '"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span></p>');
+                                //  alert('Uploaded Successfully');
+                                $("#RequiredfileMOMAttachments").html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                            } else if (extension === '' || extension === '') {
+                                // alert("Please attached pdf file if");
+                                $("#RequiredfileMOMAttachments").html("Please attached pdf file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                            } else {
+                                // alert("Please attached pdf only else");
+                                $("#RequiredfileMOMAttachments").html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                            }
+
+                        },
+                        error: function (xhr, status, error) {
+                            alert('Something went wrong');
+                        }
+                    });
+                    $("#RequiredfileMOMAttachments").empty();
+                }
+                else {
+                    $("#RequiredfileMOMAttachments").html(`Please Attached PDF Files Only`);
+                    $("#RequiredfileMOMAttachments").css({
+                        'color': 'red',
+                        'font-size': '14px'
+                    });
+                }
+            }
+            else {
+                $("#RequiredfileMOMAttachments").html(`Please Attached PDF Files Only`);
+                $("#RequiredfileMOMAttachments").css({
+                    'color': 'red',
+                    'font-size': '14px'
+                });
+            }
+        }
+        else {
+            $("#RequiredfileMOMAttachments").html("Please Attached PDF and Files LessThen Size " + SizeFile + " MB Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+        }
+    }
+
+
+    function finalSubmit() {
+         
+        var appCode = $("#aa").text();
+        var ObservationEAC = $('#Observationeacid').val();
+        var Revisedreport = $('#Revisedreport').val();
+        // var EmailID = $('#EmailID').val();
+        // var WebexLink = $('#WebexLink').val();
+
+        // var fileUpload = $("#FileUpload1").get(0);
+        // var files = fileUpload.files;
+        // var newfilename = files[0].name;
+
+        //console.log(files);
+
+        $('#Observationeacid').text(ObservationEAC);
+        $('#Revisedreport').text(Revisedreport);
+        // $('#EmailID').text(EmailID);
+        // $('#WebexLink').text(WebexLink);
+
+        if (appCode > 0) {
+            // alert(appCode);
+            $.ajax({
+                url: '@Url.Action("FinalSubmissionByEACDecision", "EACList")',
+                type: 'POST',
+                dataType: "json",
+                data: { "ApplicationCode": appCode, "ObservationEAC": ObservationEAC, "Revisedreport": Revisedreport },
+                success: function (response) {
+                    $("#btnUploadMOMAttachments").click();
+
+                    if (response.outputID == 1) {
+                        alert(response.errorMessage);
+                        var url = "../../Internal/EACList/EACDecision";
+                        window.location.href = url;
+                    }
+                    $('#errorMsgFinalSubmission').html(response.errorMessage).css("color", "red");
+
+                    return false;
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+    }
+</script>

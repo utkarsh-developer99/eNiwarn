@@ -1,0 +1,510 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@using eNiwarn.Domain.Entities.User;
+@inject eNiwarn.Infrastructure.Interface.IUnitOfWork _unitOfWork;
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    eNiwarn.Domain.Entities.Common.ApplicationCount ExternalApplicationCount = new eNiwarn.Domain.Entities.Common.ApplicationCount();
+    ExternalApplicationCount = ViewBag.ExternalApplication_Count as eNiwarn.Domain.Entities.Common.ApplicationCount;
+    var PendingActionCountData = ViewData["PendingActionCount"] as eNiwarn.Domain.Entities.PP.PendingActionCount;
+    var aClass = @ExternalApplicationCount.TypeValue;
+}
+<style>
+	.flashAnimationbgColor {
+		animation: changeBackgroundColor 2s infinite;
+	}
+</style>
+<div class="content-wrapper">
+	<!-- Content -->
+	<form method="post" id="myform">
+		<div class="container-xxl flex-grow-1 container-p-y">
+			<div class="row btn-cards internalCards header-elements topFilter ">
+				<div class="col-lg-3">
+					<div class="card bg-draft text-white mb-3">
+						<div class="text-center">
+							<a href="@Url.Action("Index")?FilterType=Drafts&AppTypeCode=0" class="text-white acard cursor-pointer" data-id="Draft" id="Drafts">
+								Drafts <i class="float-end countIcon" id="DraftsApp">@ExternalApplicationCount.Draft.ToString()</i>
+							</a>
+						</div>
+					</div>
+				</div>
+				<div class="col-lg-3">
+					<div class="card bg-submitted text-white mb-3">
+						<div class="text-center">
+							<a href="@Url.Action("Index")?FilterType=Submitted&AppTypeCode=0" class="text-white acard cursor-pointer" data-id="Submitted" id="Submitted">
+								Submitted  <i class="float-end countIcon" id="SubmittedApp">@ExternalApplicationCount.Submitted.ToString()</i>
+							</a>
+						</div>
+					</div>
+				</div>
+				<div class="col-lg-3">
+					<div class="card bg-pending text-white mb-3">
+						<div class="text-center" id="DivPendingAction">
+							<a class="text-white acard cursor-pointer" data-id="Pending Action" asp-action="PendingActionDashboard" asp-controller="ProfileDashboard" asp-area="">
+								Pending Action
+								<i class="float-end countIcon" id="PendingAction">
+									@PendingActionCountData.Total.ToString()
+								</i>
+								@{
+									if (PendingActionCountData.Total != 0)
+									{
+										<i class='si bx bxs-bell'></i>
+									}
+								}
+							</a>
+
+						</div>
+					</div>
+				</div>
+				<div class="col-lg-3">
+					<div class="card bg-completed btn-next text-white mb-3">
+						<div class="text-center">
+							<a href="@Url.Action("Index")?FilterType=Completed&AppTypeCode=0" class="text-white acard cursor-pointer" data-id="Completed" id="Completed">
+								Completed <i class="float-end countIcon" id="CompletedApp">@ExternalApplicationCount.CompletedApplication.ToString()</i>
+							</a>
+						</div>
+					</div>
+				</div>
+				<div>
+					<div class="row">
+
+						<div class="col-lg-12 mb-4 order-0">
+
+							<div class="card p-4">
+								<div class="form-group">
+									@{
+										@if (@TempData["ReturnValue"] != null)
+										{
+											int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+											@if (Convert.ToInt64(@TempData["ReturnValue"]) == 0)
+											{
+												<p style="color:red">@TempData["ReturnMessage"]</p>
+											}
+										}
+									}
+								</div>
+								@{
+									if (Model != null)
+									{
+										<h2 class="headingH2">Applications for Issue of NOC (@ExternalApplicationCount.TypeValue)</h2>
+										<div class="header-elements layoutUserHeader1 mb-3">
+											@if (@ExternalApplicationCount.AllApplication > 0)
+											{
+												<a class="btn btn-primary text-white btn-sm me-2 mb-2" data-id="" href="@Url.Action("Index")?FilterType=@ExternalApplicationCount.TypeValue&AppTypeCode=0">
+													All <span class="quantityDom" id="quantityDom">
+														@ExternalApplicationCount.AllApplication
+													</span>
+												</a>
+											}
+											@if (@ExternalApplicationCount.BulkWaterSupply > 0)
+											{
+												<a href="@Url.Action("Index")?FilterType=@ExternalApplicationCount.TypeValue&AppTypeCode=1" class="btn btn-domestic text-white btn-sm mx-2 mb-2" data-id="Bulk Water Supply">Bulk Water Supply <span class="quantityDom" id="quantityDom">@ExternalApplicationCount.BulkWaterSupply</span></a>
+											}
+											@if (@ExternalApplicationCount.Industry > 0)
+											{
+												<a href="@Url.Action("Index")?FilterType=@ExternalApplicationCount.TypeValue&AppTypeCode=2" class="btn btn-industry text-white btn-sm mx-2 mb-2" data-id="Industry">Industry <span class="quantityInd" id="quantityInd">@ExternalApplicationCount.Industry</span></a>
+											}
+											@if (@ExternalApplicationCount.Infrastructure > 0)
+											{
+												<a href="@Url.Action("Index")?FilterType=@ExternalApplicationCount.TypeValue&AppTypeCode=3" class="btn btn-infra text-white btn-sm mx-2 mb-2" data-id="Infrastructure">Infrastructure <span class="quantityInd" id="quantityInd">@ExternalApplicationCount.Infrastructure</span></a>
+											}
+											@if (@ExternalApplicationCount.Mining > 0)
+											{
+												<a href="@Url.Action("Index")?FilterType=@ExternalApplicationCount.TypeValue&AppTypeCode=4" class="btn btn-mining text-white btn-sm mx-2 mb-2" data-id="Mining">Mining <span class="quantityInd" id="quantityInd">@ExternalApplicationCount.Mining</span></a>
+											}
+											@if (@ExternalApplicationCount.IndividualDomesticConsumer > 0)
+											{
+												<a href="@Url.Action("Index")?FilterType=@ExternalApplicationCount.TypeValue&AppTypeCode=5" class="btn btn-domestic-consumer text-white btn-sm mx-2 mb-2" data-id="IndividualDomesticConsumer">Individual Domestic Consumer <span class="quantityInd">@ExternalApplicationCount.IndividualDomesticConsumer</span></a>
+											}
+											@if (@ExternalApplicationCount.AgricultureActivities > 0)
+											{
+												<a href="@Url.Action("Index")?FilterType=@ExternalApplicationCount.TypeValue&AppTypeCode=6" class="btn btn-agriculture text-white btn-sm me-2 mb-2" data-id="AgricultureActivities">Agriculture Activities<span class="quantityInd" id="quantityInd">@ExternalApplicationCount.AgricultureActivities</span></a>
+											}
+										</div>
+									}
+								}
+								<div class="table-responsive">
+									<table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+										<thead>
+											<tr>
+												<th>Sr No.</th>
+												<th>App Code <br /> Application Number</th>
+												<th>Project Name</th>
+												<th>App Type<br />App Purpose</th>
+												<th>Quantum (KLD)</th>
+												<th>Submit Date</th>
+												<th>Self Inspection</th>
+												<th>Application Form</th>
+												<th>Status</th>
+												<th>Action</th>
+											</tr>
+										</thead>
+										<tbody>
+											@{
+												if (Model != null)
+												{
+													int Counter = 1;
+													foreach (var item in Model)
+													{
+														var result = @item.Submitted == 0 ? "No" : "Yes";
+														<tr>
+															<td>@(Counter++)</td>
+															<td>
+																<span> @item.ApplicationCode </span> <br />
+																<span>@item.ApplicationNumber</span>
+															</td>
+															<td>@item.ProjectName</td>
+
+															@{
+																if (@item.applicationType.AppTypeCode == 2)
+																{
+																	<td class="text-white btn-industry">
+																		@item.applicationType.AppTypeDesc
+																		<br />
+																		@item.applicationPurpose.AppPurposeDesc
+																		(@item.WeatherGWUtilizationDesc)
+																	</td>
+																}
+																else if (@item.applicationType.AppTypeCode == 3)
+																{
+																	<td class="text-white btn-infra">
+																		@item.applicationType.AppTypeDesc<br />
+																		@item.applicationPurpose.AppPurposeDesc
+																		(@item.WeatherGWUtilizationDesc)
+																	</td>
+																}
+																else if (@item.applicationType.AppTypeCode == 4)
+																{
+																	<td class="text-white btn-mining">
+																		@item.applicationType.AppTypeDesc<br />
+																		@item.applicationPurpose.AppPurposeDesc
+																		(@item.WeatherGWUtilizationDesc)
+																	</td>
+																}
+																else if (@item.applicationType.AppTypeCode == 1)
+																{
+																	<td class="text-white btn-domestic">
+																		@item.applicationType.AppTypeDesc<br />
+																		@item.applicationPurpose.AppPurposeDesc
+																		(@item.WeatherGWUtilizationDesc)
+																	</td>
+																}
+																else if (@item.applicationType.AppTypeCode == 5)
+																{
+																	<td class="text-white btn-domestic-consumer">
+																		@item.applicationType.AppTypeDesc<br />
+																		@item.applicationPurpose.AppPurposeDesc
+																		(@item.WeatherGWUtilizationDesc)
+																	</td>
+																}
+																else if (@item.applicationType.AppTypeCode == 6)
+																{
+																	<td class="text-white btn-agriculture">
+																		@item.applicationType.AppTypeDesc<br />
+																		@item.applicationPurpose.AppPurposeDesc
+																		(@item.WeatherGWUtilizationDesc)
+																	</td>
+																}
+																else
+																{
+																	<td>&nbsp;</td>
+																}
+															}
+															<td>@item.QuantumKLD</td>
+															<td class="dateShort">@item.CreatedOn.ToString("dd-MM-yyyy")</td>
+															<td>
+																@{
+																	@if ((item.RefAppCode != null || item.RefNOCNumber != null) && item.IsInspectionDone == null)
+																	{
+																		string DecodeId = "";
+																		DecodeId = _unitOfWork.customIDataProtection.Decode(item.ApplicationCode.ToString());
+																		<a class="btn btn-warning mt-1" method="post" asp-area="External" asp-action="SelfInspection" asp-controller="SelfInspection" asp-route-ACode="@DecodeId">Process</a>
+																	}
+																	else
+																	{
+																		if (item.IsInspectionDone == true)
+																		{
+																			<span class="btn-next badge"> Submitted On</span> <br />
+																			@item.InspectionDate?.ToString("dd-MM-yyyy") <br />
+																			@if ((item.RefAppCode != null || item.RefNOCNumber != null) && item.InspectionDate != null && item.IsInspectionDone == true)
+																			{
+																				string DecodeId = "";
+																				DecodeId = _unitOfWork.customIDataProtection.Decode(item.ApplicationCode.ToString());
+																				var HrefComp4 = "#";
+																				HrefComp4 = Url.Action("ViewSelfInspection", "SelfInspection", new { Area = "External", ACode = DecodeId });
+																				<a href="@HrefComp4" class="btn btn-small btn-view" title="View Self Inspection Details">
+																					View  @* <i class='bx bx-show'></i>*@
+																				</a>
+																			}
+																		}
+																	}
+																}
+															</td>
+															<td>
+																@if (result != "Yes")
+																{
+																	@if ((item.IsInspectionDone == true && item.applicationPurpose.AppPurposeCode == 2) || (item.applicationPurpose.AppPurposeCode == 2 && item.RevivalRefAppCode > 0))
+																	{
+																		if (item.RenewalQuantumConditionId > 0)
+																		{
+																			<a class="btn btn-warning mt-1" method="post" asp-area="External" asp-action="RenewalApplication" asp-controller="Renew" asp-route-AppCode="@item.DecodeId">Edit</a>
+																		}
+																		else
+																		{
+																			<a class="btn btn-primary mt-1" method="post" asp-area="External" asp-action="RenewalApplication" asp-controller="Renew" asp-route-AppCode="@item.DecodeId">Renew</a>
+																			<br />
+																			<a class="btn btn-primary mt-1" method="post" asp-area="External" asp-action="ApplicationPaymentDetails" asp-controller="AppBasicDetails" asp-route-ApplicationCode="@item.DecodeId">Payment Details</a>
+																		}
+																	}
+																	else
+																	{
+																		if (item.applicationPurpose.AppPurposeCode == 1)
+																		{
+																			if (item.applicationType.AppTypeCode == 5 || item.applicationType.AppTypeCode == 6)
+																			{
+																				<a class="btn btn-warning mt-1 mt-1" method="post" asp-area="External" asp-action="ExemptionGroundWaterDetails" asp-controller="ApplicationBasicDetails" asp-route-AppCode="@item.DecodeId" title="Edit">Edit@*<i class='bx bxs-edit'></i>*@</a>
+																			}
+																			else
+																			{
+																				<a class="btn btn-warning mt-1 mt-1" method="post" asp-area="External" asp-action="AppBasicDetails" asp-controller="ApplicationBasicDetails" asp-route-AppCode="@item.DecodeId" title="Edit">Edit@*<i class='bx bxs-edit'></i>*@</a>
+																			}
+																		}
+																	}
+																	<!--@if (item.Comman_ActionId != 0)
+																	{
+																						<a class="btn btn-primary mt-1" method="post" asp-area="External" asp-action="ApplicationPaymentDetails" asp-controller="AppBasicDetails" asp-route-ApplicationCode="@item.DecodeId">Payment Details</a>
+																	}-->
+																}
+
+																@if (result == "Yes")
+																{
+																	<a class="btn btn-small btn-view mt-1" method="post" asp-area="External" asp-action="ViewFinalSubmissionByCode" asp-controller="AppBasicDetails" asp-route-AppCode="@item.DecodeId" title="View Final Submission">
+																		View
+																		@*<i class='bx bx-show'></i>*@
+																	</a>
+
+
+																	@if (Convert.ToInt32(item.ApplicationStatus) != 4)
+																	{
+																		<br />
+																		<a class="btn btn-primary mt-1" method="post" asp-area="External" asp-action="ApplicationPaymentDetails" asp-controller="AppBasicDetails" asp-route-ApplicationCode="@item.DecodeId">Payment Details</a>
+																	}
+																}
+																	<br />
+																
+																@if (item.NocNumber != "" && item.NocNumber != null && item.IsPaymentStatus == 1)
+																{
+																	@if (item.NocFilePath != null)
+																	{
+																		var fullPath = @item.NocFilePath;
+																		<a id="PdfLink" class="btn btn-small btn-view mt-1" href="javascript:void(0)" onclick="OpenPdf('@fullPath')">View NOC</a>
+																	}
+
+																}
+															</td>
+															<td>
+																@{
+																	if (@item.Submitted == null || @item.Submitted == 0)
+																	{
+																		// <input type="button" class="btn btn-danger fr" value="Delete" onclick="DeleteAppWithConfirmation(@item.DecodeId)" />
+																	}
+																	else
+																	{
+																		if (item.ActionId == 0)
+																		{
+																			if (item.ApplicationStage == "Exempted")
+																			{
+																				<span class="badge bg-submitted text-white">@(item.ApplicationStage)</span>
+																			}
+																			else
+																			{
+																				<span class="badge bg-info">@(item.ApplicationStage)</span>
+																			}
+
+																		}
+																		else if (item.ActionId == 1)
+																		{
+																			<span class="badge bg-info">@(item.ApplicationStage)</span>
+																		}
+																		else if (item.ActionId == 2)
+																		{
+																			<span class="badge bg-info">@(item.ApplicationStage)</span>
+																		}
+																		else if (item.ActionId == 3)
+																		{
+																			if (item.ActionStageId == 4 && item.ActionId == 3)
+																			{
+																				<span class="badge bg-submitted text-white">@(item.ApplicationStage)</span>
+																			}
+																			else
+																			{
+																				<span class="badge bg-info">@(item.ApplicationStage)</span>
+																			}
+
+																		}
+																		else if (item.ActionId == 4)
+																		{
+																			<span class="badge bg-pending" title="@(item.RejectMovement)">
+                                                                                @(item.ApplicationStage) <i class='bx bx-message-rounded-dots me-2'></i>
+																			</span>
+																		}
+																		else if (item.ActionId == 5)
+																		{
+																			<span class="badge bg-info">@(item.ApplicationStage)</span>
+																		}
+																		else if (item.ActionId == 6)
+																		{
+																			<span class="badge bg-warning">@(item.ApplicationStage)</span>
+																		}
+																		else if (item.ActionId == 7)
+																		{
+																			<span class="badge bg-info">@(item.ApplicationStage)</span>
+																		}
+																		else
+																		{
+																			<span class="badge bg-danger">@(item.ApplicationStage)</span>
+																		}
+																		if (@item.IsPaymentStatus == 0)
+																		{
+																			<span class="badge bg-danger">Payment Pending</span>
+																		}
+																	}
+																	@if (item.ChargeRevisionStatus != "")
+																	{
+																		<br />
+																		<span class="badge bg-danger">@item.ChargeRevisionStatus</span>
+																	}
+																}
+															</td>
+															<td>
+																@if (Convert.ToInt32(item.ApplicationStatus) == 7)
+																{
+																	@if (item.IsRevivedApplication == 0)
+																	{
+																		<a class="btn btn-small btn-view mt-1" method="post" asp-area="External" asp-action="CheckConditionOfRevival" asp-controller="ApplicationBasicDetails" asp-route-AppCode="@item.DecodeId" title="Revive Application">
+																			Revive Application
+																		</a>
+																	}
+																	else
+																	{
+																		<span class="badge bg-info">Application Revived  </span><br />
+																	   <span class="badge bg-primary">	Revival App Status: <b>@item.RevivalStatus</b></span>
+																	}
+																}
+
+																@if ((Convert.ToInt32(item.ApplicationStatus) == 6 && item.ActionId != 4 && item.ActionId != 3) || (Convert.ToInt32(item.ApplicationStatus) == 7 && item.ActionId != 4 && item.ActionId != 3))
+																{
+																	<a class="btn btn-primary btn-view mt-1" method="post" asp-area="External" asp-action="GetAdditionalAttachment" asp-controller="ApplicationBasicDetails" asp-route-AppCode="@item.DecodeId" title="Addition Attachement">
+																			Addition Attachement
+																	</a>
+																}
+															</td>
+
+
+														</tr>
+													}
+												}
+											}
+
+										</tbody>
+
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="row">
+
+						<!--/ Total Revenue -->
+						<div class="col-12 col-md-8 col-lg-4 order-3 order-md-2">
+
+							<div class="row">
+
+								<div class="col-md-6 col-lg-4 order-1 mb-4">
+								</div>
+								<!--/ Expense Overview -->
+								<!-- Transactions -->
+								<div class="col-md-6 col-lg-4 order-2 mb-4">
+									<div class="card h-100">
+									</div>
+								</div>
+								<!--/ Transactions -->
+							</div>
+						</div>
+						<!-- / Content -->
+
+						<div class="content-backdrop fade"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</form>
+
+</div>
+@*<div>
+    @await Html.PartialAsync("~/Views/Shared/PartialViewModalForTempData.cshtml")
+</div>*@
+
+<script type="text/javascript">
+	//initialise DataTransfer table
+
+	$(document).ready(function () {
+		var PendingC=0;
+		$("#@aClass").addClass("active");
+		$('#example').dataTable({
+			"bProcessing": true,
+			"sAutoWidth": false,
+			"bDestroy": true,
+			"sPaginationType": "bootstrap", // full_numbers
+			"iDisplayStart ": 10,
+			"iDisplayLength": 10,
+			"bPaginate": false, //hide pagination
+			"bFilter": false, //hide Search bar
+			"bInfo": false,// hide showing entries
+			"targets": 'no-sort',
+			"bSort": false,
+			"order": []
+			//"order": [[4, "desc"]]
+		});
+
+		showLoaderClicked(".internalCards .col-lg-3 .acard");
+		showLoaderClicked(".layoutUserHeader1 a.btn");
+
+		PendingC=parseInt("@Html.Raw(PendingActionCountData.Total)");
+		if (PendingC > 0)
+		{
+			$("#DivPendingAction").addClass("flashAnimationbgColor");
+		}
+
+	});
+
+	function OpenPdf(fullPath) {
+		var url = "../AppBasicDetails/ViewFile?fileName=" + encodeURIComponent(fullPath);
+		window.open(url);
+	}
+	function DeleteAppWithConfirmation(AppCode) {
+		var resultC = confirm("Are you sure want to delete Application: " + AppCode + " ?");
+		if (resultC == true) {
+			$.ajax({
+				url: '@Url.Action("DeleteApplicationByCode", "ProfileDashboard")',
+				dataType: "json",
+				type: "POST",
+				data: { "str_ApplicationCode": AppCode },
+				contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+				success: function (response) {
+					var result = response
+					if (result != null) {
+						alert(result);
+						if (result.includes("Successfully")) {
+							window.location.reload();
+						}
+					}
+				},
+				error: function (errormessage) {
+					result = errormessage;
+				}
+			});
+		}
+	}
+
+</script>

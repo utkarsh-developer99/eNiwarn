@@ -1,0 +1,144 @@
+﻿@model eNiwarn.Domain.Entities.Grievance.Grievance
+
+@{
+    Layout = "~/Views/Shared/_Website_Layout_Home.cshtml";
+    ViewData["Title"] = "Grievance";
+    var isDisabled = true;
+    var applicantName = TempData["ApplicantName"] as string;
+    if (applicantName == "undefined" || applicantName == null)
+    {
+        isDisabled = false;
+        applicantName = "";
+    }
+
+
+    //isDisabled = !string.IsNullOrEmpty(applicantName);
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link href="~/jquery/jquery-ui.css" rel="stylesheet" />
+<script src="~/jquery/jquery-ui.js"></script>
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+
+    input#datePikByForm::-webkit-calendar-picker-indicator {
+        display: none;
+    }
+</style>
+
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <div class="row">
+            <div class="col-12">
+                <div class="card card-success mb-0">
+                    <div class="card-body">
+                        <form id="grievance-form" method="post">
+                            <div class="form-group">
+
+                                <div class="ImgPath"></div>
+                                <label for="GrievanceCatCode">File (File Size:5 MB)</label>
+                                <span class="d-none" id="Size8375027451">5</span>
+                                <input class="form-control" type="file" id="@TempData["Mobile"]" name="@TempData["Mobile"]">
+
+                                <div class="text-end">
+                                    <button type="button" id="btnUpload"
+                                            onclick="btnUploadAffidavitFun('@TempData["Mobile"]','PB/RJ/24012025/001')"
+                                            class="btn btn-success btn-sm">
+                                        Upload
+                                    </button>
+                                </div>
+                                <p class="msg"></p>
+
+
+                            </div>
+
+
+                        </form>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script type="text/javascript">
+     function btnUploadAffidavitFun(id,GrieRefNumber)
+     {
+         id = id.trim();
+         var tr = document.getElementById(id).closest('div');
+         let oldPathData ="oldPath8375027451";
+         let SizeFile = $("#Size" + id).text();
+         let files = $("#" + id).prop('files');
+         const kb = 1024
+         const FileSizeAdd = files[0].size
+         const checkSize = parseFloat(SizeFile) * parseFloat(kb) * parseFloat(kb);
+         if (FileSizeAdd <= checkSize)
+         {
+             let FileNameCheck = '';
+             var attachment = new FormData();
+             for (var i = 0; i < files.length; i++) {
+                 attachment.append("ExternalFileName", files[i]);
+
+              FileNameCheck = files[i];
+             }
+
+              attachment.append('GrievanceRefNumber', GrieRefNumber);
+             // Retrieve and display appended entries
+             //for (var pair of attachment.entries()) {alert(pair[0] + ': ' + pair[1]);}
+
+            if (FileNameCheck != '') {
+                 if (files[0]['name'].split('.').pop().toUpperCase() === 'PDF') {
+                      uploadImageNewBy(attachment, "AppAttachment", "POST", id);
+                      $(".msg").empty();
+                 }
+                else {$(".msg").html("Please Attached PDF Files Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });}
+            }
+             else { $(".msg").html("Please Attached PDF file to upload file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });}
+         }
+          else {$(".msg").html("Please Attached PDF and Files LessThen Size " + SizeFile + " MB Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });}
+     }
+      
+
+     function uploadImageNewBy(attachment, newUrl, methodType, id)
+     {
+
+       $.ajax({
+             url: newUrl,
+             type: methodType,
+             data: attachment,
+             processData: false,
+             contentType: false,
+             success: function (response) {
+             let oldpath = 'OldPath' + id;
+              var imageUrl = 'Grievance/ViewFile?fileName=' + encodeURIComponent(response);
+             $("#OldPath" + id).val(response);
+              $(".ImgPath").empty();
+             if (imageUrl !== '') {
+                  $(`.ImgPath`).html(`<p><a target="_blank" href="${imageUrl}"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span><a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${id}','${appCode}','${response}')"><i class="bx bx-trash text-danger fs-2"></i></a></p>`);
+                  $(`.msg`).html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+             }
+             else if (imageUrl === '' || imageUrl === '') {
+                   $(".msg" + id).html("Please attached pdf file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+             }
+             else {
+                   $(".msg" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+             }
+
+         },
+         error: function (xhr, status, error) {
+               $(".msg" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+         }
+       });
+    }
+</script>

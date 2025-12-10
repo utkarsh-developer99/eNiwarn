@@ -1,0 +1,312 @@
+﻿@model eNiwarn.Domain.Entities.Admin.Form.Ad_Attachments
+@{
+    ViewData["Title"] = "AreaTypeCategory";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+
+}
+
+<style type="text/css">
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Button trigger modal -->
+            <button type="button" class="btn btn-primary Create" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                Add Attachment
+            </button>
+        </div>
+    </div>
+    <hr />
+
+    <div class="row">
+        <div class="card p-4">
+            <div class="col-md-12">
+                <div class="header-elements">
+                    <h1>
+                        Attachments Details
+                    </h1>
+                </div>
+                <div>
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Form Name</th>
+                                <th>App Type Code</th>
+                                <th>App Purpose Desc</th>
+                                <th>Attachment Name</th>
+                                <th>Attachment Info</th>
+                                <th>Required Feild</th>
+                                <th>Active</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tdattachmentDetail">
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staticBackdropLabel">Attachment Detail</h5>
+                        @*<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>*@
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <form id="formAttachmentDetail">
+                                    <input type="hidden" value="" name="AttachmentsCode" id="AttachmentsCode" />
+                                    <div class="form-group mt-3">
+                                        <label for="lblAreaTypeCode">Form Name</label>
+                                        <select class="form-control" name="FormCode" id="FormCode" oninput="validationhide();">
+                                            <option value="">--Select--</option>
+                                        </select>
+                                        <span id="errorMsg" style="color:red"></span>
+                                    </div>
+                                    <div class="form-group mt-3">
+                                        <label for="txtAttachmentName">Attachment Name</label>
+                                        <input type="text" class="form-control" name="AttachmentName" id="AttachmentName" oninput="validationhide();" />
+                                        <span id="errorMsg1" style="color:red"></span>
+                                    </div>
+                                    <div class="form-group mt-3">
+                                        <label for="txtAttachmentNameinfo">Attachment Info</label>
+                                        <input type="text" class="form-control" name="AttachmentInfo" id="AttachmentInfo" oninput="validationhide();" />
+                                        <span id="errorMsg2" style="color:red"></span>
+                                    </div>
+                                    <div class="form-group mt-3">
+                                        <label for="lblAreaTypeCode">Form Name</label>
+                                        <select class="form-control" name="RequiredFeild" id="RequiredFeild" oninput="validationhide();">
+                                            <option value="">--Select--</option>
+                                            <option value="Y">YES</option>
+                                            <option value="N">NO</option>
+                                        </select>
+                                        <span id="errorMsg3" style="color:red"></span>
+                                    </div>
+
+                                    <div class="row gy-3 mt-2">
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-primary" id="btnsave" onclick="myFunctionApplication();">Create</button>
+                                            <button type="button" class="btn btn-secondary" id="btnclose" data-bs-dismiss="modal">Close</button>
+                                        </div>
+
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        //$('#btnsave').click(function(){
+        //    alert('you are ok');
+        //});
+        //$('#btnUpdate').hide();
+        GetAllForms();
+        GetAllAttachmentsList();
+
+    })
+
+    function GetAllForms() {
+        $.ajax({
+            url: '../../Common/GetAllForms',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#FormCode').append('<option value="' + state.formCode + '">' + state.formName + '</option>');
+                    });
+                }
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+
+    $("#btnclose").click(function () {
+        $('#btnsave').html('Create');
+        $('#FormCode').val("");
+        $('#AttachmentName').val("");
+        $('#AttachmentInfo').val("");
+        $('#RequiredFeild').val("");
+        $("#errorMsg").text('');
+        $("#errorMsg1").text('');
+        $("#errorMsg2").text('');
+        $("#errorMsg3").text('');
+    });
+
+    function GetAllAttachmentsList() {
+
+        $.ajax({
+            url: '../../Form/GetAllAttachmentsList',
+            type: "POST",
+            //data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {
+                if (data != null) {
+                    console.log(data);
+                    // alert(data.errorMessage);
+                    let index = 1;
+                    $("#tdattachmentDetail").empty();
+                    for (const item of data) {
+                        $("#tdattachmentDetail").append(`
+                            <tr>
+                            <td>${index}</td>
+                            <td>${item.formName} </td>
+                            <td>${item.appTypeDesc}</td>
+                            <td>${item.appPurposeDesc}</td>
+                            <td>${item.attachmentName}</td>
+                            <td>${item.attachmentInfo}</td>
+                            <td>${item.requiredFeild}</td>
+                            <td><button class="btn btn-primary" onclick="btnEdit(${item.attachmentsCode})"><i class='bx bx-edit-alt'></i></button> |
+                            <button class="btn btn-danger" onclick="btnDelete(${item.attachmentsCode})"><i class='bx bx-trash-alt'></i></button> </td> 
+                            </tr>
+                            `);
+                        index++;
+                    }
+                }
+            },
+            //error: function (XMLHttpRequest, textStatus, errorThrown) {
+            //    alert('error');
+            //}
+        });
+    }
+
+    function btnEdit(AppCode) {
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/GetAllAttachmentsList',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: {
+                AppCode: AppCode
+            },
+            //data: ApplicantTypeCode,
+            success: function (result) {
+
+                console.log(result);
+                $('#btnsave').html('Update');
+                $('.Create').click();
+
+                $('#FormCode').val(result.formCode);
+                $('#AttachmentName').val(result.attachmentName);
+                $('#AttachmentInfo').val(result.attachmentInfo);
+                $('#RequiredFeild').val(result.requiredFeild);
+                $('#AttachmentsCode').val(AppCode);
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+                console.log('Failed ');
+            }
+        });
+    }
+    function btnDelete(AppCode) {
+        if (confirm("Do you want to delete this Record?")) {
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/DeleteAttachmentIdByID',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: {
+                    AppCode: AppCode
+                },
+                //data: ApplicantTypeCode,
+                success: function (result) {
+                    GetAllAttachmentsList();
+                    alert("Record Delete Successfully");
+
+                },
+                error: function () {
+                    GetAllAttachmentsList();
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+    }
+
+    function myFunctionApplication() {
+        let FormCode = $("#FormCode").val();
+        let AttachmentName = $("#AttachmentName").val();
+        let AttachmentInfo = $("#AttachmentInfo").val();
+        let RequiredFeild = $("#RequiredFeild").val();
+
+
+
+
+
+        let isValid = true;
+
+        if (FormCode === "" || FormCode === null) {
+            $("#errorMsg").text('Please Select Form Code');
+            isValid = false;
+        }
+
+        if (AttachmentName === '' || AttachmentName === null) {
+            $("#errorMsg1").text('Enter Attachment Name');
+            isValid = false;
+        }
+        if (AttachmentInfo === '' || AttachmentInfo === null) {
+            $("#errorMsg2").text('Enter the Attachment Info');
+            isValid = false;
+        }
+        if (RequiredFeild === '' || RequiredFeild === null) {
+            $("#errorMsg3").text('Please Select Required Feild');
+            isValid = false;
+        }
+
+        if (isValid) {
+            let areaTypeCategory = $('#formAttachmentDetail').serialize();
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/AttachmentsCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: areaTypeCategory,
+                success: function (result) {
+
+                    $('#btnsave').html('Create');
+                    $('#btnclose').click();
+                    GetAllAttachmentsList();
+                },
+                error: function () {
+                    GetAllAttachmentsList();
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+    }
+
+    function validationhide() {
+        $("#errorMsg").text('');
+        $("#errorMsg1").text('');
+        $("#errorMsg2").text('');
+        $("#errorMsg3").text('');
+    }
+
+</script>
+

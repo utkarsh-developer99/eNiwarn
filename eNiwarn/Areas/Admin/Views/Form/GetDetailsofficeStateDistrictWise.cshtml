@@ -1,0 +1,113 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.Internal.PendancyReport> 
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+<head>
+    <link href="~/jquery/jquery-ui.css" rel="stylesheet" asp-append-version="true" />
+    <script src="~/jquery/jquery-ui.js" asp-append-version="true"></script>
+    <style>
+        .card .table thead th {
+            white-space: normal;
+        }
+
+        .acard {
+            line-height: 80px;
+            display: block;
+            font-size: 24px;
+        }
+
+        input#datePikByForm::-webkit-calendar-picker-indicator {
+            display: none;
+        }
+    </style>
+</head>
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+
+        <div class="col-lg-12 mb-4 order-0">
+
+            <div class="card p-4">
+
+                <h2 class="headingH2">Application Details</h2>
+
+                <div class="form-group">
+                    @{
+                        var returnValues = TempData["ReturnValue"];
+                        if (returnValues != null && Convert.ToInt64(returnValues) != 1)
+                        {
+                            <p style="color:red">@TempData["ReturnMessage"]</p>
+                        }
+                    }
+                </div>
+
+                <!-- Search Form-->
+                <form action="RptGetOrgDashBoardofficeStateDistrictWise" method="post">
+                    
+                </form>
+
+                <div class="row mt-3">                  
+                    <div style="text-align:center;">
+                         <strong>Office Name: </strong> @Model.ToList().FirstOrDefault()?.OfficeName
+                    </div>
+                    @if (ViewBag.Query != "TotalPReport" && ViewBag.Query != "NOCAP_Charge" && ViewBag.UserId != 0)
+                    {
+                    <div style="text-align:center;">
+                        <strong>Officer Name: </strong> @Model.ToList().FirstOrDefault()?.InternalTOUserName
+                    </div>                 
+                    }
+                    @if (ViewBag.AppType != 0 && ViewBag.Query != "NOCAP_Charge")
+                    {
+                        <div style="text-align:center;">
+                        <strong>Application Type: </strong> @Model.ToList().FirstOrDefault()?.AppTypeDesc
+                        </div>
+                    }
+
+                    <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                        <thead>
+                            <tr class="bg-primary">
+                                <th class="text-white">Sr No.</th>                    
+                                <th class="text-white">App Code <br /> Application Number</th>
+                                <th class="text-white">App Purpose<br /> Project Name </th>
+                                <th class="text-white search_ALL">Quantum <br /> Area Type Category</th>
+                                <th class="text-white">Current Stage<br />USER</th>                            
+                                <th class="text-white">Submit Date<br /> Last Action Date</th>
+                                <th class="text-white">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int J = 1;
+                            }
+                            @foreach (var item in Model)
+                            {
+                                <tr class="odd">
+                                    <td>@J</td>
+                                    @{
+                                        J++;
+                                    }  
+                                    <td>@Html.DisplayFor(modelItem => item.ApplicationCode)<br/>@Html.DisplayFor(modelItem => item.ApplicationNumber)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.AppPurposeDesc)<br />@Html.DisplayFor(modelItem => item.ProjectName)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.QuantumKLD)<br />@Html.DisplayFor(modelItem => item.AreaTypeCatDesc)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.StageName)<br />@Html.DisplayFor(modelItem => item.InternalTOUserName)</td>
+                                    <td>@Convert.ToDateTime(item.SubmittedDate).ToString("dd-MM-yyyy") <br />@Convert.ToDateTime(item.ReceiptDate).ToString("dd-MM-yyyy")</td>
+                                    <td>
+                                    @if (item.ApplicationNumber != null)
+                                    {
+                                            <a href="@Url.Action("Admin_Application_Details", "OrgDashboard", new { ApplicationCode = item.ApplicationCode })" class="btn btn-primary" target="_blank">View</a>
+                                    }
+                                       
+                                    </td>
+                                </tr> 
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,420 @@
+﻿@model eNiwarn.Domain.Entities.Grievance.Grievance;
+
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+
+
+}
+
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Grievance Form</h2>
+</div>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+
+                        @*   <div>
+                            @await Html.PartialAsync("~/Areas/External/Views/PPGrievance/_PartialTopMenuIcons.cshtml")
+
+                        </div> *@
+
+                        <div class="partialView">
+                            <div class="form-group">
+                                @{
+                                    @if (@TempData["ReturnValue"] != null)
+                                    {
+                                        int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                        @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                        {
+                                            <p style="color:green">@TempData["ReturnMessage"]</p>
+                                        }
+                                        else
+                                        {
+                                            <p style="color:red">@TempData["ReturnMessage"]</p>
+                                        }
+                                    }
+                                }
+                            </div>
+                            <div class="container-xxl" id="appBasicDetailsDiv">
+
+                                <!-- Basic Layout & Basic with Icons -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="card card-success mb-0">
+
+                                            <div class="card-body">
+                                                <div class="" id="appBasicDetails">
+
+                                                    <!-- Basic Layout -->
+                                                    <div class="row bg-f9">
+                                                        <div class="col-xl">
+                                                            <div class="mb-4">
+
+
+                                                                <span class="d-none" id="Size">5</span>
+                                                                @using (Html.BeginForm("UpdateCatGrievance", "PPGrievance", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                                                                {
+                                                                    @Html.HiddenFor(model => model.GrievanceRefNumber)
+                                                                    @Html.HiddenFor(model => model.ApplicationCode)
+                                                                    @Html.HiddenFor(model => model.StateCode)
+                                                                    <div class="container">
+                                                                        <h2 class="headingH2">Grievance Details</h2>
+                                                                        <div class="row">
+
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label">Grievance Category</label><span class="text-danger">*</span>
+
+                                                                                @Html.DropDownListFor(model => model.GrievanceCatCode,
+                                                                                (IEnumerable<SelectListItem>)ViewBag.GrievanceCat ?? Enumerable.Empty<SelectListItem>(),
+                                                                                                                                                        "- -Select- - ", new { @class = "form-select bggray DisableFiled", id = "GrievanceCatDropdown" })
+                                                                            @Html.ValidationMessageFor(model => model.GrievanceCatCode, "", new { @class = "text-danger" })
+
+                                                                        </div>
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <label class="form-label">Grievance Sub Category</label><span class="text-danger">*</span>
+                                                                            @Html.DropDownListFor(model => model.GrievanceSubCatCode,(IEnumerable<SelectListItem>)ViewBag.GrievanceSubCat ?? Enumerable.Empty<SelectListItem>(),
+                                                                                                                                                        "- - Select - -",
+                                                                                                                                                        new
+                                                                                                                                                        {
+                                                                                                                                                            @class = "form-select bggray DisableFiled",
+                                                                                                                                                            id = "GrievanceSubCatDropdown"
+                                                                                                                                                        }
+                                                                                                                                                        )
+
+
+                                                                            @Html.ValidationMessageFor(model => model.BlockCode, "", new { @class = "text-danger" })
+
+                                                                        </div>
+
+
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col-lg-12 mb-6">
+                                                                            <label class="form-label">Grievance Details<span class="text-danger">*</span></label>
+                                                                            @Html.TextAreaFor(model => model.GrievanceDetails, new
+                                                                                                                                                        {
+                                                                                    @class = "form-control bggray DisableFiled",
+
+                                                                                                                                                        id = "txtGrievanceDetails",
+                                                                                                                                                        placeholder = "Grievance Details",
+                                                                                                                                                        rows = 10,
+                                                                                                                                                        style = "height: auto !important;"
+
+                                                                                                                                                        })
+                                                                            @Html.ValidationMessageFor(model => model.GrievanceDetails, "", new { @class = "text-danger" })
+                                                                        </div>
+
+
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="row mb-3">
+
+                                                                            <div class="col-md-6">
+                                                                                <label for="GrievanceCatCode">File (Max File Size:5 MB)</label>
+
+                                                                                <input class="form-control" type="file" id="UploadFile" name="UploadFile">
+                                                                            </div>
+                                                                            <div class="col-md-6">
+                                                                                <button type="button" id="btnUpload" onclick="btnUploadGrievanceAttFun()" class="btn btn-success btn-sm">
+                                                                                    Upload
+                                                                                </button>
+                                                                            </div>
+
+
+                                                                            <div class="col-md-4">
+                                                                                <div class="ImgPath"></div>
+                                                                            </div>
+
+
+
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="row">
+
+                                                                        <div>
+
+
+                                                                            <div class="my-3 text-end">
+                                                                                @Html.Hidden("saveAsDraftFlag", "true")
+                                                                                <a href="@Url.Action("grievanceBasicDetails", "PPGrievance", new { Area = "External", str_GrievanceRefNumber = Model.GrievanceRefNumber })" title="Widget View" class="btnNext btn-prev">
+                                                                                    Prev
+                                                                                </a>
+                                                                                <button type="submit" id="btnDraftAppBasicDetails" class="btnNext btn-draft" name="SaveDraft" value="SaveAsDraft" new { onclick="return confirm('Are you sure want to save application Detail?')" })
+                                                                                        onclick="SaveAsDraft();">
+                                                                                    Save Draft
+                                                                                </button>
+                                                                                <button type="button" class="btnNext btn-next" onclick="btnFinalSubmitFun();">Submit</button>
+                                                                            </div>
+
+
+                                                                        </div>
+                                                                    </div>
+
+                                                                </div>
+                                                                                                                                }
+
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+
+
+
+@section Scripts {
+    <script type="text/javascript">
+                $(document).ready(function () {
+                    $("#GrievanceCatDropdown").change(function () {
+                        BindSubCategory();                                       
+                    });
+                    var grievanceRef = $("#GrievanceRefNumber").val(); // get from hidden field or ViewBag
+                    
+                    GetAttachment(grievanceRef);
+
+
+                });
+
+                function BindSubCategory(callback)
+                {
+                    $("#GrievanceSubCatDropdown").empty();
+                    $("#GrievanceSubCatDropdown").append($("<option></option>").val("0").html('- - Select - -'));
+                    var catCode = $("#GrievanceCatDropdown").val();
+                          
+                    $.ajax({
+                                url: '@Url.Action("GetAllSubCat", "PPGrievance")',
+                                dataType: "json",
+                                type: "GET",
+                                data: { catCode: catCode},
+                                success: function (response) {
+                                    if(response!=null)
+                                    {
+                                            $.each(response, function (index, item)
+                                            {
+
+                                                $('#GrievanceSubCatDropdown').append($('<option>', {
+                                                    value: item.value,
+                                                    text: item.text
+                                                }));
+                                            });
+                                    }
+
+                                    if (typeof callback === "function") callback();
+                                },
+                                error: function (errormessage) {
+                                    result = errormessage;
+                                }
+                    });
+                }
+                function GetAttachment(grievanceRef)
+                {
+                    if (grievanceRef && grievanceRef !== "") {
+                        $.ajax({
+                            url: `/External/PPGrievance/GetUploadedFiles?grievanceRefNumber=${grievanceRef}`,
+                            type: "GET",
+                            success: function (response) {
+                                if (response !== "") {
+                                    var imageUrl = 'ViewFile?fileName=' + encodeURIComponent(response);
+                                    $(".ImgPath").html(`<p>
+                                        <a id="GrieFile" target="_blank" href="${imageUrl}">
+                                            <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                        </a><span class="d-block text-dark"></span>
+                                        <a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${response}')">
+                                            <i class="bx bx-trash text-danger fs-2"></i>
+                                        </a>
+                                    </p>`);
+                                }
+                            },
+                            error: function () {
+                                console.log("No previously uploaded file found.");
+                            }
+                        });
+                }
+        }
+                function btnUploadGrievanceAttFun()
+                {
+                    GrieRefNumber=$("#GrievanceRefNumber").val()
+                    let SizeFile = $("#Size").text();
+                    let files = $("#UploadFile").prop('files');
+                    const kb = 1024
+                    const FileSizeAdd = files[0].size
+                    const checkSize = parseFloat(SizeFile) * parseFloat(kb) * parseFloat(kb);
+                    if (FileSizeAdd <= checkSize)
+                    {
+                        let FileNameCheck = '';
+                        var attachment = new FormData();
+                        for (var i = 0; i < files.length; i++)
+                        {
+                            attachment.append("ExternalFile", files[i]);
+                            FileNameCheck = files[i];
+                        }
+                        attachment.append('GrievanceRefNumber', GrieRefNumber);
+                        if (FileNameCheck != '')
+                        {
+                            if (files[0]['name'].split('.').pop().toUpperCase() === 'PDF')
+                            {
+                                uploadImageNewBy(attachment, "AppAttachment", "POST");
+                                $(".msg").empty();
+                                $("#UploadFile").val("");
+                            }
+                            else
+                            {
+                                $(".msg").html("Please Attached PDF Files Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                            }
+                        }
+                        else
+                        {
+                            $(".msg").html("Please Attached PDF file to upload file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                        }
+                    }
+                    else
+                    {
+                        $(".msg").html("Please Attached PDF and Files LessThen Size " + SizeFile + " MB Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                }
+
+                function uploadImageNewBy(attachment, newUrl, methodType)
+                {
+                    $.ajax({
+                        url: newUrl,type: methodType,data: attachment,processData: false,contentType: false,
+                        success: function (response)
+                        {
+                            //let oldpath = 'OldPath' + id;
+                            var imageUrl = 'ViewFile?fileName=' + encodeURIComponent(response);
+                            // var imageUrl = encodeURIComponent(response);
+                            $(".ImgPath").empty();
+                            if (imageUrl !== '')
+                            {
+                                $(`.ImgPath`).html(`<p><a id="GrieFile" target="_blank" href="${imageUrl}"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span><a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${response}')"><i class="bx bx-trash text-danger fs-2"></i></a></p>`);
+                                $(`.msg`).html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                            }
+                            else if (imageUrl === '' || imageUrl === '')
+                            {
+                                $(".msg" + id).html("Please attached pdf file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                            }
+                            else
+                            {
+                                $(".msg" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                            }
+                        },
+                        error: function (xhr, status, error)
+                        {
+                            $(".msg" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                        }
+                    });
+                }
+
+                function DeleteUrl(imageUrl)
+                {
+                    GrieRefNumber=$("#GrievanceRefNumber").val()
+                    $.ajax(
+                    {
+                        url: '@Url.Action("DeleteAttachmentFile", "PPGrievance")',
+                        dataType: "json",                      type: "POST",
+                        data: { "GrievanceReNo": GrieRefNumber, "ImageUrl": imageUrl },
+                        contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                        success: function (response)
+                        {
+                            if (response == 1)
+                            {
+                                $(".ImgPath").empty();
+                                $(".msg").html("File is Deleted").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                            }
+                        }
+                    });
+                }
+
+                function btnFinalSubmitFun()
+                {
+
+
+                     let Msg1 = "Are you sure want to submit grievance?";
+                        swal({
+                            text: Msg1,
+                            imageUrl: '../../images/question.png',
+                            imageWidth: 100,
+                            imageHeight: 100,
+                            showCancelButton: true,
+                            confirmButtonColor: '#DD6B55',
+                            confirmButtonText: 'Ok',
+                            cancelButtonText: "Cancel",
+                        }).then(function (isConfirm) {
+                            if (isConfirm.value === true) {
+                                      $('#saveAsDraftFlag').val('false');
+                                   showLoader();
+                                  let form = $('form');
+                                    let formData = new FormData(form[0]);
+                                    formData.append("GrievanceRefNumber", $('#GrievanceRefNumber').val());
+                                    $.ajax(
+                                    {
+                                        url: '/PPGrievance/FinalSubmitGrievance',
+                                        type: 'POST',
+                                        data: formData,processData: false,contentType: false,
+                                        success: function (response)
+                                        {
+                                            swal({
+                                                text: response.message,
+                                                imageUrl: '../../images/success.png',
+                                                imageWidth: 100,
+                                                imageHeight: 100,
+                                                imageAlt: response.message,
+                                                showCancelButton: false,
+                                                confirmButtonColor: '#DD6B55',
+                                                confirmButtonText: 'Ok',})
+                                                .then(function (isConfirm)
+                                                {
+                                                    if (isConfirm.value === true)
+                                                    {
+                                                        window.location.href = response.redirectUrl;
+
+                                                    }
+                                                });
+                                        },
+                                        error: function (xhr, status, error)
+                                        {
+                                            $(".msg" + id).html("Grievance Submitted not Successfully").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                                        }
+                                    });
+
+                                hideLoader();
+                            } else {
+                                return false;
+                            }
+                        }).catch(function (reason) {
+                            return false;
+                        });
+
+
+
+
+
+                 
+                }
+
+
+    </script>
+}

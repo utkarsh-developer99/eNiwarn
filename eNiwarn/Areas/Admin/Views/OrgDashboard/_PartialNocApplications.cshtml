@@ -1,0 +1,100 @@
+﻿@model eNiwarn.Domain.Entities.Internal.DashBoardSearchData;
+@{
+    
+}
+<link href="~/css/newdashboard.css" rel="stylesheet" />
+<div class="container-fluid border rounded">
+    @using (Html.BeginForm("NewDashboardData", "OrgDashboard", FormMethod.Post, new { id = "Id_FormPost_NAP" }))
+    {
+        <div class="row">
+            <div class="col-lg-3 mb-3">
+                <label class="form-label" for="OfficeOrgDashboard">Office</label>
+                @Html.DropDownListFor(model => model.OfficeId, new SelectList(ViewBag.AllTypeOfOffice, "OfficeID", "OfficeName"), "- -All- - ", new { @class = "form-select" })
+            </div>
+            <div class="col-lg-2 mb-2">
+                <label class="form-label" for="FromDateOrgDashboard">From Date</label><span class="text-danger">*</span>
+                @Html.EditorFor(model => model.FromDateOrgDashboard, new { htmlAttributes = new { @class = "form-control  bggray", type = "text", name = "FromDateOrgDashboard", id = "FromDateOrgDashboard2", placeholder = "dd/MM/yyyy", required = "required" } })
+            </div>
+            <div class="col-lg-2 mb-2">
+                <label class="form-label" for="ToDateOrgDashboard">To Date</label><span class="text-danger">*</span>
+                @Html.EditorFor(model => model.ToDateOrgDashboard, new { htmlAttributes = new { @class = "form-control  bggray", type = "text", name = "ToDateOrgDashboard", id = "ToDateOrgDashboard2", placeholder = "dd/MM/yyyy", required = "required" } })
+            </div>
+            <div class="col-lg-2 mb-2 pt-4">
+                <input type="hidden" id="ApplicationStatusType" name="ApplicationStatusType" value="NOC_App_SeacheBy_Office_And_Date" />
+                <input type="hidden" id="PageType" name="PageType" value="NOC" />
+                <button class="btn btn-primary fr" asp-action="GetNewDashboardDataFilter" asp-controller="OrgDashboard" type="submit" id="btnFilter">Filter</button>
+            </div>
+        </div>
+    }
+    <div class="text-end">
+        <p><strong>Note: </strong><b>[3]=[1+2]=[4+5+6]</b></p>
+    </div>
+    <div class="pivot-header">
+        <div>Application Type</div>
+      
+        <div>Carry Over(1)</div>
+        <div>Received(2)</div>
+        <div>Total(3)</div>
+        <div>NOC Issued(4)</div>
+        <div>Rejected(5)</div>
+        <div>Under Process(6)</div>
+    </div>
+    @if (Model != null)
+    {
+        @foreach (var item in Model.ListOfDashboardData)
+        {
+            <div class="pivot-row">
+                <div class="app-type">@item.AppTypeDesc</div>
+             
+                <div class="pivot-value cyan">
+                    <a href="@Url.Action("DashboardNOCFilerDetail", "OrgDashboard", new { OfficeId = item.OfficeId, FromDateOrgDashboard = item.FromDateOrgDashboard, ToDateOrgDashboard = item.ToDateOrgDashboard, AppTypeCode = @item.AppTypeCode, ApplicationStatusType = "CARRY_OVER", Query = "NOC" })" target="_blank">
+                        @item.CarryOver
+                    </a>
+                </div>
+                <div class="pivot-value pink">
+                    <a href="@Url.Action("DashboardNOCFilerDetail", "OrgDashboard", new { OfficeId = item.OfficeId, FromDateOrgDashboard = item.FromDateOrgDashboard, ToDateOrgDashboard = item.ToDateOrgDashboard, AppTypeCode = @item.AppTypeCode, ApplicationStatusType = "RECEIVED", Query = "NOC" })" target="_blank">
+                        @item.Received
+                    </a>
+                </div>
+                <div class="pivot-value blue">@(item.CarryOver + item.Received)</div>
+                <div class="pivot-value green ">
+                    <a href="@Url.Action("DashboardNOCFilerDetail", "OrgDashboard", new { OfficeId = item.OfficeId, FromDateOrgDashboard = item.FromDateOrgDashboard, ToDateOrgDashboard = item.ToDateOrgDashboard, AppTypeCode = @item.AppTypeCode, ApplicationStatusType = "NOC_ISSUED", Query = "NOC" })" target="_blank">
+                        @item.NOC_Issued
+                    </a>
+                </div>
+                <div class="pivot-value red ">
+                    <a href="@Url.Action("DashboardNOCFilerDetail", "OrgDashboard", new { OfficeId = item.OfficeId, FromDateOrgDashboard = item.FromDateOrgDashboard, ToDateOrgDashboard = item.ToDateOrgDashboard, AppTypeCode = @item.AppTypeCode, ApplicationStatusType = "REJECTED", Query = "NOC" })" target="_blank">
+                        @item.Rejected
+                    </a>
+                </div>
+                <div class="pivot-value orange ">
+                    <a href="@Url.Action("DashboardNOCFilerDetail", "OrgDashboard", new { OfficeId = item.OfficeId, FromDateOrgDashboard = item.FromDateOrgDashboard, ToDateOrgDashboard = item.ToDateOrgDashboard, AppTypeCode = @item.AppTypeCode, ApplicationStatusType = "UNDER_PROCESS", Query = "NOC" })" target="_blank">
+                        @item.UnderProcess
+                    </a>
+                </div>
+
+            </div>
+        }
+    }
+    <br />
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#FromDateOrgDashboard2").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            maxDate: 0,
+        });
+        $("#ToDateOrgDashboard2").datepicker({
+            maxDate: 0,
+            dateFormat: 'dd/mm/yy',//check change
+        });
+    });
+       // parent Page Id for Binding Data
+    $("#NocApplicationId").click(function () {
+           $('#Id_FormPost_NAP').off('submit').submit();
+            showLoader();
+    });
+
+
+</script>

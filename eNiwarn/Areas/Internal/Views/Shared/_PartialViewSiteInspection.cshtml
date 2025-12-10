@@ -1,0 +1,1348 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.Internal;
+@inject eNiwarn.Infrastructure.Interface.PP.IPpUnitOfWork _ppUnitOfWork;
+@{
+    ViewData["Title"] = "ViewSelfCompliance";
+    // Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    //IPpUnitOfWork _ppUnitOfWork
+    var Model = ViewData["DataSiteInspection"] as SiteInspectionDetail;
+    var finalSiteInspection_PZDetails = ViewData["SiteInspection_PZDetails"] as List<SiteInspection_PZDetails>;
+    var ListRS_INSIDE = ViewData["ListRS_INSIDE"] as List<SiteInspection_RechargeInsideAndOutsideDetails>;
+    var ListRS_OUTSIDE = ViewData["ListRS_OUTSIDE"] as List<SiteInspection_RechargeInsideAndOutsideDetails>;
+    var modelList = ViewData["ConditionAsPerNOC"] as dynamic;
+    var finalsiteinspecAvailableRebateDetails = ViewData["siteinspecAvailableRebateDetails"] as SiteinspecAvailableRebateDetails;
+    long appcode = finalsiteinspecAvailableRebateDetails.ApplicationCode;
+    var transferapp = await _ppUnitOfWork.applicationBasicDetails.GetTransferApplication(appcode, "SiteAppTransfer");
+    var additionalViewData = new ViewDataDictionary(ViewData)
+    {
+        { "TransferType", "SiteAppTransfer" }
+    };
+}
+<link href="~/css/site.css" rel="stylesheet" />
+
+<style type="text/css" id="mediacss">
+    .compliance-image {
+        font-size: 30px;
+        color: #0d528b;
+    }
+
+    .compliance-pdf {
+        font-size: 30px;
+        color: red;
+    }
+
+    .input-group {
+        display: flex;
+        align-items: center;
+    }
+
+        .input-group input {
+            text-align: center;
+            width: 60px; /* Adjust width as needed */
+            margin-right: 5px;
+        }
+
+        .input-group .separator {
+            margin-right: 5px;
+        }
+
+    @@media (max-width:1400px) {
+        .noOfInputs input {
+            display: flex;
+            flex-direction: column;
+            width: 40px !important;
+            margin-bottom: 5px;
+        }
+    }
+
+    .accordion-body .card .table thead th, .card .table thead td {
+        color: #fff !important;
+    }
+</style>
+
+<div class="container-xxl mt-3" id="FinalSubmissionDivsiteinspecAvailableRebateDetails">
+
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-success mb-0">
+                <div class="card-body">
+
+                    <div class="col-md-12 text-end">
+                        <p class="printicon">
+                            <a id="btnExport"><i class='bx bxs-file-pdf'></i></a>
+                            <a onclick='handlePrint()'><i class='bx bx-printer'></i></a>
+                        </p>
+                    </div>
+                    <div class="col-md-12 my-3">
+                        <input type="hidden" class="form-control" />
+                    </div>
+                    <!--<div class="col-md-12 my-3 text-end printicon">
+                        <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+                    </div>-->
+                   
+                    <div class="col-sm-12 reportFormData tablePrint PdfDivSection" id="tblFinalSubmission">
+                       
+                        <h2 class="text-dark text-center headingH2"> <span>Site Inspection </span></h2>
+                        <div class="my-3">
+                            <div class="text-nowrap">
+                                @if (transferapp.Item1 != null && transferapp.Item1.Count > 0)
+                                {
+                                    <input type="button" value="Transfer Application Log" class="btnNext btn btn-primary text-white fr" data-bs-toggle="modal" data-bs-target="#SitetranferAppToggle" />
+                                }
+                                <table class="table tbl-main" cellspacing="0" cellpadding="0">
+                                    @if (@modelList != null)
+                                    {
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <table class="table table-bordered table-collapsed">
+                                                        <thead>
+                                                            <tr>
+                                                                <th colspan="3">Site Inspection Details</th>
+                                                            </tr>
+
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td><strong>PROJECT NAME: </strong><span>@modelList.ProjectName</span></td>
+                                                                <td><strong>VILLAGE/ BLOCK/ DISTRICT/ STATE: </strong><span>@modelList.FullAddress</span></td>
+                                                                <td><strong>DATE OF ISSUANCE OF NOC: </strong> <span>@modelList.NOCDateOfIssuance</span></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><strong>VALIDITY OF NOC (YEARS): </strong> <span>@modelList.NOC_ValidUpto</span></td>
+                                                                @if (@Model != null)
+                                                                {
+                                                                    <td><strong>DATE OF SITE INSPECTION:</strong> <span>@Model.DateOfInspection?.ToString("dd/MM/yyyy")</span></td>
+                                                                }
+
+                                                                @*  <td><strong>NOC VALID TO: </strong> <span>@modelList.NOC_ValidUpto?.ToString("dd/MM/yyyy")</span></td> *@
+                                                            </tr>
+
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            @if (@Model != null)
+                                            {
+
+                                                <tr>
+                                                    <td>
+                                                        <table class="table table-bordered table-collapsed">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th colspan="3">Site Inspection Details</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td colspan="3">
+                                                                        <table class="table table-bordered">
+                                                                            <thead>
+                                                                                <tr class="bg-primary">
+                                                                                    <td class="text-uppercase form-label text-white">S.No.</td>
+                                                                                    <td class="text-uppercase form-label text-white">Condition as per NOC</td>
+
+                                                                                    <td class="text-uppercase form-label text-white">Compliance status observed</td>
+                                                                                    <td class="text-uppercase form-label text-white">Remarks</td>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                <tr>
+                                                                                    <td>1a</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="QuantumOfGround">Quantum of ground water withdrawal through abstraction structure (TW/BW/DW) m3/day:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group">
+                                                                                                    <input type="text" class="form-control bggray" value="@modelList.QuantumKLD_abstraction" readonly />
+                                                                                                    <span class="separator">m3/day</span>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="QuantumWithdrawn">Quantum withdrawal by the firm (Check log book) m3/day:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group">
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.QuantumKLD" readonly />
+                                                                                                    <span class="separator">m3/day</span>
+
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.QuantumKLD_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>1b</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="NoOf_DW_TWs_BWs">No. of DW/TWs/BWs/DCBWs :</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group noOfInputs">
+                                                                                                    <input type="text" class="form-control bggray" value="@modelList.DWCount" readonly />
+                                                                                                    <span class="separator">/</span>
+                                                                                                    <input type="text" class="form-control bggray" value="@modelList.TWCount" readonly />
+                                                                                                    <span class="separator">/</span>
+                                                                                                    <input type="text" class="form-control bggray" value="@modelList.BWCount" readonly />
+                                                                                                    <span class="separator">/</span>
+                                                                                                    <input type="text" class="form-control bggray" value="@modelList.DCBWCount" readonly />
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="NoOf_DW_TWs_BWs_Constructed">No. of DW/TWs/BWs/DWBWs Constructed:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group noOfInputs">
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.Nos_DW" readonly />
+                                                                                                    <span class="separator">/</span>
+
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.Nos_TW" readonly />
+                                                                                                    <span class="separator">/</span>
+
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.Nos_BW" readonly />
+                                                                                                    <span class="separator">/</span>
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.Nos_DCBW" readonly />
+
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.NoOfStrucures_Remarks" readonly />
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>1c</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="Nos_WellsDWLR">Wells fitted with digital water flow meter :</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <label class="bggray">All wells to be fitted with flow meters </label>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="Nos_WellsDWLR">Check at site:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <input type="text" class="form-control bggray" value="@Model.Nos_WellsDWLR" readonly />
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.Nos_WellsDWLR_Remarks" readonly />
+
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>1d</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="WorkingStatusOfDWLR">Functional status of flow meter :</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <label class="bggray">All flow meters should be functional </label>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="WorkingStatusOfDWLR">Are all flow meters in working condition ?:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <input type="text" class="form-control bggray" value="@((@Model.WorkingStatusOfDWLR)==1? "Yes" : "NO")" readonly />
+
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.WorkingStatusOfDWLR_Remarks" readonly />
+
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>2a</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="DeWateringKLD">Quantum of Dewatering of Groundwater:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group">
+                                                                                                    <input type="text" class="form-control bggray" value="@modelList.QuantumKLD_dewatering" readonly />
+                                                                                                    <span class="separator">m3/day</span>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="DeWateringKLD">Quantum of Dewatering withdrawn by the firm (Check log book):</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group">
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.DeWateringKLD" readonly />
+
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.DeWateringKLD_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>2b</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="Nos_Minepits">No. of Mine Pits/Pump De-watering structure:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group">
+                                                                                                    <input type="text" class="form-control bggray" value="@modelList.MinePitsCounts" readonly />
+                                                                                                    <span class="separator">/</span>
+                                                                                                    <input type="text" class="form-control bggray" value="@modelList.MinePumpCounts" readonly />
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="Nos_Minepits">No. of Mine Pit/Sump/De-watering structure constructed:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group">
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.Nos_Minepits" readonly />
+                                                                                                    <span class="separator">/</span>
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.Nos_Pumps" readonly />
+
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.Nos_MinePitsPumps_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>2c</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="Nos_DeWateringStructresDWLR">Dewatering structure fitted with digital water flow meter:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <label class="bggray">All Dewatering structures to be fitted with digital water flow meters </label>
+
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="Nos_DeWateringStructresDWLR">Check at site:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <input type="text" class="form-control bggray" value="@Model.Nos_DeWateringStructresDWLR" readonly />
+
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.NoOfDeWateringStrucure_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>3</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="GWDataSubmittedUpto">Submission of data on GW extraction/dewatering to CGWA:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <label class="bggray">GW extraction/dewatering data to be submitted to CGWA </label>
+
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="GWDataSubmittedUpto">Whether ground water extraction/dewatering data submitted to CGWA:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <input type="text" class="form-control bggray" value="@((@Model.IsGWDataSubmitted)==1? "Yes" : "NO")" readonly />
+
+
+                                                                                                <br />
+
+                                                                                                <div class="" id="ID_GWDataSubmittedUpto">
+                                                                                                    <label class="form-label" for="IsGWDataSubmitted">Month up to which data submitted:</label>
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.GWDataSubmittedUpto" readonly />
+
+
+                                                                                                </div>
+
+
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.GWDataSubmitted_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+                                                                                <tr>
+                                                                                    <td>4a</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="Nos_PZ">No. of piezometers to be constructed:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group">
+                                                                                                    <input type="text" class="form-control bggray" value="@modelList.NumberOfPZ" readonly />
+
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="Nos_PZ">No. of piezometers constructed (Check monthly water level data):</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group">
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.Nos_PZ" readonly />
+
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.PZ_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+
+
+
+                                                                                <tr>
+                                                                                    <td>4c</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="IsWaterLevelDataSubmitted">Submission of water level data to CGWA :</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <label class="bggray">Monthly WL data to be submitted to CGWA </label>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="IsWaterLevelDataSubmitted">Whether monthly water level data submitted to Regional Office:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <input type="text" class="form-control bggray" value="@Model.IsWaterLevelDataSubmitted" readonly />
+
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.IsWaterLevelDataSubmitted_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+
+                                                                                <tr>
+                                                                                    <td>5</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="IsWaterQualityDataSubmitted">Monitoring of GW quality :</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <label class="bggray">GW quality to be monitored </label>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="IsWaterQualityDataSubmitted">Whether quality data submitted to Regional Office:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <input type="text" class="form-control bggray" value="@((@Model.IsWaterQualityDataSubmitted)==1? "Yes" : "NO")" readonly />
+
+
+                                                                                                <br />
+                                                                                                <div class="div_WaterQualityDataSubmittedUpto">
+                                                                                                    <label class="form-label" for="WaterQualityDataSubmittedUpto">Year upto which data submitted:</label>
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.WaterQualityDataSubmittedUpto" readonly />
+
+
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.WaterQualityDataSubmitted_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+
+                                                                                <tr>
+                                                                                    <td>6a</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="Nos_WellMonitoredAround">No. of wells to be monitored around the mining area :</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <label class="bggray">Both in core and buffer zone</label>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="Nos_WellMonitoredAround">No. of wells monitored around the industry :</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <input type="text" class="form-control bggray" value="@Model.Nos_WellMonitoredAround" readonly />
+
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.WellMonitored_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+
+                                                                                <tr>
+                                                                                    <td>6b</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="IsWLWellsDataSubmittedRO">Submission of water level data of core and buffer zone:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <label class="bggray">Pre-and post-mosoon data</label>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="IsWLWellsDataSubmittedRO">Whether water level data of wells monitored submitted to Regional Office:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <input type="text" class="form-control bggray" value="@((@Model.IsWLWellsDataSubmittedRO)==1? "Yes" : "NO")" readonly />
+
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.WLWellsData_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+
+                                                                                <tr>
+                                                                                    <td>7a</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="RechargeKLY">Annual quantum of water to be harvested/recharged:</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group">
+                                                                                                    <input type="text" class="form-control bggray" value="@modelList.QuaRainArtiHarv" readonly />
+                                                                                                    <span class="separator">m3/annum</span>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="RechargeKLY">Quantum of Dewatering withdrawn by the firm (Check log book):</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group">
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.RechargeKLY" readonly />
+                                                                                                    <span class="separator">m3/annum</span>
+
+
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.ReahcrageKLY_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+
+                                                                                <tr>
+                                                                                    <td>7b</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="NoOfRechargeStructuresInside"> NO. of Recharge structures inside the premises:</label>
+
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="NoOfRechargeStructuresInside">NO. of Recharge Structures Implemented inside the premises :</label>
+
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group">
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.NoOfRechargeStructuresInside" readonly />
+
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.NoOfRechargeStructuresInside_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+
+                                                                                <tr>
+                                                                                    <td>7c</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="NoOfRechargeStructuresOutside"> NO. of Recharge structures Outside the premises:</label>
+
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="NoOfRechargeStructuresOutside">NO. of Structures Implemented outside the premises :</label>
+
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <div class="input-group">
+                                                                                                    <input type="text" class="form-control bggray" value="@Model.NoOfRechargeStructuresOutside" readonly />
+
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.NoOfRechargeStructuresOutside_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+
+                                                                                <tr>
+                                                                                    <td>8</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="IsSTPInstalled">Recycling / reuse of water :</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="IsSTPInstalled">Check at site the STP/ETP installed :</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <input type="text" class="form-control bggray" value="@((@Model.IsSTPInstalled)==1? "Yes" : "NO")" readonly />
+                                                                                                @if (@Model.IsSTPInstalled == 1)
+                                                                                                {
+                                                                                                    <br />
+                                                                                                    <label class="form-label" for="STP_ETP_FormFile">(Attach photograph):</label>
+                                                                                                    @if (@Model.PhotoPath_STP != null && @Model.PhotoPath_STP != "")
+                                                                                                    {
+                                                                                                        <a id="PhotoPath_STP" href="javascript:void(0)" target="_blank"
+                                                                                                           onclick="OpenPdfSite('@Model.PhotoPath_STP','PhotoPath_STP')">
+                                                                                                            <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                                                                        </a>
+                                                                                                        <span class="d-block text-dark"></span>
+                                                                                                    }
+
+                                                                                                }
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+                                                                                            <input type="text" class="form-control bggray" value="@Model.STPInstalled_Remarks" readonly />
+
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+
+                                                                                <tr>
+                                                                                    <td>9</td>
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="DeWateringActivities">Water from de-watering in Mining/Infrastructure project to be put to gainful use :</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+
+                                                                                    <td>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md">
+                                                                                                <label class="form-label" for="DeWateringActivities">Acivity for which water from dewatring project is being used :</label>
+                                                                                            </div>
+                                                                                            <div class="col-md">
+                                                                                                <input type="text" class="form-control bggray" value="@Model.DeWateringActivities" readonly />
+
+
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div class="">
+
+                                                                                            <input type="text" class="form-control bggray" value="@Model.DeWateringActivities_Remarks" readonly />
+
+                                                                                        </div>
+                                                                                    </td>
+                                                                                </tr>
+
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+
+                                                if (@finalSiteInspection_PZDetails != null && @finalSiteInspection_PZDetails.Count > 0)
+                                                {
+                                                    <tr>
+                                                        <td>
+                                                            <table class="table table-bordered table-collapsed">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th colspan="3">Piezometer Details</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td colspan="3">
+                                                                            <table class="table table-bordered">
+                                                                                <thead>
+                                                                                    <tr class="bg-primary">
+                                                                                        <th class="text-uppercase form-label text-white">S.NO.</th>
+                                                                                        <th class="text-uppercase form-label text-white">Whether fitted with AWLR/DWLR</th>
+                                                                                        <th class="text-uppercase form-label text-white">Whether telemetry</th>
+                                                                                        <th class="text-uppercase form-label text-white">Photograph</th>
+                                                                                        <th class="text-uppercase form-label text-white">Remarks</th>
+                                                                                    </tr>
+                                                                                </thead>
+                                                                                <tbody>
+                                                                                    @{
+                                                                                        int indexValue = 1;
+
+                                                                                        foreach (var item in @finalSiteInspection_PZDetails as IList<SiteInspection_PZDetails>)
+                                                                                        {
+                                                                                            string PZWithDWLR = item.Nos_PZWithDWLR == 1 ? "YES" : "NO";
+                                                                                            string PZWithTelemetry = item.Nos_PZWithTelemetry == 1 ? "YES" : "NO";
+                                                                                            <tr>
+                                                                                                <td>@indexValue</td>
+                                                                                                <td>
+                                                                                                    @PZWithDWLR
+                                                                                                </td>
+                                                                                                <td>@PZWithTelemetry</td>
+                                                                                                <td>
+                                                                                                    @{
+                                                                                                        var GTPhotoPZ = "groundWaterPhotoPZ" + indexValue;
+                                                                                                    }
+                                                                                                    @if (item.PhotoPath != null && item.PhotoPath != "")
+                                                                                                    {
+                                                                                                        <a id="@GTPhotoPZ" href="javascript:void(0)" target="_blank"
+                                                                                                           onclick="OpenPdfSite('@item.PhotoPath','@GTPhotoPZ')">
+                                                                                                            <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                                                                        </a>
+                                                                                                        <span class="d-block text-dark"></span>
+                                                                                                    }
+                                                                                                </td>
+                                                                                                <td>@item.NosOfPZ_Remarks</td>
+
+                                                                                            </tr>
+
+                                                                                            indexValue++;
+                                                                                        }
+
+                                                                                    }
+
+                                                                                </tbody>
+                                                                            </table>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                                if (@ListRS_INSIDE != null && @ListRS_INSIDE.Count > 0)
+                                                {
+                                                    <tr>
+                                                        <td>
+                                                            <table class="table table-bordered table-collapsed">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th colspan="3">Recharge Structures Inside Details</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td colspan="3">
+                                                                            <table class="table table-bordered">
+                                                                                <thead>
+                                                                                    <tr class="bg-primary">
+                                                                                        <th class="text-uppercase form-label text-white">S.NO.</th>
+                                                                                        <th class="text-uppercase form-label text-white">Recharge Structure Name</th>
+                                                                                        <th class="text-uppercase form-label text-white">Whether All structures are maintained</th>
+                                                                                        <th class="text-uppercase form-label text-white">Photograph</th>
+                                                                                        <th class="text-uppercase form-label text-white">Remarks</th>
+
+                                                                                    </tr>
+                                                                                </thead>
+                                                                                <tbody>
+                                                                                    @{
+                                                                                        int indexValue1 = 1;
+
+                                                                                        foreach (var item in @ListRS_INSIDE as IList<SiteInspection_RechargeInsideAndOutsideDetails>)
+                                                                                        {
+                                                                                            string strYesAndNo = item.IsStructureMaintained == 1 ? "YES" : "NO";
+                                                                                            <tr>
+                                                                                                <td>@indexValue1</td>
+                                                                                                <td>@item.RechargeStructureName</td>
+                                                                                                <td>@strYesAndNo</td>
+
+                                                                                                <td>
+                                                                                                    @{
+                                                                                                        var GTPhoto = "groundWaterPhotoInside" + indexValue1;
+                                                                                                    }
+                                                                                                    @if (item.PhotoPath != null && item.PhotoPath != "")
+                                                                                                    {
+                                                                                                        <a id="@GTPhoto" href="javascript:void(0)" target="_blank"
+                                                                                                           onclick="OpenPdfSite('@item.PhotoPath','@GTPhoto')">
+                                                                                                            <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                                                                        </a>
+                                                                                                        <span class="d-block text-dark"></span>
+                                                                                                    }
+                                                                                                </td>
+                                                                                                <td>@item.RechargeStructureRemarks</td>
+
+
+                                                                                            </tr>
+
+                                                                                            indexValue1++;
+                                                                                        }
+
+                                                                                    }
+
+                                                                                </tbody>
+                                                                            </table>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                                if (@ListRS_OUTSIDE != null && @ListRS_OUTSIDE.Count > 0)
+                                                {
+                                                    <tr>
+                                                        <td>
+                                                            <table class="table table-bordered table-collapsed">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th colspan="3">Recharge Structures Outside Details</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td colspan="3">
+                                                                            <table class="table table-bordered">
+                                                                                <thead>
+                                                                                    <tr class="bg-primary">
+                                                                                        <th class="text-uppercase form-label text-white">S.NO.</th>
+                                                                                        <th class="text-uppercase form-label text-white">Recharge Structure Name</th>
+                                                                                        <th class="text-uppercase form-label text-white">Location Of Structure</th>
+                                                                                        <th class="text-uppercase form-label text-white">Whether All structures are maintained</th>
+                                                                                        <th class="text-uppercase form-label text-white">Photograph</th>
+                                                                                        <th class="text-uppercase form-label text-white">Remarks</th>
+
+                                                                                    </tr>
+                                                                                </thead>
+                                                                                <tbody>
+                                                                                    @{
+                                                                                        int indexValue2 = 1;
+
+                                                                                        foreach (var item in @ListRS_OUTSIDE as IList<SiteInspection_RechargeInsideAndOutsideDetails>)
+                                                                                        {
+                                                                                            string strYesAndNo = item.IsStructureMaintained == 1 ? "YES" : "NO";
+                                                                                            <tr>
+                                                                                                <td>@indexValue2</td>
+                                                                                                <td>@item.RechargeStructureName</td>
+                                                                                                <td>@item.LocationOfStructure</td>
+                                                                                                <td>@strYesAndNo</td>
+
+                                                                                                <td>
+                                                                                                    @{
+                                                                                                        var GTPhotoOutside = "groundWaterPhotoOutSide" + indexValue2;
+                                                                                                    }
+                                                                                                    @if (item.PhotoPath != null && item.PhotoPath != "")
+                                                                                                    {
+                                                                                                        <a id="@GTPhotoOutside" href="javascript:void(0)" target="_blank"
+                                                                                                           onclick="OpenPdfSite('@item.PhotoPath','@GTPhotoOutside')">
+                                                                                                            <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                                                                        </a>
+                                                                                                        <span class="d-block text-dark"></span>
+                                                                                                    }
+                                                                                                </td>
+                                                                                                <td>@item.RechargeStructureRemarks</td>
+
+
+                                                                                            </tr>
+
+                                                                                            indexValue2++;
+                                                                                        }
+
+                                                                                    }
+
+                                                                                </tbody>
+                                                                            </table>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                                @if (@ViewBag.EncryptPhotoPath_STP != null)
+                                                {
+                                                    <tr>
+                                                        <td>
+                                                            <table class="table table-bordered table-collapsed">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th colspan="3">Details</th>
+                                                                    </tr>
+
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td><strong>Status of Compliance of noc Conditions: </strong><span>@Model.StatusofNOCComplianceName</span></td>
+                                                                        <td><strong>Valid Reasons for non-Compliance,if any: </strong><span>@Model.NonComplianceReason</span></td>
+                                                                        <td><strong>Whether action is to be initiated against the industry?: </strong> <span>@((@Model.ActionAgainstIndustry) == 1 ? "Yes" : "NO")</span></td>
+                                                                    </tr>
+
+                                                                    <tr>
+                                                                        <td><strong>Details of action Taken at the level of Regional Director: </strong> <span>@Model.ActionTakenDetailbyRD</span></td>
+                                                                        <td><strong>Date of issuing show cause Notice:</strong> <span>@Model.ShowCauseNoticeDate?.ToString("dd/MM/yyyy")</span></td>
+
+                                                                        <td><strong>Follow-up action taken/recommended, if any:</strong> <span>@Model.FollowUpActionTaken</span></td>
+
+                                                                    </tr>
+
+                                                                    <tr>
+                                                                        <td><strong>Applicant eligible for rebate: </strong> <span>@((@Model.IsEligibleForRebate) == 1 ? "Yes" : "NO")</span></td>
+
+                                                                        <td><strong>Recommended for Renewal:</strong> <span>@((@Model.RecommendedRenewal) == 1 ? "Yes" : "NO")</span></td>
+
+                                                                    </tr>
+
+                                                                    <tr>
+                                                                        <td colspan="3" class="p-0">
+                                                                            <table class="table table-bordered table-collapsed">
+                                                                                <tbody>
+                                                                                    <tr>
+                                                                                        <td>
+                                                                                            <strong>Inspecting Officer from Regional Office: </strong>
+                                                                                            <br />
+                                                                                            <span>@finalsiteinspecAvailableRebateDetails.EO_UserName</span>
+                                                                                            <br />
+                                                                                            <span>@Model.ModifiedOn.ToString("dd/MM/yyyy")</span>
+
+                                                                                        </td>
+
+                                                                                        <td class="text-end">
+                                                                                            <strong>Regional Director: </strong>
+                                                                                            <br />
+                                                                                            <span>@finalsiteinspecAvailableRebateDetails.HOD_UserName</span>
+                                                                                            <br />
+                                                                                            <span>@finalsiteinspecAvailableRebateDetails.ActionDate.ToString("dd/MM/yyyy")</span>
+                                                                                        </td>
+
+                                                                                    </tr>
+                                                                                </tbody>
+                                                                            </table>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            }
+                                        </tbody>
+
+
+                                    }
+                                </table>
+                                @*Start Modal*@
+                                <div class="modal fade" id="SitetranferAppToggle" data-bs-backdrop="static" aria-labelledby="SitetranferAppToggleLabel" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-custom-size modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="partialItem">
+                                                    @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_TransferApplication.cshtml", transferapp.Item1, additionalViewData);
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                                    Close
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                @*End Modal*@
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/pdf/jspdf.umd.min.js"></script>
+<script src="~/lib/pdf/html2canvas.min.js"></script>
+<script src="~/lib/pdf/jspdf-html2canvas.min.js"></script>
+<script type="text/javascript">
+    let page = $('#tblFinalSubmission');
+    let mediacss = `@@media print {
+                                                                                    .printicon, button.btn.btn-primary, button.btnNext.btn-prev,nav#layout-navbar {
+                                                                                        visibility: hidden;
+                                                                                    }
+
+                                                                                    .ppFormHeadingMainOne, #progressbarId, #progressbar, .btn-prev, .final-submit {
+                                                                                        visibility: hidden;
+                                                                                    }
+
+                                                                                        #FinalSubmissionDivsiteinspecAvailableRebateDetails {
+                                                                                        visibility: visible;
+                                                                                        position: absolute;
+                                                                                        left: 0;
+                                                                                        top: 0;
+                                                                                    }
+
+                                                                                    td,th,p,h5,span {
+                                                                                        font-size: 12px !important;
+                                                                                    }
+
+                                                                                    h2{
+                                                                                        font-size:1.125rem !important;
+                                                                                    }
+
+                                                                                    td i.bx.bxs-file-pdf {
+                                                                                        font-size: 30px !important;
+                                                                                    }
+
+                                                                                    table td, table th {
+                                                                                        max-width: 200px;
+                                                                                    }
+
+                                                                                    #tblFinalSubmission table td table{
+                                                                                        page-break-inside:auto;
+                                                                                    }
+
+                                                                                            #FinalSubmissionDivsiteinspecAvailableRebateDetails,#FinalSubmissionDivsiteinspecAvailableRebateDetails .row > .col-12{
+                                                                                        padding:0;
+                                                                                    }
+
+                                                                                    #tblFinalSubmission table td table tr{
+                                                                                        page-break-inside:avoid;
+                                                                                        page-break-after:auto;
+                                                                                    }
+
+                                                                                    .print-p0 table td, .print-p0 table th {
+                                                                                        padding: 4px 2px;
+                                                                                    }
+
+                                                                                    .breakW{
+                                                                                        display:inline;
+                                                                                    }}`;
+
+    $(document).ready(function () {
+        $(".divImgas_NocFile").hide();
+        pdfViewLink("#Id_ExistingNOCAttFilePath");
+        pdfViewLink("#Id_CompletionCertificateFilePath");
+        $(".btnNext,.btn-prev").click(function () {
+            $("#mediacss").html('');
+        });
+        $("#appCodeReport").html($("#ApplicationCode").val());
+        let btn = document.getElementById('btnExport');
+
+        $("#btnExport").click(function () {
+            html2PDF(page, {
+                jsPDF: {
+                    format: 'a4',
+                },
+                imageType: 'image/jpeg',
+                output: './pdf/report.pdf'
+            });
+        });
+    });
+
+    function pdfViewLink(id) {
+        if ($(id).val() != '') {
+            var idVal = $(id).val();
+            var ExistingNOC_Path1 = "../../AppBasicDetails/ViewFilePage?fileName=" + encodeURIComponent(idVal);
+            $(id).siblings(".divImgas_NocFile").show();
+            $(id).siblings(".divImgas_NocFile").html('<a target="_blank" href="' + ExistingNOC_Path1 + '"><i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i></a><span class="d-block text-dark"></span>');
+        }
+    }
+
+    function finalSubmit(StateCode) {
+        let approvalIdCode = $("#approvalIdCode").val();
+        let investorRequestIdCode = $("#investorRequestIdCode").val();
+        let investorSWSIdCode = $("#investorSWSIdCode").val();
+        let investorProjectId = $("#investorProjectId").val();
+        let PageValidate = true;
+        let gTotal = $("#td_grandTotalQuantumTotal").text();
+        if (parseFloat(gTotal) <= 10) {
+            if (!confirm('After the Submission of Application no modification in the Application will be Allowed. Your NOC Generating Now!') == true) {
+                PageValidate = false;
+            }
+        } else {
+            if (!confirm('After the Submission of Application no modification in the Application will be Allowed. You will be Redirect to the Payment Gateway!') == true) {
+                PageValidate = false;
+            }
+        }
+        if (PageValidate == true) {
+            var appCode = $("#ApplicationCode").val();
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("FinalSubmissionByAppaCodeUpdate", "AppBasicDetails")',
+                data: {
+                    AppCode: appCode,
+                    StateCode: StateCode,
+                },
+                success: function (result) {
+                    if (result.outputID != 0) {
+                        if (parseFloat(gTotal) <= 10) {
+                            alert("Your NOC Generate Successfully");
+                            window.location.href = result.redirectUrl;
+                        }
+                        else {
+                            alert("Your Application Submit Successfully");
+                            window.location.href = result.redirectUrl;
+                        }
+                        if (approvalIdCode != undefined) {
+                            window.location.href = `../../ProfileDashboard/NSWSUser?InvestorSWSId=${investorSWSIdCode}&InvestorRequestId=${investorRequestIdCode}&ApprovalId=${approvalIdCode}&ProjectId=${investorProjectId}`;
+                        }
+                    }
+                    else {
+                        alert(result.errorMessage);
+                    }
+                },
+                error: function (error) {
+                    console.error(error);
+                }
+            });
+        }
+    }
+
+    function handlePrint(event) {
+        $("#mediacss").html(mediacss);
+        window.print();
+    }
+
+    // #region charge Calculation
+    function GetApplicationRateCalculatedClickMe() {
+        var ApplicationCode = $("#AppCodeFind").val();
+        $.ajax({
+            url: '../../PP/GetApplicationRateCalculated',
+            type: 'POST',
+            dataType: 'json',
+            data: { ApplicationCode: ApplicationCode },
+            success: function (response) {
+                console.log(response);
+                if (response.length != 0) {
+                    $("#lblSubmittedDate").text(response.submittedDate);
+                    $("#lblApplicationTypeCode").html(response.applicationTypeCode);
+                    $("#lblApplicationPurposeCode").html(response.applicationPurposeCode);
+                    $("#lblDateOfCommencement").html(response.dateOfCommencement);
+                    $("#lblAreaTypeCatCode").html(response.areaTypeCatCode);
+                    $("#lblQuantumKLD").html(response.quantumKLD);
+                    $("#lblQuantumKLDY").html(response.quantumKLDY);
+                    $("#lblSubmittedDate").html(response.submittedDate);
+                    $("#lblRate").html(response.gwAbstractionRates);
+                    $("#lblECYear").html(response.ecYear);
+                    $("#lblrateECKLD").html(response.rateECKLD);
+                    $("#lblDeterrenceFactor").html(response.deterrenceFactor);
+                    $("#lblGWAbstractionCharge").html(response.gWAbstractionCharge);
+                    $("#lblexistingApplicationCharge").html(response.existingApplicationCharge);
+                    $("#btnChargeCalNext").hide();
+                    $("#btnChargeCalPrev").hide();
+                }
+            },
+            error: function () {
+            }
+        });
+    }
+
+    function SP_PP_ApplicationMovementHistoryValidate(StateCode) {
+        var ApplicationCode = $("#AppCodeFind").val();
+        $.ajax({
+            url: '../../PP/SP_PP_ApplicationMovementHistoryValidate',
+            type: 'POST',
+            dataType: 'json',
+            data: { ApplicationCode: ApplicationCode },
+            success: function (response) {
+                if (response != 0) {
+                    finalSubmit(StateCode);
+                }
+                else {
+                    alert("Sorry Your Application Not Ready For Submission Your Query Is Forward to Administration And Your Application Code = " + ApplicationCode);
+                    return false;
+                }
+            },
+            error: function () {
+            }
+        });
+    }
+
+    function FinalSubmission_PrevButtionClick(StateCode) {
+        var ApplicationCode = $("#AppCodeFind").val();
+        $.ajax({
+            url: '../../AppBasicDetails/FinalSubmission_PrevButtionClick',
+            type: 'POST',
+            dataType: 'json',
+            data: { ApplicationCode: ApplicationCode },
+            success: function (response) {
+                window.location.href = response.url;
+                return false;
+            },
+            error: function () {
+            }
+        });
+    }
+</script>
+<script type="text/javascript">
+    function OpenPdfSite(fullPath, attachmentID) {
+        var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(attachmentID).href = url;
+    }
+</script>

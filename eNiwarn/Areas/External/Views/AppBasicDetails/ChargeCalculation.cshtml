@@ -1,0 +1,1154 @@
+﻿@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+<style type="text/css">
+    .tbl-pawan tr td:nth-child(2) {
+        width: 70%;
+    }
+
+    .tbl-pawan tr td:first-child {
+        width: 30%;
+    }
+
+    nav#layout-navbar {
+        background-color: transparent !important;
+        box-shadow: none;
+    }
+</style>
+
+<div class="content-wrapper">
+    @* <div class="ppFormHeadingMainOne">
+    <h2 class="">Charge Calculations</h2>
+    </div> *@
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <div class="card p-4">
+                    <div class="">
+                        <form id="formCalculator">
+                            <h2 class="headingH2">Charge Calculations</h2>
+                            <table class="table table-striped table-bordered">
+                                <tr>
+                                    <td> <label for="ApplicationPurpose" class="form-label">Application Purpose<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select id="AppPurposeCode" name="AppPurposeCode" class="select2 form-select" oninput="validationhide();" required>
+                                            <option value="">-- Select --</option>
+                                        </select>
+                                        <span id="errorMsg" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="ApplicationType" class="form-label">Application Type<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select class="form-select w-100" id="AppTypeCode" name="AppTypeCode" oninput="validationhide();" required>
+                                            <option value="">-- Select --</option>
+                                        </select>
+                                        <span id="errorMsg1" style="color:red"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td> <label for="ApplicationType" class="form-label">Application Sub Type<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select class="form-select w-100" id="ApplicationSubType" name="ApplicationSubType" aria-label="ApplicationSubType" oninput="validationhide();" required>
+                                            <option value="">--Select--</option>
+                                        </select>
+                                        <span id="errorMsg2" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="ApplicationType" class="form-label">Ground Water Usage</label></td>
+                                    <td>
+                                        <input class="form-check-input" type="checkbox" value="false" id="ConstructionUse" name="ConstructionUse" disabled="disabled">
+                                        <label class="form-check-label text-dark" for="ConstructionUse" id="lblConstructionUse"> Construction Use </label>
+                                        &nbsp;&nbsp;
+                                        <input class="form-check-input" type="checkbox" value="false" id="drinkingDomesticUse" name="drinkingDomesticUse" disabled="disabled">
+                                        <label class="form-check-label text-dark" for="drinkingDomesticUse"> Drinking Domestic Use </label>
+                                        &nbsp;&nbsp;
+                                        <input class="form-check-input" type="checkbox" value="false" id="DewateringUse" name="DewateringUse" disabled="disabled">
+                                        <label class="form-check-label text-dark" for="DewateringUse"> Dewatering </label>
+                                    </td>
+
+
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p class="mb-0" id="checkboxMsg"> </p>
+                                    </td>
+                                </tr>
+
+                                <tr id="hideshow">
+                                    <td colspan="4">
+                                        <h4 class="text-dark">Construction Completion Status </h4>
+                                        <div class="row">
+
+                                            <div class="col-lg-4 mb-3" id="hideshow">
+                                                <small class="form-label d-block">Whether Ground water used for Construction <span class="text-danger">*</span></small>
+                                                <div class="form-check form-check-inline">
+                                                    <input name="ConstructionYes" class="form-check-input" type="radio" value="Y" id="ConstructionYes">
+                                                    <label class="form-check-label" for="ConstructionYes"> Yes </label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input name="ConstructionYes" class="form-check-input" type="radio" value="N" id="ConstructionNo">
+                                                    <label class="form-check-label" for="ConstructionNo"> No </label>
+                                                </div>
+                                                <p id="error0"></p>
+                                                <input type="hidden" id="WhetherGroundwaterConstruction" name="WhetherGroundwaterConstruction" />
+                                            </div>
+                                            <div class="col-lg-4 mb-3 nocTakenP">
+                                                <small class="form-label d-block">NOC Taken <span class="text-danger">*</span></small>
+                                                <div class="form-check form-check-inline">
+                                                    <input name="NOCTakenYes" class="form-check-input" type="radio" value="Y" id="NOCTakenYes">
+                                                    <label class="form-check-label" for="NOCTakenYes"> Yes </label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input name="NOCTakenYes" class="form-check-input" value="N" type="radio" id="NOCTakenNo">
+                                                    <label class="form-check-label" for="NOCTakenNo"> No </label>
+                                                </div>
+                                                <p id="error1"></p>
+                                                <input type="hidden" id="NOCTaken" name="NOCTaken" />
+                                            </div>
+
+
+                                            <div class="col-lg-4 mb-3 nocTaken nocTakenNo">
+                                                <label class="form-label" for="ConstructionQuantum">Quantum (KLD)<span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control" name="ConstructionQuantum" id="ConstructionQuantum" placeholder="Enter Quantum in KLD">
+                                                <p id="error4"></p>
+                                            </div>
+                                            <div class="col-lg-4 mb-3 nocTaken nocTakenNo">
+                                                <label for="StartDateConstruction" class="form-label">Start Date of Construction</label><span class="text-danger">*</span>
+                                                <div class="col-md-12">
+                                                    <input class="form-control" type="date" name="StartDateConstruction" id="StartDateConstruction">
+                                                    <p id="error5"></p>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-4 mb-3 nocTaken nocTakenNo">
+                                                <label for="DateOfCompletion" class="form-label">Date of Completion</label><span class="text-danger">*</span>
+                                                <div class="col-md-12">
+                                                    <input class="form-control" type="date" name="DateOfCompletion" id="DateOfCompletion">
+                                                    <p id="error6"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td> <label for="WHETHERGROUNDWATERUTILIZATIONFOR" class="form-label">WHETHER GROUND WATER UTILIZATION FOR<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select id="GWUtilizationPurposeCode" name="GWUtilizationPurposeCode" class="select2 form-select" oninput="validationhide();" required>
+                                            <option value="">-- Select --</option>
+                                        </select>
+                                        <span id="errorMsg3" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="lblDateofCommencement" class="form-label">Date of Commencement<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <input type="date" name="DateofCommencement" id="DateofCommencement" class="select2 form-control" oninput="validationhide();" disabled="disabled" required />
+                                        <span id="errorMsg4" style="color:red"></span>
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td> <label for="lblNoOfOperationaldays" class="form-label">Number of Operational days<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <input type="number" name="NoOfOperationaldays" id="NoOfOperationaldays" onkeydown="ValidateIntegerValue(event);" min="0" max="366" maxlength="3" oninput="validationhide();" class="form-control" required />
+                                        <span id="errorMsg13" style="color:red"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <Table>
+                                            <tr>
+                                                <td>
+                                                    <label for="ExistingQuantumKld" class="form-label">Existing Quantum (KLD)<span class="text-danger">*</span></label>
+                                                    <input type="text" name="ExistingQuantumKld" class="form-control" id="ExistingQuantumKld" onkeydown="ValidateIntegerValue(event);" oninput="validationhide();" onchange="CaluclateKld()" required />
+                                                    <span id="errorMsg5" style="color:red"></span>
+                                                </td>
+                                                <td>
+                                                    <label for="ProposedQuantumKld" class="form-label">Proposed Quantum (KLD)<span class="text-danger">*</span></label>
+                                                    <input type="text" name="ProposedQuantumKld" class="form-control" id="ProposedQuantumKld" onkeydown="ValidateIntegerValue(event);" oninput="validationhide();" onchange="CaluclateKld()" required />
+                                                    <span id="errorMsg5" style="color:red"></span>
+                                                </td>
+                                                <td>
+                                                    <label for="TotalQuantumKld" class="form-label">Total Quantum (KLD)<span class="text-danger">*</span></label>
+                                                    <input type="text" name="TotalQuantumKld" class="form-control bggray" id="TotalQuantumKld" onkeydown="ValidateIntegerValue(event);" oninput="validationhide();" required readonly />
+                                                    <span id="errorMsg5" style="color:red"></span>
+                                                </td>
+                                            </tr>
+                                        </Table>
+                                    </td>
+
+                                    <td>
+                                        <Table>
+                                            <tr>
+                                                <td>
+                                                    <label for="ExistingQuantumKly" class="form-label">Existing Quantum (KLY)<span class="text-danger">*</span></label>
+                                                    <input type="text" name="ExistingQuantumKly" class="form-control bggray" id="ExistingQuantumKly" onkeydown="ValidateIntegerValue(event);" oninput="validationhide();" required readonly />
+                                                    <span id="errorMsg5" style="color:red"></span>
+                                                </td>
+                                                <td>
+                                                    <label for="ProposedQuantumKly" class="form-label">Proposted Quantum (KLY)<span class="text-danger">*</span></label>
+                                                    <input type="text" name="ProposedQuantumKly" class="form-control bggray" id="ProposedQuantumKly" onkeydown="ValidateIntegerValue(event);" oninput="validationhide();" required readonly />
+                                                    <span id="errorMsg5" style="color:red"></span>
+                                                </td>
+                                                <td>
+                                                    <label for="TotalQuantumKly" class="form-label">Total Quantum (KLY)<span class="text-danger">*</span></label>
+                                                    <input type="text" name="TotalQuantumKly" class="form-control bggray" id="TotalQuantumKly" onkeydown="ValidateIntegerValue(event);" oninput="validationhide();" required readonly />
+                                                    <span id="errorMsg5" style="color:red"></span>
+                                                </td>
+                                            </tr>
+                                        </Table>
+                                    </td>
+                                </tr>
+                                @*  <tr>
+                                <td> <label for="lblQuantamKLD" class="form-label">Quantam (KLD)<span class="text-danger">*</span></label></td>
+                                <td>
+                                <input type="text" name="QuantamKLD" class="form-control" id="QuantamKLD" onkeydown="ValidateIntegerValue(event);" oninput="validationhide();" required />
+                                <span id="errorMsg5" style="color:red"></span>
+                                </td>
+
+                                </tr>
+                                <tr>
+                                <td> <label for="lblNoOfOperationaldays" class="form-label">Number of Operational days<span class="text-danger">*</span></label></td>
+                                <td>
+                                <input type="number" name="NoOfOperationaldays" id="NoOfOperationaldays" onkeydown="ValidateIntegerValue(event);" min="0" max="366" maxlength="3" oninput="validationhide();" class="form-control" required />
+                                <span id="errorMsg13" style="color:red"></span>
+                                </td>
+                                </tr>
+                                <tr>
+                                <td> <label for="lblQuantamKLY" class="form-label">Quantam (KLY)<span class="text-danger">*</span></label></td>
+                                <td>
+                                <input type="text" name="QuantamKLY" class="form-control" id="QuantamKLY" onkeydown="ValidateIntegerValue(event);" oninput="validationhide();" readonly required />
+                                <span id="errorMsg6" style="color:red"></span>
+                                </td>
+
+                                </tr> *@
+                                <tr>
+                                    <td> <label for="WhetherMSME" class="form-label">Whether Industry is MSME</label></td>
+                                    <td>
+                                        <select class="form-select w-100" id="isMSME" name="isMSME" aria-label="WhetherMSME" oninput="validationhide();" disabled="disabled" required>
+                                            <option value="">--Select--</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                        <span id="errorMsg7" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="MSMEType" class="form-label">MSME Type</label></td>
+                                    <td>
+                                        <select id="MSMETypeCode" name="MSMETypeCode" class="form-select select2" oninput="validationhide();" disabled="disabled" required>
+                                            <option value="">-- Select --</option>
+                                        </select>
+                                        <span id="errorMsg8" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="StateCode" class="form-label">State</label></td>
+                                    <td>
+
+                                        <select id="StateCode" name="StateCode" class="form-select select2" oninput="validationhide();" required>
+                                            <option value="0"> --Select state --</option>
+                                        </select>
+                                        <span id="errorMsg9" style="color:red"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td> <label for="DistrictCode" class="form-label">District</label></td>
+                                    <td>
+
+                                        <select id="DistrictCode" name="DistrictCode" class="form-select select2" oninput="validationhide();" required>
+                                            <option value="0"> --Select District --</option>
+                                        </select>
+                                        <span id="errorMsg10" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="SubDistrict" class="form-label">Assessment Unit(BLOCK/TEHSIL)</label></td>
+                                    <td>
+
+                                        <select id="SubDistrict" name="SubDistrict" class="form-select select2" oninput="validationhide();" required>
+                                            <option value="0"> --Select Block --</option>
+                                        </select>
+                                        <span id="errorMsg11" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="lblDateofSubmission" class="form-label">Date of Submission<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <input type="date" name="DateofSubmission" id="DateofSubmission" class="select2 form-control" oninput="validationhide();" required />
+                                        <span id="errorMsg12" style="color:red"></span>
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td><label class="form-label" for="WaterQualityTypeCode">Water Quality Type<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select id="WaterQualityTypeCode" name="WaterQualityTypeCode" class="select2 form-select" required>
+                                            <option value="">-- Select --</option>
+                                        </select>
+                                    </td>
+                                </tr>
+
+                            </table>
+                            <div>
+                                <button type="button" id="calc" onclick="myFunctionApplication();" class="btn btn-primary">Calculate Charges</button>
+                                <button type="button" id="ResetForm" onclick="ResetMyForm()" class="btn btn-danger">Reset</button>
+                            </div>
+
+                        </form>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered table-hover tbl-blank-cell" style="width:100%" id="tableAreaTypeCate">
+                            <thead class="bg-primary text-white">
+                                <tr id="theadTr">
+                                </tr>
+                            </thead>
+                            <tbody id="tdAreaTypeCategory">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $("#ApplicationSubType").change(function () {
+            //  console.log("sub type called");
+            UsesCheckboxs();
+        });
+        $("#AppTypeCode").change(function () {
+            UsesCheckboxs();
+            if ($(this).val() == 2) {
+                $("select#MSMETypeCode,#isMSME").prop("disabled", false);
+                $("select#MSMETypeCode,#isMSME").removeClass("bggray");
+            } else {
+                $("select#MSMETypeCode,#isMSME").prop("disabled", true);
+                $("select#MSMETypeCode,#isMSME").addClass("bggray");
+            }
+        });
+        $("#NoOfOperationaldays,#QuantamKLD").change(function () {
+            var kld = $("#QuantamKLD").val();
+            var nod = $("#NoOfOperationaldays").val();
+            var quantamkly = kld * nod;
+            $("#QuantamKLY").val(quantamkly);
+
+        });
+        $("#hideshow").hide();
+
+        $("input[name='ConstructionYes']").change(function () {
+            var isConstructionYes = $(this).val() === "Y";
+            $("#WhetherGroundwaterConstruction").val(isConstructionYes);
+            //console.log($("#WhetherGroundwaterConstruction").val());
+        });
+        $("#submitBtn").click(function () {
+            var WhetherGroundwaterConstruction = $("#WhetherGroundwaterConstruction").val();
+            /*console.log("Sending WhetherGroundwaterConstruction:", WhetherGroundwaterConstruction);*/
+        });
+
+        $("input[name='NOCTakenYes']").change(function () {
+            var isNOCTakenYes = $(this).val() === "Y";
+            $("#NOCTaken").val(isNOCTakenYes);
+        });
+        $("#submitBtn").click(function () {
+            var NOCTaken = $("#NOCTaken").val();
+        });
+
+        $('input[type=radio][name=ConstructionYes]').change(function () {
+
+            var value = $(this).val() === 'Y';
+            //console.log("d", value);
+            if (value == true) {
+                $(".nocTakenP").show();
+            } else if (value == false) {
+                $('input[name="NOCTakenYes"]').prop("checked", false);
+                $(".nocTakenP, .nocTaken").hide();
+                $(".nocTaken input").val('');
+            }
+        });
+
+        $("#ConstructionUse,#DewateringUse").click(function () {
+            $("#hideshow").hide();
+        })
+
+        $(".nocTaken,.nocTakenP").hide();
+
+        //var test = null;
+        //$("#ConstructionYes").click(function () {
+        //    if ($(this).val() == "Y") {
+        //        test = true;
+        //        alert(test);
+        //    }
+        //});
+        //$("#ConstructionNo").click(function () {
+        //    if ($(this).val() == "N") {
+        //        test = false;
+        //        console.log(test);
+        //    }
+        //});
+
+        $("input[name='ConstructionYes']").click(function () {
+            var ConstructionYesChangeVal = $("#ConstructionYes:checked").val();
+            var CONDATA = (ConstructionYesChangeVal = "Y") ? true : false;
+            $("#WhetherGroundwaterConstruction").val(CONDATA);
+            requiredField("#error0", "", "#d9dee3");
+            if (ConstructionYesChangeVal == "Y") {
+                $(".nocTakenP").show();
+            } else {
+                $(".nocTakenP,.nocTaken").hide();
+            }
+        });
+
+        $("input[name='NOCTakenYes']").click(function () {
+            let NOCTakenYesVal = $("input[name='NOCTakenYes']:checked").val();
+            if (NOCTakenYesVal == "Y") {
+                $(".nocTaken").hide();
+                $(".nocTakenYes").show();
+            } else if (NOCTakenYesVal == "N") {
+                $(".nocTaken").hide();
+                $(".nocTakenNo").show();
+            } else {
+                $(".nocTaken").hide();
+            }
+            requiredField("#error1", "", "#d9dee3");
+        });
+
+
+        $(function () {
+            $("#drinkingDomesticUse,#DewateringUse,#ConstructionUse").click(function () {
+                if ($("#drinkingDomesticUse").is(":checked")) {
+                    if ($("input#DewateringUse").val() == 'false' && $("#ConstructionUse").val() == 'false') {
+                        let ApplicationTypeCode = $("#AppTypeCode").val();
+                        let ApplicationSubType = $("#ApplicationSubType").val();
+                        if (ApplicationTypeCode == 3 && (ApplicationSubType == 3 || ApplicationSubType == 5)) {
+                            $("#hideshow").show();
+                        } else {
+                            $("#hideshow").hide();
+                        }
+                    }
+                    else {
+                        $("#hideshow").hide();
+                    }
+                }
+                else {
+                    $("#hideshow").hide();
+                }
+            });
+        });
+
+        $("#QuantamKLY").change(function () {
+            let z = $("#QuantamKLD").val();
+            let kld = parseFloat(z)
+            z = parseFloat(z) * 365;
+            let kly = $("#QuantamKLY").val();
+            if (kld <= kly && kly <= z) {
+                $("#errorMsg6").text('');
+            } else {
+                // console.log("Invalid");
+                $("#errorMsg6").text('Quantum KLY value should be greater than equal to Quantum KlD');
+                isVaild = false;
+            }
+        });
+
+        $("#AppTypeCode").change(function () {
+            let AppTypeCode = $("#AppTypeCode").val();
+            if (AppTypeCode == 2) {
+                $("#isMSME").removeAttr("disabled");
+            }
+            else {
+                $("#isMSME").attr("disabled", "disabled").val("");
+            }
+        });
+
+        $("#QuantamKLD").change(function () {
+            $('#QuantamKLY').val('');
+        })
+
+
+        $("#GWUtilizationPurposeCode").change(function () {
+            let valGWUtilizationPurposeCode = $(this).val();
+            if (valGWUtilizationPurposeCode == 1) {
+                $("#errorMsg4").text("");
+                $("#DateofCommencement").addClass("bggray");
+            } else if (valGWUtilizationPurposeCode == 2) {
+                $("#DateofCommencement").removeClass("bggray");
+            }
+        });
+
+
+
+
+        $(function () {
+            var dttoday = new Date();
+            var month = dttoday.getMonth() + 1;
+            var day = dttoday.getDate();
+            var year = dttoday.getFullYear();
+            if (month < 10)
+                month = '0' + month.toString();
+            if (day < 10)
+                day = '0' + day.toString();
+
+            var maxDate = year + '-' + month + '-' + day;
+
+            $('#DateofCommencement').attr('max', maxDate);
+        });
+
+        ValidateLongitude();
+        appPurposeNameFun();
+        appTypeNameFun();
+        MSMETypeFun();
+        GroundWaterUtilizationFun();
+        StateFun();
+        WaterQualityTypeFun();
+
+
+
+        // $(function () {
+        //     $('[id*=DateofSubmission]').datetimepicker({
+        //         inline: false,
+        //         showsTime: true,
+        //         format: 'Y/m/d H:i',
+        //         formatTime: 'H:i',
+        //         formatDate: 'Y/m/d',
+        //         startDate: false,
+        //         maxDate: 0,
+        //         step: 1,
+        //         closeOnDateSelect: false,
+        //         closeOnTimeSelect: true
+        //     });
+        // });
+
+        $("#AppTypeCode").change(function () {
+            let ApplicationTypeCode = $("#AppTypeCode").val();
+            if (ApplicationTypeCode != 0) {
+
+                //AppliationTypeCategoryFun(ApplicationTypeCode);
+                appSubTypeNameFun(ApplicationTypeCode);
+
+            }
+            // UsesCheckboxs();
+
+        });
+
+        $("#GWUtilizationPurposeCode").change(function () {
+            let GWUtilizationPurposeCode = $("#GWUtilizationPurposeCode").val();
+
+            if (GWUtilizationPurposeCode == 1) {
+
+                $("#DateofCommencement").attr("disabled", "disabled");
+
+            }
+            else {
+                $("#DateofCommencement").removeAttr("disabled");
+            }
+
+        });
+
+        $("#GWUtilizationPurposeCode").change(function () {
+            let GWUtilizationPurposeCode = $("#GWUtilizationPurposeCode").val();
+
+            if (GWUtilizationPurposeCode == 1) {
+
+                $("#DateofCommencement").val("").attr("disabled", "disabled");
+
+            }
+            else {
+                $("#DateofCommencement").removeAttr("disabled");
+            }
+
+        });
+
+
+        $("#isMSME").change(function () {
+            let isMSME = $("#isMSME").val();
+            if (isMSME == 'Y') {
+                $("#MSMETypeCode").removeAttr("disabled");
+            }
+            else {
+                $("#MSMETypeCode").attr("disabled", "disabled").val("");
+            }
+        });
+
+
+        $("#StateCode").change(function () {
+            $('#DistrictCode').empty()
+                .append('<option  value="">-- Select District --</option>')
+            $('#SubDistrict').empty()
+                .append('<option  value="">-- Select Sub District --</option>')
+            let stateCode = $("#StateCode").val();
+            var Query = "GWRE";
+            $.ajax({
+                // url: '../Common/GetAllDistrict',
+                url: '@Url.Action("GetAllDistrict", "Common")',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, Query: Query },
+                success: function (response) {
+                    var data = response;
+                    if (data != null) {
+                        $.each(data, function (i, district) {
+                            $('#DistrictCode').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Error!');
+                }
+            });
+        });
+
+        $("#DistrictCode").change(function () {
+            $('#SubDistrict').empty()
+                .append('<option  value="">-- Select Sub District --</option>')
+            let stateCode = $("#StateCode").val();
+            let districtCode = $("#DistrictCode").val();
+            $.ajax({
+                url: '../Common/GetAllSubDistrictBlocks',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, districtCode: districtCode },
+                success: function (response) {
+                    var data = response;
+                    if (data != null) {
+                        $.each(data, function (i, district) {
+                            $('#SubDistrict').append('<option value="' + district.blockCode + '">' + district.blockName + '</option>');
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Error!');
+                }
+            });
+        });
+
+        $("#NoOfOperationaldays").on("input", function () {
+
+            var operationalDays = parseInt($("#NoOfOperationaldays").val());
+
+            if (!isNaN(operationalDays) && operationalDays >= 1 && operationalDays <= 366) {
+                //$("#NoOfOperationaldays").css("border-color", "#d9dee3");
+                $('#errorMsg13').empty();
+                return true;
+            } else {
+                //$("#NoOfOperationaldays").css("border-color", "red");
+                $('#errorMsg13').text("Please enter a value between 1 and 366.").css("color", "red");
+                return false;
+            }
+        });
+
+    });
+
+    function UsesCheckboxs() {
+        // console.log("Called");
+        let ApplicationTypeCode = $("#AppTypeCode").val();
+        let ApplicationSubType = $("#ApplicationSubType").val();
+        $("#hideshow").hide();
+        $("#DewateringUse,#drinkingDomesticUse,#ConstructionUse").prop("checked", false).attr("disabled", "disabled");
+        $('#lblConstructionUse').text("Construction Use");
+
+        if (ApplicationTypeCode == 2 && ApplicationSubType == 2) {
+            $("#ConstructionUse,#drinkingDomesticUse").removeAttr("disabled");
+            $('#lblConstructionUse').text("Comercial Use");
+        }
+        else if (ApplicationTypeCode == 3) {
+            if (ApplicationSubType == 3 || ApplicationSubType == 5) {
+
+                $("#DewateringUse,#drinkingDomesticUse,#ConstructionUse").removeAttr("disabled");
+            }
+            else {
+                $("#DewateringUse,#drinkingDomesticUse,#ConstructionUse").prop("checked", false).attr("disabled", "disabled");
+                $("#hideshow").hide();
+            }
+        } else if (ApplicationTypeCode == 4) {
+            $("#DewateringUse,#drinkingDomesticUse,#ConstructionUse").removeAttr("disabled");
+            $('#lblConstructionUse').text("Comercial Use");
+        }
+        else {
+            $("#DewateringUse,#drinkingDomesticUse,#ConstructionUse").prop("checked", false).attr("disabled", "disabled");
+
+        }
+
+
+
+
+    }
+
+    function ValidateLongitude() {
+        var latRangeRegex = /^(68(\.\d{1,6})?|69(\.\d{1,6})?|[7-8][0-9](\.\d{1,6})?)$/;
+
+        if (latRangeRegex.test($("#QuantamKLY").val())) {
+            $("#QuantamKLY").css("border-color", "#d9dee3");
+            lngZ = true;
+        } else {
+            return false;
+        }
+
+    }
+    function requiredField(id, msg, actionColor) {
+        $(id).html(msg);
+        $(id).css("color", actionColor);
+    }
+    function getCurrentDate() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = (now.getMonth() + 1).toString().padStart(2, '0');
+        const day = (now.getDate()).toString().padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    document.getElementById("DateofSubmission").value = getCurrentDate();
+
+    $('#formCalculator input[type="checkbox"]').click(function () {
+        if ($(this).is(':checked')) {
+            $(this).val(true);
+
+        } else {
+            $(this).val(false);
+        }
+    });
+
+    function appPurposeNameFun() {
+        $.ajax({
+            url: '../../Common/GetAllAppPurposeName',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                //  alert(response);
+                //  console.table(result);
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#AppPurposeCode').append('<option value="' + state.appPurposeCode + '">' + state.appPurposeDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function appTypeNameFun() {
+        $.ajax({
+            url: '../../Common/GetAllAppTypeName',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                $('#AppTypeCode').empty();
+                $('#AppTypeCode').append('<option value="">-- Select --</option>');
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#AppTypeCode').append('<option value="' + state.appTypeCode + '">' + state.appTypeDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function MSMETypeFun() {
+        $.ajax({
+            url: '../../Common/GetAllMSMEType',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                //  alert(response);
+                //  console.table(result);
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#MSMETypeCode').append('<option value="' + state.msmeTypeCode + '">' + state.msmeTypeDesc + '</option>');
+                    });
+                    // AreatypecatBind();
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function StateFun() {
+        var Query = "GWRE";
+        $.ajax({
+            // url: '../../Common/GetAllState',
+            url: '@Url.Action("GetAllState", "Common")',
+            dataType: "json",
+            type: "POST",
+            data: { Query: Query },
+            success: function (response) {
+                var result = response
+                //  alert(response);
+                //  console.table(result);
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#StateCode').append('<option value="' + state.stateCode + '">' + state.stateName + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function appSubTypeNameFun(applicationTypeCode) {
+        $.ajax({
+            // url: '../../Common/GetAllApplicationSubType',
+            url: '@Url.Action("GetAllApplicationSubType", "Common")',
+            dataType: "json",
+            type: "POST",
+            data: { AppTypeCode: applicationTypeCode },
+            // contentType: "application/json; charset=utf-8",
+            //async: true,
+            success: function (response) {
+                let result = response
+                //  alert(response);
+                //  console.table(result);
+                $("#ApplicationSubType").empty();
+                $("#ApplicationSubType").append($("<option></option>").val("0").html('- - Select - -'));
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#ApplicationSubType').append('<option value="' + state.appSubTypeCode + '">' + state.appSubTypeName + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function GroundWaterUtilizationFun() {
+        $.ajax({
+            url: '../../Common/GetAllGroundWaterUtilization',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                //  alert(response);
+                //console.table(result);
+                $('#GWUtilizationPurposeCode').empty();
+                $('#GWUtilizationPurposeCode').append('<option value="">-- Select --</option>');
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#GWUtilizationPurposeCode').append('<option value="' + state.weatherGWUtilizationCode + '">' + state.weatherGWUtilizationDesc + '</option>');
+                    });
+                    // MSMETypeFun();
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+    //var regex = /^\d+(\.\d{2})?$/;
+    //function ValidateIntegerValue(e) {
+
+    //    var inputValue = $("#QuantamKLY").val();
+    //        if (regex.test(inputValue)) {
+    //            // Valid input
+    //        $("#errorMsg5").text('');
+    //            console.log("Input is valid");
+    //        } else {
+    //            // Invalid input
+    //        $("#errorMsg5").text('Enter numeric value');
+    //            console.log("Input is invalid");
+    //        }
+    //    // Allow: backspace, delete, tab, escape, enter and .
+    //    if ($.inArray(e.keyCode, [46, 8, 9, 27, 13, 110]) !== -1 ||
+    //        // Allow: Ctrl+A, Command+A
+    //        (e.keyCode == 65 && (e.ctrlKey === true || e.metaKey === true)) ||
+    //        // Allow: home, end, left, right, down, up
+    //        (e.keyCode >= 35 && e.keyCode <= 40)) {
+    //        // let it happen, don't do anything
+    //        return;
+    //    }
+    //    // Ensure that it is a number and stop the keypress
+    //    if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
+    //        e.preventDefault();
+    //    }
+    //}
+
+    function myFunctionApplication() {
+        let AppPurposeCode = $("#AppPurposeCode").val();
+        let AppTypeCode = $("#AppTypeCode").val();
+        let ApplicationSubType = $("#ApplicationSubType").val();
+        let GWUtilizationPurposeCode = $("#GWUtilizationPurposeCode").val();
+        let DateofCommencement = $("#DateofCommencement").val();
+        let QuantamKLD = $("#QuantamKLD").val();
+        let QuantamKLY = $("#QuantamKLY").val();
+        let isMSME = $("#isMSME").val();
+        let MSMETypeCode = $("#MSMETypeCode").val();
+        let StateCode = $("#StateCode").val();
+        let DistrictCode = $("#DistrictCode").val();
+        let SubDistrict = $("#SubDistrict").val();
+        let DateofSubmission = $("#DateofSubmission").val();
+        let NoOfOperationaldays = $("#NoOfOperationaldays").val();
+
+
+
+        let isVaild = true;
+
+        if (AppPurposeCode == "" || AppPurposeCode == null) {
+            $("#errorMsg").text('select the App Purpose Code!');
+            isVaild = false;
+        }
+
+        if (AppTypeCode == "" || AppTypeCode == null) {
+            $("#errorMsg1").text('select the App Type Code!');
+            isVaild = false;
+        }
+
+        if (ApplicationSubType == "" || ApplicationSubType == null || ApplicationSubType == 0) {
+            $("#errorMsg2").text('select the Application Sub Type');
+            isVaild = false;
+        }
+
+        if (GWUtilizationPurposeCode == "" || GWUtilizationPurposeCode == null) {
+            $("#errorMsg3").text('select the GWUtilizationPurposeCode!');
+            isVaild = false;
+        }
+
+        $("#GWUtilizationPurposeCode").change(function () {
+            let valGWUtilizationPurposeCode = $(this).val();
+            if (valGWUtilizationPurposeCode == 1) {
+                $("#errorMsg4").text("");
+            } else {
+                if (DateofCommencement == "" || DateofCommencement == null) {
+                    $("#errorMsg4").text('select the DateofCommencement!');
+                    isVaild = false;
+                }
+            }
+        });
+
+        // if (QuantamKLD == "" || QuantamKLD == null) {
+        //     $("#errorMsg5").text('Enter the QuantamKLD!');
+        //     isVaild = false;
+        // }
+
+        // if (QuantamKLY == "" || QuantamKLY == null) {
+        //     $("#errorMsg6").text('Enter the QuantamKLY!');
+        //     isVaild = false;
+        // }
+
+        //if (isMSME == "" || isMSME == null) {
+        //    $("#errorMsg7").text('select the isMSME!');
+        //    isVaild = false;
+        //}
+
+        $("#AppTypeCode").change(function () {
+            let valAppTypeCode = $(this).val();
+            if (valAppTypeCode == 2) {
+                if (isMSME == "" || isMSME == null) {
+                    $("#errorMsg7").text('select the WHETHER INDUSTRY IS MSME!');
+                    isVaild = false;
+                }
+
+            } else {
+                $("#errorMsg7").text("");
+            }
+        });
+        $("#AppTypeCode").change(function () {
+            let valAppTypeCode = $(this).val();
+            if (valAppTypeCode == 2) {
+                if (MSMETypeCode == "" || MSMETypeCode == null) {
+                    $("#errorMsg8").text('select the MSMEType!');
+                    isVaild = false;
+                }
+                else {
+                    $("#errorMsg8").text("");
+                }
+            }
+        });
+
+        //if (MSMETypeCode == "" || MSMETypeCode == null) {
+        //    $("#errorMsg8").text('select the MSMETypeCode!');
+        //    isVaild = false;
+        //}
+
+        if (StateCode == "" || StateCode == null || StateCode == 0) {
+            $("#errorMsg9").text('select the StateCode!');
+            isVaild = false;
+        }
+
+        if (DistrictCode == "" || DistrictCode == null || DistrictCode == 0) {
+            $("#errorMsg10").text('select the DistrictCode!');
+            isVaild = false;
+        }
+
+        if (SubDistrict == "" || SubDistrict == null || SubDistrict == 0) {
+            $("#errorMsg11").text('select the SubDistrict!');
+            isVaild = false;
+        }
+
+        if (DateofSubmission == "" || DateofSubmission == null) {
+            $("#errorMsg12").text('select the DateofSubmission!');
+            isVaild = false;
+        }
+        if (NoOfOperationaldays == "" || NoOfOperationaldays == null) {
+            $("#errorMsg13").text('Enter the No. Of Operational days!');
+            isVaild = false;
+        }
+
+        if (isVaild) {
+            let applicationEligibility = $('#formCalculator').serialize();
+            $.ajax({
+                url: '../../AppBasicDetails/AppChargeCalculation',
+                type: "POST",
+                data: applicationEligibility,
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    if (data != null) {
+                        //  console.log("KJ1 : ", data);
+
+                        let simpleTable = $('#tdAreaTypeCategory');
+
+                        simpleTable.empty();
+
+                        $.each(data, function (index, item) {
+                            let row = '<tr>' +
+                                '<td>' + item.c1 + '</td>' +
+                                '<td>' + item.c2 + '</td>' +
+                                '<td>' + item.c3 + '</td>' +
+                                '<td>' + item.c4 + '</td>' +
+                                '<td>' + item.c5 + '</td>' +
+                                '<td>' + item.c6 + '</td>' +
+                                '<td>' + item.c7 + '</td>' +
+                                '<td>' + item.c8 + '</td>' +
+                                '<td>' + item.c9 + '</td>' +
+                                '<td>' + item.c10 + '</td>' +
+                                '<td>' + item.c11 + '</td>' +
+                                '</tr>';
+
+                            simpleTable.append(row);
+                        });
+                        $("#tdAreaTypeCategory tr:first-child").addClass("d-none");
+                        let thead1 = $("#tdAreaTypeCategory tr:first-child").html();
+                        $("#tableAreaTypeCate #theadTr").html(thead1);
+                    }
+
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert('error' + errorThrown);
+                }
+            });
+            setTimeout(() => {
+                $(".tbl-blank-cell td").each(function () {
+                    //  $(".tbl-blank-cell").css("border", "1px solid #d3d3d3");
+                    let thisTd = $(this);
+                    thisTd.parents(".tbl-blank-cell").css("border", "1px solid #d3d3d3");
+                    if (thisTd.text() == "" || thisTd.text() == " ") {
+                        thisTd.addClass("border-none");
+                    }
+                });
+            }, 1000);
+        }
+
+    }
+    // validationhide
+    function validationhide() {
+        $("#errorMsg").text('');
+        $("#errorMsg1").text('');
+        $("#errorMsg2").text('');
+        $("#errorMsg3").text('');
+        $("#errorMsg4").text('');
+        $("#errorMsg5").text('');
+        $("#errorMsg6").text('');
+        $("#errorMsg7").text('');
+        $("#errorMsg8").text('');
+        $("#errorMsg9").text('');
+        $("#errorMsg10").text('');
+        $("#errorMsg11").text('');
+        $("#errorMsg12").text('');
+        $("#errorMsg13").text('');
+    }
+
+    function WaterQualityTypeFun() {
+        $.ajax({
+            //  url: '../../Common/GetAllWaterQuality',
+            url: '@Url.Action("GetAllWaterQuality", "Common")',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                //  alert(response);
+                //  console.table(result);
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#WaterQualityTypeCode').append('<option value="' + state.waterQualityCode + '">' + state.waterQualityDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function CaluclateKld() {
+        var NoOfOperationaldays = 0;
+        var ExistingQuantumKld = 0;
+        var ProposedQuantumKld = 0;
+        var TotalQuantumKld = 0;
+        var ExistingQuantumKly = 0;
+        var ProposedQuantumKly = 0;
+        var TotalQuantumKly = 0;
+
+        NoOfOperationaldays = ($("#NoOfOperationaldays").val() == "") ? 0 : parseFloat($("#NoOfOperationaldays").val());
+        ExistingQuantumKld = ($("#ExistingQuantumKld").val() == "") ? 0 : parseFloat($("#ExistingQuantumKld").val());
+        ProposedQuantumKld = ($("#ProposedQuantumKld").val() == "") ? 0 : parseFloat($("#ProposedQuantumKld").val());
+
+        TotalQuantumKld = ExistingQuantumKld + ProposedQuantumKld;
+        $("#TotalQuantumKld").val(TotalQuantumKld);
+        ExistingQuantumKly = ExistingQuantumKld * NoOfOperationaldays;
+        ProposedQuantumKly = ProposedQuantumKld * NoOfOperationaldays;
+        $("#ExistingQuantumKly").val(ExistingQuantumKly);
+        $("#ProposedQuantumKly").val(ProposedQuantumKly);
+        TotalQuantumKly = ExistingQuantumKly + ProposedQuantumKly;
+        $("#TotalQuantumKly").val(TotalQuantumKly);
+    }
+    function ResetMyForm() {
+        // $('#formCalculator').trigger("reset");
+        $("#formCalculator")[0].reset();
+        $("#tdAreaTypeCategory").empty();
+
+    }
+</script>

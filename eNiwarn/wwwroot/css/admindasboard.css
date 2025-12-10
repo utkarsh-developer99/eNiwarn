@@ -1,0 +1,93 @@
+﻿/*aside#layout-menu * {
+    color: #fff;
+}*/
+
+.menu .app-brand.demo {
+    background-color: #fff;
+}
+
+/*aside#layout-menu {
+    background-color: #0D528B !IMPORTANT;
+}*/
+
+.layout-page {
+    background-color: rgb(13 82 139 / 10%);
+}
+.card-header h1, .header-elements h1 {
+    color: #000;
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+.info-box i {
+    display: block;
+    height: 68px;
+    font-size: 60px;
+    line-height: 68px;
+    width: 100px;
+    float: left;
+    text-align: center;
+    margin-right: 20px;
+    padding-right: 0;
+    color: rgba(255, 255, 255, 0.75);
+}
+.brown-bg {
+    color: #fff;
+    background: #b99a68;
+    background-color: #b99a68;
+}
+
+.info-box {
+    min-height: 68px;
+    /* margin-bottom: 30px; */
+    padding: 0px 10px;
+    color: white;
+    -webkit-box-shadow: inset 0 0 1px 1px rgba(255, 255, 255, 0.35), 0 3px 1px -1px rgba(0, 0, 0, 0.1);
+    -moz-box-shadow: inset 0 0 1px 1px rgba(255, 255, 255, 0.35), 0 3px 1px -1px rgba(0, 0, 0, 0.1);
+    box-shadow: inset 0 0 1px 1px rgba(255, 255, 255, 0.35), 0 3px 1px -1px rgba(0, 0, 0, 0.1);
+}
+.teal-bg {
+    color: #fff;
+    background: #62a092;
+    background-color: #62a092;
+}
+.pink-bg {
+    color: #fff;
+    background: #ca83a0;
+    background-color: #ca83a0;
+}
+.red-bg {
+    color: #fff;
+    background: #d95043;
+    background-color: #d95043;
+}
+.green-bg {
+    color: #fff;
+    background: #26c281;
+    background-color: #26c281;
+}
+.info-box .count {
+    margin-top: 5px;
+    font-size: 34px;
+    font-weight: 700;
+}
+.info-box .title {
+    font-size: 12px;
+    text-transform: uppercase;
+    font-weight: 600;
+    line-height: 0.8;
+}
+@media (min-width:1024px) {
+    .btn-pos-right {
+        position: absolute;
+        width: auto;
+        right: 18%;
+        margin-top: 16px;
+    }
+}
+@media (max-width:1023px) {
+    .btn-pos-right {
+      margin-top:15px;
+      width:auto;
+      margin-left:15px;
+    }
+}

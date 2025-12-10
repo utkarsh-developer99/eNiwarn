@@ -1,0 +1,341 @@
+﻿.bg-theme {
+    background-color: #0D528B !important;
+}
+
+.text-theme {
+    color: #0D528B !important;
+}
+
+.bg-theme2 {
+    background-color: #018556 !important;
+}
+
+.text-theme2 {
+    color: #018556 !important;
+}
+
+.logo_text {
+    padding-left: 15px;
+}
+
+    .logo_text strong {
+        font-size: 20px;
+        line-height: 28px;
+    }
+
+    .logo_text h1 {
+        font-size: 24px;
+        line-height: 30px;
+        /*max-width: 70%;*/
+    }
+
+.nav-top ul.nav a {
+    font-size: 14px;
+    line-height: 14px;
+}
+
+.nav-item.dropdown:hover .dropdown-menu {
+    display: block;
+}
+
+#navbarsMenu li {
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
+    #navbarsMenu li a {
+        font-size: 17px;
+    }
+
+.nic-footer-logo {
+    height: 40px;
+    width: auto;
+}
+
+.loginbox li a {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+@media screen and (min-width: 1200px) {
+    .carousel-control-next, .carousel-control-prev {
+        background-color: #000 !important;
+        border-radius: 50%;
+        height: 55px !important;
+        padding: 10px !important;
+        width: 55px !important;
+        top: 47% !important;
+    }
+}
+
+.top-footer {
+    background-color: rgba(13, 82, 139, 0.985);
+}
+
+.social-icons {
+    list-style-type: none;
+    display: flex;
+    justify-content: end;
+}
+
+    .social-icons a img {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        margin-left: 7.5px;
+    }
+
+.sightSideCard .single-card {
+    width: 50%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+    .sightSideCard .single-card:first-child {
+        width: 60%;
+        margin-top: -2px;
+    }
+
+.sightSideCard .card {
+    margin-top: 20px;
+    box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+    .sightSideCard .card .card-title {
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .sightSideCard .card .card-text {
+        margin-bottom: 0px;
+        font-size: 14px;
+    }
+
+.sightSideCard .row .col-md-6 {
+    padding: 5px 5px;
+}
+
+div#nav-tab .nav-link {
+    background-color: rgba(13, 82, 139, 0.21);
+    color: #000000;
+    margin: 0 2.5px;
+    width: auto;
+}
+
+    div#nav-tab .nav-link.active {
+        background-color: #0d528b;
+        color: #ffffff;
+    }
+
+.loginRightSidebar > section {
+    background-color: transparent;
+    height: auto !important;
+    margin-top: -10px;
+}
+
+    .loginRightSidebar > section .container .col-12 {
+        width: 100%;
+    }
+
+    .loginRightSidebar > section .container {
+        padding-top: 0px !important;
+        padding-bottom: 0px !important;
+        height: auto !important;
+        padding-left: 0px !important;
+        padding-right: 0px !important;
+    }
+
+div#footSliderDiv .card {
+    text-align: center;
+}
+
+div#footSliderDiv .carousel-inner {
+    padding-top: 52px;
+}
+
+.logo_text * {
+    color: #000;
+}
+
+#headerTop header {
+    background-color: #fff;
+}
+
+.knews td {
+    color: #000;
+}
+
+.knews thead {
+    background-color: rgba(13, 82, 139, 0.1);
+}
+
+    .knews thead tr th {
+        color: rgba(13, 82, 139, 1) !important;
+    }
+
+.logo-subheading {
+    padding-left: 45px;
+    color: #000;
+    font-size: 18px;
+}
+
+a#Social ~ ul li img {
+    height: 32px;
+}
+
+a#Social ~ ul {
+    max-width: 40px;
+}
+
+
+#Accessability ~ ul.dropdown-menu li a {
+    cursor: pointer;
+    color: #000;
+}
+
+.mt-13 {
+    margin-top: 13px;
+}
+
+ul.dropdown-menu[aria-labelledby="Accessability"], ul.dropdown-menu[aria-labelledby="Social"] {
+    min-width: 77px;
+}
+
+.login-card form .form-outline:nth-child(2) {
+    margin-bottom: 2.5px !important;
+}
+
+@media (max-width: 767px) {
+    .login-card input#capture {
+        width: 100%;
+    }
+}
+
+.tb-rspnsiv {
+    overflow: inherit !important;
+}
+
+.loginRightSidebar .login-card #CaptureCode span {
+    color: #000 !important;
+}
+
+.loginRightSidebar .login-card a {
+    color: #0d528b !important;
+}
+
+.login_header h4 {
+    color: #0d528b !important;
+}
+
+@media (max-width: 767px) {
+    .layout-wrapper, .layout-container {
+        display: block;
+    }
+
+    body {
+        overflow-x: hidden;
+    }
+
+    .card.login-card, .card.sightSideCard {
+        margin-top: 20px;
+    }
+
+    .sightSideCard .card {
+        width: 60%;
+        margin-left: auto;
+        margin-right: auto;
+        margin-bottom: 20px;
+        margin-top: 0px;
+    }
+}
+
+.webLayout {
+    width: 100%;
+    height: 100%;
+    background-image: url('../images/water/12.jpg');
+    background-size: cover;
+    background-position: 50% 50%;
+    background-repeat: no-repeat;
+}
+
+    .webLayout > div {
+        height: inherit;
+    }
+
+    .webLayout .logo-sidebar ~ .col-md-6 {
+        width: 100% !important;
+        /* text-align: center !important; */
+    }
+
+        .webLayout .logo-sidebar ~ .col-md-6 h4 {
+            text-align: center !important;
+        }
+
+    .webLayout .logo-obj {
+        width: auto;
+        height: 24px;
+    }
+
+.login-card {
+    box-shadow: 2px 6px 13px rgba(0, 0, 0, 0.42) !important;
+    background-color: rgb(255 255 255 / 80%) !important;
+}
+
+button#btnSubmit {
+    box-shadow: 1px 2px 4px rgb(0 0 0 / 15%);
+}
+
+.card-opa {
+    box-shadow: 2px 6px 13px rgba(0, 0, 0, 0.42) !important;
+    background-color: rgb(255 255 255 / 80%) !important;
+}
+
+.feedBackBtn {
+    position: fixed;
+    right: 0px;
+    top: 45%;
+}
+/*    .feedBackBtn:hover span {
+        display: inline-block;
+    }
+.feedBackBtn span {
+    display: none;
+}*/
+
+.feedBackBtn1 {
+    position: fixed;
+    right: 0px;
+    top: 50%;
+}
+
+/*  .feedBackBtn1:hover span {
+        display: inline-block;
+    }
+
+    .feedBackBtn1 span {
+        display: none;
+    }*/
+
+.feedBackBtn2 {
+    position: fixed;
+    right: 0px;
+    top: 55%;
+}
+.feedBackBtn3 {
+    position: fixed;
+    right: 0px;
+    top: 60%;
+}
+.feedBackBtn4 {
+    position: fixed;
+    right: 0px;
+    top: 65%;
+}
+
+/*  .feedBackBtn2:hover span {
+        display: inline-block;
+    }
+
+    .feedBackBtn2 span {
+        display: none;
+    }*/

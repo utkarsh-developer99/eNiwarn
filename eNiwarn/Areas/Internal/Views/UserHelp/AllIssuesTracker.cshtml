@@ -1,0 +1,198 @@
+﻿@using System.Web
+@model IEnumerable<eNiwarn.Domain.Entities.PP.UserHelpDesk>
+@{
+
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+	var listdata = TempData["ReturnValue"];
+	var status = ViewBag.PageView;
+	var issueName = ViewBag.IssueName ?? "";
+	var complaintType = ViewBag.ComplaintType ?? "";
+	var toUserId = ViewBag.ToUserId ?? "";
+	var ticketNo = ViewBag.TicketNo ?? "";
+}
+<style>
+	.countIcon {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		min-width: 355px;
+		border-radius: 50%;
+		color: #e3d5d5;
+		/* font-size: 19px; */
+	}
+	.fixSrNo{
+		width: 18.7778px;
+	}
+	.ComFix{
+		width: 200.778px;
+	}
+	.appFix{
+		width: 75.778px;
+	}
+
+	.MutilneHeight {
+		height: 100%;
+	}
+
+	.card .table thead th {
+		max-width: none;
+	}
+</style>
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+		<div class="col-lg-12 mb-4 order-0">
+			<div class="card p-4">
+				<h2 class="headingH2">Issue Monitoring Dashboard</h2>
+				<form method="get" action="@Url.Action("AllIssuesTracker","UserHelp")">
+				<div class="row btn-cards internalCards header-elements topFilter ">
+					<div class="col-lg-3">
+						<div class="card bg-primary text-white mb-3">
+							<div class="text-center">
+									<a href="@Url.Action("AllIssuesTracker", "UserHelp", new { status = "TOTAL_TICKET",IssueName = issueName,ComplaintType = complaintType,
+										ToUserId = toUserId,IssueTicketId=ticketNo })" class="text-white acard cursor-pointer">
+									Total <i class="float-end countIcon">@ViewData["totalTicket"]</i>
+								</a>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-3">
+						<div class="card bg-draft text-white mb-3">
+							<div class="text-center">
+									<a href="@Url.Action("AllIssuesTracker", "UserHelp", new { status = "OPEN_TICKET",IssueName = issueName,ComplaintType = complaintType,
+										ToUserId = toUserId,IssueTicketId=ticketNo })" class="text-white acard cursor-pointer">
+									OpenTicket <i class="float-end countIcon" id="INT_INBOX_Count">@ViewData["openTicket"]</i>
+									@if (ViewData["openTicket"] != null && Convert.ToInt32(ViewData["openTicket"]) != 0)
+									{
+										<i class='si bx bxs-bell'></i>
+									}
+								</a>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-3">
+						<div class="card bg-submitted text-white mb-3">
+							<div class="text-center">
+									<a href="@Url.Action("AllIssuesTracker", "UserHelp", new { status = "CLOSE_TICKET",IssueName = issueName,ComplaintType = complaintType,
+										ToUserId = toUserId,IssueTicketId=ticketNo })" class="text-white acard cursor-pointer">
+									CloseTicket <i class="float-end countIcon" id="INT_OUTBOX_Count">@ViewData["closeTicket"]</i>
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- FILTERS -->
+				<div class="row mt-3">
+					<div class="col-lg-2 mb-3">
+						<label>Issue Name</label>
+						@Html.DropDownList("IssueName", new SelectList(ViewBag.SearchCategoryType, "IssueName", "IssueName"),
+															"-- Select --", new { @class = "form-select" })
+					</div>
+					<div class="col-md-2 mb-3">
+						<label>Help Desk User</label>
+						@Html.DropDownList("ToUserId", new SelectList(ViewBag.SearchUserName, "ToUserId", "ToUserName"),
+															"-- Select --", new { @class = "form-select" })
+					</div>
+					<div class="col-md-2 mb-3">
+						<label>Complaint Type</label>
+						@Html.DropDownList("ComplaintType", new List<SelectListItem>
+						{
+						new SelectListItem { Text = "INTERNAL", Value = "INTERNAL" },
+						new SelectListItem { Text = "EXTERNAL", Value = "EXTERNAL" }
+						}, "-- Select --", new { @class = "form-select" })
+					</div>
+					<div class="col-md-2 mb-3">
+						<label>Ticket NO/App Code</label>
+						<input type="text" name="IssueTicketId" value="@ticketNo" class="form-control" />
+					</div>
+
+
+					<div class="col-md-2 mb-2" style="margin-top: 1.4rem;">
+						<button class="btn btn-primary fr" type="submit">Search</button>
+					</div>
+				</div>
+				</form>
+
+
+				<div class="row mt-3 table-responsive">
+					<table id="example" class="dt-table table table-bordered display" style="width:100%">
+						<h2 class="headingH2">
+							@(status == "OPEN_TICKET" ? "Open Ticket"
+														: status == "CLOSE_TICKET" ? "Close Ticket"
+														: "Total Ticket")
+						</h2>
+						<thead>
+							<tr class="bg-primary">
+								<th class="text-white" style="width: 4%;">Sr No.</th>
+								<th class="text-white" style="width: 9%;">Ticket No<br />Ticket Date</th>
+								<th class="text-white" style="width: 13%;">App Code<br />Complaint Type<br />Issue Name</th>
+								<th class="text-white" style="width: 54%;">Remark</th>
+								<th class="text-white" style="width: 15%;">Support Team<br />Action</th>
+								<th class="text-white" style="width: 5%;">File<br />Details</th>
+							</tr>
+						</thead>
+						<tbody>
+							@{
+								int J = 1;
+							}
+							@foreach (var item in Model)
+							{
+								<tr>
+									<td>@J</td>
+									@{
+										J++;
+									}
+									<td>@item.IssueTicketId <br /> @Convert.ToDateTime(item.QueryDate).ToString("dd-MM-yyyy")</td>
+									<td>
+										AppCode: <strong>@item.ApplicationCode</strong>
+										<br />CT: <strong>@item.ComplaintType</strong>
+										<br />IssueName: <strong>@item.IssueName</strong>
+									</td>
+									<td>@Html.TextAreaFor(model => item.Remark, new { @class = "form-control  bggray DisableOnNo MutilneHeight", rows = "6", disabled = "disabled", required = "required" })</td>
+
+									@if (item.ActionId == 8 || item.ActionId == 7)
+									{
+
+										<td>
+
+											@item.UserType (@item.CloseUserName)<br />@item.Status
+
+										</td>
+									}
+									else
+									{
+										<td>
+
+											@item.UserType (@item.ToUserName)<br />@item.Status
+
+										</td>
+									}
+									<td>
+										@if (!string.IsNullOrEmpty(item.FilePath))
+										{
+											<a id="@item.Id" target="_blank" href="javascript:void(0)" onclick="OpenPdf('@item.FilePath','@item.Id')">
+												<i class="bx bxs-file-pdf" style="font-size: 46px; color: red"></i>
+											</a>
+										}
+										<br />
+										<a href="@Url.Action("ViewInternalIssuedetail", "UserHelp", new { id = item.Id,UserType=item.UserType})" class="btn btn-sm btn-primary me-2">View</a>
+
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div>
+	</div>
+</div>
+<script type="text/javascript">
+	function OpenPdf(filePath, id) {
+		var baseUrl = '@Url.Action("ViewFile", "AllFile", new { area = "" })';
+		var url = baseUrl + "?fileName=" + encodeURIComponent(filePath);
+		document.getElementById(id).href = url;
+	}
+</script>

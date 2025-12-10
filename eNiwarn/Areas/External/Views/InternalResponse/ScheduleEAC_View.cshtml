@@ -1,0 +1,145 @@
+﻿ @model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IHttpContextAccessor Accessor
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var itemdata = ViewData["Holidays"];
+    var EACdata = ViewData["EACTimeSlot"];
+}
+<head>
+    <style>
+        .p-man {
+            padding: 8px 3px;
+        }
+
+        select#TimeslotList {
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+<div class="my-3" id="mh100">
+    <div class="container-xxl"> 
+        <div class="card">
+            <div class="row">
+
+                <div class="col-lg-12 p-3">
+                    <div class="">
+
+                        @using (Html.BeginForm("ScheduleEAC", "EACNEW", FormMethod.Post))
+                        {
+                            <div class="form-group">
+
+                                @if (@TempData["ReturnValue"] != null)
+                                {
+                                    int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                    @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                    {
+                                        <p style="color:green">@TempData["ReturnMessage"]</p>
+                                    }
+                                    else
+                                    {
+                                        <p style="color:red">@TempData["ReturnMessage"]</p>
+                                    }
+                                }
+
+                            </div>
+                            <table class="table tbl-pawan table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <td colspan="4">
+                                            <h2 class="headingH2">Schedule EAC</h2>
+                                        </td>
+                                </thead>
+                                <tbody>
+
+                                    @if (Model != null)
+                                    {
+                                        @if (Model.ApplicationCode != null)
+                                        {
+                                            <tr>
+                                                <td> <label for="ApplicationCode" class="form-label">Application Code</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(@Model => Model.ApplicationCode)
+                                                    <span id="PApplicationCode">@Model.ApplicationCode</span>
+                                                </td>
+                                                <td> <label for="ApplicationCode" class="form-label">Application Number</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(@Model => Model.ApplicationNumber)
+                                                    <span id="PApplicationCode">@Model.ApplicationNumber</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> <label for="ApplicationCode" class="form-label">Application Type</label></td>
+                                                <td>
+                                                    <span id="PApplicationCode">@Model.applicationType.AppTypeDesc</span>
+
+                                                </td>
+                                                <td> <label for="ApplicationCode" class="form-label">Project Name</label></td>
+                                                <td>
+                                                    <span id="PApplicationCode">@Model.ProjectName</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> <label for="ApplicationCode" class="form-label">Quantum (KLD)</label></td>
+                                                <td>
+
+                                                    <span id="PApplicationCode">@Model.QuantumKLD</span>
+                                                </td>
+                                                <td> <label for="ApplicationCode" class="form-label">Area Type Category</label></td>
+                                                <td>
+
+                                                    <span id="PApplicationCode">@Model.AreaTypeCatDesc</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> <label for="ApplicationCode" class="form-label">Proposal is for</label></td>
+                                                <td>
+
+                                                    <span id="PApplicationCode">@Model.applicationPurpose.AppPurposeDesc</span>
+                                                </td>
+                                                <td> <label for="ApplicationCode" class="form-label">EAC Type</label></td>
+                                                <td>
+                                                    <span id="PApplicationCode">@Model.EAC_Types.EAC_Type</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+
+                                                <td> <label for="ApplicationCode" class="form-label">EAC Date</label></td>
+                                                <td>
+                                                   @*  <span id="PApplicationCode">@Model.EAC_Schedule.EAC_Date</span> *@
+                                                    <span id="PApplicationCode">@Convert.ToDateTime(@Model.EAC_Schedule.EAC_Date).ToString("dd-MM-yyyy")</span>
+                                                </td>
+                                                <td>  <label for="ApplicationCode" class="form-label">EAC Time slot</label></td>
+                                                <td>
+                                                    <span id="PApplicationCode">@Model.EAC_Schedule.TimeSlot</span>
+                                                </td>
+
+
+                                            </tr>
+                                            <tr>
+                                                <td> <label for="ApplicationCode" class="form-label">Send Email CC To:</label></td>
+                                                <td>
+                                                    <span id="PApplicationCode">@Model.EAC_Schedule.Email_Content</span>
+                                                </td>
+                                                <td>  <label for="ApplicationCode" class="form-label">Online Metting Link:</label></td>
+                                                <td>
+                                                    <span id="PApplicationCode">@Model.EAC_Schedule.WebexLink</span>
+                                                </td>
+                                            </tr>
+
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        }
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+

@@ -1,0 +1,89 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.Grievance.GrievanceAction>
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+  
+
+}
+<script src="~/js/inboxpartial.js"></script>
+<div class="content-wrapper">
+   
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <h2 class="headingH2 mb-3">Grievance Dashboard</h2>
+                <div class="header-elements mb-3 topFilter">
+                    <div class="basicBorderBox filterBox">
+                        <div>
+                            <div class="basicBorderBox filterBox">
+                                <div class="topDivName">Filter</div>
+                                <div>
+                                   
+                                    <a href="javascript:void(0);" class="bg-danger lg-box-app text-white" id="Pending"
+                                       onclick="loadInbox()">
+                                        <span>Pending (@Model.Count())</span>
+                                    </a>
+                                    <a href="javascript:void(0);" class="lg-box-app btn-domestic text-white" id="Resolved"
+                                       onclick="loadGrievanceList()">
+                                        <span>Resolved (@ViewBag.ActionTakenCount)</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card px-1 py-4" id="grievanceListContainer">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+                           loadInbox();
+                });
+    function loadGrievanceList() {
+       fetch(`/GrievanceResponse/ActionTaken`)
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById("grievanceListContainer").innerHTML = html;                
+                document.querySelectorAll('.lg-box-app').forEach(btn => {
+                        btn.classList.remove("SetBorder");
+                });
+                document.getElementById("Resolved").classList.add("SetBorder");
+                InitializeDataTable();
+               bindInboxEvents();
+                
+            })
+            .catch(error => {
+                console.error("Error loading list:", error);
+            });
+    }
+    function loadInbox() {
+       fetch(`/GrievanceResponse/Inbox`)
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById("grievanceListContainer").innerHTML = html;
+                
+                document.querySelectorAll('.lg-box-app').forEach(btn => {
+                        btn.classList.remove("SetBorder");
+                });
+                document.getElementById("Pending").classList.add("SetBorder");
+                if (typeof bindInboxEvents === "function") {
+                   InitializeDataTable();
+                    bindInboxEvents();
+           
+                }
+            })
+            .catch(error => {
+                console.error("Error loading list:", error);
+            });
+    }
+
+
+
+    // Optional: load inbox by default
+    // window.onload = function () {
+    //     loadGrievanceList(0);
+    // };
+</script>

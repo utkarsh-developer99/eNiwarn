@@ -1,0 +1,187 @@
+﻿@using System.Web
+@model eNiwarn.Domain.Entities.PP.UserHelpDesk
+
+@{
+	 //Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+	//var neqqw=Model.ApplicationCode;
+} 
+
+
+<div class="card shadow">
+	<div class="card-body">
+		<div class="d-flex justify-content-center align-items-center">
+			<h2 class="headingH2 m-0 text-center">Issue Detail</h2>
+		</div>
+		<div class="row">
+			<div class="col-md-6 mb-3">
+				<div class="form-group">
+					<label class="fw-bold">Ticket</label>
+					<input type="text" class="form-control" readonly value="@Model.IssueTicketId">
+				</div>
+			</div>
+			<div class="col-md-6 mb-3">
+				<div class="form-group">
+					<label class="fw-bold">Application Code</label>
+					<input type="text" class="form-control" readonly value="@Model.ApplicationCode">
+				</div>
+			</div>
+
+		</div>
+
+		<div class="row">			
+
+			<div class="col-md-6 mb-3">
+				<div class="form-group">
+					<label class="fw-bold">Issue Raise Date</label>
+					<input type="text" class="form-control" readonly value="@(Model.QueryDate?.ToString("yyyy-MM-dd") ?? "")">
+				</div>
+			</div>
+			
+				<div class="col-md-6 mb-3">
+					<div class="form-group">
+						<label class="fw-bold">Issue Detail</label>
+					<textarea class="form-control" rows="5" style="height: 200px; resize: vertical;" readonly>@Model.UserHelpDeskDetails[0].Remark</textarea>
+					</div>
+				</div>
+			
+		</div>
+		
+		<div class="row">
+			<div class="col-md-12 text-end">
+				<button type="button" class="btn btn-primary text-white"
+						onclick="window.location.replace('@Url.Action("GetUserHelp", "Reports")')">
+					Back
+				</button>
+			</div>
+		</div>
+		<div class="d-flex justify-content-center align-items-center">
+			<h3 class="headingH2 m-0 text-center">Movement History</h3>
+		</div>
+
+		
+			<table id="exampleAAd" class="table table-bordered table-hover" style="width:100%">
+				<thead>
+					<tr>
+						<th>Sr.No</th>
+						<th>From User</th>
+						<th>To User</th>
+						<th>ResponseDate</th>
+						<th>Attachment</th>
+						<th>Remark</th>
+					</tr>
+				</thead>
+				<tbody>
+					@{
+						int J = 1;
+					}
+					@foreach (var item in Model.UserHelpDeskDetails)
+					{
+						<tr>
+							<td>@J</td>
+							@{
+								J++;
+							}
+							<td>@item.FromUserName</td>
+							<td>@item.ToUserName</td>
+							<td>
+								@if (item.ResponseDate == DateTime.MinValue)
+								{
+									<span class="text-muted"></span>
+								}
+								else
+								{
+									@item.ResponseDate.ToString("yyyy-MM-dd")
+								}
+							</td>
+							<td>
+								@if (!string.IsNullOrEmpty(item.FilePath))
+								{
+									<a id="@item.Id" target="_blank" href="javascript:void(0)" onclick="OpenPdf('@item.FilePath', '@item.Id')">
+										<i class="bx bxs-file-pdf" style="font-size: 46px; color: red"></i>
+									</a>
+								}
+								 
+							</td>
+							<td>
+								@{
+									string remarkText = item.Remark;
+									string shortRemark = remarkText.Length > 30 ? remarkText.Substring(0, 30) + "..." : remarkText;
+								}
+								<span title="@item.Remark">@shortRemark</span>
+								@if (remarkText.Length > 30)
+								{
+									<a href="javascript:void(0)" onclick="showFullRemark('@Html.Raw(HttpUtility.JavaScriptStringEncode(item.Remark))')">Read More</a>
+								}
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+			
+		<div class="modal fade" id="remarkModal" tabindex="-1" aria-labelledby="remarkModalLabel" aria-hidden="true">
+			<div class="modal-dialog custom-modal-size">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="remarkModalLabel">Full Remark</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body">
+						<p id="remarkText"></p>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		
+
+
+		
+	</div>
+</div>
+
+<script type="text/javascript">
+
+	$(document).ready(function () {
+				  $('[title]').tooltip();
+			  });
+
+			 function showFullRemark(remark) {
+				document.getElementById('remarkText').innerText = remark;
+				var remarkModal = new bootstrap.Modal(document.getElementById('remarkModal'));
+				remarkModal.show();
+			}
+	function submitReply(id) {
+		var newRemark = document.getElementById("modalNewRemark_" + id).value.trim();
+
+		if (newRemark === "") {
+			alert("Please enter a remark before submitting.");
+			return;
+		}
+
+		$.ajax({
+			url: "/Admin/UserHelpDesk/InsertnewRemark",
+			type: "POST",
+			data: { Id: id, Remark: newRemark },
+			success: function (response) {
+				if (response.success) {
+					alert(response.message);
+					location.reload();
+				} else {
+					alert(response.message);
+				}
+			},
+			error: function (xhr, status, error) {
+				console.error("AJAX Error:", error);
+				alert("An error occurred while submitting the reply.");
+			}
+		});
+	}
+
+	function OpenPdf(filePath, id) {
+		var url = "/UserHelpDesk/ViewFile?fileName=" + encodeURIComponent(filePath);
+		document.getElementById(id).href = url;
+	}
+</script>

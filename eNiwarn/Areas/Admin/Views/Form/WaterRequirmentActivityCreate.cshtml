@@ -1,0 +1,280 @@
+﻿@model eNiwarn.Domain.Entities.Common.WaterRequirementActivity
+@{
+    ViewData["Title"] = "WaterRequirementActivity";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+
+}
+
+<style type="text/css">
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Button trigger modal -->
+            <button type="button" class="btn btn-primary Create" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                Add Water Requirement Activity
+            </button>
+        </div>
+    </div>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card p-4">
+                <div class="header-elements">
+                    <h1>
+                        Water Requirement Activity
+                    </h1>
+                </div>
+                <div>
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Water Requirment Activity Name</th>
+                                <th>Water Requirment Category Name</th>
+                                <th>App Type Name</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tdWaterRequirementActivity">
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+        <div>
+            <div>
+
+                <!-- Modal -->
+                <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="staticBackdropLabel">Water Requirement Activity</h5>
+                                @* <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>*@
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <form id="trWaterRequirementActivity">
+                                            <input type="hidden" value="" name="WaterRequirementActivityCode" id="WaterRequirementActivityCode" />
+
+                                            <div class="form-group mt-3">
+                                                <label for="txtWaterRequirementActivityName">Water Requirment Activity Name</label>
+                                                <input type="text" class="form-control" name="WaterRequirementActivityName" id="WaterRequirementActivityName" />
+                                            </div>
+                                            <div class="form-group mt-3">
+                                                <label for="txtWaterRequirmentCategoryCode">Water Requirement Category Name</label>
+                                                <select id="WaterRequirementCategoryCode" name="WaterRequirementCategoryCode" class="select2 form-select" required>
+                                                    <option value="">-- Select --</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group mt-3">
+                                                <label for="txtWaterRequirmentCategoryCode">Application Type Name</label>
+                                                <select id="AppTypeCode" name="AppTypeCode" class="select2 form-select" required>
+                                                    <option value="">-- Select --</option>
+                                                </select>
+                                            </div>
+
+
+                                            <div class="row gy-3 mt-2">
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-primary" id="btnsave" onclick="myFunctionApplication();">Create</button>
+                                                    <button type="button" class="btn btn-secondary" id="btnclose" data-bs-dismiss="modal">Close</button>
+                                                </div>
+
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        appTypeName();
+        waterRequirementCategoryName();
+        GetAllWaterRequirementActivityList();
+
+        
+    })
+
+    $("#btnclose").click(function () {
+        $('#btnsave').html('Create');
+        $('#WaterRequirementActivityCode').val("");
+        $('#WaterRequirementActivityName').val("");
+        $('#WaterRequirementCategoryCode').val("");
+        $('#AppTypeCode').val("");
+    });
+
+    function GetAllWaterRequirementActivityList() {
+
+        $.ajax({
+            url: '../../Form/GetWaterRequirmentActivityList',
+            type: "POST",
+            //data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {
+                if (data != null) {
+                    console.log(data);
+                    let index = 1;
+                    $("#tdWaterRequirementActivity").empty();
+                    for (const item of data) {
+                        $("#tdWaterRequirementActivity").append(`
+                                                                  <tr>
+                                                                      <td>${index}</td>
+                                                                                          <td>${item.waterRequirementActivityName}</td> <td>${item.waterRequirementCategoryName}</td> <td>${item.appTypeDesc}</td>
+                                                                                      <td><button class="btn btn-primary" onclick="btnEdit(${item.waterRequirementActivityCode})"><i class='bx bx-edit-alt'></i></button> | <button class="btn btn-danger" onclick="btnDelete(${item.waterRequirementActivityCode})"><i class='bx bx-trash-alt'></i></button> </td>
+
+                                                                  </tr>
+
+                                                                                    `);
+                        index++;
+                    }
+                }
+            },
+            //error: function (XMLHttpRequest, textStatus, errorThrown) {
+            //    alert('error');
+            //}
+        });
+    }
+
+    function btnEdit(AppCode) {
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/GetWaterRequirmentActivityList',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: {
+                AppCode: AppCode
+            },
+            //data: ApplicantTypeCode,
+            success: function (result) {
+                $('#btnsave').html('Update');
+                $('.Create').click();
+                $('#WaterRequirementActivityCode').val(result.waterRequirementActivityCode)
+                $('#WaterRequirementActivityName').val(result.waterRequirementActivityName)
+                $('#WaterRequirementCategoryCode').val(result.waterRequirementCategoryCode)
+                $('#AppTypeCode').val(result.appTypeCode)
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+                console.log('Failed ');
+            }
+        });
+
+        //alert(AppCode);
+    }
+
+    function btnDelete(AppCode) {
+        if (confirm("Do you want to delete this Record?")) {
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/DeleteWaterRequirmentActivityByID',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: {
+                    AppCode: AppCode
+                },
+                //data: ApplicantTypeCode,
+                success: function (result) {
+                    alert("Record Delete Successfully");
+                    GetAllWaterRequirementActivityList();
+                },
+                error: function () {
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+
+    }
+
+    function myFunctionApplication() {
+        let waterRequirementActivity = $('#trWaterRequirementActivity').serialize();
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/WaterRequirmentActivityCreate',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: waterRequirementActivity,
+            success: function (result) {
+                GetAllWaterRequirementActivityList();
+                $('#btnsave').html('Create');
+                $('#btnclose').click();
+
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+                console.log('Failed ');
+            }
+        });
+    }
+
+    function appTypeName() {
+        $.ajax({
+            url: '../../Common/GetAllAppTypeName',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#AppTypeCode').append('<option value="' + state.appTypeCode + '">' + state.appTypeDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function waterRequirementCategoryName() {
+        
+        $.ajax({
+            url: '../../Common/GetAllWaterRequirementCategoryList',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#WaterRequirementCategoryCode').append('<option value="' + state.waterRequirementCategoryCode + '">' + state.waterRequirementCategoryName + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+
+    }
+
+
+</script>
+
+
+

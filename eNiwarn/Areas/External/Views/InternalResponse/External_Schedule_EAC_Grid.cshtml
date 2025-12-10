@@ -1,0 +1,155 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+}
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+</style>
+
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+
+                <div class="card p-4">
+                    <h2 class="headingH2">Application Scheduled for EAC </h2>
+                    <div class="table-responsive">
+                        <div class="form-group">
+                            @{
+                                @if (@ViewData["ReturnValue"] != null)
+                                {
+                                    int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                    @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 1)
+                                    {
+                                        <p style="color:green">@ViewData["ReturnMessage"]</p>
+                                    }
+                                    else
+                                    {
+                                        <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                    }
+                                }
+                            }
+                        </div>
+                        <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <th class="text-white">Sr No.</th>
+                                    <th class="text-white">App Code <br />App Number</th>
+
+                                    <th class="text-white">Project Name <br /> Proposal</th>
+                                    <th class="text-white">App Type <br />Quantam (KLD)</th>
+
+
+                                    <th class="text-white">Area Type Category <br />EAC Type</th>
+
+                                    <th class="text-white"> Stage <br />EAC Date</th>
+
+
+                                    <th class="text-white">Action</th>
+
+
+                                </tr>
+                            </thead>
+
+
+                            <tbody>
+                                @{
+                                    int J = 1;
+                                }
+                                @foreach (var item in Model)
+                                {
+                                    <tr class="odd">
+                                        <td> @J</td> @{
+                                            J++;
+                                        }
+                                        <td class="sorting_1">
+                                            <i class="bx bxs-square-rounded draft"></i>
+                                            @Html.DisplayFor(modelItem => item.ApplicationCode)<br />
+                                            @Html.HiddenFor(modelItem => item.DecodeId)
+                                            @Html.HiddenFor(modelItem => item.EAC_ActionHistory.Remarks)
+                                            @Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                        </td>
+                                        <td> @Html.DisplayFor(modelItem => item.ProjectName) <br />@Html.DisplayFor(modelItem => item.applicationPurpose.AppPurposeDesc)</td>
+
+
+                                        <td> @Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc) <br />@Html.DisplayFor(modelItem => item.QuantumKLD) </td>
+
+
+                                        <td> @Html.DisplayFor(modelItem => item.AreaTypeCatDesc) <br />@Html.DisplayFor(modelItem => item.EAC_Types.EAC_Type)</td>
+
+                                        <td>
+                                            @{
+                                                if (item.EAC_Details.Actions.ToUpper() == "New".ToUpper())
+                                                {
+                                                    <span class="bg-draft text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                }
+                                                else if (item.EAC_Details.Actions.ToUpper() == "Scheduled".ToUpper())
+                                                {
+                                                    <span class="bg-scheduled text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                }
+                                                else if (item.EAC_Details.Actions.ToUpper() == "Rescheduled".ToUpper())
+                                                {
+                                                    <span class="btn-prev text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                }
+                                                else if (item.EAC_Details.Actions.ToUpper() == "Decision".ToUpper())
+                                                {
+                                                    <span class="bg-decision text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                }
+                                                else if (item.EAC_Details.Actions.ToUpper() == "ReviseReport".ToUpper())
+                                                {
+                                                    <span class="bg-revise-report text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                }
+                                                else if (item.EAC_Details.Actions.ToUpper() == "EAC Reject".ToUpper())
+                                                {
+                                                    <span class="bg-danger text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                }
+                                                else if (item.EAC_Details.Actions.ToUpper() == "EAC Approve".ToUpper())
+                                                {
+                                                    <span class="bg-submitted text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                }
+                                            }
+                                            <br />@Convert.ToDateTime(item.EAC_Schedule.EAC_Date).ToString("dd-MM-yyyy")
+                                        </td>
+                                        <td>
+                                            @if (item.IsEAC == Convert.ToBoolean(1))
+                                            {
+                                                @Html.ActionLink("View", "ScheduleEAC_View", new { ApplicationCode = item.DecodeId })
+                                            }
+                                            else
+                                            {
+                                                string ButonText = "Accept / Reschedule";
+                                                if (item.EAC_Details.EAC_Count == 0)
+                                                {
+                                                    ButonText = "Accept / Regret";
+                                                }
+                                                @Html.ActionLink(ButonText, "EACScheduleResponse", new { ApplicationCode = item.DecodeId })
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>

@@ -1,0 +1,235 @@
+﻿@using eNiwarn.Domain.Entities.Internal;
+
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+
+@{
+
+    var models = ViewData["FinalInspectIon"] as SiteInspectionDetail;
+    string EligibleForRebate = models.IsEligibleForRebate == 1 ? "YES" : "NO";
+    string action = models.ActionId == 1 ? "Yes" : "NO";
+    string WhertherAction = models.ActionAgainstIndustry == 1 ? "Yes" : "NO";   
+}
+
+<div class="card-body">
+    <div class="col-12">
+        <div class="card card-success mb-0">
+            <div class="card-body">                            
+                    <form >
+                    @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_PartialViewSiteInspection.cshtml")
+                    <div class="my-3">
+                        <div class="card-body>">
+                        <div class="text-nowrap table-responsive">
+                        <tr class="table-responsive"> 
+                        <table class="table table-bordered table-collapsed">
+                            <thead>
+                                <tr>
+                                    <th colspan="5">Final Site Inspection</th>
+                                </tr>
+                                <tr class="bg-primary">
+                                    <th>S.No</th>
+                                    <th class="text-uppercase form-label text-white">Site Inspection Details</th>
+                                    <th class="text-uppercase form-label text-white">Status of Compliance of NOC Conditions</th>
+                                    <th class="text-uppercase form-label text-white">Valid Reasons for Non-Compliance, if any</th>                                  
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    @{
+                                        int index1 = 1;
+                                    }
+                                    <td>@index1</td>
+                                    <td>@models.SiteInspectionID</td>
+                                    <td>@Model.StatusofNOCComplianceName</td>
+                                    <td>@Model.NonComplianceReason</td>
+                                    
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-bordered table-collapsed">
+                            <thead>
+                                <tr>
+                                    <th colspan="6">Site Inspection Details</th>
+                                </tr>
+                                <tr class="bg-primary">
+                                    <th>S.No</th>
+                                     <th>Whether Action is to Be Initiated Against the Industry</th>
+                                    <th>Details of Action Taken at the Level of Regional Director</th>                                   
+                                    <th>RD/HOO Remarks</th>                                  
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    @{
+                                        int index2 = 1;
+                                    }
+                                    <td>@index2</td>
+                                     <td>@WhertherAction</td>
+                                    <td>@Model.ActionTakenDetailbyRD</td>                                  
+                                    <td>@Model.HOD_Remarks</td>                                    
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-bordered table-collapsed">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <th>S.No</th>                                   
+                                    <th>Eligible for Rebate?</th>
+                                    <th>Follow-Up Action Taken/Recommended</th>                                 
+                                    <th>Attach Photograph</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    @{
+                                        int index3 = 1;
+                                    }
+                                    <td>@index3</td>                                  
+                                    <td>@EligibleForRebate</td>
+                                    <td>@Model.FollowUpActionTaken</td>                                   
+                                    <td>
+                                        @if (Model.IsSTPInstalled == 1)
+                                        {
+                                           if (@ViewBag.EncryptPhotoPath_STP != null)
+                                            {
+                                               <a id="STP_ETP_Photo" href="javascript:void(0)" target="_blank"
+                                                  onclick="OpenPdfSit('@ViewBag.EncryptPhotoPath_STP','STP_ETP_Photo')">
+                                                    <i class="bx bxs-file-image" style="font-size: 30px; color: red;"></i>
+                                                </a>
+                                            }
+                                        }
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        </tr>
+                        </div>
+                        </div>
+                    <div class="row">
+                        <div class="my-3">
+                            <label>
+                                <input type="checkbox" id="termsCheckbox" />
+                                I undertake full responsibility for the accuracy of the data provided above. The information furnished in the form is true, correct, and complete to the best of my knowledge and belief.
+                            </label>
+                            <br />
+                            <a class="btn-prev" name="SaveDraft" id="btnPrevious"
+                               href="@Url.Action("SubmitSiteInpection", "SiteInspection", new { appCode = Model.AppCode, siteInspectionID = Model.SiteInspectionID })">Prev</a>
+                             <button type="button" class="btn-next" name="SaveDraft" value="Next" id="btnNexgtt" disabled>Submit</button> 
+                        </div>
+                    </div>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        function OpenPdfSit(fullPath, attachmentID) {
+            var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+                document.getElementById(attachmentID).href = url;
+            }
+
+        $(document).ready(function () {          
+            $('#termsCheckbox').change(function () {
+                if ($(this).is(':checked')) {
+                    $('#btnNexgtt').prop('disabled', false);
+                } else {
+                    $('#btnNexgtt').prop('disabled', true);
+                }
+            });
+            $('#btnNexgtt').on('click', function () {
+                var message = "Are you sure want to Final View Save Site Inspection Detail.";
+                swal({
+                    title: "Are you sure?",
+                    text: message,
+                    icon: "warning",
+                    confirmButtonColor: '#DD6B55',
+                    confirmButtonText: 'Yes, I am sure!',
+                    cancelButtonText: "No, cancel it!",
+                    buttons: true,
+                    dangerMode: true,
+                }).then((isConfirm) => {
+                    if (isConfirm) {
+                        $.ajax({
+                            url: '@Url.Action("FinalViewSiteInpection", "SiteInspection")',
+                            type: 'POST',
+                            data: {
+                                AppCode: '@models.AppCode',                                
+                                IsSubmit: true,
+                                ActionId:'1'                          
+                            },
+                            success: function (response) {
+                                console.log("response", response);
+                                if (response.msg) {
+                                    swal({
+                                        title: "Final Submitted Successfully",
+                                        text: response.msg,
+                                        icon: "success"
+                                    }).then(() => {
+                                        if (response.url) {
+                                            window.location.href = response.url; 
+                                        }
+                                    });
+                                }
+                            },
+                            error: function (error) {
+                                console.error(error);
+                                swal({
+                                    title: "Error",
+                                    text: "Final View Submission Failed..",
+                                    icon: "error"
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+
+            $('#btnPrevious').on('click', function () {
+                $("#STP_ETP_FormFile").removeAttr('required');
+                $("#StatusofNOCComplianceCodeDropdown").removeAttr('required');
+                $("#NonComplianceReason").removeAttr('required');
+                $("#ActionAgainstIndustryDropdown").removeAttr('required');
+                $("#ActionTakenDetailbyRD").removeAttr('required');
+                $("#ShowCauseNoticeDate").removeAttr('required');
+                $("#FollowUpActionTaken").removeAttr('required');
+                $("#IsEligibleForRebateDropdown").removeAttr('required');
+                $("#ActionId").removeAttr('required');
+            });
+        });
+    </script>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

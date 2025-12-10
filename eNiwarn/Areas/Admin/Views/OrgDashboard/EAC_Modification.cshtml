@@ -1,0 +1,291 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@inject IHttpContextAccessor Accessor
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+    var AplicationD = ViewBag.AllAppTypeName as List<eNiwarn.Domain.Entities.Common.ApplicationType>;
+}
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <div class="card p-4">
+                    <h2 class="headingH2">EAC Modification </h2>
+                    <div class="table-responsive">
+                        <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <th class="text-white">Sr No.</th>
+                                    <th class="text-white">App Code <br />App Number</th>
+                                    <th class="text-white">Project Name <br /> Proposal</th>
+                                    <th class="text-white">App Type <br />Quantam (KLD)</th>
+                                    <th class="text-white">Area Type Category <br />EAC Type</th>
+                                    <th class="text-white">EAC Date <br />Time</th>
+                                    <th class="text-white">Last Action Date</th>
+                                    <th class="text-white">Action</th>
+                                    <th class="text-white">Process</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    @if (Model != null)
+                                    {
+                                        int J = 1;
+                                        @foreach (var item in Model)
+                                        {
+                                            <tr class="odd">
+                                                <td> @J</td> @{
+                                                    J++;
+                                                }
+                                                <td class="sorting_1">
+                                                    <i class="bx bxs-square-rounded draft"></i>
+                                                    @Html.DisplayFor(modelItem => item.ApplicationCode) <br />@Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                                </td>
+
+                                                <td> @Html.DisplayFor(modelItem => item.ProjectName) <br /> @Html.DisplayFor(modelItem => item.applicationPurpose.AppPurposeDesc)</td>
+                                                <td> @Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc) <br /> @Html.DisplayFor(modelItem => item.QuantumKLD)</td>
+
+
+                                                <td> @Html.DisplayFor(modelItem => item.AreaTypeCatDesc) <br />@Html.DisplayFor(modelItem => item.EAC_Types.EAC_Type)</td>
+                                                <td>@Convert.ToDateTime(item.EAC_Schedule.EAC_Date).ToString("dd-MM-yyyy") <br /> @Html.DisplayFor(modelItem => item.EAC_Schedule.TimeSlot)</td>
+                                                <td>
+                                                    @Convert.ToDateTime(item.EAC_ActionHistory.LastActionDate).ToString("dd-MM-yyyy")
+                                                </td>
+                                                <td>
+                                                    @{
+                                                        var action = item?.EAC_Details?.Actions;
+
+                                                        if (!string.IsNullOrEmpty(action))
+                                                        {
+                                                            var actionUpper = action.ToUpper();
+
+                                                            if (actionUpper == "NEW")
+                                                            {
+                                                                <span class="bg-draft text-white p-1 rounded">@action</span>
+                                                            }
+                                                            else if (actionUpper == "SCHEDULED")
+                                                            {
+                                                                <span class="bg-scheduled text-white p-1 rounded">@action</span>
+                                                            }
+                                                            else if (actionUpper == "RESCHEDULED")
+                                                            {
+                                                                <span class="btn-prev text-white p-1 rounded">@action</span>
+                                                            }
+                                                            else if (actionUpper == "DECISION")
+                                                            {
+                                                                <span class="bg-decision text-white p-1 rounded">@action</span>
+                                                            }
+                                                            else if (actionUpper == "REVISEREPORT")
+                                                            {
+                                                                <span class="bg-revise-report text-white p-1 rounded">@action</span>
+                                                            }
+                                                            else if (actionUpper == "EAC REJECT")
+                                                            {
+                                                                <span class="bg-danger text-white p-1 rounded">@action</span>
+                                                            }
+                                                            else if (actionUpper == "EAC APPROVE" || actionUpper == "EAC REJECTED BY PP")
+                                                            {
+                                                                <span class="bg-submitted text-white p-1 rounded">@action</span>
+                                                            }
+                                                            else if (actionUpper == "REQUEST FOR ADDITIONAL DOC")
+                                                            {
+                                                                <span class="bg-info text-white p-1 rounded">@action</span>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            <span></span> <!-- Or some default UI -->
+                                                        }
+                                                    }
+
+                                                </td>
+
+                                                <td>
+                                                    <form asp-action="EAC_Modification_Details" method="get" class="d-inline">
+                                                        <input type="hidden" name="ApplicationCode" value="@item.ApplicationCode" />
+                                                        <button type="submit" class="btn btn-success text-white btn-sm my-1 p-1">Process</button>
+                                                        @*<button type="button" class="btn btn-success text-white btn-sm my-1 p-1" onclick="Process('@item.ApplicationCode')">
+                                            Process
+                                            </button>*@
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    @if (ViewBag.ShowModal != null && ViewBag.ShowModal == true)
+    {
+        <script>
+            $(document).ready(function () {
+                $('#myModal').modal('show');
+            });
+        </script>
+    }
+
+    @*<script>
+        function OpenUrl(filePath) {
+            window.open('/File/Download?filePath=' + encodeURIComponent(filePath), '_blank');
+        }
+    </script>*@
+}
+
+
+<!-- Modal -->
+@if (ViewBag.ShowModal != null && ViewBag.ShowModal == true)
+{
+    var eac = (eNiwarn.Domain.Entities.Internal.EAC.EAC_Details)ViewBag.EACDetails;
+    <div class="modal fade" id="myModal" tabindex="-1" aria-labelledby="eacModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="eacModalLabel">EAC Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <form id="eacForm" asp-controller="OrgDashboard" asp-action="EAC_Modification" method="post" enctype="multipart/form-data">
+                        <div class="row">
+                            <!-- Column 1 -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="EAC_Observations" class="form-label">EAC Observations</label>
+                                    <input type="text" class="form-control" id="EAC_Observations" name="EAC_Observations" value="@eac.EAC_Observations" />
+                                    <input type="hidden" id="ApplicationCode" name="ApplicationCode" value="@eac.ApplicationCode" />
+                                    <input type="hidden" id="StateCode" name="StateCode" value="@eac.StateCode" />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="EAC_MoM_FilePath" class="form-label">Upload EAC MoM File</label>
+                                    <div class="d-flex align-items-center">
+                                        <input class="form-control" type="file" id="MOMAttachments" name="MOMAttachments"
+                                               onchange="handleFileUpload('MOMAttachments', 'MOMFileIcon', 'FileNameCheckMOMAttachments', 'hdnPdfFilePathMOMAttachments')">
+                                        <a href="javascript:void(0)" id="MOMFileIcon"
+                                           onclick="OpenUrl('hdnPdfFilePathMOMAttachments')"
+                                           class="@(string.IsNullOrEmpty(eac.EAC_MoM_FilePath) ? "d-none" : "ms-2")">
+                                            <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                        </a>
+                                        <input type="hidden" id="hdnPdfFilePathMOMAttachments" value="@eac.EAC_MoM_FilePath" />
+                                    </div>
+                                    <p id="FileNameCheckMOMAttachments" class="@(string.IsNullOrEmpty(eac.EAC_MoM_FilePath) ? "d-none" : "")" style="color: green; font-size: 14px;">
+                                    </p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="RR_EAC_Date" class="form-label">RR EAC Date</label>
+                                    <input type="date" class="form-control" id="RR_EAC_Date" name="RR_EAC_Date"
+                                           value="@(eac.RR_EAC_Date != DateTime.MinValue ? eac.RR_EAC_Date?.ToString("yyyy-MM-dd") : "")" />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="RR_EAC_Observations" class="form-label">RR EAC Observations</label>
+                                    <input type="text" class="form-control" id="RR_EAC_Observations" name="RR_EAC_Observations" value="@eac.RR_EAC_Observations" />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="RR_EAC_MoM_FilePath" class="form-label">Upload RR EAC MoM File</label>
+                                    <div class="d-flex align-items-center">
+                                        <input class="form-control" type="file" id="RR_EAC_MoM_FilePath" name="RR_EAC_MoM_FilePath"
+                                               onchange="handleFileUpload('RR_EAC_MoM_FilePath', 'RR_EAC_MoM_FileIcon', 'FileNameCheckRR_EAC_MoM', 'hdnPdfFilePathRR_EAC_MoM')">
+                                        <a href="javascript:void(0)" target="_blank" id="RR_EAC_MoM_FileIcon"
+                                           onclick="OpenUrl('hdnPdfFilePathRR_EAC_MoM')"
+                                           class="@(string.IsNullOrEmpty(eac.RR_EAC_MoM_FilePath) ? "d-none" : "ms-2")">
+                                            <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                        </a>
+                                        <input type="hidden" id="hdnPdfFilePathRR_EAC_MoM" value="@eac.RR_EAC_MoM_FilePath" />
+                                    </div>
+                                    <p id="FileNameCheckRR_EAC_MoM" class="@(string.IsNullOrEmpty(eac.RR_EAC_MoM_FilePath) ? "d-none" : "")" style="color: green; font-size: 14px;">
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Column 2 -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="RR_PP_RevisedReportFilePath" class="form-label">RR PP Revised Report File Path</label>
+                                    <div class="d-flex align-items-center">
+                                        <input class="form-control" type="file" id="RR_PP_RevisedReportFilePath" name="RR_PP_RevisedReportFilePath"
+                                               onchange="handleFileUpload('RR_PP_RevisedReportFilePath', 'RR_PP_RevisedReportFileIcon', 'FileNameCheckRR_PP_RevisedReport', 'hdnPdfFilePathRR_PP_RevisedReport')">
+                                        <a href="javascript:void(0)" target="_blank" id="RR_PP_RevisedReportFileIcon"
+                                           onclick="OpenUrl('hdnPdfFilePathRR_PP_RevisedReport')"
+                                           class="@(string.IsNullOrEmpty(eac.RR_PP_RevisedReportFilePath) ? "d-none" : "ms-2")">
+                                            <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                        </a>
+                                        <input type="hidden" id="hdnPdfFilePathRR_PP_RevisedReport" value="@eac.RR_PP_RevisedReportFilePath" />
+                                    </div>
+                                    <p id="FileNameCheckRR_PP_RevisedReport" class="@(string.IsNullOrEmpty(eac.RR_PP_RevisedReportFilePath) ? "d-none" : "")" style="color: green; font-size: 14px;">
+                                    </p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="RAD_EAC_Observations" class="form-label">RAD EAC Observations</label>
+                                    <input type="text" class="form-control" id="RAD_EAC_Observations" name="RAD_EAC_Observations" value="@eac.RAD_EAC_Observations" />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="RAD_EAC_MoM_FilePath" class="form-label">Upload RAD EAC MoM File</label>
+                                    <div class="d-flex align-items-center">
+                                        <input class="form-control" type="file" id="RAD_EAC_MoM_FilePath" name="RAD_EAC_MoM_FilePath"
+                                               onchange="handleFileUpload('RAD_EAC_MoM_FilePath', 'RAD_EAC_MoM_FileIcon', 'FileNameCheckRAD_EAC_MoM', 'hdnPdfFilePathRAD_EAC_MoM')">
+                                        <a href="javascript:void(0)" target="_blank" id="RAD_EAC_MoM_FileIcon"
+                                           onclick="OpenUrl('hdnPdfFilePathRAD_EAC_MoM')"
+                                           class="@(string.IsNullOrEmpty(eac.RAD_EAC_MoM_FilePath) ? "d-none" : "ms-2")">
+                                            <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                        </a>
+                                        <input type="hidden" id="hdnPdfFilePathRAD_EAC_MoM" value="@eac.RAD_EAC_MoM_FilePath" />
+                                    </div>
+                                    <p id="FileNameCheckRAD_EAC_MoM" class="@(string.IsNullOrEmpty(eac.RAD_EAC_MoM_FilePath) ? "d-none" : "")" style="color: green; font-size: 14px;">
+                                    </p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="RAD_PP_RevisedReportFilePath" class="form-label">RAD PP Revised Report File Path</label>
+                                    <div class="d-flex align-items-center">
+                                        <input class="form-control" type="file" id="RAD_PP_RevisedReportFilePath" name="RAD_PP_RevisedReportFilePath"
+                                               onchange="handleFileUpload('RAD_PP_RevisedReportFilePath', 'RAD_PP_RevisedReportFileIcon', 'FileNameCheckRAD_PP_RevisedReport', 'hdnPdfFilePathRAD_PP_RevisedReport')">
+                                        <a href="javascript:void(0)" target="_blank" id="RAD_PP_RevisedReportFileIcon"
+                                           onclick="OpenUrl('hdnPdfFilePathRAD_PP_RevisedReport')"
+                                           class="@(string.IsNullOrEmpty(eac.RAD_PP_RevisedReportFilePath) ? "d-none" : "ms-2")">
+                                            <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                        </a>
+                                        <input type="hidden" id="hdnPdfFilePathRAD_PP_RevisedReport" value="@eac.RAD_PP_RevisedReportFilePath" />
+                                    </div>
+                                    <p id="FileNameCheckRAD_PP_RevisedReport" class="@(string.IsNullOrEmpty(eac.RAD_PP_RevisedReportFilePath) ? "d-none" : "")" style="color: green; font-size: 14px;">
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="submit" form="eacForm" class="btn btn-primary">Save</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script src="~/js/eac_modification.js"></script>

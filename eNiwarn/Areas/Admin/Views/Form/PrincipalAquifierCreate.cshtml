@@ -1,0 +1,62 @@
+@model eNiwarn.Domain.Entities.Common.SelfCompliance.M_PrincipalAquifer
+
+@{
+	ViewData["Title"] = "Create";
+	Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+}
+
+<div class="container my-3">
+	<h2>Principal Aquifer</h2>
+	<div class="card">
+		<div class="card-header">
+			<div class="card-body">
+				@using (Html.BeginForm("PrincipalAquifierCreate", "Form", FormMethod.Post))
+				{
+					<div class="row">
+						<div class="mb-3 col-md-6">
+							@Html.HiddenFor(model=>model.PrincipalAquiferCode,new { htmlAttributes = new { @class = "form-control" } })
+						</div>
+					</div>
+					<div class="row">
+						<div class="mb-3 col-md-6">
+							@Html.LabelFor(model=>model.PrincipalAquifer,htmlAttributes: new { @class = "control-label text-dark" })
+							@Html.EditorFor(model=>model.PrincipalAquifer,new { htmlAttributes = new { @class = "form-control" } })
+							@Html.ValidationMessageFor(model => model.PrincipalAquifer,"",new{@class="text-danger"})
+						</div>
+					</div>
+					<div>
+						@Html.HiddenFor(model=>model.isActive)
+						@Html.HiddenFor(model=>model.Mode)
+
+						<input type="submit" class="btn btn-primary" formmethod="post" value="@Model.Mode" onclick="Delaler()"/>
+
+					</div>
+				}
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script type="text/javascript">
+	function Delaler(){
+		var mode='@Model.Mode'
+		if(mode=='Delete')
+		{
+			return confirm("Are you sure you want to delete?")
+		}
+	}
+</script>
+@*<script type="text/javascript">
+	$(document).ready(function () {
+		// Check if TempData["msg"] is not null and not empty
+		var data = "@Html.Raw(TempData["msg"])";
+		if (data == "Record Saved Successfully") {
+			alert(data);
+		}
+	});
+</script>*@
+
+
+

@@ -1,0 +1,187 @@
+﻿@using eNiwarn.Domain.Entities.Admin.Form;
+@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@{
+    //Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var data = ViewData["UserData"] as Users;
+
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+}
+
+<style>
+    div#tblFinalSubmission2 .tbl-pwn td {
+        padding: 2px 5px;
+    }
+
+    div#tblFinalSubmission2 table tbody tr.odd:first-child td {
+        background-color: #0d528b;
+        color: #fff;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 5px 10px;
+    }
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+@*<div class="ppFormHeadingMainOne">
+    <h2 class="">Application Form</h2>
+</div>*@
+<div class="col-md-12 my-3 text-end printicon">
+    <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+</div>
+<div class="col-md-12 reportFormData tablePrint PdfDivSection" id="tblFinalSubmission">
+<div id="tblFinalSubmission2">
+    <h5 class="text-dark text-center pt-2">
+        <span>
+            Charge Calculations
+        </span>
+    </h5>
+    @*<h2 class="headingH2">Charge Calculations</h2>*@
+    <div class="table-responsive">
+        @if (itemdata != null)
+        {
+            <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="@itemdata.ApplicationCode" />
+            @*  <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="0" /> *@
+        }
+
+        <div class="table-responsive">
+            <table class="tbl-blank-cell table table-bordered tbl-pwn tableRateCalculatedData" style="width:100%">
+
+                <tbody>
+                    <tr class="odd">
+                        <td class="text-white">S.No.</td>
+                        <td class="text-white" colspan="9">Details of Charges</td>
+                        <td class="text-white">Amount (Rs)</td>
+                    </tr>
+                    @if (ViewBag.DataRateCalculation != null)
+                    {
+                        @foreach (var item in ViewBag.DataRateCalculation)
+                        {
+                            <tr class="odd">
+
+                                <td>@item.C1</td>
+                                <td>@item.C2</td>
+                                <td>@item.C3</td>
+                                <td>@item.C4</td>
+                                <td>@item.C5</td>
+                                <td>@item.C6</td>
+                                <td>@item.C7</td>
+                                <td>@item.C8</td>
+                                <td>@item.C9</td>
+                                <td>@item.C10</td>
+                                <td>@item.C11</td> 
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+
+    </div>
+
+
+</div>
+</div>
+<div class="modal fade" id="modalToggle" aria-labelledby="modalToggleLabel" tabindex="-1" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                @*<h5 class="modal-title" id="modalToggleLabel">Modal 1</h5>*@
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered table-striped">
+                    <thead class="table-active">
+                        <tr>
+                            <th rowspan="2" style="vertical-align:top">S.No</th>
+                            <th style="vertical-align:top;border-bottom:0"><span>Category Of area</span></th>
+                            <th colspan="4">Quantum Of Ground Water Withdrawal</th>
+                        </tr>
+                        <tr>
+                            <th style="vertical-align:bottom;border-top:0; text-align:right;">/<span>Ground Water Use</span></th>
+                            <th><pre><</pre> 200 <br />m<sup>3</sup>/day</th>
+                            <th>200 to <pre><</pre> 1000 <br />m<sup>3</sup>/day</th>
+                            <th>1000 to <pre><</pre> 5000 <br />m<sup>3</sup>/day</th>
+                            <th>5000 m<sup>3</sup>/day and above</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Safe</td>
+                            <td>1.0</td>
+                            <td>2.0</td>
+                            <td>3.0</td>
+                            <td>4.0</td>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>Semi Critical</td>
+                            <td>1.0</td>
+                            <td>2.0</td>
+                            <td>3.0</td>
+                            <td>4.0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            $(".tableRateCalculatedData tr td").each(function () {
+                if ($(this).html() == "" || $(this).html() == " ") {
+                    $(this).css({
+                        "border": "none",
+                        "border-collapse": "collapse"
+                    })
+                }
+            });
+            $(".tableRateCalculatedData").css("border", "1px solid #ddd");
+        });
+
+
+        function addChargeCalNext() {
+            let id = $('#ApplicationCode').val();
+
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("AppRateCalculationPost", "AppBasicDetails")',
+                // url: '../Home/TestApp',
+                data: { "appCode": id },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+
+                    if (data.result = 'Redirect') {
+                        window.location = data.url;
+                    }
+
+                    return false;
+
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(errorThrown);
+                    // $("#messageForErrorAppBasic").html('error');
+                }
+            });
+        }
+
+    </script>
+
+
+}

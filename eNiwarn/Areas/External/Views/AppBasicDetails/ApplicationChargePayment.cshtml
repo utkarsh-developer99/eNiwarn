@@ -1,0 +1,432 @@
+﻿@using eNiwarn.Domain.Entities.Admin.Form;
+@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@inject IConfiguration _configuration;
+@inject eNiwarn.Infrastructure.Interface.PP.IPpUnitOfWork _ppUnitOfWork
+@* @model IEnumerable<eNiwarn.Domain.Entities.PP.ChargeCalculation> *@
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+    var ChargeCalculation = ViewData["ChargeCalculation"] as IEnumerable<eNiwarn.Domain.Entities.PP.ChargeCalculation>;
+    string itemdata = Convert.ToString(ViewData["ApplicationCode"]);
+    var statecode = ViewData["StateCode"];
+    var ObjCommanDetail = ViewData["MinistryDetails"] as List<eNiwarn.Domain.Entities.Common.Comman_HeaderDetail>;
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+    List<ApplicationInvoiceAdjustAmount> ObjApplicationInvoiceAdjustAmount = new List<ApplicationInvoiceAdjustAmount>();
+    ObjApplicationInvoiceAdjustAmount = ViewBag.InvoiceAdjustAmount;
+    var AppCode = ChargeCalculation.FirstOrDefault().ApplicationCode;
+	var getDataAppBasic = await _ppUnitOfWork.applicationBasicDetails.GetApplicationBasicDetails(AppCode, Convert.ToInt64(data.UserID));
+    var checkResult = await _ppUnitOfWork.chargeRevisionRequest.CheckOnPPChargeRevisionRequest(AppCode, ViewBag.InvoiceId,"CHECK_CRC_PROGRESS");
+    var ChargeRevisionId = checkResult.Item3;
+}
+
+<style>
+    nav#layout-navbar {
+        box-shadow: none;
+        background-color: transparent !important;
+        margin-top: 0;
+    }
+
+    .tableRateCalculatedData tr td {
+        color: #000;
+        font-size: 13px;
+    }
+
+    .swal-icon--success__line {
+        height: 8px;
+        background-color: darkgreen;
+    }
+
+    .swal-icon--success__line--long {
+        top: 25px;
+    }
+
+    .swal-icon--success__line--tip {
+        top: 33px;
+    }
+
+    .swal-icon--success__ring {
+        border: 4px solid hsl(77.26deg 86.62% 45.95% / 60%);
+        top: -16px;
+    }
+
+    .swal-text {
+        font-size: 20px;
+        font-weight: 400;
+        color: black;
+    }
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Application Form</h2>
+</div>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+                        <div>
+                            @await Html.PartialAsync("_PartialTopMenuIcons.cshtml")
+                        </div>
+                        <div class="partialView">
+                            @await Html.PartialAsync("_ProjectDetails.cshtml")
+                            <div class="container-xxl my-3" id="">
+
+                                <div class="row bg-f9" id="ChargeCalculations">
+                                    <div class="col-xl">
+                                        <div class="mb-4">
+                                            <h2 class="headingH2 mb-3">Application Payment</h2>
+
+                                            @using (Html.BeginForm("ApplicationChargePayment", "AppBasicDetails", FormMethod.Post, new { id = "Id_FormPost_ChargePayment" }))
+                                            {
+                                                decimal totAmount = 0;
+                                                int Sn = 1;
+
+
+                                                <div class="table-responsive">
+                                                    <div>
+                                                        <p><strong> Disclaimer:</strong> The ground water charges generated are till the 31st December of the current year as per the category of the assessment unit for current year GWRE. The charges for the subsequent years will be generated on 1st January of each year and will be communicated in the user login for necessary payment with 30days time for payment</p>
+                                                    </div>
+                                                    <div>
+                                                        <label>Payment Mode</label>
+                                                        <label>
+                                                            <input id="PaymentMode" name="PaymentMode" value="true" type="checkbox" />  NEFT/RTGS
+                                                        </label>
+
+                                                    </div>
+                                                    <table id="PaymentTable" class="tbl-blank-cell table table-bordered table-hover tableRateCalculatedData" style="width:100%">
+                                                        <thead class="bg-primary">
+                                                            <tr>
+                                                                <th class="text-white">Sn.</th>
+                                                                <th class="text-white">Description</th>
+                                                                <th>Amount</th>
+                                                            </tr>
+                                                        </thead>
+
+                                                        <tbody id="IsPaymentComplete">
+
+                                                            @if (ChargeCalculation != null)
+                                                            {
+
+                                                                @foreach (var item in ChargeCalculation)
+                                                                {
+                                                                    totAmount = totAmount + Convert.ToDecimal(item.Amount);
+                                                                    <tr class="odd">
+                                                                        <td>
+                                                                            @Sn
+                                                                            @Html.HiddenFor(modelItem => item.PaymentHeadId, new { @class = "PaymentHeadCode" })
+                                                                        </td>
+
+                                                                        <td>@Html.DisplayFor(modelItem => item.PaymentHead, new { @class = "PaymentHeadCodes" })</td>
+
+                                                                        <td>
+                                                                            <span class="HeadWiseTotalPayment">@Html.DisplayFor(modelItem => item.Amount)</span>
+                                                                        </td>
+                                                                    </tr>
+                                                                    Sn++;
+                                                                }
+                                                            }
+                                                        </tbody>
+                                                        <tfoot>
+                                                            <tr>
+                                                                <td colspan="2">Total Amount</td>
+                                                                <td>@totAmount</td>
+                                                            </tr>
+                                                        </tfoot>
+                                                    </table>
+
+                                                </div>
+
+                                                <div>
+                                                    @{
+
+
+                                                        double TotalValue = Convert.ToDouble(totAmount);
+                                                        <div class="row">
+                                                            <div class="col-md-8 col-lg-9 col-xl-10 fw-bold text-dark">
+                                                                <span id="txtNumberToWords">@eNiwarn.Infrastructure.Data.DataAccess.Common.GenericListToDataTableConverter.ConvertNumberToWords(Convert.ToDouble(totAmount))</span>
+                                                            </div>
+                                                            <div class="col-md-4 col-lg-3 col-xl-2">
+                                                                <div class="text-sm-end">  <span class="text-dark text-sm">Total Payment Selected</span></div><div class="bx-pull-right">
+                                                                    <input type="text" value="Rs. @totAmount /-" class="form-control bggray text-end  FinalTotalCharge" readonly="">
+                                                                </div>
+                                                                <input id="SlAmount" name="Amount" type="hidden" value="@totAmount" />
+                                                            </div>
+                                                        </div>
+
+                                                    }
+
+                                                </div>
+
+                                                @if (itemdata != null)
+                                                {
+                                                    <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="@itemdata" />
+                                                    <input id="StateCode" name="StateCode" type="hidden" value="@statecode" />
+                                                    <input id="InvoiceId" name="InvoiceId" type="hidden" value="@ViewBag.InvoiceId" />
+                                                }
+                                                @if (Convert.ToInt64(@TempData["ReturnValue"]) != 1)
+                                                {
+                                                    @Html.Hidden("PaymentDetail")
+                                                    @if (checkResult.Item1 == 1)
+                                                    {
+                                                    @* -----this Code Use for Server----- *@
+                                                    @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:IsBharatCoshButtion").Value) == true)
+                                                    {
+                                                        <input type="submit" value="Pay" class="btn btn-primary fr" id="PaymentButton" />
+                                                    }
+                                                    @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:IsDemoPayment").Value) == true)
+                                                    {
+                                                        <input type="submit" value="Demo Payment" class="btn btn-primary fr" id="PaymentButton1" />
+                                                    }
+                                                }
+                                                    else
+                                                    {
+														<span class="text-danger">@checkResult.Item2 </span>
+                                                         @if(checkResult.Item3>0 ){
+                                                            @Html.ActionLink("Cance Request", "ChargeRevisionRequest", "ChargeRevision", new { AppCode = itemdata, InvoiceId = ViewBag.InvoiceId,CRCId=ChargeRevisionId,Query="CANCEL_REQUEST" }, new { @class = "btn btn-danger text-white mt-1",@id="btnCancel",onclick = "return confirm('Are you sure, you want to cancel this request?');" })
+                                                         } 
+                                                    }
+                                                }
+												@if (getDataAppBasic.Item1.GWUtilizationPurposeCode == 2)
+												{
+													@if (checkResult.Item1 == 1)
+													{
+														@Html.ActionLink("Request For Charge Revision", "ChargeRevisionRequest", "ChargeRevision", new { AppCode = itemdata, InvoiceId = ViewBag.InvoiceId,Query="CHECK_CRC_PROGRESS" }, new { @class = "btn btn-danger text-white mt-1" })
+													}
+												}
+                                            }
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+
+
+@section Scripts {
+    <script type="text/javascript">
+        //       document.getElementById('PaymentMode').addEventListener('change', function () {
+        //     const isChecked = this.checked;
+        //     document.getElementById('PaymentButton').disabled = isChecked;
+        // });
+        $(document).ready(function () {
+
+            var ele = 0;
+            var tot = 0;
+            var totAll = 0;
+            var exists = "";
+            $(".HeadWiseTotalPayment").each(function () {
+                if ($(this).text() == '') {
+                    $(this).text(0);
+                }
+            })
+
+
+            ////////////////////////////////////////////Partical Payment End////////////////
+            $(".tableRateCalculatedData tr td").each(function () {
+                if ($(this).html() == "" || $(this).html() == " ") {
+                    $(this).css({
+                        "border": "none",
+                        "border-collapse": "collapse"
+                    })
+                }
+            });
+            $(".tableRateCalculatedData").css("border", "1px solid #ddd");
+
+            var returnValue = @(TempData["ReturnValue"] != null ? TempData["ReturnValue"] : 0);
+
+            if (returnValue === 1) {
+                var returnMessage = "@TempData["ReturnMessage"]";
+                swal(returnMessage, {
+                    icon: "success",
+                    buttons: {
+                        confirm: {
+                            className: 'btn btn-success'
+                        }
+                    },
+                    closeOnClickOutside: false,
+                    closeOnEsc: false,
+                }).then((value) => {
+                    showLoader();
+                    var currentUrl = window.location.href;
+                    var baseUrl = currentUrl.substring(0, currentUrl.lastIndexOf('/'));
+                    var relativePath = "/PaymentReceipts?ApplicationCode=@ViewBag.ApplicationCode&StateCode=@ViewBag.StateCode&ReceiptId=@ViewBag.ReceiptId";
+                    var newUrl = baseUrl + relativePath;
+                    window.location.href = newUrl;
+                });
+            }
+            //code by imran
+            //$('#PaymentMode').prop('checked', false);
+            $('#PaymentMode').change(function () {
+                const isChecked = $(this).is(':checked');
+
+                // Hide/show the submit button
+                $('#PaymentButton').toggle(!isChecked);
+                const headerRow = $('#PaymentTable thead tr');
+                if (isChecked) {
+                    // Only add if not already present
+                    if (headerRow.find('th').length === 3) {
+                        $('<th class="text-white">Payment</th>').insertAfter(headerRow.find('th').eq(0)); // insert as second th
+                    }
+                    // Handle each data row
+                    $('#PaymentTable tbody tr').each(function (index) {
+                        const row = $(this);
+                        if (row.find('td').length === 3) {
+                            const buttonId = 'PaymentButton_' + index;
+                            const button = $('<input>', {
+                                type: 'submit',
+                                value: 'Pay',
+                                class: 'btn btn-primary fr',
+                                id: buttonId
+                            });
+                            const buttonCell = $('<td>').append(button);
+                            buttonCell.insertAfter(row.find('td').eq(0)); // insert as second td
+                        }
+                    });
+                }
+                else {
+                    // Remove the Pay header
+                    if (headerRow.find('th').length === 4) {
+                        headerRow.find('th').eq(1).remove(); // second column
+                    }
+                    // Remove the Pay column in each row
+                    $('#PaymentTable tbody tr').each(function () {
+                        $(this).find('td').eq(1).remove(); // second td
+                    });
+                }
+            });
+
+            // Click event for dynamic buttons
+            $('#PaymentTable').on('click', 'input[type="submit"]', function (e) {
+                e.preventDefault();
+                $("#PaymentDetail").val('');
+                const $row = $(this).closest('tr'); // Only get the clicked row
+
+                const paymentHeadCode = $row.find(".PaymentHeadCode").val();
+                const amount = $row.find(".HeadWiseTotalPayment").text();
+
+                if (paymentHeadCode && amount) {
+                    const ParticalPaymentDetail = {
+                        IsPaymentComplete: true,
+                        PaymentHeadCode: paymentHeadCode,
+                        Amount: amount.trim()
+                    };
+
+                    // Store this one row’s data in the hidden field
+                    $("#PaymentDetail").val(JSON.stringify([ParticalPaymentDetail]));
+
+                    // Submit the form
+                    $('#Id_FormPost_ChargePayment').attr('target', '_Blank');
+                    $('#Id_FormPost_ChargePayment')
+                        .attr('action', '@Url.Action("Index", "Payment")')
+                        .attr('method', 'get')
+                        .submit();
+                } else {
+                    swal('Warning!', 'Data missing in this row.', 'warning');
+                }
+            });
+            //end code by imran
+
+
+
+            $('#PaymentButton').click(function (e) {
+                $("#PaymentDetail").val('');
+                e.preventDefault();
+                let exists = true;
+                $('#Id_FormPost_ChargePayment').attr('target', '_Blank');
+                // $('.IsPaymentComplete').each(function () {
+                //     let ts = $(this);
+                //     if (ts.is(":checked") == true) {
+                //         exists = true;
+                //     }
+                // });
+                if (exists) {
+                    showLoader();
+                    $('#Id_FormPost_ChargePayment').attr('action', '@Url.Action("Index", "Payment")');
+                    $('#Id_FormPost_ChargePayment').attr('method', 'get');
+                    $('#Id_FormPost_ChargePayment').submit();
+                    hideLoader();
+                } else {
+                    swal(
+                        'Warning!',
+                        'Please Select any amount for Payment',
+                        'warning'
+                    );
+                }
+            });
+
+            $('#PaymentButton1').click(function () {
+                showLoader();
+                $('#Id_FormPost_ChargePayment').attr('action', '@Url.Action("ApplicationChargePayment", "AppBasicDetails")');
+                $('#Id_FormPost_ChargePayment').attr('method', 'post');
+                $('#Id_FormPost_ChargePayment').submit();
+            });
+
+            $('#PaymentButton').submit(function () {
+                hideLoader(); // Hide loader when form is submitted
+            });
+
+
+            $('#Id_FormPost_ChargePayment').on('submit', function (e) {
+                if ($("#PaymentDetail").val() == "") {
+                    CollectParticalPaymentDetail();
+                }
+
+            });
+        });
+        function CollectParticalPaymentDetail() {
+            var ParticalPaymentDetails = [];
+            var DataDetailRows = $("#IsPaymentComplete").find("tr");
+            // var DataDetailRows = $(".PaymentHeadCode").find("tr");
+            $.each(DataDetailRows, function (key, value) {
+
+                var ParticalPaymentDetail = {};
+                if ($(this).find(".PaymentHeadCode").val() != "undefined" && $(this).find(".PaymentHeadCode").val() != undefined && $(this).find(".PaymentHeadCode").val() != "") {
+                    // ParticalPaymentDetail["IsPaymentComplete"] = $(this).find(".IsCheckedPaymentComplete").is(':checked');
+                    ParticalPaymentDetail["IsPaymentComplete"] = true;
+                    ParticalPaymentDetail["PaymentHeadCode"] = $(this).find(".PaymentHeadCode").val();
+                    ParticalPaymentDetail["Amount"] = $(this).find(".HeadWiseTotalPayment").text();
+                    ParticalPaymentDetails.push(ParticalPaymentDetail);
+                }
+            });
+            if (ParticalPaymentDetails != null) {
+
+                $("#PaymentDetail").val(JSON.stringify(ParticalPaymentDetails));
+
+            }
+        }
+        function ConvertNumberToWords(number) {
+            $.ajax({
+                url: '@Url.Action("ConvertNumberToWords", "AppBasicDetails")',
+                type: "GET",
+                data: { "NumberData": number },
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    $("#txtNumberToWords").text(response);
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+    </script>
+}

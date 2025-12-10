@@ -1,0 +1,208 @@
+﻿@model eNiwarn.Domain.Entities.Grievance.GrievanceResponse
+@{
+    var grievance = @ViewBag.Grievance as eNiwarn.Domain.Entities.Grievance.Grievance;
+}
+
+<div class="container mt-3">
+
+    <div class="modal-header">
+
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <br />
+
+    <div class="row">
+        <div class="col-12">
+            <div class="col-md-12 text-end">
+                <p class="printicon">
+                    <a href="#" onclick='handlePrint(event)' class="cursor-pointer"><i class='bx bx-printer'></i></a>
+                </p>
+            </div>
+
+            <div id="printThis">
+               
+                <div class="card card-success mb-0">
+                    <h5 class="modal-title text-center" style="margin-top:1rem" id="responseModalLabel">Grievance Raised</h5>
+
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+                                <p><strong>1. Grievance Date:</strong></p>
+
+                                @Html.TextBox("GrievanceDate",grievance.CreatedOn.ToShortDateString(), new
+                                {
+
+                                    @class = "form-control bggray",
+                                                            
+                                                                @readonly = "readonly"
+                                                                })
+
+
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+
+                                <p><strong>2. Remarks:</strong></p>
+
+                                @Html.TextArea("GrievanceDetails", grievance?.GrievanceDetails, new
+                                {
+                                    @class = "form-control bggray",
+                                                           
+                                                                rows = 10,
+                                                                style = "height: auto !important;",
+                                                                @readonly = "readonly"
+                                                                })
+
+
+                            </div>
+                        </div>
+                       
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+
+                                <p><strong>3. Download Attachments</strong></p>
+                                @if (@ViewBag.FileData != null )
+                                {
+                                    <a target="_blank" href="javascript:void(0)" id="GrieFile2"
+                                       onclick="OpenPdf('@ViewBag.FileData','@grievance.ExternalFileName')">
+
+
+                                        <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                    </a>
+                                }
+                                else
+                                {
+
+                                    <span class="text-muted"> There is not attachment </span>
+                                }
+
+                            </div>
+                        </div>
+
+
+                    </div>
+
+
+                </div>
+                <hr />
+                <div class="card card-success mb-0">
+                    <h5 class="modal-title text-center" style="margin-top:1rem" id="responseModalLabel">Response Received from CGWA</h5>
+
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+                                <p><strong>1. Response Date:</strong></p>
+
+                                @Html.TextBox("ResponseDate",Model.CreatedOn.ToShortDateString(), new
+                                {
+
+                                    @class = "form-control bggray",
+                                                                id = "txtResponseDate",
+                                                                @readonly = "readonly"
+                                                                })
+
+
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+
+                                <p><strong>2. Remarks:</strong></p>
+
+
+                                @Html.TextAreaFor(model => model.GrievanceResponseDetails, new
+                                                                {
+                                    @class = "form-control bggray",
+
+
+                                                                rows = 10,
+                                                                style = "height: auto !important;",
+                                                                @readonly = "readonly",
+
+                                                                })
+
+
+                            </div>
+                        </div>
+
+
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+
+                                <p><strong>3. Download Attachments</strong></p>
+                                @if (@Model.EncryptedFilePath != null && @Model.EncryptedFilePath!="")
+                                {
+                                    <a target="_blank" href="javascript:void(0)" id="GrieFile"
+                                       onclick="OpenPdfResponseRec('@Model.EncryptedFilePath','@Model.ExternalFileName')">
+
+
+                                        <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                    </a>
+                                }
+                                else
+                                {
+
+                                    <span class="text-muted"> There is not attachment </span>
+                                }
+
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    window.addEventListener("DOMContentLoaded", function () {
+        const textareas = document.querySelectorAll('textarea[readonly]');
+        textareas.forEach(function (ta) {
+            ta.style.height = 'auto';
+            ta.style.height = ta.scrollHeight + 'px';
+        });
+    });
+    function handlePrint(event) {
+        if (event) event.preventDefault(); // <-- Prevent anchor navigation
+
+        var content = document.getElementById("printThis").innerHTML;
+        var printWindow = window.open('', '_blank', 'width=800,height=600');
+
+        printWindow.document.write('<html><head><title>Grievance Details Movement History</title>');
+        printWindow.document.write('<link rel="stylesheet" href="/css/bootstrap.min.css">');
+        printWindow.document.write('<style>@@media print {.printicon { display: none !important; }}</style>');
+        printWindow.document.write('</head><body>');
+        printWindow.document.write(content);
+        printWindow.document.write('</body></html>');
+
+        printWindow.document.close();
+        printWindow.focus();
+
+        printWindow.onload = function () {
+            printWindow.print();
+            printWindow.close();
+        };
+    }
+
+     function OpenPdfResponseRec(fullPath,externalFileName) {
+
+
+        var url = "ViewFile?fileName=" + encodeURIComponent(fullPath)+"&externalFileName="+externalFileName;
+        document.getElementById('GrieFile').href = url;
+        // window.location.href = url;
+    }
+     function OpenPdf(fullPath,externalFileName) {
+
+
+        var url = "ViewFile?fileName=" + encodeURIComponent(fullPath)+"&externalFileName="+externalFileName;
+        document.getElementById('GrieFile2').href = url;
+       //  window.location.href = url;
+    }
+
+</script>

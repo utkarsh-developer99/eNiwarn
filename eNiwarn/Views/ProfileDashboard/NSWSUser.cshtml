@@ -1,0 +1,111 @@
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IHttpContextAccessor Accessor
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfileAPI.cshtml";
+
+}
+
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+
+
+                <div class="card p-4">
+                    <h2 class="headingH2">Drafts Applications</h2>
+
+
+
+                    <table id="example22" class="table table-bordered table-striped" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>App Code</th>
+                                <th>Application No.</th>
+                                <th>Company Name</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+
+                        <tbody id="APIDataS">
+                            @if (ViewBag.ApiUserDetail != null)
+                            {
+                                @foreach (var item in ViewBag.ApiUserDetail)
+                                {
+                                <td>@item.ApplicationCode</td>
+                                <td>@item.ApplicationNumber</td>
+                                <td>@item.CompanyName</td>
+                                    var url = "../External/AppBasicDetails/ApplicationBasicDetails?InvestorSWSId=" + @item.InvestorSwsId + "&InvestorRequestId=" + @item.InvestorReqId + "&ApprovalId=" + @item.ApprovalId + "&ProjectId=" + @item.ProjectId;
+                                    var result = @item.Submitted == 0 ? "No" : "Yes";
+                                    /* <td><a class="btn btn-primary ApplyBtnOne" href="@@url">Apply</a></td> */
+                                <td>
+                                        @if (result != "Yes")
+                                        {
+                                            if (@item.ApplicationCode == null || @item.ApplicationCode == 0)
+                                            {
+                                            <a class="btn btn-primary ApplyBtnOne" href="@url">Apply</a>
+                                            }
+                                            else
+                                            {
+                                            <a class="btn btn-primary EditBtnOne" href="../External/AppBasicDetails/ApplicationBasicDetails?AppCode=@item.ApplicationCode">Edit</a>
+                                            }
+
+                                        }
+
+                                        @if (result == "Yes")
+                                        {
+                                        <a class="btn btn-primary" method="post" asp-area="External" asp-action="ViewFinalSubmissionByCode" asp-controller="AppBasicDetails" asp-route-AppCode="@item.ApplicationCode">View</a>
+                                            @if (@item.NocNumber == "" || @item.NocNumber == null)
+                                            {
+                                            <a class="btn btn-primary" method="post" asp-area="External" asp-action="ApplicationChargePayment" asp-controller="AppBasicDetails" asp-route-ApplicationCode="@item.ApplicationCode">Payment</a>
+                                            }
+
+                                        }
+                                        @if (@item.NocNumber != "" && @item.NocNumber != null)
+                                        {
+                                        <a class="btn btn-primary" method="post" asp-area="External" asp-action="Generate_NOC" asp-controller="AppBasicDetails" asp-route-ApplicationCode="@item.ApplicationCode">View NOC</a>
+                                        }
+                                </td>
+
+                                    /*  @if (result != "Yes")
+                                    {
+
+                                    <a class="btn btn-primary" method="post" asp-area="External" asp-action="ApplicationBasicDetails" asp-controller="AppBasicDetails" asp-route-AppCode="@item.ApplicationCode">Edit</a>
+                                    }
+
+                                    @if (result == "Yes")
+                                    {
+                                    <a class="btn btn-primary" method="post" asp-area="External" asp-action="ViewFinalSubmissionByCode" asp-controller="AppBasicDetails" asp-route-AppCode="@item.ApplicationCode">View</a>
+                                    @if (@item.NocNumber == "" && item.InvoiceId == 0)
+                                    {
+                                    <a class="btn btn-primary" method="post" asp-area="External" asp-action="ApplicationChargePayment" asp-controller="AppBasicDetails" asp-route-ApplicationCode="@item.ApplicationCode">Payment</a>
+                                    }
+
+                                    }
+                                    @if (@item.NocNumber != "" && @item.NocNumber != null)
+                                    {
+                                    @if (@item.NocFilePath != null)
+                                    {
+                                    var fullPath = @item.NocFilePath;
+                                    <a id="PdfLink" class="btn btn-primary text-white" href="javascript:void(0)" onclick="OpenPdf('@fullPath')">View NOC</a>
+                                    }
+
+                                    } */
+                                }
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+

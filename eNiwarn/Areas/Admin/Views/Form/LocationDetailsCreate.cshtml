@@ -1,0 +1,381 @@
+﻿@model eNiwarn.Domain.Entities.Admin.Form.Ad_LocationDetails
+@{
+	ViewData["Title"] = "LocationDetails";
+	Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+	// var DataApplication = ViewData["ApplicationBasicDetails"] as Ad_LocationDetails;
+}
+
+<style>
+	./*d-non {
+		display: none;
+	}*/
+</style>
+
+<div class="container pt-3">
+	<div class="card p-3">
+		
+	<div class="row">
+		<div class="col-md-12">
+			<!-- Button trigger modal -->
+			<button type="button" style="display:none" class="btn btn-primary modal_ID" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+					Add Location Details
+			</button>
+		</div>
+	</div>
+	<hr />
+
+	<div class="row">
+		<div class="col-md-12">
+			<div class="header-elements">
+				<h1>
+					Location Details
+				</h1>
+			</div>
+			<div class="table-responsive">
+				<table class="table table-bordered table-hover">
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>Location Details</th>
+							<th>Address</th>
+							<th>State</th>
+							<th>District</th>
+							<th>Sub District</th>
+							<th>Village</th>
+							<th>Town</th>
+							<th>Latitude</th>
+							<th>Longitude</th>
+							<th>MSME</th>
+							<th>Wet Land Area</th>
+							<th>MSME Type</th>
+							<th>Ground Water Utilization</th>
+							<th>NOC Obtained</th>
+							<th>Date Of Commencement</th>1
+
+							<th>Action</th>
+						</tr>
+					</thead>
+					<tbody>
+						@if (ViewBag.LocationDetails != null)
+						{
+							foreach (var DataApplication1 in ViewBag.LocationDetails)
+							{
+								<tr>
+									<td>@DataApplication1.LocationDetailsCode</td>
+									<td>@DataApplication1.DivChecked</td>
+									<td>@DataApplication1.Address</td>
+									<td>@DataApplication1.State</td>
+									<td>@DataApplication1.District</td>
+									<td>@DataApplication1.SubDistrict</td>
+									<td>@DataApplication1.Village</td>
+									<td>@DataApplication1.Town</td>
+									<td>@DataApplication1.Latitude</td>
+									<td>@DataApplication1.Longitude</td>
+									<td>@DataApplication1.MSME</td>
+									<td>@DataApplication1.WetLandArea</td>
+									<td>@DataApplication1.MSMEType</td>
+									<td>@DataApplication1.GroundWaterUtilization</td>
+									<td>@DataApplication1.NOCObtained</td>
+									<td>@DataApplication1.DateOfCommencement</td>
+									<td>
+										@* <button class="btn btn-primary btnSelect" type="button" asp-action="" asp-contraller="" asp-aear="">E</button>*@
+											<button class="btn btn-primary btnSelect" type="button"><i class='bx bx-edit-alt'></i></button>
+										@*<button class="btn btn-primary" type="button" asp-action="" asp-contraller="" asp-aear="">D</button>*@
+
+									</td>
+								</tr>
+							}
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+	</div>
+
+	<!-- Modal -->
+	<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="staticBackdropLabel">Modal title</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<div class="row">
+						<h1>Location Details</h1>
+						<hr />
+
+						<div class="col-md-12">
+							@*  <form asp-action="LocationDetailsCreate" asp-controller="Form" asp-area="Admin" method="post">*@
+							<form id="formApplicationBasic">
+								<input type="hidden" value="" name="LocationDetailsCode" id="LocationDetailsCode" />
+								<small class="text-light fw-semibold">Checkboxes</small>
+								<div class="form-check mt-3">
+
+									<input class="form-check-input" type="checkbox" value="true" name="DivChecked" id="LocationDetails">									
+									@* <input class="form-check-input" type="checkbox" value="true" name="DivChecked" id="LocationDetails" onclick="return OptionsSelected(this)">*@
+									<label class="form-check-label">Location Details  </label>
+
+
+								</div>
+
+
+								<div class="row gy-3 d-non">
+									<div class="col-md">
+										<input type="hidden" id="LocationDetails" />
+										<small class="text-light fw-semibold d-block">Inline Checkboxes</small>
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="Address" id="Address" value="true">
+											<label class="form-check-label"> Address </label>
+										</div>
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="State" id="State" value="true">
+											<label class="form-check-label">State</label>
+										</div>
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="District" id="District" value="true">
+											<label class="form-check-label">District</label>
+										</div>
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="SubDistrict" id="SubDistrict" value="true">
+											<label class="form-check-label">Sub District</label>
+										</div>
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="Village" id="Village" value="true">
+											<label class="form-check-label">Village</label>
+										</div>
+
+
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="Town" id="Town" value="true">
+											<label class="form-check-label">Town</label>
+										</div>
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="Latitude" id="Latitude" value="true">
+											<label class="form-check-label">Latitude</label>
+										</div>
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="Longitude" id="Longitude" value="true">
+											<label class="form-check-label">Longitude</label>
+										</div>
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="MSME" id="MSME" value="true">
+											<label class="form-check-label">MSME</label>
+										</div>
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="WetLandArea" id="WetLandArea" value="true">
+											<label class="form-check-label">Wet Land Area</label>
+										</div>
+
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="MSMEType" id="MSMEType" value="true">
+											<label class="form-check-label">MSME Type</label>
+										</div>
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="GroundWaterUtilization" id="GroundWaterUtilization" value="true">
+											<label class="form-check-label">Ground Water Utilization</label>
+										</div>
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="NOCObtained" id="NOCObtained" value="true">
+											<label class="form-check-label">NOC Obtained</label>
+										</div>
+										<div class="form-check form-check-inline mt-3">
+											<input class="form-check-input" type="checkbox" name="DateOfCommencement" id="DateOfCommencement" value="true">
+											<label class="form-check-label">Date Of Commencement</label>
+										</div>
+
+
+
+									</div>
+									<div class="row gy-3 mt-2">
+									<div class="modal-footer">
+										@* <button type="submit" class="btn btn-primary">Create</button>*@
+										<button type="button" class="btn btn-primary" id="btnCreateAndUpdate" onclick="myFuncationApplication();">Create</button>
+										<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+									</div>
+									</div>
+								</div>
+							</form>
+
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<script type="text/javascript" language="javascript">
+
+		$(document).ready(function () {
+
+
+			$(".modal_ID").click(function () {
+				$('#btnCreateAndUpdate').html('Create')
+			});
+
+			// $(`divid["*"]`).hide();
+			//function OptionsSelected(me) {
+			//	//alert(me.id);
+
+			//	$(`[divid="${me.id}"]`).toggle();
+			//}
+
+			$(".btnSelect").on('click', function () {
+				 
+				//$("#ApplicationBasicDetails,#CompanyName,#AppTypeCode,#AppPurposeCode,#WaterQualityType,#AppTypeCategory").removeAttr();
+				var currentRow = $(this).closest("tr");
+				var col1 = currentRow.find("td:eq(0)").html();
+				var col2 = currentRow.find("td:eq(1)").html().toLowerCase();
+				var col3 = currentRow.find("td:eq(2)").html().toLowerCase();
+				var col4 = currentRow.find("td:eq(3)").html().toLowerCase();
+				var col5 = currentRow.find("td:eq(4)").html().toLowerCase();
+				var col6 = currentRow.find("td:eq(5)").html().toLowerCase();
+				var col7 = currentRow.find("td:eq(6)").html().toLowerCase();
+				var col8 = currentRow.find("td:eq(7)").html().toLowerCase();
+				var col9 = currentRow.find("td:eq(8)").html().toLowerCase();
+				var col10 = currentRow.find("td:eq(9)").html().toLowerCase();
+				var col11 = currentRow.find("td:eq(10)").html().toLowerCase();
+				var col12 = currentRow.find("td:eq(11)").html().toLowerCase();
+				var col13 = currentRow.find("td:eq(12)").html().toLowerCase();
+				var col14 = currentRow.find("td:eq(13)").html().toLowerCase();
+				var col15 = currentRow.find("td:eq(14)").html().toLowerCase();
+				var col16 = currentRow.find("td:eq(15)").html().toLowerCase();
+
+				$('#btnCreateAndUpdate').html('Update')
+
+				$('#LocationDetailsCode').val(col1);
+
+				if (col2 === 'true') {
+					$('#LocationDetails').attr('checked', col2);
+				} else {
+					$('#LocationDetails').removeAttr('checked', col2);
+				}
+
+				if (col3 === 'true') {
+					$('#Address').attr('checked', col3);
+				} else {
+					$('#Address').removeAttr('checked', col3);
+				}
+				if (col4 === 'true') {
+					$('#State').attr('checked', col4);
+				} else {
+					$('#State').removeAttr('checked', col4);
+				}
+				if (col5 === 'true') {
+					$('#District').attr('checked', col5);
+				} else {
+					$('#District').removeAttr('checked', col5);
+				}
+				if (col6 === 'true') {
+					$('#SubDistrict').attr('checked', col6);
+				} else {
+					$('#SubDistrict').removeAttr('checked', col6);
+				}
+				if (col7 === 'true') {
+					$('#Village').attr('checked', col7);
+				} else {
+					$('#Village').removeAttr('checked', col7);
+				}
+				if (col8 === 'true') {
+					$('#Town').attr('checked', col8);
+				} else {
+					$('#Town').removeAttr('checked', col8);
+				}
+				if (col9 === 'true') {
+					$('#Latitude').attr('checked', col9);
+				} else {
+					$('#Latitude').removeAttr('checked', col9);
+				}
+				if (col10 === 'true') {
+					$('#Longitude').attr('checked', col10);
+				} else {
+					$('#Longitude').removeAttr('checked', col10);
+				}
+				if (col11 === 'true') {
+					$('#MSME').attr('checked', col11);
+				} else {
+					$('#MSME').removeAttr('checked', col11);
+				}
+				if (col12 === 'true') {
+					$('#WetLandArea').attr('checked', col12);
+				} else {
+					$('#WetLandArea').removeAttr('checked', col12);
+				}
+				if (col13 === 'true') {
+					$('#MSMEType').attr('checked', col13);
+				} else {
+					$('#MSMEType').removeAttr('checked', col13);
+				}
+				if (col14 === 'true') {
+					$('#GroundWaterUtilization').attr('checked', col14);
+				} else {
+					$('#GroundWaterUtilization').removeAttr('checked', col14);
+				}
+				if (col15 === 'true') {
+					$('#NOCObtained').attr('checked', col15);
+				} else {
+					$('#NOCObtained').removeAttr('checked', col15);
+				}
+				if (col16 === 'true') {
+					$('#DateOfCommencement').attr('checked', col16);
+				} else {
+					$('#DateOfCommencement').removeAttr('checked', col16);
+				}
+				
+
+				$('.modal').modal('toggle');
+
+
+			});
+
+		});
+		function GetTable() {
+			 
+			$.ajax({
+				type: 'GET',
+				url: '../../Form/LocationDetailsCreate',
+				contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+				data: data,
+				success: function (result) {
+					alert('Successfully received Data ');
+					console.log(result);
+				},
+				error: function () {
+					alert('Failed to receive the Data');
+					console.log('Failed ');
+				}
+			});
+		}
+
+		function myFuncationApplication() {
+			//alert(" Valid");
+			let data = $("#formApplicationBasic").serialize();
+			if (data != null) {
+				//alert("Is Valid" + data);
+			}
+			$.ajax({
+				type: 'POST',
+				url: '../../Form/LocationDetailsCreate',
+				contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+				data: data,
+				success: function (data) {
+					alert('Successfully received Data ');
+					console.log(result);
+				},
+				error: function () {
+					alert('Updated Successfully!');
+					setTimeout(function () {
+						$('.btn-close').click();
+					}, 50);
+				}
+			});
+		}
+
+
+	</script>
+}

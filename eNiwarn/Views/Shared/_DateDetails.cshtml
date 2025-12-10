@@ -1,0 +1,112 @@
+﻿@model eNiwarn.Models.CommonForPartial
+@inject eNiwarn.Infrastructure.Interface.PP.IPpUnitOfWork _ppUnitOfWork;
+@inject eNiwarn.Infrastructure.Interface.Internal.IUnitOfinternal _internal;
+@{
+	eNiwarn.Domain.Entities.Payment.DateDetailsForInvoice objInDetails = new eNiwarn.Domain.Entities.Payment.DateDetailsForInvoice();
+	var DataDetails = await _ppUnitOfWork.finalSubmission.GetDateDetailsForInvoice(Model.ApplicationCode);
+	objInDetails = DataDetails.Item1;
+
+	var Datass = await _internal.hodRdApproval.I_sp_Pp_ApplicationBasicDetailsForm(Model.ApplicationCode, 0);
+	var itemdata = Datass.Item1;
+}
+
+@if (itemdata.applicationPurpose.AppPurposeCode == 2 || objInDetails.DateOfCommencement != null)
+{
+	<fieldset class="FieldSet_Legend mb-3">
+		<legend class="FieldSet_Legend">Application Date Details</legend>
+		<div class="row">
+			@if (objInDetails.DateOfCommencement != null && itemdata.applicationPurpose.AppPurposeCode == 1 && itemdata.GWUtilizationPurposeCode == 2)
+			{
+				<div class="row d-flex justify-content-between">
+					<div class="col-md-auto col-sm-6 col-6">
+						<label class="accordion-button collapsed accordion-none">Date Of Commencement : <span class="fw-600">@objInDetails.DateOfCommencement?.ToString("dd/MM/yyyy")</span></label>
+					</div>
+				</div>
+			}
+			@if (itemdata.applicationPurpose.AppPurposeCode == 2)
+			{
+				<div class="row justify-content-between">
+					<div class="col-md-auto col-sm-6 col-6 d-flex ">
+						<label class="accordion-button collapsed accordion-none">NOC End Date : <span class="fw-600">@objInDetails.NOC_EndDate?.ToString("dd/MM/yyyy")</span></label>
+					</div>
+
+					<div class="col-md-auto col-sm-6 col-6">
+						<label class="accordion-button collapsed accordion-none">Prev NOC Issuance Date : <span class="fw-600">@objInDetails.NOCDateOfIssuance?.ToString("dd/MM/yyyy")</span></label>
+					</div>
+				</div>
+				<div class="row d-flex justify-content-between">
+					<div class="col-md-auto col-sm6 col-6 d-flex">
+						<label class="accordion-button collapsed accordion-none">Date of Import : <span class="fw-600">@objInDetails.DateOfSubmission_Import?.ToString("dd/MM/yyyy")</span></label>
+					</div>
+					@if (objInDetails.DateOfApproval_PendingCharges != null)
+					{
+						<div class="col-md-auto col-sm-6 col-6">
+							<label class="accordion-button collapsed accordion-none">Pending Charge Approval : <span class="fw-600">@objInDetails.DateOfApproval_PendingCharges?.ToString("dd/MM/yyyy")</span></label>
+						</div>
+					}
+					@if (objInDetails.DateOfApproval_SiteInspection != null)
+					{
+						<div class="col-md-auto col-sm-6 col-6">
+							<label class="accordion-button collapsed accordion-none">Site Inspection Approval : <span class="fw-600">@objInDetails.DateOfApproval_SiteInspection?.ToString("dd/MM/yyyy")</span></label>
+						</div>
+					}
+				</div>
+				<div class="row d-flex justify-content-between">
+					
+					@if (itemdata.RevivalRefAppCode > 0)
+					{
+						<div class="col-md-auto col-sm-6 col-6">
+							<label class="accordion-button collapsed accordion-none">Rejected Application Code : <span class="fw-600">@objInDetails.RevivalRefAppCode</span></label>
+						</div>
+						<div class="col-md-auto col-sm-6 col-6">
+							<label class="accordion-button collapsed accordion-none">Date of Submission : <span class="fw-600">@objInDetails.DateofSubmission_O?.ToString("dd/MM/yyyy")</span></label>
+						</div>
+					}
+					else
+					{
+						@if (itemdata.ApplicationStatus1 == 5 || itemdata.ApplicationStatus1 == 6 || itemdata.ApplicationStatus1 == 7 || itemdata.ApplicationStatus1 == 8)
+						{
+							<div class="col-md-auto col-sm-6 col-6">
+								<label class="accordion-button collapsed accordion-none">Date of Filing : <span class="fw-600">@objInDetails.ApplicationSubmitByPP?.ToString("dd/MM/yyyy")</span></label>
+							</div>
+						}
+						else
+						{
+							<div class="col-md-auto col-sm-6 col-6">
+								<label class="accordion-button collapsed accordion-none">Date of Filing : <span class="fw-600">Pending</span></label>
+							</div>
+						}
+
+						@if (itemdata.ApplicationStatus1 == 6 || itemdata.ApplicationStatus1 == 7 || itemdata.ApplicationStatus1 == 8)
+						{
+							<div class="col-md-auto col-sm-6 col-6">
+								<label class="accordion-button collapsed accordion-none">Date of Submission : <span class="fw-600">@objInDetails.DateOfSubmission?.ToString("dd/MM/yyyy")</span></label>
+							</div>
+						}
+						else
+						{
+
+							<div class="col-md-auto col-sm-6 col-6">
+								<label class="accordion-button collapsed accordion-none">Date of Submission : <span class="fw-600">Pending</span></label>
+							</div>
+						}
+
+						
+					} 
+				</div> 
+
+				@if (itemdata.IsReviveProcessing == 1 || itemdata.RevivalRefAppCode > 0)
+				{
+					<div class="row d-flex justify-content-between">
+						<div class="col-md-auto col-sm-6 col-6">
+							<label class="accordion-button collapsed accordion-none">Date of Rejection : <span class="fw-600">@objInDetails.DateOfRejection?.ToString("dd/MM/yyyy")</span></label>
+						</div>
+						<div class="col-md-auto col-sm-6 col-6">
+							<label class="accordion-button collapsed accordion-none">Date of Revival : <span class="fw-600">@objInDetails.DateofRevival?.ToString("dd/MM/yyyy")</span></label>
+						</div>
+					</div>
+				}
+			}
+		</div>
+	</fieldset>
+}

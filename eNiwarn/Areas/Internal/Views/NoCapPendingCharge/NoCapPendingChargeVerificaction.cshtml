@@ -1,0 +1,330 @@
+﻿@model eNiwarn.Domain.Entities.Internal.Report.NOCAPPendingCharge;
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+
+    List<eNiwarn.Domain.Entities.Internal.Report.NOCAPPendingCharge> NOCAPPendingChargeCount = new List<eNiwarn.Domain.Entities.Internal.Report.NOCAPPendingCharge>();
+    NOCAPPendingChargeCount = ViewBag.NOCAPPendingCharge_Count;
+    var TotalCount = 0;
+    TotalCount = @NOCAPPendingChargeCount.Sum(x => x.Approved) + @NOCAPPendingChargeCount.Sum(x => x.EOPending) + @NOCAPPendingChargeCount.Sum(x => x.HODPending);
+    var TotalBWSEO = 0; var TotalBWSApp = 0; var TotalBWSHOD = 0; var TotalINDApp = 0;
+    var TotalINDEO = 0; var TotalINDHOD = 0; var TotIND = 0; var TotINF = 0; var TotBWS = 0;
+    var TotalINFEO = 0; var TotalINFApp = 0; var TotalINFHOD = 0;
+    var TotMIN = 0;
+    var TotalMINEO = 0; var TotalMINApp = 0; var TotalMINHOD = 0;
+}
+<div class="content-wrapper">
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h2 class="headingH2 mt-3 mb-5">NOCap Pending Charge Report</h2>
+                    <div class="container">
+                        @using (Html.BeginForm("NoCapPendingChargeVerificaction", "NoCapPendingCharge", FormMethod.Post))
+                        {
+                            <div class="row mb-3 border pt-3 pb-2 mb-3 rounded" style="background-color: rgb(9 73 126 / 05%);">
+                                <div class="col-lg-3 mb-3">
+                                    <label class="form-label" for="OfficePendingCharge">Office</label>
+                                    @Html.DropDownListFor(model => model.OfficeID, new SelectList(ViewBag.AllTypeOfOffice, "OfficeID", "OfficeName"), "- -All- - ", new { @class = "form-select" })
+                                </div>
+                                <div class="col-lg-3 mb-3">
+                                    <label class="form-label" for="ApplicationTypeCode">Application Type</label><span class="text-danger">*</span>
+                                    @Html.DropDownListFor(model => model.ApplicationTypeCode, new SelectList(ViewBag.AllAppTypeName, "AppTypeCode", "AppTypeDesc"), "- -Select- - ", new { @class = "form-select" })
+                                </div>
+                                <div class="col-lg-3 mb-3">
+                                    <label class="form-label" for="FromDate">From Date</label><span class="text-danger">*</span>
+                                    <input class="form-control datepicker" id="FromDatePendingCharge" name="FromDatePendingCharge" placeholder="dd/mm/yyyy" required="required" type="text">
+                                </div>
+                                <div class="col-lg-3 mb-3">
+                                    <label class="form-label" for="ToDate">To Date</label><span class="text-danger">*</span>
+                                    <input class="form-control datepicker" id="ToDatePendingCharge" name="ToDatePendingCharge" placeholder="dd/mm/yyyy" required="required" type="text">
+                                </div>
+                                <div class="col-lg-3 mb-3 pt-4">
+                                    <button class="btn btn-primary fr" asp-action="NoCapPendingChargeVerificaction" asp-controller="NoCapPendingCharge" type="submit">Search</button>
+                                </div>
+                            </div>
+
+                            <div class="row">
+
+                                @{
+                                    TotalBWSApp = (NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault() == null) ? 0 : (@NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault().Approved);
+                                }
+                                @{
+                                    TotalBWSEO = (NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault() == null) ? 0 : (@NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault().EOPending);
+                                }
+                                @{
+                                    TotalBWSHOD = (NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault() == null) ? 0 : (@NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault().HODPending);
+                                }
+
+                                @{
+                                    TotalINDApp = (NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault() == null) ? 0 : (@NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault().Approved);
+                                }
+                                @{
+                                    TotalINDEO = (NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault() == null) ? 0 : (@NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault().EOPending);
+                                }
+                                @{
+                                    TotalINDHOD = (NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault() == null) ? 0 : (@NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault().HODPending);
+                                }
+                                @{
+                                    TotalINFApp = (NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault() == null) ? 0 : (@NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault().Approved);
+                                }
+                                @{
+                                    TotalINFEO = (NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault() == null) ? 0 : (@NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault().EOPending);
+                                }
+                                @{
+                                    TotalINFHOD = (NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault() == null) ? 0 : (@NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault().HODPending);
+                                }
+                                @{
+                                    TotalMINApp = (NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault() == null) ? 0 : (@NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault().Approved);
+                                }
+                                @{
+                                    TotalMINEO = (NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault() == null) ? 0 : (@NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault().EOPending);
+                                }
+                                @{
+                                    TotalMINHOD = (NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault() == null) ? 0 : (@NOCAPPendingChargeCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault().HODPending);
+                                }
+                                @{
+                                    TotINF = @TotalINFApp + @TotalINFEO + @TotalINFHOD;
+                                    // TotIND=@TotalINDApp+@TotalINDEO+@TotalINDHOD;
+
+                                    TotBWS = @TotalBWSApp + @TotalBWSEO + @TotalBWSHOD;
+                                    TotMIN = @TotalMINApp + @TotalMINEO + @TotalMINHOD;
+                                }
+
+                                @if (NOCAPPendingChargeCount != null && NOCAPPendingChargeCount.Count > 0)
+                                {
+                                    <div class="d-flex justify-content-center">
+                                        <a href="javascript:void(0)" class="lg-box-app text-white" style=" background-color: #4699dd;" data-id="Total">
+                                            <span>Total Application</span> <span class="quantityInd appCount">@TotalCount</span>
+                                        </a>
+                                        <a href="javascript:void(0)" class="lg-box-app text-white" style="background-color: #0bb176;" data-id="Industry">
+                                            <span>Approved</span> <span class="quantityDom appCount">@NOCAPPendingChargeCount.Sum(x => x.Approved)</span>
+                                        </a>
+                                        <a href="javascript:void(0)" class="lg-box-app text-white" style="background-color: #976bbf; border-color: #976bbf;" data-id="Infrastructure">
+                                            <span>EO-Pending</span> <span class="quantityDom appCount">@NOCAPPendingChargeCount.Sum(x => x.EOPending)</span>
+                                        </a>
+                                        <a href="javascript:void(0)" class="lg-box-app text-white" style="background-color: #07c8f375;border-color: #07c8f375;" data-id="Infrastructure">
+                                            <span>HOD-Pending</span> <span class="quantityDom appCount">@NOCAPPendingChargeCount.Sum(x => x.HODPending)</span>
+                                        </a>
+                                    </div>
+
+                                    foreach (var item in NOCAPPendingChargeCount)
+                                    {
+                                        if (@item.ApplicationTypeCode != 5 && @item.ApplicationTypeCode != 6)
+                                        {
+                                            TotIND = @item.Approved + @item.EOPending + @item.HODPending;
+                                            <div class="col-md-3 mb-3">
+                                                <div class="card p-3 bx-sh6 bx-bg-bws">
+                                                    <h4 class="text-center text-dark text-uppercase">@item.AppTypeDesc</h4>
+                                                    <div class="btn-input basicBorderBox filterBox p-0 border-0">
+                                                        <a class="btn lg-box-app text-white w-100 cursor-pointer" name="All" apptcode="@item.ApplicationTypeCode"
+                                                           style="background-color: #4699dd;"><span>Total Application</span> <span class="quantityDom appCount">@TotIND</span></a>
+                                                        <a class="btn lg-box-app text-white w-100 cursor-pointer" name="ApproveApplication" apptcode="@item.ApplicationTypeCode" actionId="3"
+                                                           style="background-color: #0bb176;"><span>Approved</span> <span class="quantityDom appCount">@item.Approved</span></a>
+                                                        @if (@item.EOAction >= 3)
+                                                        {
+                                                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="EO" apptcode="@item.ApplicationTypeCode" actionId="@item.EOAction"
+                                                               style="background-color: #976bbf; border-color: #976bbf;">
+                                                                <span>EO Pending</span> <span class="quantityDom appCount">@item.EOPending</span>
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="EO" apptcode="@item.ApplicationTypeCode" actionId="2"
+                                                               style="background-color: #976bbf; border-color: #976bbf;">
+                                                                <span>EO Pending</span> <span class="quantityDom appCount">@item.EOPending</span>
+                                                            </a>
+                                                        }
+
+
+                                                        <a class="btn lg-box-app text-white w-100 cursor-pointer" name="HOD" apptcode="@item.ApplicationTypeCode" actionId="1"
+                                                           style="background-color: #07c8f375;border-color: #07c8f375;">
+                                                            <span>HOD Pending</span> <span class="quantityDom appCount">
+                                                                @item.HODPending
+                                                            </span>
+                                                        </a>
+                                                    </div>
+
+
+                                                </div>
+                                            </div>
+                                            @* <div class="col-md-3 mb-3">
+                            <div class="card p-3 bx-sh6 bx-bg-bws">
+                            <h4 class="text-center text-dark text-uppercase">Bulk Water Supply</h4>
+                            <div class="btn-input basicBorderBox filterBox p-0 border-0">
+                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="All" apptcode="@item.ApplicationTypeCode"
+                            style="background-color: #4699dd;"><span>Total Application</span> <span class="quantityDom appCount">@TotBWS</span></a>
+                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="ApproveApplication" apptcode="@item.ApplicationTypeCode" actionId="3"
+                            style="background-color: #0bb176;"><span>Approved</span> <span class="quantityDom appCount">@TotalBWSApp</span></a>
+                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="Reject" apptcode="@item.ApplicationTypeCode" actionId="2"
+                            style="background-color: #976bbf; border-color: #976bbf;">
+                            <span>EO Pending</span> <span class="quantityDom appCount">@TotalBWSEO</span>
+                            </a>
+                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="UnderProcess" apptcode="@item.ApplicationTypeCode" actionId="1"
+                            style="background-color: #07c8f375;border-color: #07c8f375;">
+                            <span>HOD Pending</span> <span class="quantityDom appCount">
+                            @TotalBWSHOD
+                            </span>
+                            </a>
+                            </div>
+
+                            </div>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                            <div class="card p-3 bx-sh6 bx-bg-bws">
+                            <h4 class="text-center text-dark text-uppercase">Infrastructure</h4>
+                            <div class="btn-input basicBorderBox filterBox p-0 border-0">
+                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="All" apptcode="@item.ApplicationTypeCode"
+                            style="background-color: #4699dd;"><span>Total Application</span> <span class="quantityDom appCount">@TotINF</span></a>
+                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="ApproveApplication" apptcode="@item.ApplicationTypeCode" actionId="3"
+                            style="background-color: #0bb176;"><span>Approved</span> <span class="quantityDom appCount">@TotalINFApp</span></a>
+                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="Reject" apptcode="@item.ApplicationTypeCode" actionId="2"
+                            style="background-color: #976bbf; border-color: #976bbf;">
+                            <span>EO Pending</span> <span class="quantityDom appCount">@TotalINFEO</span>
+                            </a>
+                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="UnderProcess" apptcode="@item.ApplicationTypeCode" actionId="1"
+                            style="background-color: #07c8f375;border-color: #07c8f375;">
+                            <span>HOD Pending</span> <span class="quantityDom appCount">
+                            @TotalINFHOD
+                            </span>
+                            </a>
+                            </div>
+
+                            </div>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                            <div class="card p-3 bx-sh6 bx-bg-bws">
+                            <h4 class="text-center text-dark text-uppercase">Mining</h4>
+                            <div class="btn-input basicBorderBox filterBox p-0 border-0">
+                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="All" apptcode="@item.ApplicationTypeCode"
+                            style="background-color: #4699dd;"><span>Total Application</span> <span class="quantityDom appCount">@TotMIN</span></a>
+                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="ApproveApplication" apptcode="@item.ApplicationTypeCode" actionId="3"
+                            style="background-color: #0bb176;"><span>Approved</span> <span class="quantityDom appCount">@TotalMINApp</span></a>
+                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="Reject" apptcode="@item.ApplicationTypeCode" actionId="2"
+                            style="background-color: #976bbf; border-color: #976bbf;">
+                            <span>EO Pending</span> <span class="quantityDom appCount">@TotalMINEO</span>
+                            </a>
+                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="UnderProcess" apptcode="@item.ApplicationTypeCode" actionId="1"
+                            style="background-color: #07c8f375;border-color: #07c8f375;">
+                            <span>HOD Pending</span> <span class="quantityDom appCount">
+                            @TotalMINHOD
+                            </span>
+                            </a>
+                            </div>
+
+                            </div>
+                            </div> *@
+                                        }
+
+                                    }
+                                }
+                            </div>
+
+                            <div class="row my-3">
+                                <div class="col-md-12">
+                                    <h4 class="text-dark text-left mb-5" id="headOfMovement"></h4>
+                                    <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                                        <thead>
+                                            <tr class="bg-primary">
+                                                <th class="text-white" style="width:min-content;">Sr No.</th>
+                                                <th class="text-white">App Code</th>
+                                                <th class="text-white">App Number</th>
+                                                <th class="text-white">App Type<br />App Purpose</th>
+                                                <th class="text-white">Project Name</th>
+                                                <th class="text-white">Quantum <br /> Area Type Category</th>
+                                                <th class="text-white">Current Stage</th>
+                                                <th class="text-white">Current User <br />Current Date</th>
+                                                <th class="text-white">Action</th>
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#OfficeID option:first-child").val(0);
+        $("#ApplicationTypeCode option:first-child").val(0);
+        var year = (new Date).getFullYear();
+
+        $("#FromDatePendingCharge").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            maxDate: 0,
+        });
+        $('#FromDatePendingCharge').datepicker("setDate", new Date(year, 0,01));
+        $("#ToDatePendingCharge").datepicker({
+            maxDate: 0,
+            dateFormat: 'dd/mm/yy',//check change
+        });
+        $('#ToDatePendingCharge').datepicker("setDate", "today");
+
+        var FDate = '@Html.Raw(@ViewBag.FromDateData)';
+        var TDate = '@Html.Raw(@ViewBag.ToDateData)';
+
+        var FromDatePendingCharge = $('#FromDatePendingCharge').val(FDate);
+        var ToDatePendingCharge = $('#ToDatePendingCharge').val(TDate);
+        if (sessionStorage.getItem("QueryName") != null) {
+            setTimeout(() => {
+                $(`.btn[name="${sessionStorage.getItem("QueryName")}"][apptcode="${sessionStorage.getItem("apptcode")}"]`).click();
+            }, 100);
+        }
+
+
+        $(".btn-input .btn").click(function () {
+            var QueryName = $(this).attr("name");
+            var ApplicationTypeCode = $(this).attr("apptcode");
+            sessionStorage.setItem("QueryName", QueryName);
+            sessionStorage.setItem("apptcode", ApplicationTypeCode);
+            var actionId = $(this).attr("actionId");
+            var OfficeId = $("#OfficeID").val();
+            var FromDatePendingCharge1 = $('#FromDatePendingCharge').val();
+            var ToDatePendingCharge1 = $('#ToDatePendingCharge').val();
+            var siblingsH4 = $(this).parents(".btn-input").siblings("h4").text();
+            var valInp = $(this).find("span").first().text();
+            var valInpClass = $(this).attr("class");
+            valInpClass = valInpClass.replaceAll("btn", "text").replace("text-white", "").replace("lg-box-app", "");
+            $("#headOfMovement").html(`<span style="float:left">Application Type: <span class="${valInpClass}">${siblingsH4}</span></span>
+                                                                                                            <span style="float:right">Application Status: <span class="${valInpClass}">${valInp}</span></span>`);
+            $.ajax({
+                type: 'POST',
+                dataType: 'JSON',
+                url: '@Url.Action("NoCapPendingChargeDetail", "NoCapPendingCharge")',
+                data: { FromDatePendingCharge: FromDatePendingCharge1, ToDatePendingCharge: ToDatePendingCharge1, OfficeId: OfficeId, QueryName: QueryName, ApplicationTypeCode: ApplicationTypeCode, actionId: actionId },
+                success:
+                    function (response) {
+                        if (response != null) {
+                            $("#example tbody").empty();
+                            $.each(response, function (index, item) {
+                                //now you can access properties using dot notation
+                                $("#example tbody").append(`<tr>
+                                          <td>${index + 1}</td>
+                                          <td>${item.applicationCode}</td>
+                                          <td>${item.applicationNumber}</td>
+                                          <td>${item.appTypeDesc} <br />${item.appPurposeDesc}</td>
+                                          <td>${item.projectName}</td>
+                                          <td>${item.quantumKLD} <br /> ${item.areaTypeCatDesc}</td>
+                                          <td>${item.stageName}</td>
+                                          <td>${item.internalToUserName} <br />${item.actionDate.split("T")[0]}</td>
+                                                  <td><a href="/EACNEW/EAC_View?ApplicationCode=${item.applicationCode}" class="btn btn-primary">View</a></td>
+                                                                                                                                    </tr>`);
+                            });
+                        }
+                    },
+                error:
+                    function (response) {
+                        console.log("Error: " + response);
+                    }
+            });
+        });
+    });
+</script>

@@ -1,0 +1,531 @@
+﻿@using eNiwarn.Domain.Entities.Internal
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var QuantumChange = ViewBag.RecommendedChangeQuantumListReportCount as List<RecommendedQuantumKLD>;
+}
+
+<style>
+    .input-group {
+        display: flex;
+        align-items: center;
+    }
+
+        .input-group input {
+            text-align: center;
+            width: 60px; /* Adjust width as needed */
+            margin-right: 5px;
+        }
+
+        .input-group .separator {
+            margin-right: 5px;
+        }
+
+    @@media (max-width:1400px) {
+        .noOfInputs input {
+            display: flex;
+            flex-direction: column;
+            width: 40px !important;
+            margin-bottom: 5px;
+        }
+    }
+</style>
+
+
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        <div class="card">
+            <div class="card-body">
+                <div class="container">
+                    <h2 class="headingH2">Recommended for Change in Quantum</h2>
+                </div>
+            </div>
+            <div class="col-md-12 text-end">
+                <a target="_blank" href="@Url.Action("EAC_View", "EACNEW",new { area="Internal" ,ApplicationCode = @Model.ApplicationCode })"
+                   class="btn btn-primary mt-1 delete-link">
+                    View Application Details
+                </a>
+            </div>
+            <div class="row card-body py-2">
+
+                <div class="col-lg-12">
+                    <div class="p-3">
+                        @if (Model != null)
+                        {
+                            <table class="table table-bordered tbl-pawan bg-white">
+                                <tr>
+                                    <td colspan="2" class="table-responsive">
+                                        <table class="table table-bordered table-design2">
+                                            <tbody>
+                                                <tr>
+                                                    <td colspan="4" class="bg-primary text-center"><span><label class="form-label fw-bold text-white">Application Basic Details</label></span></td>
+                                                </tr>
+                                                <tr>
+
+                                                    <td><strong> <label for="PState" class="form-label fw-bold">Application Code</label></strong></td>
+                                                    <td>
+                                                        @if (Model.ApplicationCode != null)
+                                                        {
+                                                            @Html.HiddenFor(AppBDitails => Model.ApplicationCode)
+                                                            <span id="PApplicationCode" class="inputFields">@Model.ApplicationCode</span>
+                                                        }
+                                                    </td>
+                                                    <td><strong><label for="PDistrict" class="form-label fw-bold">Application Number</label></strong></td>
+                                                    <td>
+                                                        @if (Model.ApplicationNumber != null)
+                                                        {
+                                                            <span id="ApplicationCode" class="inputFields">@Model.ApplicationNumber</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                                <tr>
+
+                                                    <td><strong> <label for="PState" class="form-label fw-bold">Application Purpose</label></strong></td>
+                                                    <td>
+                                                        @if (Model.AppPurposeDesc != null)
+                                                        {
+                                                            <span id="PApplicationCode" class="inputFields">@Model.AppPurposeDesc</span>
+                                                        }
+                                                    </td>
+                                                    <td><strong> <label for="PState" class="form-label fw-bold">Application Type</label></strong></td>
+                                                    <td>
+                                                        @if (Model.AppTypeDesc != null)
+                                                        {
+                                                            <span id="PTypeOfProject" class="inputFields">@Model.AppTypeDesc</span>
+                                                        }
+                                                    </td>
+
+                                                </tr>
+                                                <tr>
+
+                                                    <td><strong><label for="PDistrict" class="form-label fw-bold">Application Sub Type</label></strong></td>
+                                                    <td>
+                                                        @if (Model.AppSubTypeName != null)
+                                                        {
+                                                            <span id="PTypeOfProject" class="inputFields">@Model.AppSubTypeName</span>
+                                                        }
+                                                    </td>
+                                                    <td><strong> <label for="PState" class="form-label fw-bold">Project Name</label></strong></td>
+                                                    <td>
+                                                        @if (Model.ProjectName != null)
+                                                        {
+                                                            <span id="PTypeOfProject" class="inputFields">@Model.ProjectName</span>
+                                                        }
+                                                    </td>
+
+                                                </tr>
+                                                <tr>
+                                                    <td><strong> <label for="PState" class="form-label fw-bold">Project Type</label></strong></td>
+                                                    <td>
+                                                        @if (Model.AppTypeCatDesc != null)
+                                                        {
+                                                            <span id="PTypeOfProject" class="inputFields">@Model.AppTypeCatDesc</span>
+                                                        }
+                                                    </td>
+                                                    <td><strong><label for="PDistrict" class="form-label fw-bold">Proposal is for</label></strong></td>
+                                                    <td>
+                                                        @if (Model.WeatherGWUtilizationDesc != null)
+                                                        {
+                                                            <span id="PProposalIsFor" class="inputFields">@Model.WeatherGWUtilizationDesc</span>
+                                                        }
+                                                    </td>
+
+                                                </tr>
+                                                <tr>
+                                                    <td><strong><label for="PWetQUANTUM">APPLIED QUANTUM  (KLD)</label></strong></td>
+                                                    <td>
+                                                        @if (Model.PP_Applied_QuantumKLD != null)
+                                                        {
+                                                            <span id="PWetlandArea" class="inputFields">@Model.PP_Applied_QuantumKLD</span>
+                                                        }
+                                                    </td>
+                                                    <td><strong><label for="PWetQUANTUM">APPLIED QUANTUM  (KLY)</label></strong></td>
+                                                    <td>
+                                                        @if (Model.PP_Applied_QuantumKLY != null)
+                                                        {
+                                                            <span id="PWetlandArea" class="inputFields">@Model.PP_Applied_QuantumKLY</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong><label for="PWetQUANTUM">QUANTUM  (KLD)</label></strong></td>
+                                                    <td>
+                                                        @if (Model.QuantumKLD != null)
+                                                        {
+                                                            <span id="PWetlandArea" class="inputFields">@Model.QuantumKLD</span>
+                                                        }
+                                                    </td>
+                                                    <td><strong><label for="PWetQUANTUM">QUANTUM  (KLY)</label></strong></td>
+                                                    <td>
+                                                        @if (Model.QuantumKLD != null)
+                                                        {
+                                                            <span id="PWetlandArea" class="inputFields">@Model.QuantumKLY</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong><label for="PWetQUANTUM">Is there any change in Quantum </label></strong></td>
+                                                    <td>
+                                                        <div class="d-flex" id="inputActions">
+                                                            <div class="form-check mx-2">
+                                                                <input type="radio" id="Accept" value="Accept" class="form-check-input" name="submitButton" checked disabled />
+                                                                <label class="form-label" for="html">Yes</label>
+                                                            </div>
+                                                            <div class="form-check mx-2">
+                                                                <input type="radio" id="Reject" value="Regret" class="form-check-input" name="submitButton" disabled />
+                                                                <label class="form-label" for="html">No</label>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2">
+                                        <table class="table table-bordered table-design1">
+                                            <thead>
+                                                <tr>
+                                                    <td colspan="2" class="bg-primary text-center"><span><label for="PLocationOfTheProject" class="form-label fw-bold text-white">Location Of The Project</label></span></td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td colspan="2">
+                                        <table class="table table-bordered table-design2">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="col-md-3"><strong> <label for="PState" class="form-label fw-bold">State</label></strong></td>
+                                                    <td class="col-md-3">
+                                                        @if (Model.StateName != null)
+                                                        {
+                                                            <span id="PState" class="inputFields">@Model.StateName</span>
+
+                                                        }
+                                                    </td>
+                                                    <td class="col-md-3"><strong><label for="PDistrict" class="form-label fw-bold">District</label></strong></td>
+                                                    <td class="col-md-3">
+                                                        @if (Model.DistrictName != null)
+                                                        {
+                                                            <span id="PDistrict" class="inputFields">@Model.DistrictName</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="col-md-3">
+                                                        <label for="PSubDistrict" class="form-label fw-bold">Sub District</label>
+                                                    </td>
+                                                    <td class="col-md-3">
+                                                        @if (Model.BlockName != null)
+                                                        {
+                                                            <span id="PSubDistrict" class="inputFields">@Model.BlockName</span>
+                                                        }
+                                                    </td>
+                                                    <td class="col-md-3">
+                                                        <label for="PAreaTypeCategoryCode" class="form-label fw-bold">Area Type Category</label>
+                                                    </td>
+                                                    <td class="col-md-3">
+                                                        @if (Model.AreaTypeCatDesc != null)
+                                                        {
+                                                            <span id="PAreaTypeCategoryCode" class="inputFields">@Model.AreaTypeCatDesc</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2">
+                                        <table class="table table-bordered table-design1">
+                                            <tbody>
+
+                                                @{
+                                                    if (Model.m_EvaluationStageValidate.IsMSME != null)
+                                                    {
+                                                        if (Model.m_EvaluationStageValidate.IsMSME == true)
+                                                        {
+                                                            <tr class="indusProcessingField">
+                                                                <td><strong><label for="PindustryIsMSME">Whether industry is MSME</label></strong></td>
+                                                                <td>
+                                                                    @if (Model.WhetherIndustryIsMSME != null)
+                                                                    {
+                                                                        @if (Model.WhetherIndustryIsMSME == "Y")
+                                                                        {
+                                                                            <span id="PindustryIsMSME" class="inputFields"> @Model.WhetherIndustryIsMSME ( @Model.MSMETypeDesc )</span>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span id="PindustryIsMSME" class="inputFields"> @Model.WhetherIndustryIsMSME</span>
+                                                                        }
+
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        }
+                        @using (Html.BeginForm("ReccommendedQuantumKLD", "RecommendationForQuantumChange", FormMethod.Post, new { enctype = "multipart/form-data", id = "ID_ReccommendedQuantumKLDForm" }))
+                        {
+
+                            @Html.HiddenFor(model => model.ApplicationCode)
+                            @Html.HiddenFor(model => model.AppMovementHistoryID)
+
+
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <fieldset class="FieldSet_Legend mb-3">
+                                        <legend class="FieldSet_Legend">Approve Change In Quantum</legend>
+                                        <div class="row">
+                                            <div class="table-responsive">
+                                                <div class="col-lg-12 mt-0">
+                                                    @if (ViewBag.RecommendedChangeQuantum != null)
+                                                    {
+
+                                                        var QuantumChanges = ViewBag.RecommendedChangeQuantum as List<RecommendedQuantumKLD>;
+                                                        QuantumChanges = QuantumChanges.OrderBy(x => x.ReceiptDate).ToList();
+                                                        <table class="table table-bordered">
+                                                            <thead>
+                                                                <tr class="bg-primary">
+                                                                    <td class="text-uppercase form-label text-white"></td>
+                                                                    <td class="text-uppercase form-label text-white">Quantum (KLD)</td>
+                                                                    <td class="text-uppercase form-label text-white">Quantum (KLY)</td>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @foreach (var QuantumChangea in QuantumChanges)
+                                                                {
+                                                                    <tr>
+                                                                        <td>
+                                                                            <div class="col-md">
+                                                                                <label class="form-label" for="QuantumKLD">Through Abstraction:</label>
+                                                                            </div>
+                                                                        </td>
+                                                                        <td>
+                                                                            <input type="text" class="form-control bggray" value="@(QuantumChangea.QuantumKLD)" readonly />
+                                                                        </td>
+                                                                        <td>
+                                                                            <input type="text" class="form-control bggray" value="@(QuantumChangea.QuantumKLY )" readonly />
+                                                                        </td>
+                                                                    </tr>
+
+                                                                    <tr>
+                                                                        <td>
+                                                                            <label class="form-label" for="DeWateringQuantumKLD">De-Watering:</label>
+                                                                        </td>
+                                                                        <td>
+                                                                            <input type="text" class="form-control bggray" value="@(QuantumChangea.DeWateringQuantumKLD )" readonly />
+
+                                                                        </td>
+                                                                        <td>
+                                                                            <input type="text" class="form-control bggray" value="@(QuantumChangea.DeWateringQuantumKLY )" readonly />
+
+                                                                        </td>
+                                                                    </tr>
+                                                                    @if (Model.ApplicationTypeCode == 3)
+                                                                    {
+                                                                        <tr>
+                                                                            <td>
+                                                                                <label class="form-label" for="SwimmingPoolQuantum_KLD">Swimming Pool:</label>
+                                                                            </td>
+                                                                            <td>
+                                                                                <input type="text" class="form-control bggray" value="@(QuantumChangea.SwimmingPoolQuantum_KLD )" readonly />
+
+                                                                            </td>
+                                                                            <td>
+                                                                                <input type="text" class="form-control bggray" value="@(QuantumChangea.SwimmingPoolQuantum_KLY )" readonly />
+
+                                                                            </td>
+                                                                        </tr>
+                                                                    }
+
+                                                                    <tr>
+                                                                        <td>
+                                                                            <div class="col-md">
+                                                                                <label class="form-label" for="DeWateringQuantumKLD">Total:</label>
+                                                                            </div>
+                                                                        </td>
+                                                                        <td>
+                                                                            <div class="col-md">
+                                                                                <input type="text" class="form-control bggray" id="TotalQuantumKLD" value="@(QuantumChangea.TotalQuantumKLD )" readonly />
+                                                                            </div>
+                                                                        </td>
+                                                                        <td>
+                                                                            <div class="col-md">
+                                                                                <input type="text" class="form-control bggray" id="TotalQuantumKLY" value="@(QuantumChangea.TotalQuantumKLY )" readonly />
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr class="" id="display_KLD_Remark">
+                                                                        <td>
+                                                                            <label for="Accept" class="form-label">EO Remarks <span class="text-danger">*</span></label>
+                                                                        </td>
+                                                                        <td colspan="3">
+                                                                            <textarea type="text" class="form-control bggray" readonly>@QuantumChangea.QuantumChangeRemarks</textarea>
+
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr class="">
+                                                                        <td>
+                                                                            <label for="Accept" class="form-label">Receipt Date <span class="text-danger">*</span></label>
+                                                                        </td>
+                                                                        <td>
+                                                                            @if (QuantumChangea.ReceiptDate != null)
+                                                                            {
+                                                                                <input type="text" class="form-control bggray" value="@Convert.ToDateTime(QuantumChangea.ReceiptDate).ToString("dd-MM-yyyy")" readonly />
+                                                                            }
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                        <div>
+                                                            <table class="table table-bordered">
+                                                                <tbody>
+
+                                                                    <tr class="">
+                                                                        <td>
+                                                                            <label for="Accept" class="form-label">Remarks <span class="text-danger">*</span></label>
+                                                                        </td>
+                                                                        <td colspan="3">
+                                                                            @Html.TextAreaFor(model => model.RecommendedQuantumKLDs.Remarks, new { @class = "form-control", id = "Remarks", type = "text", placeholder = "Remarks", required = "required" })
+                                                                            @Html.ValidationMessageFor(model => model.RecommendedQuantumKLDs.Remarks, "", new { @class = "text-danger" })
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr class="">
+                                                                        <td>
+                                                                            <label for="Accept" class="form-label">Approve Change in Quantum <span class="text-danger">*</span></label>
+                                                                        </td>
+                                                                        <td>
+                                                                            @Html.DropDownListFor(model => model.RecommendedQuantumKLDs.Comman_ActionId, new SelectList(ViewBag.Comman_Action, "Id", "Name"), " - -Select - -", new { @class = "form-select", id = "Comman_ActionId", required = "required" })
+                                                                            @Html.ValidationMessageFor(model => model.RecommendedQuantumKLDs.Comman_ActionId, "", new { @class = "text-danger" })
+                                                                        </td>
+                                                                        <td>&nbsp;</td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                </div>
+                            </div>
+                            @* <div class="mt-2 table-responsive">
+                        <table class="table table-bordered display" style="width:100%">
+                        <thead>
+                        <tr class="bg-primary">
+                        <th class="text-white">Sr No.</th>
+
+                        <th class="text-white">Action Name<br /> Stage</th>
+                        <th class="text-white">From</th>
+                        <th class="text-white">To</th>
+                        <th class="text-white">Date</th>
+                        <th class="text-white">Remarks / Query (for PP)</th>
+                        <th class="text-white">Noting Officer</th>
+                        <th class="text-white">File Uploaded</th>
+
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @if (ViewBag.movhistorydata != null)
+                        {
+                        var movhistorydata = ViewBag.MovementHistory as IEnumerable<eNiwarn.Domain.Entities.Internal.ApplicationMovementHistory>;
+                        int J = 1;
+                        foreach (var historyItem in movhistorydata)
+                        {
+                        <tr class="odd">
+                        <td>@J</td>
+                        @{
+                        J++;
+                        }
+
+                        <td>@Html.DisplayFor(modelItem => historyItem.ActionName)<br /> @Html.DisplayFor(modelItem => historyItem.StageName)</td>
+                        <td>@Html.DisplayFor(modelItem => historyItem.FromUser)</td>
+                        <td>@Html.DisplayFor(modelItem => historyItem.ToUser)</td>
+                        <td style="min-width:120px;" class="text-center p-0">@Convert.ToDateTime(historyItem.ReceiptDate).ToString("dd-MM-yyyy")</td>
+                        <td>@Html.DisplayFor(modelItem => historyItem.Remarks)</td>
+                        <td>@Html.DisplayFor(modelItem => historyItem.Noting)</td>
+                        <td>
+                        @if (!string.IsNullOrEmpty(historyItem.FilePath))
+                        {
+                        <a class="text-danger pdfFileLink" href="javascript:void(0)" onclick="openPDF('@historyItem.FilePath')">
+                        <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                        </a>
+                        }
+                        </td>
+
+                        </tr>
+                        }
+                        }
+                        </tbody>
+                        </table>
+                        </div> *@
+                            <div class="my-3 text-end">
+                                <button type="button" id="btnSaveAppBasicDetails" class="btnNext btn-next" name="SaveDraft" value="Next" new { onclick="return OnFinalSubmit(1);" })>Submit</button>
+
+                            </div>
+                        }
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script type="text/javascript">
+
+        function OnFinalSubmit(value) {
+            var Message = "";
+            if (value == 1) {
+                Message = "Are you sure want to Approve the change in Quantum? The Application will be Transferred to other office.";
+            }
+            else {
+                Message = "Are you sure want to Save Reccommended Quantum KLD Detail.";
+            }
+            var NewMsg = "<p>Reccommended Quantum KLD? <br>" + Message + "</p>";
+            swal({
+                title: "Are you sure?",
+                html: NewMsg,
+                type: "warning",
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Yes, I am sure!',
+                cancelButtonText: "No, cancel it!",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    $("#ID_ReccommendedQuantumKLDForm").submit();
+                    return true;
+
+                } else {
+                    //	e.preventDefault();
+                    return false;
+                }
+            }).catch(function (reason) {
+                return false;
+            });
+
+        }
+
+    </script>
+}

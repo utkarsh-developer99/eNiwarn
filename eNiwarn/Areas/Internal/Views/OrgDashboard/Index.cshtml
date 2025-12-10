@@ -1,0 +1,643 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal;
+@model eNiwarn.Domain.Entities.Internal.OrgDashBoardCount;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    List<eNiwarn.Domain.Entities.Internal.OrgDashBoardCount> OrgDashBoardCount = new List<OrgDashBoardCount>();
+    OrgDashBoardCount = ViewBag.OrgDashboard_Count;
+    var TotalCountBWS = 0; var TotalUPBWS = 0; var TotalNOCBWS = 0; var TotalEXEMPBWS = 0; var TotalRETBWS = 0;
+    var TotalCountIND = 0; var TotalUPIND = 0; var TotalNOCIND = 0; var TotalEXEMPIND = 0; var TotalRETIND = 0;
+    var TotalCountINF = 0; var TotalUPINF = 0; var TotalNOCINF = 0; var TotalEXEMPINF = 0; var TotalRETINF = 0;
+    var TotalCountMIN = 0; var TotalUPMIN = 0; var TotalNOCMIN = 0; var TotalEXEMMIN = 0; var TotalRETMIN = 0;
+    var TotApplication = 0;
+    var TotUnderProcessApp = 0;
+    var TotNOCIssued = 0;
+    var TotExempted = 0;
+    var TotRejected = 0;
+
+}
+@* <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap.min.css">
+<script src="https://code.jquery.com/jquery-3.3.1.js"></script>
+<script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap.min.js"></script> *@
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+
+    @@media (min-width: 1024px) {
+        .filterBox a.lg-box-app span {
+            font-size: 15px !important;
+        }
+    }
+
+    .filterBox .appCount, .filterBox1 .appCount {
+        margin-left: 7px;
+        font-size: large !important;
+    }
+    /*  #example_wrapper {
+                                                                                                                                                                                                                                                                                                                display:none;
+                                                                                                                                                                                                                                                                                                            } */
+</style>
+
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h2 class="headingH2 mt-3 mb-5">Organisation Dashboard</h2>
+                    <div class="container">
+                        @using (Html.BeginForm("Index", "OrgDashboard", FormMethod.Post))
+                        {
+                            <div class="row mb-3 border pt-3 pb-2 mb-3 rounded" style="background-color: rgb(9 73 126 / 05%);">
+                                <div class="col-lg-3 mb-3">
+                                    <label class="form-label" for="OfficeOrgDashboard">Office</label>
+                                    @Html.DropDownListFor(model => model.OfficeID, new SelectList(ViewBag.AllTypeOfOffice, "OfficeID", "OfficeName"), "- -All- - ", new { @class = "form-select" })
+                                </div>
+                                <div class="col-lg-3 mb-3" style="display:none;">
+                                    <label class="form-label" for="ApplicationTypeCode">Application Type</label><span class="text-danger">*</span>
+                                    @Html.DropDownListFor(model => model.ApplicationTypeCode, new SelectList(ViewBag.AllAppTypeName, "AppTypeCode", "AppTypeDesc"), "- -Select- - ", new { @class = "form-select" })
+                                </div>
+                                <div class="col-lg-2 mb-2">
+                                    <label class="form-label" for="FromDateOrgDashboard">From Date</label><span class="text-danger">*</span>
+                                    <input class="form-control datepicker" id="FromDateOrgDashboard" name="FromDateOrgDashboard" placeholder="dd/mm/yyyy" required="required" disabled="disabled" type="text">
+                                </div>
+                                <div class="col-lg-2 mb-2">
+                                    <label class="form-label" for="ToDateOrgDashboard">To Date</label><span class="text-danger">*</span>
+                                    <input class="form-control datepicker" id="ToDateOrgDashboard" name="ToDateOrgDashboard" placeholder="dd/mm/yyyy" required="required" disabled="disabled" type="text">
+                                </div>
+                                @* <div class="col-lg-3 mb-3">
+                                    <label class="form-label" for="OfficeOrgDashboard">State</label>
+                                    @Html.DropDownListFor(model => model.StateCode, new SelectList(ViewBag.State, "StateCode", "StateName"), "- -All- - ", new { @class = "form-select", id = "StateDropdown" })
+                                </div>
+                                <div class="col-lg-3 mb-3">
+                                    <label class="form-label" for="OfficeOrgDashboard">District</label>
+                                    @Html.DropDownListFor(model => model.DistrictCode, new SelectList(ViewBag.Disticts, "DistrictCode", "DistrictName"), "- -All- - ", new { @class = "form-select", id = "DistrictDropdown" })
+                                </div>
+                                <div class="col-lg-3 mb-3">
+                                    <label class="form-label" for="OfficeOrgDashboard">Block</label>
+                                    @Html.DropDownListFor(model => model.BlockCode, new SelectList(ViewBag.SubDisticts, "BlockCode", "BlockName"), "- -All- - ", new { @class = "form-select", id = "BlockDropdown" })
+                                </div> *@
+
+                                <div class="col-lg-2 mb-2 pt-4">
+                                    <button class="btn btn-primary fr" asp-action="Index" asp-controller="OrgDashboard" type="submit">Search</button>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                @{
+                                    TotalCountBWS = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault().Count_Total);
+                                }
+                                @{
+                                    TotalUPBWS = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault().Count_UnderProcess);
+                                }
+                                @{
+                                    TotalNOCBWS = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault().Count_NOC_Issued);
+                                }
+                                @{
+                                    TotalEXEMPBWS = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault().Count_Exempted);
+                                }
+                                @{
+                                    TotalRETBWS = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 1).FirstOrDefault().Count_Rejected);
+                                }
+
+                                @{
+                                    TotalCountIND = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault().Count_Total);
+                                }
+
+                                @{
+                                    TotalUPIND = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault().Count_UnderProcess);
+                                }
+
+                                @{
+                                    TotalNOCIND = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault().Count_NOC_Issued);
+                                }
+
+                                @{
+                                    TotalEXEMPIND = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault().Count_Exempted);
+                                }
+
+                                @{
+                                    TotalRETIND = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 2).FirstOrDefault().Count_Rejected);
+                                }
+
+                                @{
+                                    TotalCountINF = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault().Count_Total);
+                                }
+
+                                @{
+                                    TotalCountINF = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault().Count_Total);
+                                }
+                                @{
+                                    TotalUPINF = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault().Count_UnderProcess);
+                                }
+                                @{
+                                    TotalNOCINF = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault().Count_NOC_Issued);
+                                }
+
+
+                                @{
+                                    TotalEXEMPINF = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault().Count_Exempted);
+                                }
+
+                                @{
+                                    TotalRETINF = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 3).FirstOrDefault().Count_Rejected);
+                                }
+
+                                @{
+                                    TotalCountMIN = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault().Count_Total);
+                                }
+
+                                @{
+                                    TotalUPMIN = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault().Count_UnderProcess);
+                                }
+
+                                @{
+                                    TotalNOCMIN = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault().Count_NOC_Issued);
+                                }
+
+                                @{
+                                    TotalEXEMMIN = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault().Count_Exempted);
+                                }
+
+                                @{
+                                    TotalRETMIN = (OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault() == null) ? 0 : (@OrgDashBoardCount.Where(x => x.ApplicationTypeCode == 4).FirstOrDefault().Count_Rejected);
+                                }
+
+
+                                @{
+                                    TotApplication = @TotalCountBWS + @TotalCountIND + @TotalCountINF + @TotalCountMIN;
+                                    TotUnderProcessApp = @TotalUPBWS + @TotalUPIND + @TotalUPINF + TotalUPMIN;
+                                    TotNOCIssued = @TotalNOCBWS + @TotalNOCIND + @TotalNOCINF + @TotalNOCMIN;
+                                    TotExempted = @TotalEXEMPBWS + @TotalEXEMPIND + @TotalEXEMPINF + @TotalEXEMMIN;
+                                    TotRejected = @TotalRETBWS + @TotalRETIND + @TotalRETINF + @TotalRETMIN;
+                                }
+
+                                @if (OrgDashBoardCount != null && OrgDashBoardCount.Count > 0)
+                                {
+                                    <div class="btn-input d-flex justify-content-center">
+                                        <a class="btn lg-box-app text-white" style=" background-color: #4699dd; cursor: default!important" data-id="Total">
+                                            <span>Total Application</span> <span class="quantityInd appCount">@OrgDashBoardCount.Sum(x => x.Count_Total)</span>
+                                        </a>
+                                        <a class="btn lg-box-app text-white" style="background-color: #0bb176;" data-id="Industry" appStatus="8">
+                                            <span>NOC Issued</span> <span class="quantityDom appCount">@OrgDashBoardCount.Sum(x => x.Count_NOC_Issued)</span>
+                                        </a>
+                                        <a class="btn lg-box-app text-white" style="background-color: #976bbf; border-color: #976bbf;" data-id="Infrastructure" appStatus="7">
+                                            <span>Rejected</span> <span class="quantityDom appCount">@OrgDashBoardCount.Sum(x => x.Count_Rejected)</span>
+                                        </a>
+                                        <a class="btn lg-box-app text-white" style="background-color: #ec7063;border-color: #ec7063;" data-id="Infrastructure" appStatus="6">
+                                            <span>Under Process</span> <span class="quantityDom appCount">@OrgDashBoardCount.Sum(x => x.Count_UnderProcess)</span>
+                                        </a>
+                                        <a class="btn lg-box-app text-white" style="background-color:#f39c12;" data-id="Infrastructure" appStatus="12" appRebate="0">
+                                            <span>Pending Charges Verification</span> <span class="quantityDom appCount">@OrgDashBoardCount.Sum(x => x.NOCAP_ChargeCount)</span>
+                                        </a>
+                                        <a class="btn lg-box-app text-white" style="background-color:#48c9b0;border-color:#48c9b0" data-id="Infrastructure" appStatus="12" appRebate="1">
+                                            <span>Site Inspection</span> <span class="quantityDom appCount">@OrgDashBoardCount.Sum(x => x.Count_SiteInspection)</span>
+                                        </a>
+                                        <a class="btn lg-box-app text-white" style="background-color: #DDA0DD;" data-id="RaiseQuery" appStatus="13">
+                                            <span>Raise Query</span> <span class="quantityDom appCount">@OrgDashBoardCount.Sum(x => x.Count_RaiseQuery)</span>
+                                        </a>
+                                    </div>
+
+                                    foreach (var item in OrgDashBoardCount)
+                                    {
+                                        if (@item.ApplicationTypeCode != 5 && @item.ApplicationTypeCode != 6)
+                                        {
+                                            <div class="col-md-3 mb-3">
+                                                <div class="card p-3 bx-sh6 bx-bg-bws">
+                                                    <h4 class="text-center text-dark text-uppercase">@item.AppTypeDesc</h4>
+                                                    <div class="btn-input basicBorderBox filterBox p-0 border-0">
+                                                        <a class="btn lg-box-app text-white w-100 cursor-pointer" name="All" apptcode="@item.ApplicationTypeCode"
+                                                           style="background-color: #4699dd;">
+                                                            <span>Total Application</span> <span class="quantityDom appCount">@item.Count_Total</span>
+                                                        </a>
+                                                        <a class="btn lg-box-app text-white w-100 cursor-pointer" name="ApproveApplication" apptcode="@item.ApplicationTypeCode"
+                                                           appStatus="8" style="background-color: #0bb176;">
+                                                            <span>NOC Issued</span> <span class="quantityDom appCount">@item.Count_NOC_Issued</span>
+                                                        </a>
+                                                        <a class="btn lg-box-app text-white w-100 cursor-pointer" name="Reject" apptcode="@item.ApplicationTypeCode" appStatus="7"
+                                                           style="background-color: #976bbf; border-color: #976bbf;">
+                                                            <span>Rejected</span> <span class="quantityDom appCount">@item.Count_Rejected</span>
+                                                        </a>
+                                                        <a class="btn lg-box-app text-white w-100 cursor-pointer" name="UnderProcess" apptcode="@item.ApplicationTypeCode"
+                                                           appStatus="6" style="background-color: #ec7063;border-color: #ec7063;">
+                                                            <span>Under Process</span> <span class="quantityDom appCount">@item.Count_UnderProcess</span>
+                                                        </a>
+                                                        <a class="btn lg-box-app text-white w-100 cursor-pointer" name="NOCAPCharge" apptcode="@item.ApplicationTypeCode"
+                                                           appStatus="12" appRebate="0" style="background-color:#f39c12;">
+                                                            <span>NOCAP Verification</span> <span class="quantityDom appCount">@item.NOCAP_ChargeCount</span>
+                                                        </a>
+                                                        <a class="btn lg-box-app text-white w-100 cursor-pointer" name="NOCAPCharge" apptcode="@item.ApplicationTypeCode"
+                                                           appStatus="12" appRebate="1" style="background-color:#48c9b0;border-color:#48c9b0">
+                                                            <span>Site Inspection</span> <span class="quantityDom appCount">@item.Count_SiteInspection</span>
+                                                        </a>
+                                                        <a class="btn lg-box-app text-white w-100 cursor-pointer" name="NOCAPCharge" apptcode="@item.ApplicationTypeCode"
+                                                           appStatus="13" appRebate="0" style="background-color: #DDA0DD;border-block:#DDA0DD">
+                                                            <span>Raise Query</span> <span class="quantityDom appCount">@item.Count_RaiseQuery</span>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                }
+                            </div>
+
+                            <div class="row">
+                                <h2 class="headingH2">Exempted Applications</h2>
+                            </div>
+
+                            <div class="row">
+                                @if (OrgDashBoardCount != null && OrgDashBoardCount.Count > 0)
+                                {
+                                    <div class="col-md-3 mb-3">
+                                        <div class="btn-input basicBorderBox filterBox p-0 border-0">
+                                            <a class="btn lg-box-app text-white w-100 cursor-pointer" name="All" appStatus="4"
+                                               style="background-color: #4699dd;"><span>Total Exemptions</span> <span class="quantityDom appCount">@OrgDashBoardCount.Sum(x => x.Count_Exempted)</span></a>
+                                        </div>
+                                    </div>
+
+                                    foreach (var item in OrgDashBoardCount)
+                                    {
+                                        if (item.ApplicationTypeCode == 1)
+                                        {
+                                            <div class="col-md-3 mb-3">
+                                                <div class="btn-input basicBorderBox filterBox p-0 border-0">
+                                                    <a class="btn lg-box-app text-white w-100 cursor-pointer" name="All"
+                                                       apptcode="@item.ApplicationTypeCode" appStatus="4"
+                                                       style="background-color: #FF9393;"><span>@item.AppTypeDesc</span> <span class="quantityDom appCount">@item.Count_Exempted</span></a>
+
+                                                </div>
+                                            </div>
+                                        }
+                                        if (item.ApplicationTypeCode == 2)
+                                        {
+                                            <div class="col-md-3 mb-3">
+                                                <div class="btn-input basicBorderBox filterBox p-0 border-0">
+                                                    <a class="btn lg-box-app text-white w-100 cursor-pointer" name="All"
+                                                       apptcode="@item.ApplicationTypeCode" appStatus="4"
+                                                       style="background-color: #a8bf5a;"><span>@item.AppTypeDesc</span> <span class="quantityDom appCount">@item.Count_Exempted</span></a>
+                                                </div>
+                                            </div>
+                                        }
+                                        if (item.ApplicationTypeCode == 3)
+                                        {
+                                            <div class="col-md-3 mb-3">
+                                                <div class="btn-input basicBorderBox filterBox p-0 border-0">
+                                                    <a class="btn lg-box-app text-white w-100 cursor-pointer" name="All"
+                                                       apptcode="@item.ApplicationTypeCode" appStatus="4"
+                                                       style="background-color: #5bcd5b;"><span>@item.AppTypeDesc</span> <span class="quantityDom appCount">@item.Count_Exempted</span></a>
+                                                </div>
+                                            </div>
+                                        }
+                                        if (item.ApplicationTypeCode == 4)
+                                        {
+                                            <div class="col-md-3 mb-3">
+                                                <div class="btn-input basicBorderBox filterBox p-0 border-0">
+                                                    <a class="btn lg-box-app text-white w-100 cursor-pointer" name="All"
+                                                       apptcode="@item.ApplicationTypeCode" appStatus="4"
+                                                       style="background-color: #9092d7;"><span>@item.AppTypeDesc</span> <span class="quantityDom appCount">@item.Count_Exempted</span></a>
+                                                </div>
+                                            </div>
+                                        }
+                                        if (item.ApplicationTypeCode == 5)
+                                        {
+                                            <div class="col-md-3 mb-3">
+                                                <div class="btn-input basicBorderBox filterBox p-0 border-0">
+                                                    <a class="btn lg-box-app text-white w-100 cursor-pointer" name="All"
+                                                       apptcode="@item.ApplicationTypeCode" appStatus="4"
+                                                       style="background-color: #02bdb4;"><span>@item.AppTypeDesc</span> <span class="quantityDom appCount">@item.Count_Exempted</span></a>
+                                                </div>
+                                            </div>
+                                        }
+                                        if (item.ApplicationTypeCode == 6)
+                                        {
+                                            <div class="col-md-3 mb-3">
+                                                <div class="btn-input basicBorderBox filterBox p-0 border-0">
+                                                    <a class="btn lg-box-app text-white w-100 cursor-pointer" name="All"
+                                                       apptcode="@item.ApplicationTypeCode" appStatus="4"
+                                                       style="background-color: #86a4db;"><span>@item.AppTypeDesc</span> <span class="quantityDom appCount">@item.Count_Exempted</span></a>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                }
+                            </div>
+
+                            <div class="row my-3">
+                                <div class="col-md-12">
+                                    <h4 class="text-dark text-left mb-5" id="headOfMovement"></h4>
+                                    <div class="text-left col-md-3 mb-3" style="float:right">
+                                        <button type="submit" id="btnExportExcel" class="btn btn-primary" style="float:right">Export To Excel</button>
+                                    </div>
+                                    <table id="exampleORG" class="table table-bordered display" style="width:100%">
+                                        <thead>
+                                            <tr class="bg-primary">
+                                                <th class="text-white" style="width:min-content;">Sr No.</th>
+                                                <th class="text-white">App Code <br /> Office Name</th>
+                                                <th class="text-white">App Number <br /> App Date</th>
+                                                <th class="text-white">App Type<br />App Purpose</th>
+                                                <th class="text-white">Project Name</th>
+                                                <th class="text-white search_ALL">Quantum <br /> Area Type Category</th>
+                                                @*   <th class="text-white d-none search_ALL_NOCAP">Quantum (KLD)<br /> Old NOC Number</th> *@
+                                                <th class="text-white">Current Stage</th>
+                                                <th class="text-white">Current User <br />Current Date</th>
+                                                <th class="text-white">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="data_tbody_data">
+                                        </tbody>
+                                    </table>
+
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#OfficeID option:first-child").val(0);
+        $("#ApplicationTypeCode option:first-child").val(0);
+        var year = (new Date).getFullYear();
+
+        $("#FromDateOrgDashboard").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            maxDate: 0,
+        });
+        $('#FromDateOrgDashboard').datepicker("setDate", new Date(year, 0,01));
+        $("#ToDateOrgDashboard").datepicker({
+            maxDate: 0,
+            dateFormat: 'dd/mm/yy',//check change
+        });
+        $('#ToDateOrgDashboard').datepicker("setDate", "today");
+
+        var FDate = '@Html.Raw(@ViewBag.FromDateData)';
+        var TDate = '@Html.Raw(@ViewBag.ToDateData)';
+
+        var FromDateOrgDashboard = $('#FromDateOrgDashboard').val(FDate);
+        var ToDateOrgDashboard = $('#ToDateOrgDashboard').val(TDate);
+        if (sessionStorage.getItem("QueryName") != null) {
+            setTimeout(() => {
+                $(`.btn[name="${sessionStorage.getItem("QueryName")}"][apptcode="${sessionStorage.getItem("apptcode")}"]`).click();
+            }, 100);
+        }
+
+
+        // Initialize DataTable
+        var table = $('#exampleORG').DataTable();
+
+        $(".btn-input .btn").click(function () {
+            var QueryName = $(this).attr("name");
+            var ApplicationTypeCode = $(this).attr("apptcode");
+            sessionStorage.setItem("QueryName", QueryName);
+            sessionStorage.setItem("apptcode", ApplicationTypeCode);
+            var appStatus = $(this).attr("appStatus");
+            var appRebate = $(this).attr("appRebate");
+            var OfficeId = $("#OfficeID").val();
+            var FromDateOrgDashboard1 = $('#FromDateOrgDashboard').val();
+            var ToDateOrgDashboard1 = $('#ToDateOrgDashboard').val();
+            var siblingsH4 = $(this).parents(".btn-input").siblings("h4").text();
+            var valInp = $(this).find("span").first().text();
+            var valInpClass = $(this).attr("class");
+            valInpClass = valInpClass.replaceAll("btn", "text").replace("text-white", "").replace("lg-box-app", "");
+            $("#headOfMovement").html(`<span style="float:left">Application Type: <span class="${valInpClass}">${siblingsH4}</span></span>
+                                                                    <span style="float:right">Application Status: <span class="${valInpClass}">${valInp}</span></span>`);
+
+            currentExportParams = {
+                FromDateOrgDashboard: FromDateOrgDashboard1,
+                ToDateOrgDashboard: ToDateOrgDashboard1,
+                OfficeId: OfficeId,
+                QueryName: QueryName,
+                ApplicationTypeCode: ApplicationTypeCode,
+                appStatus: appStatus,
+                appRebate: appRebate
+            };
+
+            $.ajax({
+                type: 'POST',
+                dataType: 'JSON',
+                url: '@Url.Action("IndexDetail", "OrgDashboard")',
+                data: {
+                    FromDateOrgDashboard: FromDateOrgDashboard1,
+                    ToDateOrgDashboard: ToDateOrgDashboard1,
+                    OfficeId: OfficeId,
+                    QueryName: QueryName,
+                    ApplicationTypeCode: ApplicationTypeCode,
+                    appStatus: appStatus,
+                    appRebate: appRebate
+                },
+                success: function (response) {
+                    if (response != null) {
+                        // Clear existing table data
+                        table.clear();
+
+                        let id_Attachment = 1;
+                        let id_nocaP_NOC_Path = 1;
+                        let data = []; // Initialize an array to hold the row data
+                        console.log(response);
+                        $.each(response, function (index, item) {
+                            let btn2 = '';
+                            let btn3 = '';
+                            let btn4 = '';
+                            let btn5 = '';
+                            let PaymentStatus = "";
+                            if (item.applicationStatus == 8) {
+                                if (item.isPaymentStatus == 0) {
+                                    PaymentStatus = "<span style = 'color:red'>NOC Approved (Payment Pending)</span>";
+                                }
+                                else {
+                                    PaymentStatus = "<span style='color:green'>NOC Issued</span>";
+                                }
+                            }
+                            let appCode = item.applicationCode;
+                            let aTag = `<a href="../Internal/OrgDashboard/ExemptedAppView?ApplicationCode=${appCode}" class="btn btn-primary text-white completed mt-1" target="_blank">View Application</a>`;
+
+                            let fullPath = item.nocFilePath;
+                            if (item.applicationStatus == 4) {
+                                btn2 = `<a id="PdfLink" class="btn btn-primary text-white completed mt-1" href="javascript:void(0)" onclick="OpenPDF('${fullPath}','${item.applicationCode}')">View NOC</a>`;
+                                btn3 = aTag;
+                            } else {
+                                btn2 = `<a href="EACNEW/EAC_View?ApplicationCode=${item.applicationCode}" class="btn btn-primary"  target="_blank">View</a>`;
+                            }
+
+                            if (appStatus == 100) {
+                                if (item.selfComplianceNOCAPFolderPath != null) {
+                                    btn4 = `<br /><strong>Self Compliance Details:</strong> <a href="javascript:void(0)" onclick="OpenPDF('${item.selfComplianceNOCAPFolderPath}' ,'${id_Attachment}')"><i class="bx bxs-file-pdf compliance-pdf"></i></a>`;
+                                }
+                                if (item.nocaP_NOC_Path != null) {
+                                    btn5 = `<br /><strong>OLD NOC Details:</strong> <a href="javascript:void(0)" onclick="OpenPDF('${item.nocaP_NOC_Path}' ,'${id_nocaP_NOC_Path}')"> <i class="bx bxs-file-pdf compliance-pdf"></i></a>`;
+                                }
+                            }
+                            if (item.nocNumber != null && item.applicationStatus != 4) {
+                                btn3 = `<a id="PdfLink" class="btn btn-primary text-white completed mt-1" href="javascript:void(0)" onclick="OpenPDF('${fullPath}','${item.applicationCode}')">View NOC</a>`;
+                            }
+
+                            // Construct the HTML for the table row
+                            let rowHtml = [
+                                index + 1, // Column 1: Index
+                                `${item.applicationCode}<br />${item.sortOfficeName.split("T")[0]}`, // Column 2: Application Code
+                                `${item.applicationNumber}<br />${item.submittedDate.split("T")[0]}`, // Column 3: Application Number and Date
+                                `${item.appTypeDesc} <br />${item.appPurposeDesc}`, // Column 4: Type and Purpose
+                                item.projectName, // Column 5: Project Name
+                            ];
+
+                            if (appStatus == 100) {
+                                // $('.search_ALL_NOCAP').removeClass("d-none");
+                                $('.search_ALL').html("Quantum (KLD)<br /> Old NOC Number");
+
+                                rowHtml.push(`${item.olD_QuantuamKLD} <br /> ${item.refNOCNumber}`); // Column 6
+                            } else {
+                                $('.search_ALL').html("Quantum <br /> Area Type Category");
+                                // $('.search_ALL').removeClass("d-none");
+                                rowHtml.push(`${item.quantumKLD} <br /> ${item.areaTypeCatDesc}`); // Column 6
+                            }
+                            if (PaymentStatus != "") {
+                                rowHtml.push(`${item.stageName} <br />${PaymentStatus.split("T")[0]}`); // Column 7: Stage And Noc Payment Status
+                            }
+                            else {
+                                rowHtml.push(item.stageName); // Column 7: Stage
+                            }
+
+                            rowHtml.push(`${item.internalToUserName} <br />${item.actionDate.split("T")[0]}`); // Column 8: User Name and Action Date
+
+                            // Add the action buttons (Column 9)
+                            let actionButtons = `${btn2}<br />${btn3}`;
+                            if (btn4 !== '') actionButtons += `<br />${btn4}`;
+                            if (btn5 !== '') actionButtons += `<br />${btn5}`;
+
+                            rowHtml.push(actionButtons); // Column 9: Action Buttons
+
+                            // Ensure the rowHtml array contains exactly 9 columns (match the number of columns in the table)
+                            if (rowHtml.length !== 9) {
+                                console.error("Row data mismatch: expected 9 columns, but got " + rowHtml.length);
+                                return; // Skip this row if column count doesn't match
+                            }
+
+                            // Push the row data into the data array
+                            data.push(rowHtml);
+
+                            id_Attachment++;
+                            id_nocaP_NOC_Path++;
+                        });
+
+                        // After processing all rows, push data to DataTable
+                        table.rows.add(data);
+                        table.draw(); // Redraw the table with the new data
+                    }
+                },
+                error: function (response) {
+                    console.log("Error: " + response);
+                }
+            });
+        });
+
+        //Get District based on state
+        $("#StateDropdown").change(function () {
+
+            // clear existing options
+
+            $("#DistrictDropdown").empty();
+            $("#DistrictDropdown").append($('<option>', {
+                value: "",
+                text: "- -All- -"
+            }));
+            // clear existing options
+            $("#BlockDropdown").empty();
+            $("#BlockDropdown").append($('<option>', {
+                value: "",
+                text: "- -All- -"
+            }));
+            var stateCode = $(this).val();
+            if (stateCode) {
+                $.ajax({
+                    url: '@Url.Action("GetAllDistrictForRegion", "OrgDashboard")',
+                    type: "GET",
+                    data: { stateCode: stateCode },
+                    success: function (data) {
+
+                        $.each(data, function (i, district) {
+
+                            $("#DistrictDropdown").append($('<option>', {
+                                value: district.districtCode,
+                                text: district.districtName
+                            }));
+                        });
+                    },
+
+                    error: function (xhr, status, error) {
+                        console.log("Error status:", status);
+                        console.log("Error thrown:", error);
+                        console.log("Response:", xhr.responseText);
+                        alert("Error while loading districts.");
+                    }
+                });
+            }
+        });
+
+
+        //Get SubDistrict based on state
+        $("#DistrictDropdown").change(function () {
+
+            // clear existing options
+            $("#BlockDropdown").empty();
+            $("#BlockDropdown").append($('<option>', {
+                value: "",
+                text: "- -All- -"
+            }));
+            var stateCode = $("#StateDropdown").val(); // Get selected state
+            var DistrictCode = $(this).val();
+            if (DistrictCode) {
+                $.ajax({
+                    url: '@Url.Action("GetAllSubDistrictBlocksForRegion", "OrgDashboard")', // <-- replace with controller name
+                    type: "GET",
+                    data: { stateCode: stateCode, districtCode: DistrictCode },
+                    success: function (data) {
+                        $.each(data, function (i, SubDisticts) {
+                            $("#BlockDropdown").append($('<option>', {
+                                value: SubDisticts.blockCode,
+                                text: SubDisticts.blockName
+                            }));
+                        });
+                    },
+                    error: function () {
+                        alert("Error while loading blocks.");
+                    }
+                });
+            }
+        });
+
+    });
+
+    $("#btnExportExcel").click(function () {
+        var url = '@Url.Action("ExportToExcel", "OrgDashboard")' + '?' + $.param(currentExportParams);
+        window.open(url, '_blank');
+    });
+
+</script>
+<script type="text/javascript">
+    //  function OpenPDF(fullPath, attachmentID) {
+    //     var url = "../../SelfCompliance/ViewFile?fileName=" + encodeURIComponent(fullPath);
+    //    // var url = "@Url.Action("ViewFile", "OrgDashboard")?fileName=" + encodeURIComponent(fullPath);
+    //     document.getElementById(attachmentID).href = url;
+    // }
+    function OpenPDF(fullPath, attachmentID) {
+        // var url = "@Url.Action("ViewFile", "OrgDashboard")?fileName=" + encodeURIComponent(fullPath);
+        var url = "../../OrgDashboard/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        window.open(url);
+    }
+</script>

@@ -1,0 +1,177 @@
+﻿@model eNiwarn.Domain.Entities.PP.UserHelpDesk
+
+@{
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<div class="container-fluid">
+	<div class="row justify-content-center">
+		<div class="col-md-12">
+			<div class="card p-4 shadow-sm">
+				<div class="d-flex justify-content-center align-items-center">
+					<h2 class="headingH2 m-0 text-center">Issue Reporting (Reply To PP)</h2>
+				</div>
+				<div class="form-group">
+					<label class="fw-bold" for="modalNewRemark"> Remark</label>
+					<textarea id="modalNewRemark_@Model.Id" name="NewRemark" rows="6"
+							  style="height: 300px; max-height: 400px; resize: vertical;"
+							  class="form-control"></textarea>
+				</div>
+
+				<div class="col-lg-4 mb-3">
+					<label class="form-label" for="Attachment">
+						Attachment
+						<span class="text-danger"> (Please upload only 1 MB PDF)</span>
+					</label>
+					<input type="file" id="Attachment" name="Attachment" class="form-control" onchange="validateFile()" />
+					@Html.ValidationMessageFor(model => model.Attachment, "", new { @class = "text-danger" })
+				</div>
+				<div class="form-group">
+					<label for="txtAction">Action</label>
+					<select class="form-control w-50" name="Actionid" id="Actionid" oninput="Validationhide();" required>
+						<option value="0">--Select--</option>
+					</select>
+					<span id="errorMsg" class="text-danger"></span>
+				</div>
+				<div class="d-flex justify-content-between mt-3">
+					<button type="button" class="btn btn-primary" onclick="validateAndSubmit(@Model.Id)">Submit</button>
+					<a href="@Url.Action("GetUserHelpNic", "UserHelp")" class="btn btn-primary">Back</a>					
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+
+		$(document).ready(function(){
+		Actionbind();
+	})
+	function Actionbind() {
+		$.ajax({
+			url: '../../UserHelp/GetAction',
+			dataType: "json",
+			type: "POST",
+			contentType: "application/json; charset=utf-8",
+			async: true,
+			success: function (response) {
+				let result = response
+				if (result != null) {
+					$.each(result, function (i, state) {
+						$('#Actionid').append('<option value="' + state.actionId + '">' + state.name + '</option>');
+					});
+				}
+
+			},
+			error: function (errormessage) {
+				result = errormessage;
+			}
+		});
+	}
+
+	function validateFile() {
+		const attachment = document.getElementById("Attachment").files[0];
+
+		if (!attachment) return;
+
+
+		const allowedExtensions = ["pdf", "docx", "jpg", "jpeg", "png", "zip"];
+		const fileExtension = attachment.name.split('.').pop().toLowerCase();
+
+		if (!allowedExtensions.includes(fileExtension)) {
+			Swal.fire({
+				icon: "error",
+				title: "Invalid File Format",
+				text: "Allowed formats: PDF, DOCX, JPG, PNG, ZIP."
+			});
+			document.getElementById("Attachment").value = "";
+			return;
+		}
+
+
+		const maxSize = 1048576;
+		if (attachment.size > maxSize) {
+			Swal.fire({
+				icon: "error",
+				title: "File Too Large",
+				text: "File size should not exceed 1MB."
+			});
+			document.getElementById("Attachment").value = "";
+			return;
+		}
+	}
+
+		function validateAndSubmit(id) {
+		var newRemark = document.getElementById("modalNewRemark_" + id).value.trim();
+		var fileInput = document.getElementById("Attachment");
+		var file = fileInput.files[0];
+
+		if (newRemark === "") {
+			alert("Please enter a remark before submitting.");
+			return;
+		}
+
+		// Validate File (if uploaded)
+		if (file && !validateFile()) {
+			return;
+		}
+
+		submitReply(id);
+	}
+
+		function submitReply(id) {
+		var newRemark = document.getElementById("modalNewRemark_" + id).value.trim();
+		var fileInput = document.getElementById("Attachment");
+		var file = fileInput.files[0];
+		var actionId = document.getElementById("Actionid").value;
+
+		if (newRemark === "") {
+			alert("Please enter a remark before submitting.");
+			return;
+		}
+		if (actionId === "0") {
+			alert("Please select a valid action.");
+			return;
+		}
+
+		Swal.fire({
+			text: "Are you sure you want to save issue details?",
+			imageUrl: '/images/question.png',
+			imageWidth: 100,
+			imageHeight: 100,
+			showCancelButton: true,
+			confirmButtonColor: '#28a745',
+			confirmButtonText: 'Save',
+			cancelButtonText: "Cancel",
+		}).then((result) => {
+			if (result.isConfirmed) {
+				var formData = new FormData();
+				formData.append("Id", id);
+				formData.append("Remark", newRemark);
+				formData.append("Actionid", actionId);
+				if (file) {
+					formData.append("Attachment", file);
+				}
+
+				$.ajax({
+					url: "/Internal/UserHelp/InsertReplytoNIC",
+					type: "POST",
+					data: formData,
+					processData: false,
+					contentType: false,
+					success: function (response) {					
+							window.location.href = "/Internal/UserHelp/GetUserHelpNic";						
+					},
+					error: function () {
+						Swal.fire({
+							text: "An error occurred while submitting the reply.",
+							icon: "error",
+							confirmButtonText: "OK",
+						});
+					}
+				});
+			}
+		});
+	}
+
+</script>

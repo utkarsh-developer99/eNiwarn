@@ -1,0 +1,314 @@
+﻿<style type="text/css" id="mediacss">
+    
+</style>
+<div class="container-xxl" id="FinalSubmissionDiv">
+    @*<h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Forms/</span> Horizontal Layouts</h4>*@
+
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-success mb-0">
+                <div class="card-body">
+
+                    <div class="col-md-12 text-end">
+                        @*<input type="button" id="btnExport" value="Export" />*@
+                        <p class="printicon">
+                            <a id="btnExport"><i class='bx bxs-file-pdf'></i></a>
+                            <a onclick='handlePrint()'><i class='bx bx-printer'></i></a>
+                        </p>
+
+                    </div>
+                    <div class="col-md-12 my-3">
+                        <input type="hidden" class="form-control" />
+                    </div>
+
+                    <div class="col-sm-12 reportFormData" id="tblFinalSubmission">
+                        <h2 class="text-dark text-center">Application Preview</h2>
+                        <h5 class="text-center hdng">
+                            <span>Government of India</span>
+                            <span>Ministry of Jal Shakti</span>
+                            <span>Department of Water Resources, River Development and Ganga Rejuvenation</span>
+                            <span>Central Ground Water Authority (CGWA)</span>
+                            <span>Application for Issue of NOC to Abstract Ground Water </span>
+                        </h5>
+                        <h5 class="text-dark text-center"><span>Application Code : <span id="appCodeReport"></span></span></h5>
+                        <div class="my-3">
+                            <h5 class="text-center hdng">
+                               @*  <span>Application for Permission to Abstract Ground Water for Industrial Use</span> *@
+                                <span>(Save As Draft Application For New NOC)</span>
+                            </h5>
+
+                            <div class="text-nowrap">
+                                <table class="table tbl-main" cellspacing="0" cellpadding="0">
+
+                                   
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div class="">
+                                                    <table class="table table-bordered">
+                                                        <tbody id="appBasicDetails_TableData"></tbody>
+                                                    </table>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                           <td>
+                                                <div class="">
+                                                <table class="table table-bordered">
+                                                    <tbody>
+                                                        <tr class="table-active">
+                                                            <th colspan="6">Breakup of Water Requirement, Availability and Usage</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="w-500">ACTIVITY</td>
+                                                            <td class="w-500">EXSITING QUANTUM (M3 /DAY)</td>
+                                                            <td class="w-500">PROPOSED QUANTUM (M3 /DAY)</td>
+                                                            <td class="w-500">QUANTUM Total (M3 /DAY)</td>
+                                                            <td class="w-500">NO. OF OPERATIONAL </td>
+                                                            <td class="w-500">DAYS IN A YEAR<br>ANNUAL REQUIREMENT (M3 /DAY)</td>
+                                                        </tr>
+                                                    </tbody>
+                                                    <tbody>
+                                                        <tr class="table-active">
+                                                            <th colspan="6">Ground Water Requirement Details</th>
+                                                        </tr>
+
+                                                    </tbody>
+                                                    <tbody id="BreakupofWaterRequirement_TableData_ACTIVITY"></tbody>
+                                                    <tbody>
+                                                        <tr class="table-active">
+                                                            <th colspan="6">Availability</th>
+                                                        </tr>
+                                                    </tbody>
+                                                    <tbody id="BreakupofWaterRequirement_TableData_Availability"></tbody>
+                                                    <tbody>
+                                                        <tr class="table-active">
+                                                            <th colspan="6">Usage</th>
+                                                        </tr>
+                                                    </tbody>
+                                                    <tbody id="BreakupofWaterRequirement_TableData_Usage"></tbody>
+                                                </table>
+                                            </div>
+                                           </td>
+                                        </tr>
+
+                                         <tr>
+                                            <td>
+                                                <div class="">
+                                                    <table class="table table-bordered">
+                                                        <tbody>
+                                                            <tr class="table-active">
+                                                                <th colspan="4">Groundwater Structure Existing</th>
+                                                            </tr>
+
+                                                            <tr>
+                                                                <td class="w-500">TYPE OF STRUCTURE</td>
+                                                                <td class="w-500">YEAR OF CONSTRUCTION</td>
+                                                                <td class="w-500">DEPTH (METER) </td>
+                                                                <td class="w-500">WHETHER FITTED WITH WATER METER</td>
+                                                            </tr>
+                                                        </tbody>
+                                                        <tbody id="GroundwaterAbstractionStructureExisting_TableData"></tbody>
+                                                    </table>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td>
+                                                <div class="">
+                                                    <table class="table table-bordered">
+                                                        <tbody>
+                                                            <tr class="table-active">
+                                                                <th colspan="2">Groundwater Structure Proposed</th>
+                                                            </tr>
+
+                                                            <tr>
+                                                                <td colspan="2" class="w-500">TYPE OF STRUCTURE</td>
+                                                            </tr>
+                                                        </tbody>
+                                                        <tbody id="GroundwaterAbstractionStructureProposed_TableData"></tbody>
+                                                    </table>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td>
+                                                <div class="">
+                                                    <table class="table table-bordered">
+                                                        <tbody id="NBCResidential_TableData"></tbody>
+                                                    </table>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="">
+                                                    <table class="table table-bordered">
+                                                        <tbody id="NonNBCResidential_TableData"></tbody>
+                                                    </table>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td>
+                                                <div class="">
+                                                    <table class="table table-bordered">
+                                                        <tbody id="DeWateringExisting_TableData"></tbody>
+                                                    </table>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                         <tr>
+                                            <td>
+                                                <div class="">
+                                                    <table class="table table-bordered">
+                                                        <tbody id="DeWateringExistingList_TableData"></tbody>
+                                                    </table>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                         <tr>
+                                            <td>
+                                                <div class="">
+                                                    <table class="table table-bordered">
+                                                        <tbody id="DeWateringProposedList_TableData"></tbody>
+                                                    </table>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="">
+                                                    <table class="table table-bordered">
+                                                        <tbody id="Attachments_TableData"></tbody>
+                                                    </table>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="errorMsgFinalSubmission"></p>
+                    <div class="col-md-2 my-3">
+                        <p id="errorMsgFinalSubmission"></p>
+                        <button class="btn btn-primary final-submit" onclick="finalSubmit();">Final Submit</button>
+                    </div>
+                    <div class="my-3 text-end">
+                        @*<button type="button" class="btnNext btn-back">back</button>*@
+                        @*<button type="button" class="btnNext btn-next">next</button>*@
+                        <button type="button" class="btnNext btn-prev">prev</button>
+                        @*<button type="button" class="btnNext btn-cancel">cancel</button>*@
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script src="~/lib/pdf/jspdf.umd.min.js"></script>
+<script src="~/lib/pdf/html2canvas.min.js"></script>
+<script src="~/lib/pdf/jspdf-html2canvas.min.js"></script>
+<script type="text/javascript">
+    let page2 = $('#tblFinalSubmission');
+    let mediacss = `@@media print {
+        .printicon, button.btn.btn-primary, button.btnNext.btn-prev {
+            visibility: hidden;
+        }
+
+        .ppFormHeadingMainOne, #progressbarId, #progressbar,
+        .btn-prev, .final-submit {
+            visibility: hidden;
+        }
+
+        #FinalSubmissionDiv {
+            visibility: visible;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        * {
+            font-size: 12px !important
+        }
+
+        table td, table th {
+            max-width: 200px;
+        }
+    }  `;
+    $(document).ready(function () {
+        //let ApplicationCode = $("#ApplicationCode").val();
+        //console.log(ApplicationCode);
+      
+          
+        
+        $(".btnNext,.btn-prev").click(function () {
+            $("#mediacss").html('');
+        });
+        $("#appCodeReport").html($("#ApplicationCode").val());
+        let btn = document.getElementById('btnExport');
+        
+        $("#btnExport").click(function () {
+            html2PDF(page2, {
+                jsPDF: {
+                    format: 'a4',
+                },
+                imageType: 'image/jpeg',
+                output: './pdf/report.pdf'
+            });
+        });
+
+    });
+
+    function finalSubmit() {
+        var appCode = $("#ApplicationCode").val();
+        if (appCode > 0) {
+            $.ajax({
+                url: '../../PP/FinalSubmissionByAppaCodeUpdate',
+                type: 'POST',
+                dataType: "json",
+                data: { AppCode: appCode },
+                success: function (response){
+                    if (response.outputID == 1) {
+                        alert(response.errorMessage);
+                        var url = "../../ProfileDashboard/Index";
+                        window.location.href = url;
+                    }
+                    $('#errorMsgFinalSubmission').html(response.errorMessage).css("color","red");
+                
+                    return false;
+                    // alert("You Submitted Final Data");
+                    //
+                 
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+    }
+
+    html2canvas(page2, {
+        onrendered: function (canvas) {
+            var canvasImg = canvas.toDataURL("image/jpg");
+            // var printWindow = window.print(canvasImg);
+            $('#tblFinalSubmission').html('<img src="' + canvasImg + '" alt="">');
+        }
+    });
+
+
+
+    function handlePrint(event) {
+        $("#mediacss").html(mediacss);
+        window.print();
+    }
+
+
+</script>

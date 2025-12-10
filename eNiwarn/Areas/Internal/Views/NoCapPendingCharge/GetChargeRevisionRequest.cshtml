@@ -1,0 +1,135 @@
+﻿ @using eNiwarn.Domain.Entities.Internal;
+ @model IEnumerable<eNiwarn.Domain.Entities.ChargeRevision.ChargeRevisionRequest>
+@{
+    ViewData["Title"] = "Charge Revision Report";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <h2 class="headingH2">Application for Charge Revision</h2>
+            <div class="row">
+                <div class="col-md-12">
+
+                    <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                        <thead class="bg-primary">
+                            <tr>
+                                <th class="text-white">Sr No.</th>
+                                <th class="text-white">Office</th>
+                                <th class="text-white">Bulk Water Supply</th>
+                                <th class="text-white">Industry</th>
+                                <th class="text-white">Infrastructure</th>
+                                <th class="text-white">Mining</th>
+                                <th class="text-white"><strong>Total</strong></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                             @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.RowNo</td>
+                                        <td>
+                                                @item.OfficeName
+                                        </td>
+                                        <td>
+                                            @if (item.BulkWaterSupply != 0)
+                                            {
+                                                <a href="@Url.Action("ChargeRevisionReport", "NoCapPendingCharge", new { OfficeId = item.OfficeId,ApplicationTypeCode=1,Query="ChargeRevisionRequestDetails"})" target="_blank">
+                                                    @item.BulkWaterSupply
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                @item.BulkWaterSupply
+                                            }
+                                        </td>
+
+                                        <td>
+                                            @if (item.Industry != 0)
+                                            {
+                                                <a href="@Url.Action("ChargeRevisionReport", "NoCapPendingCharge", new { OfficeId = item.OfficeId,ApplicationTypeCode=2,Query="ChargeRevisionRequestDetails"})" target="_blank">
+                                                    @item.Industry
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                @item.Industry
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.Infrastructure != 0)
+                                            {
+                                                <a href="@Url.Action("ChargeRevisionReport", "NoCapPendingCharge", new { OfficeId = item.OfficeId,ApplicationTypeCode=3,Query="ChargeRevisionRequestDetails"})" target="_blank">
+                                                    @item.Infrastructure
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                @item.Infrastructure
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.Mining != 0)
+                                            {
+                                                <a href="@Url.Action("ChargeRevisionReport", "NoCapPendingCharge", new { OfficeId = item.OfficeId,ApplicationTypeCode=4,Query="ChargeRevisionRequestDetails"})" target="_blank">
+                                                    @item.Mining
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                @item.Mining
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.ColumnTotal != 0)
+                                            {
+                                                <a href="@Url.Action("ChargeRevisionReport", "NoCapPendingCharge", new { OfficeId = item.OfficeId,Query="ChargeRevisionRequestDetails"})" target="_blank">
+                                                    @item.ColumnTotal
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                @item.ColumnTotal
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                                <tr>
+                                    <td></td>
+                                    <td>TOTAL</td>
+                                    <td>@(Model.Sum(x => x.BulkWaterSupply))</td>
+                                    <td>@(Model.Sum(x => x.Industry))</td>
+                                    <td>@(Model.Sum(x => x.Infrastructure))</td>
+                                    <td>@(Model.Sum(x => x.Mining))</td>
+                                    <td>@(Model.Sum(x => x.ColumnTotal))</td>
+                                </tr> 
+                            } 
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#example').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap",
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false,
+            "bFilter": false,
+            "bInfo": false,
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+        });
+    });
+</script>

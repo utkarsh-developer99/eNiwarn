@@ -1,0 +1,373 @@
+﻿@using eNiwarn.Domain.Entities.User
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    //string[] Roles = HttpContextAccessor.HttpContext.Session.GetString("InternalUserRoles").Split(",");
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+    ViewData["Title"] = "Grievance";
+    var actions = ViewBag.ActionList as List<eNiwarn.Domain.Entities.Grievance.GrievanceActionStatus>;
+
+    var modelData = ViewData["UserData"] as Users;
+}
+
+
+<link href="~/jquery/jquery-ui.css" rel="stylesheet" />
+<script src="~/jquery/jquery-ui.js"></script>
+
+
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <div class="row">
+            <div class="col-12">
+                <div class="card card-success mb-0">
+                    <div class="card-body">
+
+
+                        <div class="card card-success mb-0">
+                            <div class="card-body">
+                                <h2 class="text-dark text-center headingH2"> <span>Grievance Details</span></h2>
+                                <div class="my-3">
+                                    <div class="text-nowrap">
+                                        <table class="table tbl-main" cellspacing="0" cellpadding="0">
+                                            <tbody>
+                                                <tr>
+                                                    <td>
+
+                                                        <table class="table table-bordered table-collapsed" style="width:100%">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th colspan="3">Grievance Details</th>
+                                                                </tr>
+
+                                                            </thead>
+                                                            <tbody>
+
+                                                                <tr>
+                                                                    <td><strong>Grievance Ref Number: </strong><span>@Model.GrievanceRefNumber</span></td>
+                                                                    <td><strong>Applicant Name: </strong><span>@Model.ApplicantName</span></td>
+                                                                    <td><strong>Email: </strong><span>@Model.Email</span></td>
+
+
+                                                                </tr>
+                                                                <tr>
+                                                                    <td><strong>Mobile: </strong><span>@Model.Mobile</span></td>
+                                                                    <td><strong>Address: </strong><span>@Model.Address</span></td>
+                                                                    <td><strong>Grievance Category Name: </strong><span>@Model.GrievanceCatName</span></td>
+
+
+                                                                </tr>
+                                                                <tr>
+                                                                    <td><strong>State: </strong><span>@Model.StateName</span></td>
+                                                                    <td><strong>District: </strong><span>@Model.DistrictName</span></td>
+                                                                    <td><strong>Block: </strong><span>@Model.BlockName</span></td>
+
+
+                                                                </tr>
+                                                                <tr>
+                                                                    <td><strong>Grievance Details: </strong><span>@Model.GrievanceDetails</span></td>
+                                                                    <td><strong>Created Date: </strong><span>@Convert.ToDateTime(@Model.CreatedOn).ToString("dd-MM-yyyy")</span></td>
+
+
+                                                                    <td>
+                                                                        @if (@ViewBag.FileData != null)
+                                                                        {
+                                                                            <a target="_blank" href="javascript:void(0)" id="GrieFile"
+                                                                               onclick="OpenPdf('@ViewBag.FileData','@Model.ExternalFileName')">
+
+
+                                                                                <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                                                            </a>
+                                                                        }
+                                                                    </td>
+                                                                </tr>
+
+
+                                                            </tbody>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End Section 1 -->
+
+                        <div class="card card-success mb-0">
+                            <!-- Section 2: Grievance Reply -->
+                            <div class="card-body">
+                                <h2 class="text-dark text-center headingH2"> <span>Grievance Reply</span></h2>
+
+                                <div class="partialView">
+                                    <form id="Submitgrievance-form" method="post" enctype="multipart/form-data">
+                                        <input type="hidden" id="GrievanceRefNumber" name="GrievanceRefNumber" value="@Model.GrievanceRefNumber" />
+
+                                        <span class="d-none" id="Size">5</span>
+
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <div class="form-group">
+
+                                                    <label>Select Response Type:</label>
+                                                    @if (modelData.RoleID == 1 || modelData.RoleID == 2)
+                                                    {
+                                                        actions = actions.Where(a => a.ActionDesc == "Reply to Grievance Officer / Appellate Authority").ToList();
+                                                    }
+
+
+                                                    <div>
+                                                        @if (actions != null)
+                                                        {
+                                                            foreach (var action in actions)
+                                                            {
+                                                                <div class="form-check">
+                                                                    <input class="form-check-input" type="radio" name="ResponseType" checked id="action_@action.ActionID" value="@action.ActionID" />
+                                                                    <label class="form-check-label" for="action_@action.ActionID">@action.ActionDesc</label>
+                                                                </div>
+                                                            }
+                                                        }
+
+                                                    </div>
+
+
+
+                                                    <input type="hidden" id="UserRoles" value="@string.Join(",", modelData.RoleID.ToString())" />
+                                                    <label for="GrievanceResponseDetails">Grievance Response Details</label>
+
+                                                    <textarea asp-for="GrievanceResponseDetails" name="Remarks" class="form-control" style="height: 150px;"></textarea>
+
+                                                </div>
+                                                <div class="row">
+                                                    <div class="row mb-3">
+
+                                                        <div class="col-md-6">
+                                                            <label for="GrievanceCatCode">File (Max File Size:5 MB)</label>
+
+                                                            <input class="form-control" type="file" id="ExternalFile" name="ExternalFile">
+                                                        </div>
+
+
+                                                        <div class="col-md-4">
+                                                            <div class="ImgPath"></div>
+                                                        </div>
+
+
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                        <p class="msg"></p>
+
+                                        <button type="button" class="btn btn-success" id="btnBack">
+                                            Back
+                                        </button>
+                                        <button type="button" class="btn btn-success" id="btnFinalSubmit" onclick="FinalSubmit();">
+                                            Submit
+                                        </button>
+                                        <button type="submit" id="btnSaveAppBasicDetails" class="btnNext btn-next d-none"
+                                                name="action" value="Next">
+                                            Next
+                                        </button>
+
+                                    </form>
+
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/lib/jquery/jquery-3.6.0.min.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        // Handle Back button click
+        $(document).on('click', '#btnBack', function () {
+                 window.location.href = '@Url.Action("AdminDashboard", "GrievanceResponse")';
+        });
+
+
+        //For submit grievance
+        $(document).on('submit', '#Submitgrievance-form', function (e) {
+
+            e.preventDefault();
+            var selectedResponseType = $('input[name="ResponseType"]:checked').val();
+            var userRoles = $('#UserRoles').val().split(','); // Get roles as array
+            var form = $('#Submitgrievance-form')[0];
+            var formData = new FormData(form);
+
+            // Optional: Validate radio button selection
+            if ((userRoles.includes("16") || userRoles.includes("26")) && !selectedResponseType) {
+                alert("Please select a response type.");
+                return;
+            }
+            $.ajax({
+                    url: '/GrievanceResponse/AdminSubmitGrievanceQuery',
+                   type: 'POST',
+                   data: formData,
+                   processData: false,
+                   contentType: false,
+                   success: function (response)
+                   {
+                        if (response.success)
+                        {
+                                     swal({
+                                              text: response.message,
+                                              imageUrl: '../../images/success.png',
+                                              imageWidth: 100,
+                                              imageHeight: 100,
+                                              imageAlt: response.message,
+                                              showCancelButton: false,
+                                              confirmButtonColor: '#DD6B55',
+                                              confirmButtonText: 'Ok',})
+                                     .then(function (isConfirm) {
+                                                                  if (isConfirm.value === true) {//location.reload();
+                                                                      window.location.href ='@Url.Action("AdminDashboard", "GrievanceResponse")';
+                                                                 }
+                                        });
+
+                        }
+                        else
+                        {
+
+                             $(".msg").html(response.message).css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+
+                        }
+
+                    },
+                    error: function (xhr, status, error)
+                    {
+                     $(".msg").html("Grievance Submitted not Successfully").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                   });
+                });
+
+
+           });//end of ready function
+
+
+
+          function btnUploadGrievanceAttFun()
+          {
+              GrieRefNumber=$("#GrievanceRefNumber").val()
+              let SizeFile = $("#Size").text();
+               let files = $("#UploadFile").prop('files');
+              const kb = 1024
+              const FileSizeAdd = files[0].size
+              const checkSize = parseFloat(SizeFile) * parseFloat(kb) * parseFloat(kb);
+              if (FileSizeAdd <= checkSize)
+              {
+                  let FileNameCheck = '';
+                  var attachment = new FormData();
+                  for (var i = 0; i < files.length; i++) {
+                      attachment.append("ExternalFile", files[i]);
+                   FileNameCheck = files[i];
+                  }
+
+                   attachment.append('GrievanceRefNumber', GrieRefNumber);
+                  // Retrieve and display appended entries
+                  //for (var pair of attachment.entries()) {alert(pair[0] + ': ' + pair[1]);}
+
+                 if (FileNameCheck != '') {
+                      if (files[0]['name'].split('.').pop().toUpperCase() === 'PDF') {
+                           uploadImageNewBy(attachment, "AppAttachment", "POST");
+                           $(".msg").empty();
+                           $("#UploadFile").val("");
+                      }
+                     else {$(".msg").html("Please Attached PDF Files Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });}
+                 }
+                  else { $(".msg").html("Please Attached PDF file to upload file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });}
+              }
+               else {$(".msg").html("Please Attached PDF and Files LessThen Size " + SizeFile + " MB Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });}
+          }
+
+
+          function uploadImageNewBy(attachment, newUrl, methodType)
+          {
+
+            $.ajax({
+                  url: newUrl,
+                  type: methodType,
+                  data: attachment,
+                  processData: false,
+                  contentType: false,
+                  success: function (response) {
+                 // let oldpath = 'OldPath' + id;
+                  var imageUrl = 'ViewFile?fileName=' + encodeURIComponent(response);
+                 // var imageUrl = encodeURIComponent(response);
+
+                   $(".ImgPath").empty();
+                  if (imageUrl !== '') {
+
+                       $(`.ImgPath`).html(`<p><a id="GrieFile" target="_blank" href="${imageUrl}"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span><a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${response}')"><i class="bx bx-trash text-danger fs-2"></i></a></p>`);
+                      // $(`.ImgPath`).html(`<p><a id="GrieFile" target="_blank"   onclick="OpenPdf('${imageUrl}')" href="javascript:void(0)"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span><a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${response}')"><i class="bx bx-trash text-danger fs-2"></i></a></p>`);
+                       $(`.msg`).html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                  }
+                  else if (imageUrl === '' || imageUrl === '') {
+                        $(".msg" + id).html("Please attached pdf file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                  }
+                  else {
+                        $(".msg" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                  }
+
+              },
+              error: function (xhr, status, error) {
+                    $(".msg" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+              }
+            });
+         }
+          function DeleteUrl(imageUrl) {
+              GrieRefNumber=$("#GrievanceRefNumber").val()
+                 $.ajax({
+                     url: '@Url.Action("DeleteAttachmentFile", "Grievance")',
+                     dataType: "json",
+                     type: "POST",
+                     data: { "GrievanceReNo": GrieRefNumber, "ImageUrl": imageUrl },
+                     contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                     success: function (response) {
+                         if (response == 1) {
+                             $(".ImgPath").empty();
+                             $(".msg").html("File is Deleted").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                         }
+                     }
+                 });
+             }
+           function OpenPdf(fullPath) {
+
+        var url = "ViewFile?fileName=" + encodeURIComponent(fullPath);
+            document.getElementById('GrieFile').href = url;
+             // window.location.href = url;
+        }
+
+         function FinalSubmit() {
+
+                let Msg1 = "Are you sure?";
+                swal({
+                    text: Msg1,
+                    imageUrl: '../../images/question.png',
+                    imageWidth: 100,
+                    imageHeight: 100,
+                    showCancelButton: true,
+                    confirmButtonColor: '#DD6B55',
+                    confirmButtonText: 'Ok',
+                    cancelButtonText: "Cancel",
+                }).then(function (isConfirm) {
+                    if (isConfirm.value === true) {
+
+                        $("#btnSaveAppBasicDetails").click();
+
+                    } else {
+                        return false;
+                    }
+                }).catch(function (reason) {
+                    return false;
+                });
+            }
+</script>

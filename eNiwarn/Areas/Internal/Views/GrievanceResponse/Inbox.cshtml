@@ -1,0 +1,263 @@
+﻿@model List<eNiwarn.Domain.Entities.Grievance.GrievanceAction>
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <div class="row">
+            <div class="col-12">
+                <div class="card card-success mb-0">
+                    <div class="card-body">
+
+                        @*    <div class="row bg-f9"> *@
+
+                        <div class="card card-success mb-0">
+                            <h4 class="text-uppercase text-center">Pending Grievances</h4>
+
+                            <div class="row">
+
+                                <table id="tblGrievance" class="table table-bordered display dataTable" style="width:100%">
+                                    <thead>
+                                        <tr class="bg-primary">
+                                            <th class="text-white" style="width:min-content;">Sr No.</th>
+                                            <th class="text-white">Grievance Ref Number</th>
+                                            <th class="text-white">Grievance Details</th>
+                                            <th class="text-white search_ALL">Category</th>
+                                            <th class="text-white">Sub Category</th>
+                                            <th class="text-white"></th>
+                                            <th class="text-white">Last Action Details</th>
+                                            <th class="text-white">Track</th>
+                                            <th class="text-white">Detail Movement Histroy</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model != null)
+                                        {
+                                            int Counter = 0;
+                                            foreach (var item in Model)
+                                            {
+                                                <tr>
+                                                    <input type="hidden" name="ActionHistoryID" value="@item.ActionHistoryID" />
+
+                                                    <td>@(++Counter)</td>
+                                                    <td>
+                                                        @*   @item.GrievanceRefNumber
+                                                        <br /> *@
+
+                                                        <a href="javascript:void(0);"
+                                                           class="btn btn-sm btn-primary view-grievance"
+                                                           data-griev="@item.GrievanceRefNumber">
+                                                            @item.GrievanceRefNumber
+                                                        </a>
+                                                    </td>
+                                                    <td>@item.Grievance.GrievanceDetails</td>
+                                                    <td>@item.Grievance.GrievanceCatName</td>
+                                                    <td>@item.Grievance.GrievanceSubCatName</td>
+
+                                                    <td>
+
+                                                        @if (item.Grievance.Status != eNiwarn.Domain.Entities.Common.EnumComman.GrievanceStatus.Closed)
+                                                        {
+                                                            <a href="@Url.Action("AddGrievanceResponse", "GrievanceResponse", new { GrievRefNumber = item.Grievance.GrievanceRefNumber, ActionHistoryID = item.ActionHistoryID })">
+                                                                Process
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">Action Taken</span>
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        @if (@item.ActionHistoryID > 1)
+                                                        {
+
+                                                            int previousActionID = @item.ActionHistoryID - 1;
+                                                            <a href="javascript:void(0);"
+                                                               class="btn btn-sm btn-primary view-response"
+                                                               data-griev="@item.GrievanceRefNumber"
+                                                               data-action="@previousActionID">
+                                                                View
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">No Last Action Details</span>
+                                                        }
+                                                    </td>
+                                                    <td>
+
+                                                        <a href="javascript:void(0);"
+                                                           class="btn btn-sm btn-primary view-track"
+                                                           data-griev="@item.GrievanceRefNumber">
+                                                            View
+                                                        </a>
+
+                                                    </td>
+                                                    <td>
+                                                        @if (@item.ActionHistoryID > 1)
+                                                        {
+
+                                                            int previousActionID = @item.ActionHistoryID - 1;
+                                                            <a href="javascript:void(0);"
+                                                               class="btn btn-sm btn-primary view-history"
+                                                               data-griev="@item.GrievanceRefNumber"
+                                                               data-action="@previousActionID">
+                                                                View
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">No Last Action Details</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+
+                                        }
+
+                                    </tbody>
+                                </table>
+
+                            </div>
+                            <div class="text-left col-md-12 mb-3" style="float:right">
+                                <button type="submit" id="btnExportExcel" class="btn btn-primary" style="float:right">Export To Excel</button>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="responseModal" tabindex="-1" aria-hidden="true"
+     data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            @* <div class="modal-header">
+                <h5 class="modal-title" id="responseModalLabel">Response Received from Concerned Officer/NIC Team</h5>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div> *@
+            <div class="modal-body" id="responseModalBody">
+                <!-- Details will be loaded here -->
+                <div class="text-center">Loading...</div>
+            </div>
+            @*   <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div> *@
+        </div>
+    </div>
+</div>
+@section Scripts {   
+    <script>
+        $(document).ready(function () {
+
+             $('#tblGrievance').DataTable({
+            paging: true,          // Enable pagination
+            searching: true,       // Enable search box
+            ordering: true,        // Enable column sorting
+            pageLength: 10,        // Number of records per page
+            lengthChange: true,    // Allow user to change the page size
+            info: true             // Display table information (e.g., "Showing 1 to 10 of 50 entries")
+            });
+
+        });
+
+        $(document).on('click', '.view-response', function () {
+            var grievRefNumber = $(this).data('griev');
+            var actionHistoryID = $(this).data('action');
+
+            // Show loading first
+            $('#responseModalBody').html('<div class="text-center">Loading...</div>');
+
+            // Open modal
+            $('#responseModal').modal('show');
+
+            // Load data via AJAX
+            $.get('@Url.Action("ResponseDetails", "GrievanceResponse")',
+                { GrievRefNumber: grievRefNumber, ActionHistoryID: actionHistoryID },
+                function (data) {
+                    $('#responseModalBody').html(data);
+                });
+        });
+
+        $(document).on('click', '.view-track', function () {
+            var grievRefNumber = $(this).data('griev');
+            // Show loading first
+            $('#responseModalBody').html('<div class="text-center">Loading...</div>');
+
+            // Open modal
+            $('#responseModal').modal('show');
+
+            // Load data via AJAX
+            $.get('@Url.Action("Track", "GrievanceResponse")',
+                { GrievRefNumber: grievRefNumber },
+                function (data) {
+                    $('#responseModalBody').html(data);
+                });
+        });
+
+        $(document).on('click', '.view-history', function () {
+            var grievRefNumber = $(this).data('griev');
+            // Show loading first
+            $('#responseModalBody').html('<div class="text-center">Loading...</div>');
+
+            // Open modal
+            $('#responseModal').modal('show');
+
+            // Load data via AJAX
+            $.get('@Url.Action("MovementHistory", "GrievanceResponse")',
+                { GrievRefNumber: grievRefNumber },
+                function (data) {
+                    $('#responseModalBody').html(data);
+                });
+        });
+
+        $(document).on('click', '.view-grievance', function () {
+            var grievRefNumber = $(this).data('griev');
+            // Show loading first
+            $('#responseModalBody').html('<div class="text-center">Loading...</div>');
+
+            // Open modal
+            $('#responseModal').modal('show');
+
+            // Load data via AJAX
+            $.get('@Url.Action("GrievanceDetails", "GrievanceResponse")',
+                { GrievRefNumber: grievRefNumber },
+                function (data) {
+                    $('#responseModalBody').html(data);
+                });
+        });
+
+        $(document).on('click', '.view-info', function () {
+
+            var remarks = $(this).data('remarks') || 'No remarks available';
+            $('.remarks-text').text('');
+            var $remarksContainer = $(this).closest('.d-flex').find('.remarks-text');
+            $remarksContainer.text(remarks);
+        });
+        
+        $("#btnExportExcel").click(function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const filterType = urlParams.get('FilterType');
+            window.open('@Url.Action("ExportToExcel", "GrievanceResponse", new { area = "Internal" })'+ '?FilterType=' + filterType, '_blank');
+        });
+
+        function OpenPdf(fullPath,externalFileName) {
+            url = "ViewFile?fileName=" + encodeURIComponent(fullPath)+"&externalFileName="+externalFileName;
+            document.getElementById('GrieFile').href = url;
+          
+        }
+        
+        function handlePrint(event) {
+            alert('DGfGd');
+            $("#mediacss").html(mediacss);
+            window.print();
+        }
+      
+
+    </script>}

@@ -1,0 +1,213 @@
+﻿@model eNiwarn.Domain.Entities.Common.M_Attachment
+@{
+    ViewData["Title"] = "M_Attachment";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+
+}
+
+<style type="text/css">
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Button trigger modal -->
+            <button type="button" class="btn Create" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                @* Add Water Quality *@
+            </button>
+        </div>
+    </div>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card p-4">
+                <div class="header-elements">
+                    <h1>
+                        Attachment
+                    </h1>
+                </div>
+                <div>
+                    <table id="tdM_Attachment" class="table table-bordered table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Attachment Name</th>
+                                <th>MaxSize_MB</th>
+                                <th>AppType Name</th>
+                                <th>AppPurpose Name</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>                      
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staticBackdropLabel">Attachment</h5>
+                        @*  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>*@
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <form id="trAttachment">
+                                    <input type="hidden" value="" name="AttachmentCode" id="AttachmentCode" />
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtMaxSize_MB">MaxSize MB</label>
+                                        <input type="text" class="form-control" name="MaxSize_MB" id="MaxSize_MB" oninput="Validationhide();" required />
+                                        <span id="errorMsg" style="color:red"></span>
+                                    </div>
+
+                                    <div class="row gy-3 mt-2">
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-primary" id="btnsave" onclick="myFunctionApplication();">Create</button>
+                                            <button type="button" class="btn btn-secondary" id="btnclose" data-bs-dismiss="modal">Close</button>
+                                        </div>
+
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        GetAllM_Attachment();
+    })
+
+    $("#btnclose").click(function () {
+        $('#btnsave').html('Create');
+        $('#AttachmentCode').val("");
+        $('#MaxSize_MB').val("");
+        $("#errorMsg").text('');
+    });
+
+    function GetAllM_Attachment() {        
+        $.ajax({
+            url: '../../Form/GetAttachment',
+            type: "POST",
+            //data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {
+                if (data != null) {
+                    console.log(data);
+
+                    if ($.fn.DataTable.isDataTable('#tdM_Attachment')) {
+                        $('#tdM_Attachment').DataTable().destroy();
+                    }
+
+                    $('#tdM_Attachment').DataTable({
+                        data: data,
+                        columns: [
+                            { 'data': 'attachmentCode' },
+                            { 'data': 'attachmentName' },
+                            { 'data': 'maxSize_MB' },                            
+                            { 'data': 'appTypeDesc' },                            
+                            { 'data': 'appPurposeDesc' },
+                            {
+                                'data': 'attachmentCode',
+                                'searchable': false,
+                                'sortable': false,
+                                'render': function (attachmentCode) {
+                                    return '<button class="btn btn-primary" onclick="btnEdit(' + attachmentCode + ')"><i class="bx bx-edit-alt"></i></button>'
+                                } 
+                            }
+
+                        ]
+                    });
+                  
+                }
+            },
+            //error: function (XMLHttpRequest, textStatus, errorThrown) {
+            //    alert('error');
+            //}
+        });
+    }
+
+    function btnEdit(AppCode) {        
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/GetAttachment',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: {
+                id: AppCode
+            },
+            //data: ApplicantTypeCode,
+            success: function (result) {
+                $('#btnsave').html('Update');
+                $('.Create').click();
+                $('#AttachmentCode').val(result.attachmentCode);
+                $('#MaxSize_MB').val(result.maxSize_MB);
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+                console.log('Failed ');
+            }
+        });
+
+        //alert(AppCode);
+    }
+     
+
+    function myFunctionApplication() {
+        let MaxSize_MB = $("#MaxSize_MB").val();
+        let isVaild = true;
+
+        if (MaxSize_MB == "" || MaxSize_MB == null) {
+            $("#errorMsg").text('Enter the MaxSize_MB!')
+            isVaild = false;
+        }
+
+        if (isVaild) {
+
+            let Attachment = $('#trAttachment').serialize();
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/M_attachmentCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: Attachment,
+                success: function (result) {
+                    GetAllM_Attachment();
+                    alert("Updated Successfully");
+                    $('#btnclose').click();
+
+                },
+                error: function () {
+                    GetAllM_Attachment();
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+    }
+
+
+    function Validationhide() {
+        $("#errorMsg").text('');
+    }
+
+</script>
+
+
+

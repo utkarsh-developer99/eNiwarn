@@ -1,0 +1,398 @@
+﻿@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+@inject IHttpContextAccessor Accessor
+
+@{
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+
+<!-- Basic Layout -->
+<div class="my-3" id="mh100">
+	<div class="container-xxl">
+		<div class="card">
+			<div class="row">
+				<div class="col-lg-12 px-0" style="border-right:1px solid #ddd;">
+					<div class="container py-5">
+						<div class="row">
+							<div class="col-md-12 mb-4">
+								<h2 class="headingH2">Raise Query Response</h2>
+							</div>
+						</div>
+						@*<h2 class="headingH2">Check Application Eligibility</h2>*@
+
+						<form id="formProcessingIndustry">
+							<input id="inputProcessing" type="hidden" value="infraProcessingField" />
+						</form>
+						<form class="scroll-y" action="RaiseQueryAction" method="post" id="formProcessingInfra">
+							<div class="form-group">
+								@{
+									@if (@ViewData["ReturnValue"] != null)
+									{
+										int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+										@if (Convert.ToInt64(ViewData["ReturnValue"]) == 1)
+										{
+											<p style="color:green">@ViewData["ReturnMessage"]</p>
+										}
+										else
+										{
+											<p style="color:red">@ViewData["ReturnMessage"]</p>
+										}
+									}
+								}
+							</div>
+							<table class="table table-bordered tbl-pawan">
+								<tbody>
+									<tr class="border-0">
+										<td colspan="2" class="border-0">
+
+											@if (Model.ApplicationCode != null)
+											{
+												@Html.HiddenFor(Model => Model.ApplicationCode)
+												<h5> Application Code : <span id="PApplicationCode" class="fw-500">@Model.ApplicationCode</span></h5>
+											}
+										</td>
+
+										<td colspan="2" class="border-0 text-end">
+
+											@if (Model.ApplicationNumber != null)
+											{
+												<h5>Application Number:  <span id="ApplicationCode" class="fw-500">@Model.ApplicationNumber</span></h5>
+											}
+										</td>
+									</tr>
+								</tbody>
+							</table>
+							<div class="table-responsive">
+								<table class="table table-bordered tbl-pawan">
+									<thead>
+										<tr class="bg-primary">
+
+											<th class="text-uppercase form-label text-white">Attachment Name</th>
+											<th class="text-uppercase form-label text-white" style="width:50px;">New File</th>
+											<th class="text-uppercase form-label text-white" style="width:30%;">PP Remarks</th>
+											<th class="text-uppercase form-label text-white" style="width:142px;">Action</th>
+											@* <td>Raise Query</td> *@
+											<th class="text-uppercase form-label text-white" style="width:30%;">EO Remarks</th>
+
+										</tr>
+
+									</thead>
+									<tbody id="tbdyEOAttachment">
+										@{
+											if (Model!= null)
+											{
+												for (int i = 0; i < Model.EOAttachment.Count; i++)
+												{
+													if (@Model.EOAttachment[i].FilePath != null && @Model.EOAttachment[i].FilePath != "")
+													{
+														<tr>
+															<td class="form-label">
+																@Model.EOAttachment[i].AttachmentName
+
+															</td>
+															<td class="form-label" style="width:50px;">
+																@{
+																	var pdf = "Pdf" + @Model.EOAttachment[i].AttachmentID;
+																}
+																<ul class="ulBasic" id="PMandatoryDocumnets">
+																	<li>
+
+																		<a class="text-danger pdfFileLink" id="@pdf" href="javascript:void(0)" target="_blank" onclick="OpenPdf2('@Model.EOAttachment[i].FilePath',@Model.EOAttachment[i].AttachmentID)"><i class="bx bxs-file-pdf text-danger fs-2"></i> </a>
+																	</li>
+																</ul>
+															</td>
+															<td class="form-label" style="width:30%;">
+																<span class="inputFields">@Model.EOAttachment[i].QueryResponse</span>
+															</td>
+															<td class="form-label" style="width:142px;">
+																@Html.DropDownListFor(model => model.EOAttachment[i].EO_IsValidAndRaiseQuery, new SelectList(ViewBag.AcceptOrRaiseQuery, "Value", "Text"), "- -Select- - ", new { @class = "EO_IsValid form-select" })
+															</td>
+															<td class="form-label" style="width:30%;">
+																@Html.TextAreaFor(model => model.EOAttachment[i].EO_Remarks, new { @class = "w-100 EO_Remarks form-control h-auto", @rows = "2" })
+																@Html.HiddenFor(model => model.EOAttachment[i].AttachmentID)
+																@Html.HiddenFor(model => model.EOAttachment[i].ApplicationCode)
+																@Html.HiddenFor(model => model.EOAttachment[i].RequiredFeild)
+															</td>
+
+														</tr>
+
+													}
+												}
+											}
+										}
+
+
+									</tbody>
+								</table>
+
+								<table class="table table-bordered tbl-pawan">
+								<tbody> 
+									<tr class="border-top-0">
+											<td class="col-lg-3 form-label"><label for="PNameDesignationOfficer">PP Response </label></td>
+										<td class="col-lg-3">
+											<span id="PNameDesignationOfficer" class="inputFields"> @Model.iN_EvaluationOfficerActionDetails.QueryResponseByOfficer   </span>
+										</td>
+										 <td class="form-label"><label for="PActionComment">Remarks / PP Query</label></td>
+										<td colspan="2">
+											 	@Html.TextAreaFor(model => model.iN_EvaluationOfficerActionDetails.ActionComment, new { @class = "w-100 form-control h-auto", @rows = "2" })
+
+												@Html.ValidationMessageFor(model => model.iN_EvaluationOfficerActionDetails.ActionComment, "", new { @class = "text-danger" })
+										</td>
+									</tr>
+
+
+
+									<tr id="trNotingOfficer">
+										 	<td class="form-label"><label for="PActionStatus">Action</label></td>
+											<td>
+												@Html.HiddenFor(model => model.iN_EvaluationOfficerActionDetails.IN_EvaluationOfficerActionDetails_ID)
+												@Html.HiddenFor(m => m.iN_EvaluationOfficerActionDetails.StageID)
+												@Html.DropDownListFor(model => model.iN_EvaluationOfficerActionDetails.ActionStatus, new SelectList(ViewBag.GetActionStatus, "ActionID", "ActionStatus"),
+																								"--Select--", htmlAttributes: new { @class = "form-select" })
+												@Html.ValidationMessageFor(model => model.iN_EvaluationOfficerActionDetails.ActionStatus, "", new { @class = "text-danger" })
+											</td>	
+
+
+											<td class="col-lg-3 form-label"><label for="PNameDesignationOfficer">Name & Designation Officer</label></td>
+										<td class="col-lg-3">
+											<span id="PNameDesignationOfficer" class="inputFields"> @Accessor.HttpContext.Session.GetString("InternalUserName") ( @Accessor.HttpContext.Session.GetString("InternalUserDesignation"))   </span>
+										</td>
+									</tr>
+									<tr class="border-bottom-0">
+
+										<td colspan="5" style="text-align: center !important;" class="pe-0 py-3 border-bottom-0 border-start-0 border-end-0 text-end">
+											@{
+
+												if (Convert.ToString(Model.InternalUserId) == @Accessor.HttpContext.Session.GetString("InternalUserId") && Convert.ToInt64(@TempData["ReturnValue"]) == 0)//Application Raise Query Already OR Reject EO Stage
+												{
+													<button class="btn btn-primary" action="RaiseQueryAction" id="BtnSubmit" formaction="RaiseQueryAction" formmethod="post" type="submit">Submit</button>
+												}
+
+											}
+
+										</td>
+									</tr>
+								</tbody>
+							</table>
+							</div>
+							<div>
+								<h5 class="text-uppercase fw-bold text-decoration-underline">Raise Query History</h5>
+							</div> 
+							<table class="table table-bordered tbl-pawan mt-3">
+
+								@{
+									if (Model.iN_EvaluationOfficerActionDetailsS != null)
+									{
+										int index23 = 1;
+
+										<tr class="indusProcessingField">
+											<td class="p-0 border-0">
+												<div class="table-responsive">
+													<table class="table table-bordered">
+														<thead>		
+															<tr class="bg-primary">
+																<td class="text-uppercase form-label text-white">Sr No.</td>
+																<td class="text-uppercase form-label text-white">Query type</td>
+
+																<td class="text-uppercase form-label text-white">Query Raise Date</td>
+																<td class="text-uppercase form-label text-white">Old File Path</td>
+																<td class="text-uppercase form-label text-white">Attachment Name</td>
+
+																<td class="text-uppercase form-label text-white">Query Remarks</td>
+																<td class="text-uppercase form-label text-white">Response Date</td>
+																<td class="text-uppercase form-label text-white">New File Link</td>
+
+																<td class="text-uppercase form-label text-white">Query Response</td>	
+																<td class="text-uppercase form-label text-white">EO Action</td>
+																<td class="text-uppercase form-label text-white">EO Remark</td>
+
+
+															</tr>
+														</thead>
+														<tbody id="GroundwaterAbstractionStructureProposed_TableData">
+															@{
+																int x = 1;
+																int y = 1;
+															}
+															@foreach (var item in Model.iN_EvaluationOfficerActionDetailsS)
+															{
+																<tr>
+																	<td style="width:10%">@index23</td>
+																	<td style="width:15%">
+																		@if (@item.QueryType != null)
+																		{
+																			<span class="inputFields">@item.QueryType</span>
+																		}
+																	</td>
+
+																	<td style="width:10%">
+
+																		<span class="inputFields">@Convert.ToDateTime(@item.QueryRaiseDate).ToString("dd-MM-yyyy")</span>
+
+																	</td>
+																	<td>
+																		@{
+																			var HistoryPdf = "Pdf" + @x;
+																		}
+																		@if (@item.FilePath != null && @item.FilePath != "")
+																		{	
+																			<ul class="ulBasic" id="PMandatoryDocumnets">
+																				<li>
+
+																					<a class="text-danger pdfFileLink" id="@HistoryPdf" href="javascript:void(0)" target="_blank" onclick="OpenPdf2('@item.FilePath',@x)"><i class="bx bxs-file-pdf text-danger fs-2"></i> </a>
+																				</li>
+																			</ul>
+
+																		}
+																	</td>
+																	<td style="min-width:270px;">
+																		@if (@item.AttachmentName != null && @item.AttachmentName!="")
+																		{
+																			<span class="inputFields">@item.AttachmentName</span>
+																		}
+																	</td>
+
+																	<td style="width:15%">
+																		@if (@item.QueryRemarks != null && @item.QueryRemarks != "")
+																		{
+																			<span class="inputFields">@item.QueryRemarks</span>
+																		}
+																	</td>
+																	<td style="width:10%">
+
+																		<span class="inputFields">@Convert.ToDateTime(@item.ResponseDate).ToString("dd-MM-yyyy")</span>
+
+																	</td>
+																	<td>
+																		@{
+																			var NewFileHistoryPdf = "NewPdf" + @y;
+																		}
+																		@if (@item.NewFilePath != null && @item.NewFilePath != "" && @item.NewFilePath != "RdifI6kUDtqkVK2apRBo8g==")
+																		{
+																			<ul class="ulBasic" id="PMandatoryNewDocumnets">
+																				<li>
+
+																					<a class="text-danger pdfFileLink" id="@NewFileHistoryPdf" href="javascript:void(0)" target="_blank" onclick="OpenPdf3('@item.NewFilePath',@y)"><i class="bx bxs-file-pdf text-danger fs-2"></i> </a>
+																				</li>
+																			</ul>
+
+																		}
+																		
+																	</td>
+
+																	<td style="width:15%">
+																		@if (@item.QueryResponse != null)
+																		{
+																			<span class="inputFields">@item.QueryResponse</span>
+																		}
+																	</td>
+																	<td style="width:15%">
+																		@if (@item.ActionName != null)
+																		{
+																			<span class="inputFields">@item.ActionName</span>
+																		}
+																	</td>
+																	<td style="width:15%">
+																		@if (@item.Eo_Remarks != null && @item.Eo_Remarks !="")
+																		{
+																			<span class="inputFields">@item.Eo_Remarks</span>
+																		}
+																	</td>
+																	
+																</tr>
+																index23++;
+																x++;
+																y++;
+															}
+
+														</tbody>
+													</table>
+												</div>
+											</td>
+										</tr>
+
+									}
+								}
+							</table>
+						</form>
+
+					</div>
+				</div>
+
+			</div>
+
+		</div>
+	</div>
+</div>
+<style type="text/css">
+	textarea {
+		width: 100%;
+	}
+
+	.processingIndex .layout-page {
+		/* padding-left: 0 !important; */
+		margin-left: 0;
+	}
+</style>
+<style>
+	.btn btn-primary btn-sm {
+		background-color: lightgray;
+		opacity: .5;
+	}
+</style>
+<script type="text/javascript">
+
+
+	$(document).ready(function () {
+
+		// $(".EO_IsValid").change(function () {
+		// 	let arrRaisedQueryVal = [];
+		// 	$(".EO_IsValid").each(function () {
+		// 		if ($(this).val() == 0) { arrRaisedQueryVal.push($(this).val()); }
+		// 	});
+		// 	if (arrRaisedQueryVal.length > 0) {
+		// 		$("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val(5);
+		// 	} else {
+		// 		$("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val('');
+		// 	}
+		// 	//console.log(arrRaisedQueryVal.length);
+		// });
+
+		// $(".EO_IsValid").change(function () {
+		//     var rowCount = $('#tbdyEOAttachment tr').length;
+		//     var IsValidate = 0;
+		//     var zeroVal = 0;
+		//     var oneVal = 0;
+		//     for (var i = 0; i <= rowCount; i++) {
+		//         if ($("#applicationBasicDetails_EOAttachment_" + i + "__EO_IsValidAndRaiseQuery").val() == 0) {
+		//             zeroVal = zeroVal + 1;
+		//             oneVal = oneVal - 1;
+
+		//         } else {
+		//             oneVal = oneVal + 1;
+		//             zeroVal = zeroVal - 1;
+		//         }
+		//         if (oneVal >= 1) {
+		//             $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val(5);
+
+		//         }
+		//         else {
+		//             $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val('');
+		//            // $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").prop("disabled", false);
+
+		//         }
+		//     }
+		//     console.log("oneVal", oneVal);
+		//     console.log("zeroVal", zeroVal);
+		// });
+	});
+
+	function OpenPdf2(fullPath, attachmentId) {
+		var url = "../../RaiseQuery/ViewFile?fileName=" + encodeURIComponent(fullPath);
+		document.getElementById("Pdf" + attachmentId).href = url;
+	}
+	function OpenPdf3(fullPath, attachmentId) {
+		var url = "../../RaiseQuery/ViewFile?fileName=" + encodeURIComponent(fullPath);
+		document.getElementById("NewPdf" + attachmentId).href = url;
+	}
+
+</script>

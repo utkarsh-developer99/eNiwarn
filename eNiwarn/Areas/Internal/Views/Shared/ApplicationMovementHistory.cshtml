@@ -1,0 +1,144 @@
+﻿@inject eNiwarn.Infrastructure.Interface.PP.IPpUnitOfWork _ppUnitOfWork;
+@inject eNiwarn.Infrastructure.Interface.Admin.Form.IFormApplicationBasicDetails _formApplicationBasic;
+@{
+    var movhistorydata = ViewBag.movhistorydata as IEnumerable<eNiwarn.Domain.Entities.Internal.ApplicationMovementHistory>;
+    long appcode = 0;
+    if (movhistorydata != null && movhistorydata.Any())
+    {
+        appcode = movhistorydata.FirstOrDefault().ApplicationCode;
+    }
+    var transferapp = await _ppUnitOfWork.applicationBasicDetails.GetTransferApplication(appcode, "ApplicationTransfer");
+    var workflow = await _formApplicationBasic.GetApplicationWorkflow(appcode);
+}
+<div class="col-md-12 my-3 text-end printicon">
+    <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+</div>
+<style>
+    .styleh0 {
+        background-color: indianred !important;
+        color: white !important;
+    }
+
+    .styleh1 {
+        background-color: lightsalmon !important;
+        color: white !important;
+    }
+
+    .modal-custom-size {
+        max-width: 59vw;
+        max-height: 59vh;
+    }
+
+    .top {
+        margin-top: -86px;
+    }
+
+    .mb {
+        margin-bottom: 0.5rem !important;
+        margin-top: -2px;
+        font-size: 19px;
+    }
+</style>
+
+<div class="col-md-12 reportFormData tablePrint PdfDivSection" id="tblFinalSubmission">
+    @if (transferapp.Item1 != null && transferapp.Item1.Count > 0)
+    {
+        <input type="button" value="Application Transfer Log" class="btnNext btn btn-primary text-white fr top" data-bs-toggle="modal" data-bs-target="#tranferAppToggle" />
+    }
+    @if (workflow != "" && workflow != null)
+    {
+        <div class="mb">
+            <strong>Workflow: </strong> <span class="text-dark fw-bold">@workflow</span>
+        </div>
+    }
+    <div class="mt-2 table-responsive">
+        <table class="table table-bordered display" style="width:100%">
+            <thead>
+                <tr class="bg-primary">
+                    <th class="text-white" width="2%">Sr No.</th>
+
+                    <th class="text-white">Action<br /> Stage<br />Date</th>
+                    <th class="text-white">From User<br />(Old)</th>
+                    <th class="text-white">To User<br />(Old)</th> 
+                    <th class="text-white">Remarks / Query (for PP)</th>
+                    <th class="text-white">Noting Officer</th>
+                    <th class="text-white" width="3%">File </th> 
+
+                </tr>
+            </thead>
+            <tbody>
+                @if (ViewBag.movhistorydata != null)
+                {
+                    int J = 1;
+                    @foreach (var historyItem in movhistorydata)
+                    {
+                        var rowClass = "";
+                        if (historyItem.HistoryType == 1)
+                        {
+                            rowClass = "styleh0";
+                        }
+                        else if (historyItem.HistoryType == 2)
+                        {
+                            rowClass = "styleh1";
+                        }
+                        <tr class="odd @rowClass">
+                            <td>@J</td>
+                            @{
+                                J++;
+                            }
+
+                            <td>@Html.DisplayFor(modelItem => historyItem.ActionName)<br /> @Html.DisplayFor(modelItem => historyItem.StageName)<br /><b>@Convert.ToDateTime(historyItem.ReceiptDate).ToString("dd-MM-yyyy")</b></td>
+                            <td>@Html.DisplayFor(modelItem => historyItem.FromUser)<br />@Html.DisplayFor(modelItem => historyItem.OldFromUser)</td>
+                            <td>@Html.DisplayFor(modelItem => historyItem.ToUser)<br />@Html.DisplayFor(modelItem => historyItem.OldToUser)</td>
+                            <td>@Html.DisplayFor(modelItem => historyItem.Remarks)</td>
+                            <td>@Html.DisplayFor(modelItem => historyItem.Noting)</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(historyItem.FilePath))
+                                {
+                                    <a class="text-danger pdfFileLink" href="javascript:void(0)" onclick="openPDF4('@historyItem.FilePath')">
+                                        <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                    </a>
+                                }
+                            </td>
+                             
+                        </tr>
+                    }
+
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @*Start Modal*@
+    <div class="modal fade" id="tranferAppToggle" data-bs-backdrop="static" aria-labelledby="tranferAppToggleLabel" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-custom-size modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="partialItem">
+                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_TransferApplication.cshtml", transferapp.Item1)
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @*End Modal*@
+</div>
+
+
+
+<script type="text/javascript">
+    function openPDF4(fullPath) {
+        // var url = "@Url.Action("ViewFile", "ReccommendationStage")?fileName=" + encodeURIComponent(fullPath);
+        var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        window.open(url, '_blank');
+    }
+
+</script>

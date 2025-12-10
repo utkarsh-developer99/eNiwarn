@@ -1,0 +1,275 @@
+﻿ @model eNiwarn.Domain.Entities.ChargeRevision.ChargeRevisionRequest
+@{
+	Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+	var ChargeCalculation = ViewData["ChargeCalculation"] as IEnumerable<eNiwarn.Domain.Entities.PP.ChargeCalculation>;
+	List<eNiwarn.Domain.Entities.PP.ChargeCalculation> ListChargeData = new List<eNiwarn.Domain.Entities.PP.ChargeCalculation>();
+	// ListChargeData = ChargeCalculation.Where(x => x.PaymentHeadId == "2" || x.PaymentHeadId == "3" || x.PaymentHeadId == "4" || x.PaymentHeadId == "7").ToList(); --Groundwater Charge remove on 01-12-2025
+	ListChargeData = ChargeCalculation.Where(x => x.PaymentHeadId == "2" ||  x.PaymentHeadId == "4" || x.PaymentHeadId == "7").ToList();
+	ListChargeData = ListChargeData.OrderBy(x => x.PaymentHeadId).ToList();
+	int Counter = 1;
+}
+<style>
+	.MutilneHeight {
+		height: 100%;
+	}
+</style>
+<div class="container-xxl mx-100">
+	<div class="card my-3">
+		<div class="card-body">
+			<div class="container">
+				<h2 class="headingH2">Charge Revision Request</h2>
+				<fieldset class="FieldSet_Legend mb-3">
+					<legend class="FieldSet_Legend">Charge Revision Request</legend>
+					@using (Html.BeginForm("UpsertChargeRevision", "ChargeRevision", FormMethod.Post, new { enctype = "multipart/form-data", id = "Id_FormPost_SCD" }))
+					{
+
+						<table class="table table-bordered table-responsive" id="tblChargeRevision">
+							<thead>
+								<tr>
+									<th width="5%">#</th>
+									<th width="20%">Payment Head</th>
+									<th width="5%">Amount</th>
+									<th width="10%">Is Request</th>
+									<th width="40%">Request Remarks </th>
+									<th width="20%">Attach File (Pdf)</th>
+								</tr>
+							</thead>
+							<tbody class="ChargeRevision_Body">
+								@{
+									foreach (var item in ListChargeData)
+									{
+										<tr>
+
+											<td>@Counter</td>
+											<td>@item.PaymentHead</td>
+											<td>@item.Amount</td>
+											<td>
+												<input type="checkbox" id="IsRequested_@item.PaymentHeadId" name="IsRequested" class="form-check-input IsRequested_@item.PaymentHeadId" onchange="OnCheckBoxCheck('IsRequested_@item.PaymentHeadId');" />
+												<input type="hidden" id="PaymentHeadId_@item.PaymentHeadId" value="@item.PaymentHeadId" class="hdnPaymentHeadId" />
+											</td>
+											<td><textarea type="text" rows="4" style="height: 100%;" id="RequestedRemarks_@item.PaymentHeadId" name="RequestedRemarks_@item.PaymentHeadId" class="form-control bggray RequestedRemarks_@item.PaymentHeadId" placeholder="Remarks" disabled></textarea></td>
+											<td><input type="file" id="PdfFilePath_@item.PaymentHeadId" name="PdfFilePath[@item.PaymentHeadId]" class="form-control bggray PdfFilePath_@item.PaymentHeadId" disabled onchange="return OnPdfFileUpload(this);" /></td>
+										</tr>
+										Counter++;
+									}
+								}
+							</tbody>
+						</table>
+						<div class="row">
+							<div class="col-lg-12 mb-3">
+								<label class="form-label d-block" for="ApplicationNumber">Remarks</label>
+								@Html.EditorFor(model => model.RequestedRemarks, new { htmlAttributes = new { @class = "form-control MutilneHeight", type = "text", id = "RequestedRemarks", name = "RequestedRemarks", rows = "5" } })
+								@Html.ValidationMessageFor(model => model.RequestedRemarks, "", new { @class = "text-danger" })
+							</div>
+						</div>
+
+						@Html.HiddenFor(model => model.ApplicationCode)
+						@Html.HiddenFor(model => model.InvoiceId)
+						@Html.HiddenFor(model => model.hdnJsonData, new { id = "hdnJsonData" })
+						<br />
+						<input type="submit" value="Submit Charge Revision" class="btn btn-primary fr float-end" id="btnSubmitChargeRevision" />
+						<br />
+						<strong><b>Disclaimer:</b><p class="text-danger">Please make sure all the relevant documents with respect to the representation made against the imposed charges are attached while submitting the request. Any other documents afterwards will not be considered for the representation.</p></strong>
+					}
+				</fieldset>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#Id_FormPost_SCD').on('submit', function (e) {
+			CollectChargeRevisionData();
+			if(!ValidateInput()){
+				 e.preventDefault();
+				 return false;
+			}
+
+			if ($(".ChargeRevision_Body .form-check-input:checked").length > 0){
+				return true;
+			}else{
+				 swal('Error!', "Please select atleast one row", 'error');
+				 e.preventDefault();
+				 return false;
+			}
+		});
+	});
+
+	function OnCheckBoxCheck(args){
+		var PHID=args.split("_")[1];
+		if($("."+args).prop("checked")==true){
+			$(".RequestedRemarks_"+PHID).removeAttr("disabled").removeClass("bggray");
+			$(".PdfFilePath_"+PHID).removeAttr("disabled").removeClass("bggray");
+		}else{
+			$(".RequestedRemarks_"+PHID).attr("disabled", "disabled").addClass("bggray");
+			$(".PdfFilePath_"+PHID).attr("disabled", "disabled").addClass("bggray");
+
+			$(".RequestedRemarks_"+PHID).css("border-color","");
+			$(".PdfFilePath_"+PHID).css("border-color","");
+		}
+	}
+
+	function CollectChargeRevisionData(){
+		if(ValidateInput()){
+			var CRevisionDetails = [];
+			var DataDetailRows = $(".ChargeRevision_Body").find("tr");
+			$.each(DataDetailRows, function (key, value) {
+			var PayHID= $(this).find(".hdnPaymentHeadId").val();
+			if($(this).find(".IsRequested_"+PayHID).prop("checked")==true){
+				var KWDetail = {};
+				KWDetail["PaymentHeadId"] = PayHID;
+				KWDetail["IsRequested"] = true;
+				KWDetail["RequestedRemarks"] = $(this).find(".RequestedRemarks_"+PayHID).val();
+				CRevisionDetails.push(KWDetail);
+			}
+			});
+			if (CRevisionDetails != null) {
+			$("#hdnJsonData").val(JSON.stringify(CRevisionDetails));
+		}
+		}
+	}
+
+
+	function ValidateInput(){
+		var DataDetailRows = $(".ChargeRevision_Body").find("tr");
+			var Error="";
+			var FError="";
+			var SError="";
+		 $.each(DataDetailRows, function (key, value) {
+			var PayHID= $(this).find(".hdnPaymentHeadId").val();
+
+			if($(this).find(".IsRequested_"+PayHID).prop("checked")==true){
+				if($(this).find(".RequestedRemarks_"+PayHID).val()==""||$(this).find(".RequestedRemarks_"+PayHID).val()==null ||$(this).find(".RequestedRemarks_"+PayHID).val()==undefined){
+					$(this).find(".RequestedRemarks_"+PayHID).css("border-color","red");
+					if(FError==""){
+					FError=FError+"Please Enter Requeted Remarks.";
+					Error=FError;
+					}
+				}
+				if($(this).find(".PdfFilePath_"+PayHID).val()==""||$(this).find(".PdfFilePath_"+PayHID).val()==null ||$(this).find(".PdfFilePath_"+PayHID).val()==undefined){
+					$(this).find(".PdfFilePath_"+PayHID).css("border-color","red");
+					if(SError==""){
+					SError=SError+"Please Attach Pdf file.";
+					Error=Error+"<br/>"+SError;
+					}
+				}
+			}
+		 });
+
+		 if(Error!=""){
+			 swal('Error!', Error, 'error');
+			 return false;
+		 }
+		 return true;
+	}
+
+	function OnPdfFileUpload(e) {
+		let files = $("#" + e.id).prop('files');
+		let FileNameCheck = '';
+		var attachment = new FormData();
+		for (var i = 0; i < files.length; i++) {
+			attachment.append("FileName", files[i]);
+			FileNameCheck = files[i];
+		}
+		if (FileNameCheck != '') {
+			$.ajax({
+				url: '@Url.Action("CheckedPDF", "SelfInspection")',
+				type: "POST",
+				data: attachment,
+				processData: false,
+				contentType: false,
+				success: function (response) {
+					if (response.result == 'false') {
+						$("#" + e.id).val('');
+						swal('Error!', response.messsageD, 'error');
+						return false;
+					} else {
+						//return true;
+						CheckFileSize(e);
+					}
+				},
+				error: function (xhr, status, error) {
+					$("#" + e.id).val('');
+					swal('Error!', "Something went wrong" + status, 'error');
+					return false;
+				}
+			});
+		}
+		else {
+			$("#" + e.id).val('');
+			swal('Error!', "File not found", 'error');
+			return false;
+		}
+	};
+
+	function CheckFileSize(e) {
+		let files = $("#" + e.id).prop('files');
+		let FileNameCheck = '';
+		var attachment = new FormData();
+		for (var i = 0; i < files.length; i++) {
+			attachment.append("FileName", files[i]);
+			attachment.append("SizeInMB", 5);
+			FileNameCheck = files[i];
+		}
+		if (FileNameCheck != '') {
+			$.ajax({
+				url: "../Common/CheckFileSize",//'@Url.Action("CheckFileSize", "Common")',
+				type: "POST",
+				data: attachment,
+				processData: false,
+				contentType: false,
+				success: function (response) {
+					if (response.result == 'false') {
+						$("#" + e.id).val('');
+						swal('Error!', response.messsageD, 'error');
+						return false;
+					} else {
+						return true;
+					}
+				},
+				error: function (xhr, status, error) {
+					$("#" + e.id).val('');
+					swal('Error!', "Something went wrong" + status, 'error');
+					return false;
+				}
+			});
+		}
+		else {
+			$("#" + e.id).val('');
+			swal('Error!', "File not found", 'error');
+			return false;
+		}
+	};
+
+	 $("#btnSubmitChargeRevision").click(function(e){
+			e.preventDefault();
+			let Msg1 = "Are you sure you want to submit Request for Charge Revision ";
+			swal({
+				text: Msg1,
+				imageUrl: '../../images/question.png', // Replace with your own image URL
+				imageWidth: 100,
+				imageHeight: 100,
+				imageAlt: Msg1,
+				showCancelButton: true,
+				confirmButtonColor: '#DD6B55',
+				confirmButtonText: 'Ok',
+				cancelButtonText: "Cancel",
+			}).then(function (isConfirm) {
+				if (isConfirm.value === true) {
+					//showLoader();
+					if(!ValidateInput()){
+						 e.preventDefault();
+						 return false;
+					}else{
+						if ($("#Id_FormPost_SCD").valid()) {
+							$("#Id_FormPost_SCD").submit();
+						}
+					}
+				} else {
+					return false;
+				}
+			}).catch(function (reason) {
+				return false;
+			});
+		});
+</script>

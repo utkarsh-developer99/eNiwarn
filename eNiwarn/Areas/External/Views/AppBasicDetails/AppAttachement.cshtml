@@ -1,0 +1,564 @@
+﻿@using eNiwarn.Domain.Entities.Admin.Form;
+@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+}
+
+<style>
+    nav#layout-navbar {
+        box-shadow: none;
+        background-color: transparent !important;
+        margin-top: 0;
+    }
+
+    .AttachmentsFields .btn {
+        margin-top: -29px !important;
+        position: absolute;
+        margin-left: -65px !important;
+        /*margin-right: -48px;*/
+    }
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Application Form</h2>
+</div>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+
+                        <div>
+                            @await Html.PartialAsync("_PartialTopMenuIcons.cshtml")
+                        </div>
+
+                        <div class="partialView">
+                            <div class="form-group">
+                                @{
+                                    @if (@TempData["ReturnValue"] != null)
+                                    {
+                                        int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                        @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                        {
+                                            <p style="color:green">@TempData["ReturnMessage"]</p>
+                                        }
+                                        else
+                                        {
+                                            <p style="color:red">@TempData["ReturnMessage"]</p>
+                                        }
+                                    }
+                                }
+                            </div>
+
+                            @await Html.PartialAsync("_ProjectDetails.cshtml")
+                            <div class="container-xxl" id="AttachmentsDiv">
+                                <!-- Basic Layout & Basic with Icons -->
+
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="" id="Attachments">
+
+
+                                            <!-- Basic Layout -->
+                                            <div class="row bg-f9">
+                                                <div class="col-xl">
+                                                    <div class="mb-4">
+                                                        <div class="col-lg-4 col-md-6">
+
+                                                            <div class="mt-3">
+                                                                <!-- Button trigger modal -->
+                                                                <button type="button"
+                                                                        class="btn btn-primary modalbtn"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#attachmentsModal" style="display:none;">
+                                                                    Launch modal
+                                                                </button>
+
+                                                                <!-- Modal -->
+                                                                <div class="modal" id="attachmentsModal" tabindex="-1" aria-hidden="true">
+                                                                    <div class="modal-dialog modal-dialog-centered" role="document">
+                                                                        <div class="modal-content">
+                                                                            <div class="modal-header">
+                                                                                <!-- <h5 class="modal-title" id="modalCenterTitle">Modal as a alert</h5> -->
+                                                                                <button type="button"
+                                                                                        class="btn-close"
+                                                                                        data-bs-dismiss="modal"
+                                                                                        aria-label="Close"></button>
+                                                                            </div>
+                                                                            <div class="modal-body">
+                                                                                <div class="row">
+                                                                                    <p>
+                                                                                        <a class="btn btn-primary btn-sm" onclick="zoomIn()">ZoomIn</a>
+                                                                                        <a class="btn btn-primary btn-sm" onclick="zoomOut()">ZoomOut</a>
+                                                                                    </p>
+                                                                                    @*<a class="btn btn-success btn-sm" onclick="resetImage()">Reset Image</a>*@
+                                                                                    <br />
+                                                                                    <img width="250" id="modelImageShow" alt="image" />
+                                                                                </div>
+
+                                                                            </div>
+                                                                            @*<div class="modal-footer" style="justify-content: center;">
+                                                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                                                            Close
+                                                                            </button>
+
+                                                                            </div>*@
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="card-body container">
+                                                            <h2 class="headingH2">Attachments </h2>
+                                                            <form class="row" id="FormAttachmentsSerialize" enctype="multipart/form-data">
+
+                                                                @if (itemdata != null)
+                                                                {
+                                                                    @* <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="@itemdata.ApplicationCode" /> *@
+                                                                    <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="@itemdata.DecodeId" />
+                                                                    <input type="hidden" id="StateCode" value="@itemdata.states.StateCode" />
+                                                                    @*  <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="0" /> *@
+                                                                }
+                                                                <div class="table-responsive AttachmentsFields">
+                                                                    <table class="table table-bordered table-striped">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th>Sr.</th>
+                                                                                <th>Attachment Name</th>
+                                                                                @* <th>Information</th> *@
+                                                                                <th>Action</th>
+                                                                                <th>Preview</th>
+                                                                                <th>Remarks</th>
+                                                                            </tr>
+                                                                        </thead>
+
+                                                                        <tbody id="AttachmentsFieldsTBody">
+                                                                            @{
+                                                                                if (ViewBag.AttachementForm != null)
+                                                                                {
+                                                                                    int index = 1;
+                                                                                    string mField = "";
+                                                                                    foreach (var item in ViewBag.AttachementForm as IEnumerable<Ad_Attachments>)
+                                                                                    {
+                                                                                        @if (@item.RequiredFeild == 'Y')
+                                                                                        {
+                                                                                            mField = "*";
+                                                                                        }
+                                                                                        else
+                                                                                        {
+                                                                                            mField = "";
+                                                                                        }
+
+                                                                                        var remark_id = "Remark" + @item.AttachmentShortName;
+                                                                                        var FileSize_id = "Size" + @item.AttachmentShortName;
+                                                                                        var input_oldPath = "OldPath" + @item.AttachmentShortName;
+                                                                                        var Btn_id = "btnUpload" + @item.AttachmentShortName;
+                                                                                        var DivImg_cls = "divImgas" + @item.AttachmentShortName;
+                                                                                        var p_Tag_cls = "p" + @item.AttachmentShortName;
+
+                                                                                        <tr>
+                                                                                            <td>@index.)</td>
+                                                                                            <td style="width:30%;">
+                                                                                                <label for="@item.AttachmentShortName" class="form-label">@item.AttachmentName<span class="text-danger" id="spanDanger">@mField</span></label>
+                                                                                                <br />
+                                                                                                <span class="d-none" id="@FileSize_id">@item.MaxSize_MB</span>
+                                                                                                <span class="text-red font-small">@item.MaxSize_MB MB(PDF Only)</span>
+                                                                                            </td>
+                                                                                            @* <td>
+
+                                                                                <span class="d-none" id="@FileSize_id">@item.MaxSize_MB</span>
+                                                                                <span class="text-red font-small">@item.MaxSize_MB MB(PDF Only)</span>
+
+                                                                                </td>*@
+                                                                                            <td class="d-none">@item.RequiredFeild</td>
+                                                                                            <td class="p-1">
+                                                                                                <input class="form-control" type="file" id="@item.AttachmentShortName" name="@item.AttachmentShortName">
+                                                                                                <input type="hidden" value="" id="@input_oldPath" name="@input_oldPath">
+                                                                                                <div class="text-end">
+                                                                                                    <button type="button" id="@Btn_id"
+                                                                                                            onclick="btnUploadAffidavitFun('@item.AttachmentShortName','@itemdata.states.StateCode')"
+                                                                                                            class="btn btn-success btn-sm">
+                                                                                                        Upload
+                                                                                                    </button>
+                                                                                                </div>
+                                                                                                <p class="@p_Tag_cls"></p>
+
+                                                                                            </td>
+                                                                                            <td class="p-0 text-center">
+                                                                                                <div class="@DivImg_cls" id="ImageSourceWaterAvailability"></div>
+                                                                                            </td>
+                                                                                            <td class="p-1" style="width:30%;">
+                                                                                                <textarea class="w-100" value="" placeholder="Enter the 1000 characters in words " maxlength="1000" id="@remark_id"
+                                                                                                          name="@remark_id"></textarea>
+
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                        index++;
+                                                                                    }
+
+                                                                                }
+
+
+                                                                            }
+                                                                        </tbody>
+
+                                                                    </table>
+                                                                </div>
+                                                                <div class="my-3 text-end">
+                                                                    <input type="hidden" id="AttachmentTypeCode" />
+                                                                    <input type="hidden" id="OldPath" />
+                                                                    @if (itemdata.ApplicationStatus1 == 1 || itemdata.ApplicationStatus1 == 2 || itemdata.ApplicationStatus1 == 3)
+                                                                     {
+                                                                    @if (itemdata != null)
+                                                                    {
+
+                                                                        if ((itemdata.applicationPurpose.AppPurposeDesc == "New" || itemdata.applicationPurpose.AppPurposeDesc == "Renew") &&
+                                                                        (itemdata.applicationType.AppTypeCode == 4) && itemdata.DewateringUse == true)
+                                                                        {
+
+                                                                            <a href="@Url.Action("ApplicationInfraDewateringDetails", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.DecodeId })"
+                                                                               title="Widget View" class="btnNext btn-prev">
+                                                                                Prev
+                                                                            </a>
+                                                                        }
+                                                                        else if ((itemdata.applicationPurpose.AppPurposeDesc == "New" || itemdata.applicationPurpose.AppPurposeDesc == "Renew") &&
+                                                                        itemdata.applicationType.AppTypeCode == 2)
+                                                                        {
+                                                                            <a href="@Url.Action("GroundWaterAbstractionStructureExisting", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.DecodeId })"
+                                                                               title="Widget View" class="btnNext btn-prev">
+                                                                                Prev
+                                                                            </a>
+                                                                        }
+                                                                        else if ((itemdata.applicationPurpose.AppPurposeDesc == "New" || itemdata.applicationPurpose.AppPurposeDesc == "Renew") &&
+                                                                        itemdata.applicationType.AppTypeCode == 1)
+                                                                        {
+                                                                            <a href="@Url.Action("GroundWaterAbstractionStructureExisting", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.DecodeId })"
+                                                                               title="Widget View" class="btnNext btn-prev">
+                                                                                Prev
+                                                                            </a>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <a href="@Url.Action("GroundWaterAbstractionStructureExisting", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.DecodeId })"
+                                                                               title="Widget View" class="btnNext btn-prev">
+                                                                                Prev
+                                                                            </a>
+                                                                        }
+                                                                    }
+
+                                                                    <button type="button" class="btnNext btn-draft" onclick="attachmentsFieldsTBodyNext('Draft');">Save Draft</button>
+                                                                    <button type="button" onclick="attachmentsFieldsTBodyNext('Next');" class="btnNext btn-next">Next</button>
+                                                                     }
+                                                                </div>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- / Content -->
+</div>
+
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            //ApplicationAttachments();
+            //   alert('call');
+            ApplicationAttachmentsByAppCode();
+
+        });
+
+        function attachmentsFieldsTBodyNext(Type) {
+            var msssageD = (Type.toUpperCase() == "NEXT") ? "Are you sure want to save Attachment data and move to next Stage?" : "Are you sure want to save Attachment data?";
+            //var resultC = confirm(msssageD);
+            swal({
+                //title: msssageD, //"Apply for Renewal?",
+                text: msssageD,
+                //type: "warning",
+                imageUrl: '../../images/question.png', // Replace with your own image URL
+                imageWidth: 100,
+                imageHeight: 100,
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Ok',
+                cancelButtonText: "Cancel",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                   // if (resultC == true) {
+                //   FinalSubmisssion($("#ApplicationCode").val());
+                 showLoader();
+                let FormSerialize = $("#FormAttachmentsSerialize").serializeArray();
+                let countIndex = 0;
+
+
+                for (let i = 1; i < FormSerialize.length; i += 2) {
+                    //  console.log(FormSerialize[i]);
+
+                    if ($(`#${FormSerialize[i].name}`).parents("tr").find("#spanDanger").html() == '*') {
+                        if (FormSerialize[i].value == '') {
+                            $(`#${FormSerialize[i].name}`).siblings("input").css("border", "2px solid red");
+                            countIndex++;
+                        }
+                        else {
+                            $(`#${FormSerialize[i].name}`).siblings("input").css("border", "1px solid #d9dee3");
+                        }
+
+                    }
+
+                }
+                if (countIndex == 0) {
+                    AddRemark(Type);
+                     hideLoader(); // You may remove this if the page reloads
+                }
+                else{
+                            hideLoader();
+                    }
+                   // }
+                } else {
+                    return false;
+            }
+            }).catch(function (reason) {
+                return false;
+            });
+            
+
+        }
+
+        function AddRemark(Type) {
+			var StateCode = $("#StateCode").val();
+            let FormSerialize = $("#FormAttachmentsSerialize").serializeArray();
+            var attachement = [];
+            var obj = {};
+            $.each(FormSerialize, function (i, pair) {
+
+                let [a, b] = pair.name.split("k");
+                if (a === 'Remar') {
+                    obj["DecodeId"] = $('#ApplicationCode').val();
+                    obj["Remark"] = pair.value;
+                    obj["AttachmentTypeCode"] = b;
+                    attachement.push(obj);
+                    obj = {};
+                }
+            });
+
+            // console.log(attachement);
+            var JsonString = JSON.stringify(attachement)
+            $.ajax({
+                url: '@Url.Action("ReturnJSONDataToAddAttachementRemark", "AppBasicDetails")',
+                type: "POST",
+				data: { "dataJsonString": JsonString, "Type": Type, "State": StateCode },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    if (data.result = 'Redirect') {
+                        window.location = data.url;
+                    }
+
+                    return false;
+                },
+                error: function (data) { }
+            });
+        }
+
+        function ApplicationAttachmentsByAppCode() {
+            var appCode = $('#ApplicationCode').val();
+            var stateCode = $("#StateCode").val();
+            $.ajax({
+                url: '@Url.Action("ApplicationAttachmentsByAppCode", "AppBasicDetails")',
+                dataType: "json",
+                type: "POST",
+                data: { "AppCode": appCode },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (response) {
+                    var result = response
+                    if (result != null) {
+                        let index = 1;
+                        for (var Counter = 0; Counter < result.length; Counter++) {
+                            var imageUrl = "../../AppBasicDetails/ViewFile?fileName=" + encodeURIComponent(result[Counter].fullPath);
+                            $("#Remark" + result[Counter].attachmentTypeCode).val(result[Counter].remark)
+                            if (result[Counter].isMandatory == 'Y') {
+                                $(`.divImgas${result[Counter].attachmentTypeCode}`).html(`
+                                                                                                                <p>
+                                                                                                                    <a target="_blank" href="${imageUrl}">
+                                                                                                                        <i class="bx bxs-file-pdf" style="font-size: 46px; color:red"></i>
+                                                                                                                    </a>
+                                                                                                                    <span class="d-block text-dark"></span>
+                                                                                                                    <a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${result[Counter].attachmentTypeCode}', '${appCode}', '${result[Counter].fullPath}')" class="">
+                                                                                                                        <i class="bx bx-trash text-danger fs-2"></i>
+                                                                                                                    </a>
+                                                                                                                </p>
+                                                                                                            `);
+                            } else {
+                                $(`.divImgas${result[Counter].attachmentTypeCode}`).html(`
+                                                                                                                <p>
+                                                                                                                    <a target="_blank" href="${imageUrl}">
+                                                                                                                        <i class="bx bxs-file-pdf" style="font-size: 46px; color:red"></i>
+                                                                                                                    </a>
+                                                                                                                    <span class="d-block text-dark"></span>
+                                                                                                                    <a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${result[Counter].attachmentTypeCode}', '${appCode}', '${result[Counter].fullPath}')" class="">
+                                                                                                                        <i class="bx bx-trash text-danger fs-2"></i>
+                                                                                                                    </a>
+                                                                                                                </p>
+                                                                                                            `);
+                            }
+
+                            $('#OldPath' + result[Counter].attachmentTypeCode).val(result[Counter].fullPath)
+                        }
+                    }
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+        function ShowFile(imageurl) {
+            var decodeUrl = atob(imageurl);
+            window.location.href = "../../AppBasicDetails/ViewFile?fileName=" + decodeUrl;
+        }
+
+        function btnUploadAffidavitFun(id, StateCode) {
+            id = id.trim();
+            var tr = document.getElementById(id).closest('tr');
+            var hiddenTd = tr.querySelector('td.d-none');
+            if (hiddenTd) {
+                var required = hiddenTd.textContent.trim();
+            } else {
+                console.error("Hidden <td> with class 'd-none' not found in the <tr>.");
+            }
+
+            let oldPathData = $("#OldPath" + id).val();
+            let SizeFile = $("#Size" + id).text();
+            let files = $("#" + id).prop('files');
+
+            const kb = 1024
+            const FileSizeAdd = files[0].size
+
+            const checkSize = parseFloat(SizeFile) * parseFloat(kb) * parseFloat(kb);
+
+            if (FileSizeAdd <= checkSize) {
+                let FileNameCheck = '';
+
+                var attachment = new FormData();
+                for (var i = 0; i < files.length; i++) {
+                    attachment.append("FileName", files[i]);
+                    FileNameCheck = files[i];
+                }
+                var appCode = $('#ApplicationCode').val();
+
+                var AttachmentTypeCode = $(`#${id}`)[0].id;//.replace('btnUpload', '');
+                attachment.append('DecodeId', appCode);
+                attachment.append('AttachmentTypeCode', AttachmentTypeCode);
+                attachment.append('OldPath', oldPathData);
+                attachment.append('StateCode', StateCode);
+
+                if (FileNameCheck != '') {
+                    var X = files[0]['name'].split('.').pop();
+                    let Y = X.toUpperCase();
+                    if (Y === 'PDF') {
+                        $(".divImgas" + id).empty();
+                        uploadImageNewBy(attachment, "../../AppBasicDetails/AppAttachment", "POST", id, required);
+                        $(".p" + id).empty();
+                    }
+                    else {
+                        $(".p" + id).html("Please Attached PDF Files Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                }
+                else {
+                    $(".p" + id).html("Please Attached PDF file to upload file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            }
+            else {
+                $(".p" + id).html("Please Attached PDF and Files LessThen Size " + SizeFile + " MB Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+            }
+        }
+
+        function uploadImageNewBy(attachment, newUrl, methodType, id, required) {
+            var appCode = $('#ApplicationCode').val();
+            $.ajax({
+                url: newUrl,
+                type: methodType,
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    let oldpath = 'OldPath' + id;
+                    var imageUrl = '../../AppBasicDetails/ViewFile?fileName=' + encodeURIComponent(response);
+                    $("#OldPath" + id).val(response);
+                    $(".divImgas" + id).empty();
+
+                    if (imageUrl !== '') {
+                        if (required == 'Y') {
+                            $(`.divImgas${id}`).html(`<p><a target="_blank" href="${imageUrl}"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span><a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${id}','${appCode}','${response}')" ><i class="bx bx-trash text-danger fs-2"></i></a></p>`);
+                            $(`.p${id}`).html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                        }
+                        else {
+                            $(`.divImgas${id}`).html(`<p><a target="_blank" href="${imageUrl}"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span><a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${id}','${appCode}','${response}')"><i class="bx bx-trash text-danger fs-2"></i></a></p>`);
+                            $(`.p${id}`).html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                        }
+                    }
+                    else if (imageUrl === '' || imageUrl === '') {
+                        $(".p" + id).html("Please attached pdf file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                    else {
+                        $(".p" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $(".p" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            });
+        }
+
+        function ImgFunc(ir) {
+            let url = ir;
+            $('.modalbtn').click();
+            $('#modelImageShow').attr('src', url);
+        }
+
+        function DeleteUrl(attachmentTypeCode, appCode, imageUrl) {
+            $.ajax({
+                url: '@Url.Action("DeleteAttachmentFile", "AppBasicDetails")',
+                dataType: "json",
+                type: "POST",
+                data: { "AttachmentTypeCode": attachmentTypeCode, "AppCode": appCode, "ImageUrl": imageUrl },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (response) {
+                    if (response == 1) {
+                        $(".divImgas" + attachmentTypeCode).empty();
+                        $("#OldPath" + attachmentTypeCode).val('');
+                        $("#" + attachmentTypeCode).val('');
+                        $(".p" + attachmentTypeCode).empty();
+                    }
+                }
+            });
+        }
+    </script>
+
+
+}

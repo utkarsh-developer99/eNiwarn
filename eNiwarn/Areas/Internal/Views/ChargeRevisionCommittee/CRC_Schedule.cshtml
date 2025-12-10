@@ -1,0 +1,335 @@
+﻿@model eNiwarn.Domain.Entities.ChargeRevision.CRCSchedule
+@inject eNiwarn.Infrastructure.Interface.PP.IRaiseQueryDetail _raiseQueryDetail
+@{
+	ViewBag.Title = "Home";
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+	//eNiwarn.Domain.Entities.ChargeRevision.CRCSchedule ObjSchedule = new eNiwarn.Domain.Entities.ChargeRevision.CRCSchedule();
+	List<eNiwarn.Domain.Entities.Common.Holidays> dataList = new List<eNiwarn.Domain.Entities.Common.Holidays>();
+	var result = await _raiseQueryDetail.HolidayDetails();
+	dataList = result.Item1.ToList();
+	List<string> dateStrings = dataList
+			.Select(x => x.Date.ToString("yyyy-MM-dd"))
+			.ToList();
+	var Holidays = "[\"" + string.Join("\", \"", dateStrings) + "\"]";
+	 
+
+}
+
+<div class="container">
+	<div class="card my-3">
+		<div class="card-body">
+			<h2 class="headingH2">Charge Revision Committee - Schedule Meeting</h2>
+			<fieldset class="FieldSet_Legend mb-3">
+				<legend class="FieldSet_Legend">List for Schedule Meeting</legend>
+				<div class="table-responsive">
+					<table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+						<thead class="bg-primary">
+							<tr>
+								<th class="text-white">Select</th>
+								<th class="text-white">Application</th>
+								<th class="text-white">Project Name</th>
+							</tr>
+						</thead>
+						<tbody id="tblChargeRevision">
+							@if (Model != null)
+							{
+								@foreach (var item in Model.ListCRCRequest)
+								{
+									<tr>
+										<td>
+											<input type="checkbox" name="IsRequested" class="form-check-input IsRequested_@item.ChargeRevisionId" />
+											<input type="hidden" value="@item.ChargeRevisionId" class="hdnChargeRevisionId" />
+										</td>
+										<td><span class="AppCode_@item.ChargeRevisionId">@item.ApplicationCode</span><br />@item.ApplicationNumber</td>
+										<td>@item.ProjectName</td>
+									</tr>
+								}
+							}
+						</tbody>
+					</table>
+				</div>
+			</fieldset>
+			@using (Html.BeginForm("UpsertCRCSchedule", "ChargeRevisionCommittee", FormMethod.Post, new { enctype = "multipart/form-data", id = "Id_FormPost_UORSS" }))
+			{
+				<fieldset class="FieldSet_Legend mb-3">
+					<legend class="FieldSet_Legend">Schedule</legend>
+					<div class="row">
+						<div class="col-lg-4 mb-3">
+							<label class="form-label" for="ScheduleDate">Schedule Date</label>
+							@Html.EditorFor(model => model.ScheduleDate, new { htmlAttributes = new { @class = "form-control", type = "text", placeholder = "dd/MM/yyyy", id = "txtScheduleDate" } })
+							@Html.ValidationMessageFor(model => model.ScheduleDate, "", new { @class = "text-danger" })
+						</div>
+						<div class="col-lg-4 mb-3">
+							<label class="form-label" for="ScheduleTime">Schedule Time</label>
+							@Html.EditorFor(model => model.ScheduleTime, new { htmlAttributes = new { @class = "form-control timepicker", type = "text", placeholder = "HH:mm", id = "txtScheduleTime" } })
+							@Html.ValidationMessageFor(model => model.ScheduleTime, "", new { @class = "text-danger" })
+						</div>
+						<div class="col-lg-4 mb-3">
+							<label class="form-label" for="MeetingId">Meeting Number</label>
+							<div class="d-flex justify-content-between">
+								@Html.EditorFor(model => model.MeetingId, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+								@Html.DropDownListFor(model => model.MeetingIdType, new SelectList(ViewBag.MeetingIdType, "Name", "Name"), " - -Select - -", new { @class = "form-select", id = "MeetingIdType" })
+							</div>
+							@Html.ValidationMessageFor(model => model.MeetingId, "", new { @class = "text-danger" })
+						</div>
+						<div class="col-lg-4 mb-3">
+							<label class="form-label" for="MeetingLink">Meeting Link</label>
+							@Html.EditorFor(model => model.MeetingLink, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtMeetingLink" } })
+							@Html.ValidationMessageFor(model => model.MeetingLink, "", new { @class = "text-danger" })
+						</div>
+						<div class="col-lg-4 mb-3">
+							<label class="form-label" for="MeetingPassword">Meeting Password</label>
+							@Html.EditorFor(model => model.MeetingPassword, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+							@Html.ValidationMessageFor(model => model.MeetingPassword, "", new { @class = "text-danger" })
+						</div>
+						<div class="col-lg-4 mb-3">
+							<label class="form-label" for="CCMail">Send CC Mail (Comma Separated)</label>
+							@Html.EditorFor(model => model.CCMail, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtCCEmail" } })
+							@Html.ValidationMessageFor(model => model.CCMail, "", new { @class = "text-danger" })
+						</div>
+						<div class="col-lg-12 mb-3">
+							<label class="form-label" for="Remarks">Remarks</label>
+							@Html.EditorFor(model => model.Remarks, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+						</div>
+					</div>
+
+				</fieldset>
+				<fieldset class="FieldSet_Legend mb-3">
+					<legend class="FieldSet_Legend">Add Committee</legend>
+					<div class="row">
+						<div class="col-lg-12 mb-3 CommitteeTable">
+							<div class="text-end">
+								<input type="button" id="btnAddCommittee" class="btnNext  btn-draft" value="Add Committee" onclick="OnAddCommitteeAddRow()" />
+							</div>
+							<table class="table table-bordered" id="tblAddCommittee">
+								<thead>
+									<tr>
+										<th>#</th>
+										<th>Member Name</th>
+										<th>Email</th>
+										<th>Designation</th>
+										<th></th>
+									</tr>
+								</thead>
+								<tbody class="AddCommittee_Body">
+								</tbody>
+							</table>
+
+						</div>
+					</div>
+
+				</fieldset>
+
+				<div class="text-end">
+					<input type="hidden" name="hdnJsonData" id="hdnJsonData" />
+					<input type="hidden" name="hdnCommitteeJsonData" id="hdnCommitteeJsonData" />
+					<button type="submit" class="btnNext btn-next" name="SaveDraft1" value="Submit"> Submit</button>
+				</div>
+			}
+
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+
+	$(document).ready(function () {
+		 
+		$("#txtScheduleDate").val("");
+		var disabledDates = '@Html.Raw(Holidays)';
+		$("#txtScheduleDate").datepicker({
+			beforeShowDay: function (date) {
+				var string = $.datepicker.formatDate("yy-mm-dd", date);
+				return [disabledDates.indexOf(string) === -1]; // Disable if date is in the array
+			},
+			dateFormat: 'dd/mm/yy',//check change
+			changeMonth: true,
+			changeYear: true,
+			//maxDate: 0,
+		});
+
+		$('#txtScheduleTime').timepicker({
+			timeFormat: 'h:mm p',
+			interval: 30,
+			minTime: '10',
+			maxTime: '6:00pm',
+			defaultTime: '11',
+			startTime: '10:00',
+			//dynamic: false,
+			 dropdown: true,
+			scrollbar: true
+		});
+
+		$('#example').dataTable({
+		   "bProcessing": true,
+		   "sAutoWidth": false,
+		   "bDestroy": true,
+		   "sPaginationType": "bootstrap", // full_numbers
+		   "iDisplayStart ": 10,
+		   "iDisplayLength": 10,
+		   "bPaginate": false, //hide pagination
+		   "bFilter": false, //hide Search bar
+		   "bInfo": false,// hide showing entries
+		   "targets": 'no-sort',
+		   "bSort": false,
+		   "order": []
+		   //"order": [[4, "desc"]]
+	   });
+	});
+
+	 $('#Id_FormPost_UORSS').on('submit', function (e) {
+		e.preventDefault(); // Prevent default form submission
+		CollectCommittee();
+		if (!ValidateCommitteeRows()) {
+			hideLoader();
+			return false;
+		}
+
+		let Msg1 = "Are you sure you want to submit schedule meeting?";
+			swal({
+				text: Msg1,
+				imageUrl: '../../images/question.png', // Replace with your own image URL
+				imageWidth: 100,
+				imageHeight: 100,
+				showCancelButton: true,
+				confirmButtonColor: '#DD6B55',
+				confirmButtonText: 'Ok',
+				cancelButtonText: "Cancel"
+				}).then(function (isConfirm) {
+				if (isConfirm.value === true) {
+					var form = $('#Id_FormPost_UORSS');
+					if (form.valid()) {
+						showLoader();
+						$('#Id_FormPost_UORSS').off('submit').submit();
+					} else {
+						swal('Error!', 'Please fill out all required fields correctly.', 'error');
+						hideLoader();
+						return false;
+					} 
+				} else {
+					hideLoader();
+					return false;
+				}
+			}).catch(function (reason) {
+				hideLoader();
+				return false;
+			}); 
+
+	 });
+
+
+	$("#IsSendMailToCommittee").click(function () {
+		if ($("#IsSendMailToCommittee").prop("checked") == true) {
+			$("#txtCommitteeEmail").removeAttr("disabled").removeClass("bggray");
+		} else {
+			$("#txtCommitteeEmail").attr("disabled", "disabled").addClass("bggray");
+		}
+	});
+	var Counter_ForRow_KW=1;
+	 function OnAddCommitteeAddRow() {
+		var RowCounterKW = Counter_ForRow_KW;
+		 var TbleBodyRows =$(".AddCommittee_Body").find("tr").length + 1;
+			var htmlt = htmlt + '<tr class="RowClassKW_' + RowCounterKW + '">';
+			htmlt = htmlt + '<td>' + RowCounterKW + '<input id="CommitteeDetailID_' + RowCounterKW + '" type="hidden" class="CommitteeDetailID" value="'+RowCounterKW+'" /></td>';
+			htmlt = htmlt + '<td class="px-1">';
+			htmlt = htmlt + ' <input id="MemberName_' + RowCounterKW + '" type="text" class="form-control MemberName" placeholder="Member Name" name="MemberName[' + RowCounterKW + ']" />';
+			htmlt = htmlt + '  </td>';
+			htmlt = htmlt + '<td class="px-1">';
+			htmlt = htmlt + ' <input id="Email_' + RowCounterKW + '" type="text" class="form-control Email" placeholder="Email" name="Email[' + RowCounterKW + ']" />';
+			htmlt = htmlt + '  </td>';
+			htmlt = htmlt + '<td class="px-1">';
+			htmlt = htmlt + ' <input id="Designation_' + RowCounterKW + '" type="text" class="form-control Designation" placeholder="Designation" name="Designation[' + RowCounterKW + ']" />';
+			htmlt = htmlt + '  </td>';
+			htmlt = htmlt + '<td><i class="bx bxs-trash text-danger" onclick="RemoveCommitteeRow(' + RowCounterKW + ')"></i></td>'
+			htmlt = htmlt + '</tr>';
+			$(".AddCommittee_Body").append(htmlt);
+
+		 Counter_ForRow_KW = Counter_ForRow_KW + 1;
+	}
+
+	 function RemoveCommitteeRow(RowId) {
+		$(".AddCommittee_Body").find(".RowClassKW_" + RowId + "").remove();
+	}
+	 var Details = [];
+	var CRevisionDetails = [];
+	function CollectCommittee(){
+		  Details = [];
+		var KWDetailsRow = $(".AddCommittee_Body").find("tr");
+		$.each(KWDetailsRow, function (key, value) {
+			var Detail = {};
+			//Detail["Row_No"] = parseInt($(this).attr('class').split('_')[1]);
+			Detail["MemberName"] = $(this).find(".MemberName").val();
+			Detail["Email"] = $(this).find(".Email").val();
+			Detail["Designation"] = $(this).find(".Designation").val();
+			Details.push(Detail);
+		});
+
+		if (Details != null) {
+			$("#hdnCommitteeJsonData").val(JSON.stringify(Details));
+		}
+
+		// Collect All Selected Application Code
+		var CheckDa=$("#tblChargeRevision").find("tr");
+		 CRevisionDetails = [];
+		$.each(CheckDa, function (key, value) {
+			var CRID= $(this).find(".hdnChargeRevisionId").val();
+			if($(this).find(".IsRequested_"+CRID).prop("checked")==true){
+				var CRDetail = {};
+				CRDetail["ChargeRevisionId"] = CRID;
+				CRDetail["ApplicationCode"] = $(this).find(".AppCode_"+CRID).text();
+				CRevisionDetails.push(CRDetail);
+			}
+		});
+		if (CRevisionDetails != null) {
+			$("#hdnJsonData").val(JSON.stringify(CRevisionDetails));
+		}
+	}
+	 function ValidateCommitteeRows() {
+		var isValid = true;
+
+		if(!(Details.length>0)){
+			swal("Error!", `Please Add atleast one Member for Committee`, "error");
+			isValid = false;
+			return false;
+		}else{
+		// Iterate over each row in the table
+		$(".AddCommittee_Body tr").each(function () {
+			var $row = $(this);
+			// Check each required field in the row
+			 var RowNo = $row.find(".CommitteeDetailID").val();
+			var MemberName = $row.find(".MemberName").val();
+			var Email = $row.find(".Email").val();
+			var Designation = $row.find(".Designation").val();
+
+			// Check if any of the required fields are empty
+			if (MemberName === "" || Email === "" ||  Designation === "") {
+
+				if ( MemberName === "" || MemberName === null || MemberName === undefined) {
+					swal("Error!", `Please enter Member Name Row-${RowNo} of Committee Details`, "error");
+					isValid = false;
+					return false;
+				}
+				if ( Email === "" || Email === null || Email === undefined) {
+					swal("Error!", `Please enter Email Row-${RowNo} of Committee Details`, "error");
+					isValid = false;
+					return false;
+				}
+				if ( Designation === "" || Designation === null || Designation === undefined) {
+					swal("Error!", `Please enter Designation Name Row-${RowNo} of Committee Details`, "error");
+					isValid = false;
+					return false;
+				}
+				return false; // Exit the loop early
+			}
+		});
+		}
+		if(!(CRevisionDetails.length>0)){
+			swal("Error!", `Please select atleast  one Application for Schedule Meeting`, "error");
+			isValid = false;
+			return false;
+		}
+		return isValid;
+	} 
+		 
+</script>
+
+

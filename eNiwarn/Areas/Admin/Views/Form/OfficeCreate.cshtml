@@ -1,0 +1,460 @@
+﻿@model eNiwarn.Domain.Entities.Common.Office
+@{
+    ViewData["Title"] = "OfficeCreate";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+}
+<style type="text/css">
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Button trigger modal -->
+            <button type="button" class="btn btn-primary Create" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                Add Office
+            </button>
+        </div>
+    </div>
+    <hr />
+
+   
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card p-4">
+                <div class="header-elements">
+                    <h1>
+                        Office
+                    </h1>
+                </div>
+                <div>
+                    <table id="exampleAAd" class="table table-bordered table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Office Type Name</th>
+                                <th>Office Name</th>
+                                <th>State Name</th>
+                                <th>District Name</th>
+                                <th>Pin Code</th>
+                                <th>EmailID</th>
+                                <th>Mobile Number</th>
+                                <th>Authorised Officer</th>
+                                <th>Address</th>
+                                <th>Action</th>
+                                @*<th>Activity Name</th>*@
+                            </tr>
+                        </thead>
+                        @* <tbody id="exampleAAd">
+                        </tbody>*@
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div>
+        <!-- Modal -->
+        <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staticBackdropLabel">Office</h5>
+                        @*<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>*@
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <form id="formOffice">
+                                    <input type="hidden" value="" name="OfficeID" id="OfficeID" />
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtOfficeCreate">Office Type Name</label>                                      
+                                        <select class="form-control" name="OfficeTypeID" id="OfficeTypeID" oninput="Validationhide();" required>
+                                            <option value="0">--Select--</option>                                            
+                                        </select>
+                                        <span id="errorMsg" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtOfficeCreate">Office Name</label>
+                                        <input type="text" class="form-control" name="OfficeName" id="OfficeName" oninput="Validationhide();" required />
+                                        <span id="errorMsg1" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtOfficeCreate">State Name</label>                                     
+                                        <select class="form-control" name="StateCode" id="StateCode" oninput="Validationhide();" required>
+                                            <option value="0">--Select--</option>                                            
+                                        </select>
+                                        <span id="errorMsg2" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtOfficeCreate">District Name</label>                                        
+                                        <select class="form-control" name="DistrictCode" id="DistrictCode" oninput="Validationhide();" required>
+                                            <option value="0">--Select--</option>
+                                          
+                                        </select>
+                                        <span id="errorMsg3" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtOfficeCreate">PinCode</label>
+                                        <input type="text" class="form-control" name="PinCode" id="PinCode" oninput="Validationhide();" required onkeydown="ValidateIntegerValue();" />
+                                        <span id="errorMsg4" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtOfficeCreate">EmailID</label>
+                                        <input type="email" class="form-control" name="EmailID" id="EmailID" oninput="Validationhide();" required />
+                                        <span id="errorMsg5" style="color:red"></span>
+                                    </div>
+
+                                     <div class="form-group mt-3">
+                                        <label for="txtOfficeCreate">Mobile Number</label>
+                                        <input type="text" class="form-control" name="MobileNumber" id="MobileNumber" oninput="Validationhide();" required onkeydown="ValidateIntegerValue();"/>
+                                        <span id="errorMsg6" style="color:red"></span>
+                                    </div>
+
+                                     <div class="form-group mt-3">
+                                        <label for="txtOfficeCreate">Authorised Officer</label>
+                                        <input type="text" class="form-control" name="AuthorisedOfficer" id="AuthorisedOfficer" oninput="Validationhide();" required />
+                                        <span id="errorMsg7" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtOfficeCreate">Address</label>
+                                        <input type="text" class="form-control" name="Address" id="Address" oninput="Validationhide();" required />
+                                        <span id="errorMsg8" style="color:red"></span>
+                                    </div>
+                                    <div class="row gy-3 mt-2">
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-primary" id="btnsave" onclick="myFunctionApplication();">Create</button>                                            
+                                            <button type="button" class="btn btn-secondary" id="btnclose" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+ 
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        statebind();
+        officetypebind();
+        GetAllOfficeList();
+    })
+
+    $("#StateCode").change(function () {
+        var StateCode = $("#StateCode").val();
+        var DistrictCode = $("#DistrictCode").val();
+        BindDistrict(StateCode, DistrictCode);
+    });
+
+    $("#btnclose").click(function () {
+        $('#btnsave').html('Create');
+        $('#OfficeTypeID').val("");
+        $('#OfficeName').val("");
+        $('#StateCode').val("");
+        $('#DistrictCode').val("");
+        $('#PinCode').val("");
+        $('#EmailID').val("");
+        $('#MobileNumber').val("");
+        $('#AuthorisedOfficer').val("");
+        $('#Address').val("");
+        $("#errorMsg").text('');
+    });
+
+    
+
+    function GetAllOfficeList() {
+        $.ajax({
+            url: '../../Form/GetOfficeList',
+            type: "POST",
+            //data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {
+                if (data != null) {
+                    console.log(data);
+
+
+                    if ($.fn.DataTable.isDataTable('#exampleAAd')) {
+                        $('#exampleAAd').DataTable().destroy();
+                    }
+
+                    $('#exampleAAd').DataTable({
+                        data: data,
+                        columns: [
+                            { 'data': 'officeID' },
+                            { 'data': 'officeTypeName' },
+                            { 'data': 'officeName' },
+                            { 'data': 'stateName' }, 
+                            { 'data': 'districtName' }, 
+                            { 'data': 'pinCode' },
+                            { 'data': 'emailID' },
+                            { 'data': 'mobileNumber' },
+                            { 'data': 'authorisedOfficer' },
+                            { 'data': 'address' },
+                            {
+                                'data': 'officeID',
+                                'searchable': false,
+                                'sortable': false,
+                                'render': function (officeID) {
+                                    return '<button class="btn btn-primary" onclick="btnEdit(' + officeID + ')"><i class="bx bx-edit-alt"></i></button> | <button class="btn btn-danger" onclick="btnDelete(' + officeID + ')"><i class="bx bx-trash-alt" ></i></button>'
+                                }
+
+
+                            }
+
+                        ]
+                    });
+
+                }
+            },
+         
+        });
+    }
+
+   
+    function btnEdit(AppCode) {        
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/GetOfficeList',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8', 
+            data: {
+                AppCode: AppCode
+            },            
+            //data: ApplicantTypeCode,
+            success: function (result) {
+                //BindDistrict(result.stateCode);
+                console.log("under function",result);
+                $('#btnsave').html('Update');
+                $('.Create').click();
+                $('#StateCode').val(result.stateCode);
+                BindDistrict(result.stateCode, result.districtCode);
+                $('#OfficeID').val(result.officeID);
+                $('#OfficeTypeID').val(result.officeTypeID);
+                $('#OfficeName').val(result.officeName);
+                $('#PinCode').val(result.pinCode);
+                $('#EmailID').val(result.emailID);
+                $('#MobileNumber').val(result.mobileNumber);
+                $('#AuthorisedOfficer').val(result.authorisedOfficer);
+                $('#Address').val(result.address);
+               
+              //  $('#DistrictCode').val(result.districtCode);
+               
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+                console.log('Failed ');
+            }
+        });
+
+        //alert(AppCode);
+    }
+
+    function btnDelete(AppCode) {
+        if (confirm("Do you want to delete this Record?")) {
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/DeleteOfficeByID',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: {
+                    AppCode: AppCode
+                },
+                //data: ApplicantTypeCode,
+                success: function (result) {
+                    GetAllOfficeList();
+                    alert("Delete Record Successfully");
+                },
+                error: function () {
+                    GetAllOfficeList();
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+    }
+
+    function myFunctionApplication() {
+        
+        let OfficeTypeID = $("#OfficeTypeID").val();
+        let OfficeName = $("#OfficeName").val();
+        let StateCode = $("#StateCode").val();
+        let DistrictCode = $("#DistrictCode").val();
+        let PinCode = $("#PinCode").val();
+        let EmailID = $("#EmailID").val();
+        let MobileNumber = $("#MobileNumber").val();
+        let AuthorisedOfficer = $("#AuthorisedOfficer").val();
+        let Address = $("#Address").val();
+
+        
+
+        let isVaild = true;
+
+        if (OfficeTypeID == "" || OfficeTypeID == null) {
+            $("#errorMsg").text('Select Office Type Name!')
+            isVaild = false;
+        }
+        if (OfficeName == "" || OfficeName == null) {
+            $("#errorMsg1").text('Enter Office Type Name!')
+            isVaild = false;
+        }
+        if (StateCode == "" || StateCode == null) {
+            $("#errorMsg2").text('Select State Name!')
+            isVaild = false;
+        }
+        if (DistrictCode == "" || DistrictCode == null) {
+            $("#errorMsg3").text('Select District Name!')
+            isVaild = false;
+        }
+        if (PinCode == "" || PinCode==null){
+            $("#errorMsg4").text('Enter the Pincode!')
+            isVaild=false;
+        }
+        if (EmailID == "" || EmailID==null){
+            $("#errorMsg5").text("Enter the EmailID!")
+            isVaild=false;
+        }
+        if (MobileNumber == "" || MobileNumber == null) {
+            $("#errorMsg6").text('Enter the Mobile No!')
+            isVaild = false;
+        }
+        if (AuthorisedOfficer == "" || AuthorisedOfficer == null) {
+            $("#errorMsg7").text('Enter the Authorised Officer!')
+            isVaild = false;
+        }
+        if (Address == "" || Address == null) {
+            $("#errorMsg8").text('Enter the Address!')
+            isVaild = false;
+        }
+        if (isVaild) {
+            let office = $('#formOffice').serialize();
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/OfficeCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                // data: { ApplicantTypeName: applicantTypeName },
+                data: office,
+                success: function (result) {
+                     
+                    alert(result.status);
+                  //  $('button#btnclose').trigger('click');
+                    $("#btnclose")[0].click();
+                    GetAllOfficeList();
+                    $('#btnsave').html('Create');                    
+
+                },
+                error: function () {
+                    GetAllOfficeList();
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+    }
+
+    function Validationhide() {
+        $("#errorMsg").text('');
+        $("#errorMsg1").text('');
+        $("#errorMsg2").text('');
+        $("#errorMsg3").text('');
+        $("#errorMsg4").text('');
+        $("#errorMsg5").text('');
+        $("#errorMsg6").text('');
+        $("#errorMsg7").text('');
+        $("#errorMsg8").text('');
+
+    }
+
+    function officetypebind() {
+        $.ajax({
+            url: '../../Common/GetAllOfficeType',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response                
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#OfficeTypeID').append('<option value="' + state.officeTypeID + '">' + state.officeTypeName + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function statebind() {
+        let Query = "All";
+        $.ajax({
+            url: '../../Common/GetAllState',
+            dataType: "json",
+            data: { Query: Query },
+            type: "POST",
+           
+            success: function (response) {
+                let result = response
+                BindDistrict();     
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#StateCode').append('<option value="' + state.stateCode + '">' + state.stateName + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+
+
+    function BindDistrict(stateCode, districtCoded) {
+        var Query = "All";
+        $('select#DistrictCode').empty()
+            .append('<option  value="">-- Select District --</option>') 
+        $.ajax({
+            //  url: '../../Common/GetAllDistrict',
+            url: '@Url.Action("GetAllDistrict","Common")',
+            type: 'POST',
+            dataType: 'json',
+            data: { stateCode: stateCode, Query: Query },
+            success: function (response) {               
+                var data = response;
+                if (data != null) {                    
+                    $.each(data, function (i, district) {                        
+                        $('#DistrictCode').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                    });
+                }
+                $('#DistrictCode').val(districtCoded);
+            },
+            error: function () {
+                alert('Error!');
+            }
+        });
+    }
+
+ 
+
+</script>

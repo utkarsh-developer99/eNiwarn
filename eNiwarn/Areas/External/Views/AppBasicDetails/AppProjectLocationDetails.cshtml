@@ -1,0 +1,723 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+
+}
+
+<style>
+    nav#layout-navbar {
+        box-shadow: none;
+        background-color: transparent !important;
+        margin-top: 0;
+    }
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Application Form</h2>
+</div>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+
+                        <div>
+                            @await Html.PartialAsync("_PartialTopMenuIcons.cshtml")
+                        </div>
+
+                        <div class="partialView">
+
+                            <div class="container-xxl" id="appBasicDetailsDiv">
+                                <div class="form-group">
+                                    @{
+                                        @if (@TempData["ReturnValue"] != null)
+                                        {
+                                            int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                            @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                            {
+                                                <p style="color:green">@TempData["ReturnMessage"]</p>
+                                            }
+                                            else
+                                            {
+                                                <p style="color:red">@TempData["ReturnMessage"]</p>
+                                            }
+                                        }
+                                    }
+                                </div>
+                                <!-- Basic Layout & Basic with Icons -->
+                                                <div class="" id="appBasicDetails">
+
+                                                    <!-- Basic Layout -->
+                                                    <div class="row bg-f9">
+                                                        <div class="col-xl">
+                                                            <div class="mb-4">
+                                                                <div class="container">
+                                                                    <h2 class="headingH2">Project Details</h2>
+                                                                    <form id="FormSerialize">
+                                                                        <div class="row" id="appBasicDetailsFields">
+
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="ProjectName">Project Name</label><span class="text-danger">*</span>
+                                                                                <input type="text" class="form-control" name="ProjectName" id="ProjectName" placeholder="ProjectName" maxlength="200" required />
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="StateCode">State</label><span class="text-danger">*</span>
+                                                                                <select id="StateCode" name="StateCode" class="select2 form-select" required>
+                                                                                    <option value="0"> --Select state --</option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label for="DistrictCode" class="form-label">District</label><span class="text-danger">*</span>
+                                                                                <select id="DistrictCode" name="DistrictCode" class="select2 form-select" required>
+                                                                                    <option value="0"> --Select District --</option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label for="isWetLandArea" class="form-label"> PROJECTS FALL WITH IN 500M IN THE PERIPHERY OF WETLAND AREAS <span class="text-danger">*</span></label>
+                                                                                <select class="form-select" name="isWetLandArea" id="isWetLandArea" aria-label=" Whether the project falls in Wetland Area" required>
+                                                                                    <option value="0">--Select--</option>
+                                                                                    <option value="Y">YES</option>
+                                                                                    <option value="N">NO</option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label for="SubDistrict" class="form-label">Assessment Unit(Block/Tehsil) <span class="text-danger">*</span></label>
+                                                                                <select class="form-select" name="SubDistrict" id="SubDistrict" aria-label="SubDistrict" required>
+                                                                                    <option value="0"> --Select-- </option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label class="form-label" for="Address">Address<span class="text-danger">*</span></label>
+                                                                                <input type="text" class="form-control" name="Address" id="Address" placeholder="Address" maxlength="200" required />
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label class="form-label" for="pincode">Pincode<span class="text-danger">*</span></label>
+                                                                                <input type="text" class="form-control" onkeydown="ValidateIntegerValue(event);" id="Pincode" name="Pincode" placeholder="Enter Pin Code" maxlength="6" required />
+                                                                                <span id="errorPincode"></span>
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label class="form-label" for="Latitude">Latitude<span class="text-danger">*</span></label>
+                                                                                <input type="text" class="form-control" name="Latitude" onkeydown="ValidateIntegerValue(event);" onkeyup="ValidateLatitude();" value="0.0" id="Latitude" placeholder="Latitude" required />
+                                                                                <span id="errorLatitude"></span>
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label class="form-label" for="Longitude">Longitude<span class="text-danger">*</span></label>
+                                                                                <input type="text" class="form-control" name="Longitude" onkeydown="ValidateIntegerValue(event);" onkeyup="ValidateLongitude();" value="0.0" id="Longitude" placeholder="Longitude" required />
+                                                                                <span id="errorLongitude"></span>
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label class="form-label" for="GreenBeltArea">Green Belt Area(sq meter)  <span class="text-danger">*</span></label>
+                                                                                <input type="text" class="form-control" onkeydown="ValidateIntegerValue(event);" name="GreenBeltArea" onkeyup="latlongFunc('#GreenBeltArea', '#greenBeltNot' , 'Please Enter a positive value');" id="GreenBeltArea" placeholder="Green Belt Area" value="0" required />
+                                                                                <span id="greenBeltNot"></span>
+                                                                            </div>
+                                                                            <div class="table-responsive">
+                                                                                <div class="">
+                                                                                    <h2 class="headingH2">
+                                                                                        Company Details
+                                                                                    </h2>
+                                                                                </div>
+                                                                                <div class="row" id="companyDetailsBinding">
+                                                                                </div>
+
+                                                                            </div>
+
+                                                                        </div>
+                                                                        <div class="row">
+                                                                            <div>
+                                                                                @if (itemdata != null)
+                                                                                {
+                                                                                    <input type="hidden" name="ApplicationCode" id="ApplicationCode" value="@itemdata.ApplicationCode" />
+                                                                                    <input type="hidden" name="xyz" id="xyz" value="0" />
+                                                                                    <input type="hidden" name="xyzdraft" id="xyzdraft" value="0" />
+                                                                                    <input type="hidden" name="UserID" id="UserID" value="@data.UserID" />
+
+                                                                                    <div class="col-lg-12">
+                                                                                        <p id="messageForErrorAppBasic" style="color:forestgreen"></p>
+                                                                                    </div>
+                                                                                    <div class="my-3 text-end">
+
+                                                                                        <a href="@Url.Action("ApplicationBasicDetails", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.ApplicationCode })" title="Widget View" class="btnNext btn-prev">
+                                                                                            Prev
+                                                                                        </a>
+                                                                                        <button type="button" id="btnDraftAppLocationDetails" class="btnNext btn-draft" onclick="appLocationDetailsDraft();">Save Draft</button>
+                                                                                        <button type="button" id="btnSaveAppLocationDetails" class="btnNext btn-next" onclick="appLocationDetailsNext();">Next</button>
+                                                                                    </div>
+                                                                                }
+
+                                                                            </div>
+
+                                                                        </div>
+
+                                                                    </form>
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+
+
+@section Scripts {
+
+    <script type="text/javascript">
+
+        let counterNumber = 0;
+        let latZ = false; let lngZ = false;
+        let greenBArea = false;
+
+        $(document).ready(function () {
+            StateFun();
+            modalCommunicationDetails();
+            $("#StateCode").change(function () {
+                $('#DistrictCode').empty()
+                    .append('<option  value="">-- Select District --</option>')
+                $('#SubDistrict').empty()
+                    .append('<option  value="">-- Select Sub District --</option>')
+                let stateCode = $("#StateCode").val();
+                let Query = "GWRE";
+                $.ajax({
+                    // url: '../Common/GetAllDistrict',
+                    url: '@Url.Action("GetAllDistrict", "Common")',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: { stateCode: stateCode, Query: Query },
+                    success: function (response) {
+                        var data = response;
+                        if (data != null) {
+                            $.each(data, function (i, district) {
+                                $('#DistrictCode').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                            });
+                        }
+                    },
+                    error: function () {
+                        alert('Error!');
+                    }
+                });
+            });
+
+            $("#DistrictCode").change(function () {
+                $('#SubDistrict').empty()
+                    .append('<option  value="">-- Select Sub District --</option>')
+                let stateCode = $("#StateCode").val();
+                let districtCode = $("#DistrictCode").val();
+                $.ajax({
+                    url: '../Common/GetAllSubDistrictBlocks',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: { stateCode: stateCode, districtCode: districtCode },
+                    success: function (response) {
+                        var data = response;
+                        if (data != null) {
+                            $.each(data, function (i, district) {
+                                $('#SubDistrict').append('<option value="' + district.blockCode + '">' + district.blockName + '</option>');
+                            });
+                        }
+                    },
+                    error: function () {
+                        alert('Error!');
+                    }
+                });
+            });
+
+            EditBindApplicationLocationDetail($("#ApplicationCode").val());
+        });
+
+        function ValidateLatitude() {
+            //  $("#lblLat").hide();
+            var latRangeRegex = /^([6-9](\.\d{1,4})?|([1-2]\d)(\.\d{1,4})?|3[0-6](\.\d{1,4})?)$/;
+            var latRangeRegex = /^([6-9](\.\d{1,6})?|([1-2]\d)(\.\d{1,6})?|3[0-6](\.\d{1,6})?)$/;
+
+
+            //var regexLat = new RegExp('^(\\+|-)?(?:90(?:(?:\\.0{1,6})?)|(?:[0-9]|[1-8][0-9])(?:(?:\\.[0-9]{1,6})?))$');
+            if (latRangeRegex.test($("#Latitude").val())) {
+                $("#Latitude").css("border-color", "#d9dee3");
+                $('#errorLatitude').empty();
+                latZ = true;
+            } else {
+                // alert("Invalid Latitude");
+                $("#Latitude").css("border-color", "red");
+                $('#errorLatitude').text("please enter value between 6.0000 and 36.0000 with up to 6 decimal places").css("color", "red");
+                latZ = false;
+                return false;
+            }
+        }
+
+        function ValidateLongitude() {
+            // $("#lblLong").hide();
+            // var latRangeRegex = /^(68(\.\d{1,4})?|69(\.\d{1,4})?|[7-9][0-8](\.\d{1,4})?)$/;;
+            var latRangeRegex = /^(68(\.\d{1,6})?|69(\.\d{1,6})?|[7-9][0-8](\.\d{1,6})?)$/;
+
+            if (latRangeRegex.test($("#Longitude").val())) {
+                $("#Longitude").css("border-color", "#d9dee3");
+                $('#errorLongitude').empty();
+                lngZ = true;
+            } else {
+                //  alert("Invalid Longitude");
+                $("#Longitude").css("border-color", "red");
+                $('#errorLongitude').text("please enter value between 68.0000 and 98.0000 with up to 6 decimal places").css("color", "red");
+                lngZ = false;
+                return false;
+            }
+
+        }
+
+
+        //#region Next and darf Buttom used fun
+
+        function appLocationDetailsDraft() {
+            let AppCode = $('#ApplicationCode').val();
+            appLocationDetails(AppCode);
+            //$('#xyzdraft').val(1);
+        }
+
+        function appLocationDetailsNext() {
+            if ($('#xyzdraft').val() == 1) {
+                appLocationDetails($('#ApplicationCode').val());
+                $('#xyz').val(1);
+            }
+            else {
+                appLocationDetails();
+                if (counterNumber == 0) {
+                    if ($('#xyz').val() == 0) {
+                        $('#xyz').val(1);
+                    }
+                }
+
+            }
+
+        }
+
+        //#endregion
+
+        //#region Edit water Requirement form fun
+
+        function EditBindApplicationLocationDetail(appCode) {
+            if (appCode > 0) {
+                $.ajax({
+                    url: '@Url.Action("EditApplicationBasicDetail", "AppBasicDetails")',
+                    type: 'POST',
+                    dataType: "json",
+                    data: { AppCode: appCode },
+                    success: function (response) {
+
+                        $('#btnSaveAppBasicDetails').hide();
+                        $('#btnDraftAppBasicDetails').hide();
+                        // showData();
+
+                        $('select#StateCode').val(response.states.stateCode);
+                        BindDistrict(response.states.stateCode);
+                        $('select#DistrictCode').val(response.districts.districtCode);
+                        BindSubDistrict(response.states.stateCode, response.districts.districtCode);
+                        $('select#SubDistrict').val(response.subDistrictBlocks.blockCode);
+
+
+                        $("#isWetLandArea").val(response.isWetLandArea);
+
+                        $("#GreenBeltArea").val(response.greenBeltArea);
+
+                        $("#Longitude").val(response.longitude);
+                        $("#Latitude").val(response.latitude);
+                        $("#Pincode").val(response.pincode);
+                        $("#Address").val(response.address);
+                        $("#ProjectName").val(response.projectName);
+
+
+
+                        setTimeout(function () {
+
+
+                            $('select#StateCode').val(response.states.stateCode);
+                            $('select#DistrictCode').val(response.districts.districtCode);
+                            $('select#SubDistrict').val(response.subDistrictBlocks.blockCode);
+
+                            $('#btnSaveAppBasicDetails').show();
+                            $('#btnDraftAppBasicDetails').show();
+                            $(".spinnerGrow").remove();
+                        }, 1000)
+                    },
+                    error: function (errormessage) {
+                        result = errormessage;
+                    }
+                });
+            }
+
+        }
+
+        function StateFun() {
+            let Query = "GWRE";
+            $.ajax({
+                // url: '../../Common/GetAllState',
+                url: '@Url.Action("GetAllState", "Common")',
+                dataType: "json",
+                type: "POST",
+                data: { Query: Query },
+                success: function (response) {
+                    var result = response
+                    //  alert(response);
+                    //  console.table(result);
+
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#StateCode').append('<option value="' + state.stateCode + '">' + state.stateName + '</option>');
+                        });
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+        function BindDistrict(stateCode) {
+            $('select#DistrictCode').empty()
+                .append('<option  value="">-- Select District --</option>')
+            $('select#SubDistrict').empty()
+                .append('<option  value="">-- Select Sub District --</option>')
+            let Query = "GWRE";
+            $.ajax({
+                //  url: '../../Common/GetAllDistrict',
+                url: '@Url.Action("GetAllDistrict", "Common")',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, Query: Query },
+                success: function (response) {
+                    var data = response;
+                    if (data != null) {
+                        $.each(data, function (i, district) {
+                            $('select#DistrictCode').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Error!');
+                }
+            });
+        }
+
+        function BindSubDistrict(stateCode, districtCode) {
+            $('select#SubDistrict').empty()
+                .append('<option  value="">-- Select Sub District --</option>')
+
+            $.ajax({
+                // url: '../../Common/GetAllSubDistrictBlocks',
+                url: '@Url.Action("GetAllSubDistrictBlocks", "Common")',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, districtCode: districtCode },
+                success: function (response) {
+                    var data = response;
+                    if (data != null) {
+                        $.each(data, function (i, district) {
+                            $('select#SubDistrict').append('<option value="' + district.blockCode + '">' + district.blockName + '</option>');
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Error!');
+                }
+            });
+        }
+
+        //#endregion
+        function latlongFunc(id, errmsgid, msg) {
+            if (errmsgid == "#greenBeltNot") {
+                if ($(id).val() == "") {
+                    $(id).css("border-color", "red");
+                    $(errmsgid).text(msg).css("color", "red");
+                    return false;
+                } else {
+                    $(id).css("border-color", "#d9dee3");
+                    $(errmsgid).empty();
+                }
+            } else {
+                if ($(id).val() == "" || $(id).val() == 0 || $(id).val() == "0") {
+                    $(id).css("border-color", "red");
+                    $(errmsgid).text(msg).css("color", "red");
+                    return false;
+                } else {
+                    $(id).css("border-color", "#d9dee3");
+                    $(errmsgid).empty();
+                }
+            }
+        }
+        //#region Add And Update For Wate Requirement Details Used Fun
+
+        function appLocationDetails(AppCode) {
+
+            var applicationBasicDetails1 = $("#FormSerialize").serialize();
+            var Latitude = $("#Latitude").val();
+            var Longitude = $("#Longitude").val();
+            if (Latitude == "") {
+                Latitude = '0.0';
+            }
+            else {
+                ValidateLatitude();
+                Latitude = $("#Latitude").val();
+            }
+            if (Longitude == "") {
+                Longitude = '0.0';
+            }
+            else {
+                ValidateLongitude();
+                Longitude = $("#Longitude").val();
+            }
+            if ($("#GreenBeltArea").val() > -1) {
+                greenBArea = true;
+            } else {
+                greenBArea = false;
+            }
+            // if ($("#GreenBeltArea").val() < 0) {
+            //     greenBArea = false;
+            // }
+            if ($("#EC").val() == "") {
+                $("#EC").val(0);
+            }
+
+
+            let applicationBasicDetails = {
+                ApplicationCode: $('#ApplicationCode').val(),
+                states: {
+                    StateCode: $('select#StateCode').val(),
+                },
+
+                districts: {
+                    DistrictCode: $('select#DistrictCode').val(),
+                },
+                subDistrictBlocks: {
+                    BlockCode: $('select#SubDistrict').val(),
+                },
+
+                projectName: $("#ProjectName").val(),
+                GreenBeltArea: $("#GreenBeltArea").val(),
+
+                address: $("#Address").val(),
+                pincode: $("#Pincode").val(),
+
+                isWetLandArea: $("#isWetLandArea").val(),
+                Latitude: Latitude,
+                Longitude: Longitude,
+
+            }
+
+            let isWetLandArea = $('select#isWetLandArea').val();
+
+            let ProjectName = $('#ProjectName').val();
+            let Address = $('#Address').val();
+            let StateCode = $('select#StateCode').val();
+            let DistrictCode = $('select#DistrictCode').val();
+
+            let SubDistrict = $('select#SubDistrict').val();
+            let Pincode = $('#Pincode').val();
+            let GreenBeltArea = $('#GreenBeltArea').val();
+
+            if (ProjectName !== '' && isWetLandArea != 0 && applicationBasicDetails.states.StateCode !== '' && applicationBasicDetails.districts.DistrictCode !== '' && applicationBasicDetails.subDistrictBlocks.BlockCode !== '' && Pincode.length == 6 && Address !== '' && greenBArea == true && latZ == true && lngZ == true) {
+                $('#Address').css("border", "1px solid #d9dee3");
+                $('#Pincode').css("border", "1px solid #d9dee3");
+                $('#ProjectName').css("border", "1px solid #d9dee3");
+                var NewData = JSON.stringify(applicationBasicDetails);
+
+                // if (CompanyNameCode == 0) {
+                //     $('#p_CompanyProfileMsg').html("Please Add Company Profile Details").css("color", "red");
+                //     return false;
+                // }
+                // else {
+                //     $('#p_CompanyProfileMsg').empty();
+                // }
+                counterNumber = 0;
+                $.ajax({
+                    //url: '../../AppBasicDetails/UpdateAppLocationDetails',
+                    url: '@Url.Action("UpdateAppLocationDetails", "AppBasicDetails")',
+                    type: "POST",
+                    data: { "usersJson": NewData },
+                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                    success: function (data) {
+
+                        if (data != null) {
+                            //alert("Record Add Succesfully !");
+                            $("#messageForErrorAppBasic").html(data.errorMessage);
+                            // EditBindApplicationDetail(data.applicationCode);
+                            if (data.result = 'Redirect') {
+                                window.location = data.url;
+                            }
+                            return false;
+                        }
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        counterNumber = 1;
+                        $("#messageForErrorAppBasic").html('Property does not match').css({ "color": "red" });
+                    }
+                });
+
+            }
+            else {
+                counterNumber = 1;
+                if (isWetLandArea == 0) {
+                    $('#isWetLandArea').css("border", "1px solid red");
+                } else {
+                    $('#isWetLandArea').css("border", "1px solid #d9dee3");
+                }
+
+                if (ProjectName == '') {
+                    $('#ProjectName').css("border", "1px solid red");
+                } else {
+                    $('#ProjectName').css("border", "1px solid #d9dee3");
+                }
+
+                if (Address == '') {
+                    $('#Address').css("border", "1px solid red");
+                }
+                else {
+                    $('#Address').css("border", "1px solid #d9dee3");
+                }
+                if (StateCode === '--Select--' || StateCode == 0) {
+                    $('#StateCode').css("border", "1px solid red");
+                } else {
+                    $('#StateCode').css("border", "1px solid #d9dee3");
+                }
+                if (DistrictCode == 0 || DistrictCode === '--Select--') {
+                    $('#DistrictCode').css("border", "1px solid red");
+                } else {
+                    $('#DistrictCode').css("border", "1px solid #d9dee3");
+                }
+
+                if (SubDistrict == 0 || SubDistrict === '--Select--') {
+                    $('#SubDistrict').css("border", "1px solid red");
+                } else {
+                    $('#SubDistrict').css("border", "1px solid #d9dee3");
+                }
+                if (Pincode.length == 6) {
+                    $('#Pincode').css("border", "1px solid #d9dee3");
+                    $('#errorPincode').empty();
+                }
+                else {
+
+                    $('#Pincode').css("border", "1px solid red");
+                    $('#errorPincode').text("please enter the 6 digit value").css("color", "red");
+
+                }
+                // if (greenBArea == false) {
+                //     $('#GreenBeltArea').css("border", "1px solid red");
+                //     $("#greenBeltNot").text("Please Enter a positive value").css("color", "red");
+                // }
+                // else {
+                //     $("#greenBeltNot").empty();
+                //     $('#GreenBeltArea').css("border", "1px solid #d9dee3");
+                // }
+                latlongFunc("#GreenBeltArea", "#greenBeltNot", "Please Enter a positive value");
+                latlongFunc("#Latitude", "#errorLatitude", "please enter value between 6.0000 and 36.0000");
+                latlongFunc("#Longitude", "#errorLongitude", "please enter value between 68.0000 and 98.0000");
+                // if(latZ == false)
+                // {
+                //     $('#Latitude').css("border", "1px solid red");
+                //     $('#errorLatitude').text("please enter value between 6.0000 and 36.0000").css("color", "red");
+                // }
+                // else {
+
+                //     $('#Latitude').css("border", "1px solid #d9dee3");
+                //     $('#errorLatitude').empty();
+                // }
+                // if (latZ == false) {
+                //     $('#Longitude').css("border", "1px solid red");
+                //     $('#errorLongitude').text("please enter value between 68.0000 and 98.0000").css("color", "red");
+                // }
+                // else {
+                //     $('#Longitude').css("border", "1px solid #d9dee3");
+                //     $('#errorLongitude').empty();
+                // }
+            }
+
+        }
+
+        function modalCommunicationDetails() {
+            $.ajax({
+                //  url: '../ProfileDashboard/GetAllCompanyProfileList',
+                url: '@Url.Action("GetAllCompanyProfileList", "ProfileDashboard")',
+                type: 'POST',
+                dataType: "json",
+                data: {},
+                success: function (item) {
+                    // console.log(response.responseJSON);
+                    //for (const item of response) {
+                    //  $("#CompanyNameCode").val(item.companyID);
+                    // const dateTime = item.createdOn;
+                    // let days = dateTime.substring(0, dateTime.indexOf('T'));
+                    // const parts = days.split(/[- :]/);
+                    // const wanted = `${parts[2]}/${parts[1]}/${parts[0]}`;
+
+
+                    $("#companyDetailsBinding").append('<div class="mb-3 col-md-6"> <label for="FirstName" class="form-label">Company Name</label><input class= "form-control bggray" type = "text" value="' + item.companyName + '" /></div> <div class="mb-3 col-md-6"> <label for="FirstName" class="form-label">Company Phone Number</label><input class= "form-control bggray" type = "text" value="' + item.companyMobileNo + '" /></div> <div class="mb-3 col-md-6"> <label for="FirstName" class="form-label">Company GST No</label><input class= "form-control bggray" type = "text" value="' + item.companyGSTNo + '" /></div> <div class="mb-3 col-md-6"> <label for="FirstName" class="form-label">Company PAN Card No</label><input class= "form-control bggray" type = "text" value="' + item.companyPANCardNo + '" /></div> <div class="mb-3 col-md-6"> <label for="FirstName" class="form-label">Company E-mail</label><input class= "form-control bggray" type = "text" value="' + item.companyEmail + '" /></div> <div class="mb-3 col-md-6"> <label for="FirstName" class="form-label">Company Postal Address</label><input class= "form-control bggray" type = "text" value="' + item.postalAddress + '" /></div> <div class="mb-3 col-md-6"> <label for="FirstName" class="form-label">Company State</label><input class= "form-control bggray" type = "text" value="' + item.stateName + '" /></div> <div class="mb-3 col-md-6"> <label for="FirstName" class="form-label">Company District</label><input class= "form-control bggray" type = "text" value="' + item.districtName + '" /></div> <div class="mb-3 col-md-6"> <label for="FirstName" class="form-label">Company Pin Code</label><input class= "form-control bggray" type = "text" value="' + item.pinCode + '" /></div> ')
+
+                    // $("#trCompanyTableList").append(`  <tr>
+
+                    //                                     <td>${item.companyName}</td>
+                    //                                       <td>${item.companyMobileNo}</td>
+                    //                                        <td>${item.companyPANCardNo}</td>
+                    //                                         <td>${item.companyGSTNo}</td>
+                    //                                            <td>${item.companyEmail}</td>
+                    //                                               <td>${item.postalAddress}</td>
+                    //                                                 <td>${item.stateName}</td>
+                    //                                                   <td>${item.districtName}</td>
+                    //                                                      <td>${item.pinCode}</td>
+
+                    //                                  </tr>
+
+                    //                                 `);
+
+                    //    break;
+
+                    // }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+        //#endregion
+        function defaultVal(id) {
+            let idVal = document.getElementById(id).value;
+            if (idVal === '0') {
+                document.getElementById(id).value = '';
+            }
+        }
+        setTimeout(() => {
+            defaultVal('Pincode');
+            defaultVal('Latitude');
+            defaultVal('Longitude');
+            // defaultVal('GreenBeltArea');
+        }, 1000);
+    </script>
+}

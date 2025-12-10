@@ -1,0 +1,609 @@
+﻿@using System.Globalization
+@using eNiwarn.Domain.Entities.Admin.Form;
+@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@inject eNiwarn.Infrastructure.Interface.PP.IPpUnitOfWork _ppUnitOfWork;
+@inject IConfiguration _configuration;
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ChargeCalculation>
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+    var PFMS_HeadWiseFinalPayment = ViewBag.PFMS_HeadWiseFinalPayment as List<PFMS_HeadWiseFinalPayment>;
+    var chargeCalculationItems = ViewData["chargeCalculationItems"] as dynamic;
+    var IsApplicableForRequestEXPenalty = false;
+    var rPen = await _ppUnitOfWork.finalSubmission.IsApplicableForECPenaltyRemoveRequest(itemdata.ApplicationCode);
+    if (rPen.Item1 == 1)
+    {
+        IsApplicableForRequestEXPenalty = true;
+    }
+    var IsProceedForNextPage = true;
+    var IsShowRequestWaiveOffButton = true;
+    var result = await _ppUnitOfWork.finalSubmission.GetECPenaltyRemoval(itemdata.ApplicationCode);
+    if (result.Item1 != null)
+    {
+        IsShowRequestWaiveOffButton = false;
+        if (result.Item1.ApprovalDate == null)
+        {
+            IsProceedForNextPage = false;
+        }
+    }
+    eNiwarn.Domain.Entities.Payment.DateDetailsForInvoice objInDetails = new eNiwarn.Domain.Entities.Payment.DateDetailsForInvoice();
+    var DataDetails = await _ppUnitOfWork.finalSubmission.GetDateDetailsForInvoice(itemdata.ApplicationCode);
+    objInDetails = DataDetails.Item1;
+}
+
+<style>
+    nav#layout-navbar {
+        box-shadow: none;
+        background-color: transparent !important;
+        margin-top: 0;
+    }
+
+    .tableRateCalculatedData tr:first-child td {
+        font-weight: 600;
+        font-size: 16px;
+        background-color: #0d528b;
+        color: #fff;
+    }
+
+    .tableRateCalculatedData tr td {
+        color: #000;
+        font-size: 13px;
+    }
+
+    .tableRateCalculatedData tr.odd td:nth-child(2) {
+        border: none;
+    }
+
+    .tableRateCalculatedData tr td:last-child {
+        font-weight: bold;
+    }
+
+    .FieldSet_Legend {
+        all: revert;
+    }
+</style>
+
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Application Form</h2>
+</div>
+<div>
+    <div class="wrap-main">
+        <div class="container-xxl mt-2">
+            <!-- Basic Layout & Basic with Icons -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card my-3">
+                        <div class="card-body">
+
+                            <div>
+                                @await Html.PartialAsync("_PartialTopMenuIcons.cshtml")
+                            </div>
+
+                            <div class="partialView">
+                                <div class="form-group">
+                                    @{
+                                        @if (@TempData["ReturnValue"] != null)
+                                        {
+                                            int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                            @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                            {
+                                                <p style="color:green">@TempData["ReturnMessage"]</p>
+                                            }
+                                            else
+                                            {
+                                                <p style="color:red">@TempData["ReturnMessage"]</p>
+                                            }
+                                        }
+                                    }
+                                </div>
+                                @await Html.PartialAsync("_ProjectDetails.cshtml")
+                                <div class="container-xxl my-3" id="ade">
+                                    <!-- Basic Layout & Basic with Icons -->
+                                    <div class="row" id="ChargeCalculations">
+                                        <div class="col-lg-12 mb-4">
+                                            <h2 class="headingH2">Ground Water Charges</h2>
+                                            @if (IsShowRequestWaiveOffButton == true && IsApplicableForRequestEXPenalty == true)
+                                            {
+                                                <a href="@Url.Action("ECPenaltyRemoval", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.DecodeId,StateCode=itemdata.states.StateCode })" class="btn btn-info">
+                                                    Request For EC AND Penalty Revision
+                                                </a>
+                                            }
+
+                                            @if (itemdata != null)
+                                            {
+                                                <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="@itemdata.DecodeId" />
+                                            }
+                                            @if (itemdata.applicationPurpose.AppPurposeCode == 2 || objInDetails.DateOfCommencement != null)
+                                            {
+                                            <fieldset class="FieldSet_Legend mb-3">
+                                                <legend class="FieldSet_Legend">Application Date Details</legend>
+                                                <div class="row">
+                                                    @if (objInDetails.DateOfCommencement != null)
+                                                    {
+                                                        <div class="col-md-2 mb-4">
+                                                            <label class="form-label flex" style="">Date Of Commencement</label>
+                                                        </div>
+                                                        <div class="col-md-2 mb-4">
+                                                            <input type="text" class="form-control bggray" disabled value="@objInDetails.DateOfCommencement?.ToString("dd/MM/yyyy")">
+                                                        </div>
+                                                    }
+                                                    @if (itemdata.applicationPurpose.AppPurposeCode == 2)
+                                                    {
+
+                                                        <div class="col-md-2 mb-4">
+                                                            <label class="form-label flex" style="">NOC END</label>
+                                                        </div>
+                                                        <div class="col-md-2 mb-4">
+                                                            <input type="text" class="form-control bggray" disabled value="@objInDetails.NOC_EndDate?.ToString("dd/MM/yyyy")">
+                                                        </div>
+                                                        <div class="col-md-2 mb-4">
+                                                            <label class="form-label">Date of Import</label>
+                                                        </div>
+                                                        <div class="col-md-2 mb-4">
+                                                            <input type="text" class="form-control bggray" disabled value="@objInDetails.DateOfSubmission_Import?.ToString("dd/MM/yyyy")">
+                                                        </div>
+                                                        @if (objInDetails.DateOfApproval_PendingCharges != null)
+                                                        {
+                                                            <div class="col-md-2 mb-4">
+                                                                <label class="form-label">Pending Charge Approval</label>
+                                                            </div>
+                                                            <div class="col-md-2 mb-4">
+                                                                <input type="text" class="form-control bggray" disabled value="@objInDetails.DateOfApproval_PendingCharges?.ToString("dd/MM/yyyy")">
+                                                            </div>
+                                                        }
+                                                        @if (objInDetails.DateOfApproval_SiteInspection != null)
+                                                        {
+                                                            <div class="col-md-2 mb-4">
+                                                                <label class="form-label">Site Inspection Approval</label>
+                                                            </div>
+                                                            <div class="col-md-2 mb-4">
+                                                                <input type="text" class="form-control bggray" disabled value="@objInDetails.DateOfApproval_SiteInspection?.ToString("dd/MM/yyyy")">
+                                                            </div>
+                                                        }
+                                                        <div class="col-md-2 mb-4">
+                                                            <label class="form-label">Date of Submission</label>
+                                                        </div>
+                                                        <div class="col-md-2 mb-4">
+                                                            @if (itemdata.RevivalRefAppCode > 0)
+                                                            {
+                                                                <input type="text" class="form-control bggray" disabled value="@objInDetails.DateofSubmission_O?.ToString("dd/MM/yyyy")">
+                                                            }
+                                                            else
+                                                            {
+                                                                <input type="text" class="form-control bggray" disabled value="@objInDetails.DateOfSubmission?.ToString("dd/MM/yyyy")">
+                                                            }
+                                                        </div>
+
+                                                        @if (itemdata.IsReviveProcessing == 1 || itemdata.RevivalRefAppCode > 0)
+                                                        {
+
+                                                            <div class="col-md-2 mb-4">
+                                                                <label class="form-label">Date of Rejection</label>
+                                                            </div>
+                                                            <div class="col-md-2 mb-4">
+                                                                <input type="text" class="form-control bggray" disabled value="@objInDetails.DateOfRejection?.ToString("dd/MM/yyyy")">
+                                                            </div>
+                                                            <div class="col-md-2 mb-4">
+                                                                <label class="form-label">Date of Revival</label>
+                                                            </div>
+                                                            <div class="col-md-2 mb-4">
+                                                                <input type="text" class="form-control bggray" disabled value="@objInDetails.DateofRevival?.ToString("dd/MM/yyyy")">
+                                                            </div>
+                                                        }
+                                                    }
+                                                </div>
+                                            </fieldset>
+                                            }
+
+                                            <div class="table-responsive">
+                                                <table class="tbl-blank-cell table table-bordered table-hover tableRateCalculatedData" style="width:100%">
+                                                    <thead style="display:none">
+                                                        <tr>
+                                                            <th>S.No.</th>
+                                                            <th colspan="9">Details of Charges</th>
+                                                            <th>Amount (Rs)</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    </tbody>
+                                                    <tbody id="IsPaymentComplete">
+                                                        @if (Model != null)
+                                                        {
+                                                            @foreach (var item in Model)
+                                                            {
+                                                                <tr class="odd">
+                                                                    <td>  @Html.DisplayFor(modelItem => item.C1) </td>
+                                                                    @if (item.C1 == "A" || item.C1 == "B" || item.C1 == "C" || item.C1 == "D" || item.C1 == "E" || item.C1 == "S.No." || item.C1 == "*" || item.C2 == "Total Charges (A+B+C+D+E)")
+                                                                    {
+                                                                        <td colspan="9">  @Html.DisplayFor(modelItem => item.C2) </td>
+                                                                        @if (item.C3 != "")
+                                                                        {
+                                                                            <td> @Html.DisplayFor(modelItem => item.C3)</td>
+                                                                        }
+                                                                        @if (item.C4 != "")
+                                                                        {
+                                                                            <td> @Html.DisplayFor(modelItem => item.C4)</td>
+                                                                        }
+                                                                        @if (item.C5 != "")
+                                                                        {
+                                                                            <td>@Html.DisplayFor(modelItem => item.C5)</td>
+                                                                        }
+                                                                        @if (item.C6 != "")
+                                                                        {
+                                                                            <td>@Html.DisplayFor(modelItem => item.C6)</td>
+                                                                        }
+                                                                        @if (item.C7 != "")
+                                                                        {
+                                                                            <td>@Html.DisplayFor(modelItem => item.C7)</td>
+                                                                        }
+                                                                        @if (item.C8 != "")
+                                                                        {
+                                                                            <td>@Html.DisplayFor(modelItem => item.C8)</td>
+                                                                        }
+                                                                        @if (item.C9 != "")
+                                                                        {
+                                                                            <td>@Html.DisplayFor(modelItem => item.C9)</td>
+                                                                        }
+                                                                        @if (item.C10 != "")
+                                                                        {
+                                                                            <td>@Html.DisplayFor(modelItem => item.C10)</td>
+                                                                        }
+                                                                        @if (item.C11 != "")
+                                                                        {
+                                                                            <td>@Html.DisplayFor(modelItem => item.C11)</td>
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <td>  @Html.DisplayFor(modelItem => item.C2) </td>
+                                                                        <td>  @Html.DisplayFor(modelItem => item.C3) </td>
+                                                                        <td>  @Html.DisplayFor(modelItem => item.C4) </td>
+                                                                        <td>  @Html.DisplayFor(modelItem => item.C5) </td>
+                                                                        <td>  @Html.DisplayFor(modelItem => item.C6) </td>
+                                                                        <td>  @Html.DisplayFor(modelItem => item.C7) </td>
+                                                                        <td>  @Html.DisplayFor(modelItem => item.C8) </td>
+                                                                        <td>  @Html.DisplayFor(modelItem => item.C9) </td>
+                                                                        <td>  @Html.DisplayFor(modelItem => item.C10) </td>
+                                                                        <td>  @Html.DisplayFor(modelItem => item.C11) </td>
+                                                                    }
+                                                                </tr>
+                                                            }
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+
+                                            @if (itemdata.applicationPurpose.AppPurposeCode == 77 && Convert.ToBoolean(_configuration.GetSection("AppSettings:IsDemoPayment").Value) == true)
+                                            {
+                                                <legend>Use Test Parameter</legend>
+                                                <fieldset>
+                                                    @using (Html.BeginForm("ApplicationRateCalculated", "AppBasicDetails", FormMethod.Post))
+                                                    {
+
+                                                        <div class="row">
+                                                            <div class="d-flex justify-content-between col-sm-4 mb-3">
+                                                                <label class="form-label align-self-center mt-1">Use Test Parameter</label>
+                                                                <div class="ps-3 flex-grow-1">
+                                                                    <select class="form-select" id="IsUseTestParameter" name="IsUseTestParameter">
+                                                                        <option value="">--Select--</option>
+                                                                        <option value="1">Yes</option>
+                                                                        <option value="2">No</option>
+                                                                    </select>
+                                                                    <span id="errorMsg15" style="color:red"></span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="d-flex justify-content-between col-sm-4 mb-3">
+                                                                <label class="form-label align-self-center mt-1" for="NOCValidUpto">Date Of Submission Self Inspection<span class="text-danger">*</span></label>
+                                                                <div class="ps-3 flex-grow-1">
+                                                                    <input type="text" id="DateOfSubmissionSelfInspection" name="DateOfSubmissionSelfInspection" class="select2 form-control" />
+                                                                </div>
+                                                            </div>
+                                                            <div class="d-flex justify-content-between col-sm-4 mb-3">
+                                                                <label class="form-label align-self-center mt-1" for="NOCValidUpto">Date Of Submission<span class="text-danger">*</span></label>
+                                                                <div class="ps-3 flex-grow-1">
+                                                                    <input type="text" id="DateOfSubmission" name="DateOfSubmission" class="select2 form-control" />
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="d-flex justify-content-between col-sm-4 mb-3">
+                                                                <label class="form-label align-self-center mt-1" for="NOCValidUpto">NOCAP Pending Charge Approval Date<span class="text-danger">*</span></label>
+                                                                <div class="ps-3 flex-grow-1">
+                                                                    <input type="text" id="NOCAPPendingChargeApprovalDate" name="NOCAPPendingChargeApprovalDate" class="select2 form-control" />
+
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-3 mb-3">
+                                                                <input id="appCode" name="appCode" type="hidden" value="@itemdata.DecodeId" />
+                                                                <button type="submit" id="btnRecalculateCharge" class="btnNext btn-next">Recalculate Charge</button>
+                                                            </div>
+                                                        </div>
+
+                                                    }
+                                                </fieldset>
+                                            }
+                                            @{
+                                                @if (Model != null)
+                                                {
+
+                                                    ///double TotalValue = Convert.ToDouble(Model.Where(x => x.C2.Contains("Total Charges") && x.C2 != null && x.C2 != "").FirstOrDefault().C11);
+                                                    var item = Model.FirstOrDefault(x => !string.IsNullOrEmpty(x.C2) && x.C2.Contains("Total Charges"));
+                                                    /// TotalValue = Math.Round(TotalValue);
+                                                    double TotalValue = 0;
+                                                    if (item != null && !string.IsNullOrEmpty(item.C11))
+                                                    {
+                                                        double.TryParse(item.C11, out TotalValue);
+                                                        TotalValue = Math.Round(TotalValue);
+                                                    }
+                                                    if (TotalValue > 0)
+                                                    {
+                                                        <div class="row mt-1 fonts12">
+                                                            <div class="col-md-8 col-lg-9 col-xl-10 fw-bold text-dark">
+                                                                @eNiwarn.Infrastructure.Data.DataAccess.Common.GenericListToDataTableConverter.ConvertNumberToWords(TotalValue)
+                                                            </div>
+                                                            <div class="col-md-4 col-lg-3 col-xl-2 ps-0">
+                                                                <input type="text" value="Rs. @TotalValue.ToString("#,##0.00", new CultureInfo("hi-IN")) /-" class="form-control bggray text-end" readonly="">
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                }
+                                            }
+
+                                            <h2 class="headingH2">Final Amount to be Paid</h2>
+
+                                            @{
+                                                double TotalValuePaid = 0;
+
+                                                <table class="tbl-blank-cell table table-bordered table-hover" style="width:100%">
+                                                    <thead>
+                                                        <tr>
+
+                                                            <th style="width:25%">Payment Head</th>
+                                                            <th style="width:15%">Total Amount (Rs)</th>
+                                                            <th style="width:15%">Adjust Amount (Rs)</th>
+                                                            <th style="width:15%">Ref Invoice No</th>
+                                                            <th style="width:15%">Balance Amount (Rs)</th>
+                                                            <th style="width:15%">Final Amount (Rs)</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+
+                                                        @foreach (var item in PFMS_HeadWiseFinalPayment)
+                                                        {
+                                                            TotalValuePaid = TotalValuePaid + Convert.ToDouble(@item.FinalPaidAmount);
+                                                            <tr class="odd">
+
+                                                                <td>   @item.PaymentHeadDetail  </td>
+                                                                <td>   @item.TotalAmount </td>
+                                                                <td>   @item.AdjustAmount </td>
+                                                                <td>   @item.AdjRefInvoiceNo </td>
+                                                                <td>   @item.BalanceAmount </td>
+                                                                <td>   @item.FinalPaidAmount </td>
+                                                            </tr>
+                                                        }
+
+                                                    </tbody>
+                                                </table>
+                                                @if (Model != null)
+                                                {
+
+
+                                                    TotalValuePaid = Math.Round(TotalValuePaid);
+                                                    <div class="row mt-1 fonts12">
+                                                        <div class="col-md-8 col-lg-9 col-xl-10 fw-bold text-dark">
+                                                            @eNiwarn.Infrastructure.Data.DataAccess.Common.GenericListToDataTableConverter.ConvertNumberToWords(TotalValuePaid)
+                                                        </div>
+                                                        <div class="col-md-4 col-lg-3 col-xl-2 ps-0">
+                                                            <input type="text" value="Rs. @TotalValuePaid.ToString("#,##0.00", new CultureInfo("hi-IN")) /-" class="form-control bggray text-end" readonly="">
+                                                        </div>
+                                                    </div>
+                                                }
+                                            }
+                                            <label>* Any excess amount paid will be adjusted under the same head only in next billing cycle.</label><br />
+                                            @*  <a class="fonts12" href="https://cgwa.mowr.gov.in/Guidlines/NewGuidelinesNotified250920.pdf#ZOOM=100" target="_blank">Guidelines to regulate and control ground water extraction in India  (24th September, 2020)</a> *@
+                                            <a class="fonts12" href="https://cgwa-noc.gov.in/LandingPage/Guidlines/ConsolidateGuidline.pdf#ZOOM=100" target="_blank">Consolidated Guidelines to regulate and control ground water extraction in India (24-Sep-2020 with Amendment Notification dated 29.03.2023)</a>
+                                            <br />
+                                            <p class="text-danger"><strong>Note: </strong>If you want to submit the request for revision of the charges, please submit the application by using Application submission button on Next Page.</p>
+                                            <div class="my-3 text-end btn-pos-abs">
+                                                @if (itemdata.ApplicationStatus1 == 1 || itemdata.ApplicationStatus1 == 2 || itemdata.ApplicationStatus1 == 3)
+                                                {
+                                                @if (itemdata != null)
+                                                {
+                                                    <a href="@Url.Action("AppAttachement", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.DecodeId })" title="Widget View" class="btnNext btn-prev">
+                                                        Prev
+                                                    </a>
+                                                }
+                                                @if (IsProceedForNextPage == true)
+                                                {
+                                                    <button type="button" id="btnChargeCalNext" onclick="addChargeCalNext();" class="btnNext btn-next">Next</button>
+                                                }
+                                              }                      
+                                            </div>
+                                        </div>
+
+                                        <div class="modal fade" id="modalToggle" aria-labelledby="modalToggleLabel" tabindex="-1" style="display: none;" aria-hidden="true">
+                                            <div class="modal-dialog modal-xl modal-dialog-centered">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <table class="table table-bordered table-striped">
+                                                            <thead class="table-active">
+                                                                <tr>
+                                                                    <th rowspan="2" style="vertical-align:top">S.No</th>
+                                                                    <th style="vertical-align:top;border-bottom:0"><span>Category Of area</span></th>
+                                                                    <th colspan="4">Quantum Of Ground Water Withdrawal</th>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th style="vertical-align:bottom;border-top:0; text-align:right;">/<span>Ground Water Use</span></th>
+                                                                    <th><pre><</pre> 200 <br />m<sup>3</sup>/day</th>
+                                                                    <th>200 to <pre><</pre> 1000 <br />m<sup>3</sup>/day</th>
+                                                                    <th>1000 to <pre><</pre> 5000 <br />m<sup>3</sup>/day</th>
+                                                                    <th>5000 m<sup>3</sup>/day and above</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td>1</td>
+                                                                    <td>Safe</td>
+                                                                    <td>1.0</td>
+                                                                    <td>2.0</td>
+                                                                    <td>3.0</td>
+                                                                    <td>4.0</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>1</td>
+                                                                    <td>Semi Critical</td>
+                                                                    <td>1.0</td>
+                                                                    <td>2.0</td>
+                                                                    <td>3.0</td>
+                                                                    <td>4.0</td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- / Content -->
+    </div>
+    @if (@chargeCalculationItems != null)
+    {
+        foreach (var item in @chargeCalculationItems)
+        {
+            if (item.Value != null && item.Value != "01/01/0001")
+            {
+                <script>$("#@item.Key").val("@item.Value");</script>
+            }
+        }
+    }
+</div>
+
+<input type="hidden" name="GridHtml" />
+<script src="~/lib/pdf/html2pdf.bundle.min.js"></script>
+<script src="~/lib/pdf/jspdf.umd.min.js"></script>
+<script src="~/lib/pdf/html2canvas.min.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+        // $(document).ready(function () {
+        //     const queryString = window.location.search;
+        //     const urlParams = new URLSearchParams(queryString);
+        //     var applicationCode = urlParams.get('AppCode');
+        //     var StateCode = urlParams.get('StateCode');
+        //     $("#appCodeReport").html($("#ApplicationCode").val());
+        //     let btn = document.getElementById('btnExport');
+        //     var element = document.getElementById('ChargeCalculations');
+        //     console.log(element.innerHTML);
+        //     showLoader();
+        //     $(".btn-pos-abs").hide();
+        //     $("#IsPaymentComplete").addClass("IsPaymentCompleteTd");
+        //     $(".fonts12").addClass("fontsPdf");
+
+        //     html2pdf().from(element)
+        //         .set({
+        //             //pagebreak: { before: '.page' },
+        //             pagebreak: {
+        //                 mode: ['avoid-all', 'css', 'legacy'], // Ensure page breaks don't cut content
+        //                 before: '.page'  // Break before elements with the class "page"
+        //             },
+        //             margin: [0.1, 0.08, 0.1, 0.1],
+        //             filename: 'generatedPdf.pdf',
+        //             image: { type: 'jpeg', quality: 0.98 },
+        //             html2canvas: { scale: 2 },
+        //             jsPDF: { unit: 'in', format: 'A4', orientation: 'portrait' }
+        //         }).toPdf().get('pdf').then((pdf) => {
+        //             // Add watermark to each page
+        //             const totalPages = pdf.internal.getNumberOfPages();
+        //             const watermarkText = "Central Ground Water Authority, Delhi";
+        //             const opacity = .15;
+        //             const widthPage = pdf.internal.pageSize.width / 2;
+        //             const heightPage = pdf.internal.pageSize.height / 2;
+        //             pdf.setPage(1);
+        //             pdf.setFont('Public Sans', 'bold');
+        //             pdf.setFontSize(20);
+        //             pdf.setTextColor(0, 0, 0);
+        //             pdf.setGState(new pdf.GState({ opacity: opacity }));
+        //             pdf.text(watermarkText, widthPage + 1, heightPage - 1, {
+        //                 align: 'center',
+        //                 angle: 45
+        //             });
+        //             // Save the PDF and send it via AJAX
+        //             pdf.save('generatedPdf.pdf');
+        //             var pdfData = pdf.output('blob');
+        //             var formData = new FormData();
+        //             formData.append('pdf', pdfData, 'generatedPdf.pdf'); // Append the generated PDF
+        //             formData.append('ApplicationCode', applicationCode); // Append ApplicationCode
+        //             formData.append('StateCode', StateCode); // Append StateCode
+        //             $("#IsPaymentComplete").removeClass("IsPaymentCompleteTd");
+        //             $(".fonts12").removeClass("fontsPdf");
+        //             $(".btn-pos-abs").show();
+        //             hideLoader();
+
+        //             $.ajax({
+        //                 type: 'POST',
+        //                 url: '../../AppBasicDetails/ExportInvoice',
+        //                 data: formData,
+        //                 processData: false,
+        //                 contentType: false,
+        //                 success: function (response) {
+        //                     console.log(response);
+        //                 },
+        //                 error: function (error) {
+        //                 }
+        //             });
+        //         }).catch(err => console.error(err));
+        // });
+
+        $(function () {
+            $("#NOCAPPendingChargeApprovalDate,#DateOfSubmissionSelfInspection,#DateOfSubmission").datepicker({ dateFormat: 'dd/mm/yy' });
+        });
+
+        function ResetMyForm() {
+            $("#Renewcalculator")[0].reset();
+            $("#tdRenewCharge").empty();
+
+        }
+
+        function addChargeCalNext() {
+            let id = $('#ApplicationCode').val();
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("AppRateCalculationPost", "AppBasicDetails")',
+                data: { "appCode": id },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    if (data.result = 'Redirect') {
+                        window.location = data.url;
+                    }
+                    return false;
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(errorThrown);
+                }
+            });
+        }
+    </script>
+}

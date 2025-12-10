@@ -1,0 +1,170 @@
+﻿ @using System.Globalization;
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@{
+    ViewData["Title"] = "EAC";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+
+<style type="text/css">
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+</style>
+
+<div class="container-xxl mt-3" id="DeWateringProposedDiv">
+
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+
+        <div class="col-12">
+            <h2 class="deWaterHeading2 text-dark">
+                @{
+                    @if (ViewBag.EvaluationProcessHeader != null)
+                    {
+                        @ViewBag.EvaluationProcessHeader
+                        ;
+                    }
+                }
+            </h2>
+            <div class="card card-primary mb-0">
+
+                <div class="card-body">
+                    <div class="" id="DeWateringProposedDivToggle">
+                        <!-- Basic Layout -->
+                        <div class="form-group">
+                            @{
+                                @if (@ViewData["ReturnValue"] != null)
+                                {
+                                    int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                    @if (Convert.ToInt64(ViewData["ReturnValue"]) == 1)
+                                    {
+                                        <p style="color:green">@ViewData["ReturnMessage"]</p>
+                                    }
+                                    else
+                                    {
+                                        <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                    }
+                                }
+                            }
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-12 col-lg-12 mb-3">
+                                @* <a asp-area="Admin" class="btn btn-primary" asp-action="EAC" asp-controller="Form" id="backbtnk" formaction="Post"><i class='bx bx-arrow-back'></i> Back</a> *@
+
+                              
+                                @Html.ActionLink("Go Back", "EAC")
+                            </div>
+                            <div class="col-md-12" style="text-align:center">
+                                <table>
+                                    <tr>
+
+                                        <td>
+                                            @using (Html.BeginForm("EAC", "Form", FormMethod.Get))
+                                            {
+                                                <input type="text" name="AppCode" placeholder="Application Code" />
+                                                <input type="text" name="AppNo" placeholder="Application Number" />
+                                                <input type="submit" value="Search" />
+                                            }
+
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-12">
+
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover" id="tbEAC">
+                                        <thead class="bg-primary fw-bold">
+                                            <tr>
+                                                <th class="text-white">Sr No.</th>
+                                                <th class="text-white">
+                                                    Application Code
+                                                </th>
+                                                <th class="text-white">
+                                                    Application Number
+                                                </th>
+
+                                                <th class="text-white">
+                                                    Company (Project Name)
+                                                </th>
+
+                                                <th class="text-white">
+                                                    Upgrade EAC Count
+                                                </th>
+
+                                            </tr>
+                                        </thead>
+                                        @{
+                                            int i = 1;
+                                        }
+                                        <tbody>
+                                            @foreach (var item in Model)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @i
+                                                    </td>
+                                                    @{
+                                                        i++;
+                                                    }
+                                                    <td>
+                                                        @Html.DisplayFor(modelItem => item.ApplicationCode)
+                                                    </td>
+                                                    <td>
+                                                        @Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                                    </td>
+
+
+                                                    <td>
+                                                        @Html.DisplayFor(modelItem => item.ProjectName)
+                                                    </td>
+
+
+                                                    <td>
+
+                                                        @using (Html.BeginForm("EAC", "Form", new { ApplicationCode = item.ApplicationCode }))
+                                                        {
+                                                            <input type="number" name="EACCount" max="5" />
+                                                            <input type="submit" value="Save" />
+                                                        }
+
+                                                    </td>
+
+
+                                                </tr>
+
+                                            }
+
+                                        </tbody>
+                                    </table>
+                                    @if (Model.Count() == 0)
+                                    {
+                                        <h4>Not Found</h4>
+                                    }
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+@* <script type="text/javascript">
+        $(function () {
+        var row = $("#tbEAC")[0].insertRow(-1);
+            var cell = $(row.insertCell(-1));
+            cell.html("No records found.");
+            cell.attr("colspan", "5").attr("align", "center");
+        });
+    </script> *@
+
+

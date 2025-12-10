@@ -1,0 +1,70 @@
+﻿@model eNiwarn.Domain.Entities.Internal.DashBoardSearchData;
+@{
+	Dictionary<int, string> objColor = new Dictionary<int, string>();
+	objColor.Add(0, "bg-blue");
+	objColor.Add(1, "bg-red");
+	objColor.Add(2, "bg-green");
+	objColor.Add(3, "bg-olive");
+	objColor.Add(4, "bg-purple");
+	objColor.Add(5, "bg-cyan");
+	objColor.Add(6, "bg-lightblue");
+
+}
+<link href="~/css/dashboardexemption.css" rel="stylesheet" />
+<div class="container-fluid border rounded">
+	@using (Html.BeginForm("NewDashboardData", "OrgDashboard", FormMethod.Post, new { id = "Id_FormPost_ND" }))
+	{
+		<div class="row">
+			<div class="col-lg-3 mb-3">
+				<label class="form-label" for="OfficeOrgDashboard">Office</label>
+				@Html.DropDownListFor(model => model.OfficeId, new SelectList(ViewBag.AllTypeOfOffice, "OfficeID", "OfficeName"), "- -All- - ", new { @class = "form-select" })
+			</div>
+			<div class="col-lg-2 mb-2">
+				<label class="form-label" for="FromDateOrgDashboard">From Date</label><span class="text-danger">*</span>
+				@Html.EditorFor(model => model.FromDateOrgDashboard, new { htmlAttributes = new { @class = "form-control datepicker bggray", type = "text", name = "FromDateOrgDashboard", id = "FromDateOrgDashboard1", placeholder = "dd/MM/yyyy", required = "required" } })
+			</div>
+			<div class="col-lg-2 mb-2">
+				<label class="form-label" for="ToDateOrgDashboard">To Date</label><span class="text-danger">*</span>
+				@Html.EditorFor(model => model.ToDateOrgDashboard, new { htmlAttributes = new { @class = "form-control datepicker bggray", type = "text", name = "ToDateOrgDashboard", id = "ToDateOrgDashboard1", placeholder = "dd/MM/yyyy", required = "required" } })
+			</div>
+			<div class="col-lg-2 mb-2 pt-4">
+				<input type="hidden" id="ApplicationStatusType" name="ApplicationStatusType" value="Exemption_App_SeacheBy_Office_And_Date" />
+				<input type="hidden" id="PageType" name="PageType" value="EXEMPTION" />
+				<button class="btn btn-primary fr" asp-action="GetNewDashboardDataFilter" asp-controller="OrgDashboard" type="submit">Filter</button>
+			</div>
+		</div>
+	}
+	<br />
+
+	<div class="stats-grid">
+		@foreach (var item in Model.ListOfDashboardData)
+		{
+			<a class="stats-card @objColor[item.AppTypeCode]" href="@Url.Action("DashboardNOCFilerDetail", "OrgDashboard", new { OfficeId = item.OfficeId, FromDateOrgDashboard = item.FromDateOrgDashboard, ToDateOrgDashboard = item.ToDateOrgDashboard, AppTypeCode = @item.AppTypeCode, ApplicationStatusType = "EXEMPTION", Query = "EXEMPTION" })" target="_blank">
+				<div class="stats-title">@item.AppTypeDesc</div>
+				<div class="stats-value">@item.Exemption</div>
+			</a>
+		}
+	</div>
+	
+</div>
+
+<script type="text/javascript">
+	$(document).ready(function () {
+
+		$("#FromDateOrgDashboard1").datepicker({
+			dateFormat: 'dd/mm/yy',//check change
+			maxDate: 0,
+		});
+		$("#ToDateOrgDashboard1").datepicker({
+			maxDate: 0,
+			dateFormat: 'dd/mm/yy',//check change
+		});
+	});
+
+	// parent Page Id for Binding Data
+	$("#ExemptionId").click(function () {
+		   $('#Id_FormPost_ND').off('submit').submit();
+			showLoader();
+	});
+	
+</script>

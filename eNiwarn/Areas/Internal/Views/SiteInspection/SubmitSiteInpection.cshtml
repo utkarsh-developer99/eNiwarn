@@ -1,0 +1,278 @@
+﻿@model eNiwarn.Domain.Entities.Internal.SiteInspectionDetail
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<style>
+    .FieldSet_Legend_Piezometer {
+        all: revert;
+    }
+
+    .FieldSet_Legend {
+        all: revert;
+    }
+
+    .FieldSet_Legend_to_list {
+        all: revert;
+    }
+
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+
+    .chosen-drop {
+        min-width: 300px;
+    }
+</style>
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-12 px-0" style="border-right:1px solid #ddd;">
+                    <div class="container-fluid py-5">
+
+
+                        @using (Html.BeginForm("SubmitSiteInpection", "SiteInspection", FormMethod.Post, new { enctype = "multipart/form-data", id = "ID_SiteInpectionActionForm" }))
+                        {
+
+                            <div class="">
+                                <div>
+                                    @if (@Model.SiteInspectionID != 0)
+                                    {
+
+
+                                        @if (@ViewBag.isSTPInstalled != null)
+                                        {
+                                            @if (@ViewBag.isSTPInstalled == 1)
+                                            {
+                                                <div>
+                                                    <div class="row">
+                                                        <div class="col-md-12 mb-4">
+                                                            <h2 class="headingH2">Recycling / Reuse of Water</h2>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-lg-4 mb-3">
+                                                            <label class="form-label" for="STP_ETP_FormFile">STP/ETP installed:</label>
+                                                            <input type="text" class="form-control bggray" value="YES" readonly />
+                                                            @if (@ViewBag.PhotoPath_STP != null)
+                                                            {
+                                                                <input type="hidden" name="PhotoPath_STP" id="PhotoPath_STP" value="@ViewBag.PhotoPath_STP" />
+                                                            }
+
+                                                        </div>
+
+                                                    </div>
+                                                    <fieldset class="FieldSet_Legend mb-3">
+                                                        <legend class="FieldSet_Legend">Recycling / Reuse of Water Details</legend>
+                                                        <div class="row">
+                                                            <div class="col-lg-4 mb-3">
+                                                                <label class="form-label" for="STP_ETP_FormFile">(Attach photograph):</label>
+                                                                <div class="d-flex">
+                                                                    <input type="file" id="STP_ETP_FormFile" class="form-control" name="STP_ETP_FormFile" required="required" onchange="return OnGeoTaggedFileUpload(this,'B');" />
+                                                                    @Html.ValidationMessageFor(model => model.STP_ETP_FormFile, "", new { @class = "text-danger" })
+                                                                    <br />
+                                                                    <p class="p_STP_ETP_Photo">
+                                                                        @if (@ViewBag.EncryptPhotoPath_STP != null)
+                                                                        {
+                                                                            <a id="STP_ETP_Photo" href="javascript:void(0)" target="_blank"
+                                                                               onclick="OpenPdf('@ViewBag.EncryptPhotoPath_STP','STP_ETP_Photo')">
+                                                                                <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                                            </a>
+                                                                        }
+
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </fieldset>
+                                                </div>
+                                            }
+                                        }
+                                        @Html.HiddenFor(model => model.AppCode)
+                                        @Html.HiddenFor(model => model.SiteInspectionID)
+
+                                    }
+
+
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="row">
+                                    <div class="col-md-12 mb-4">
+                                        <h2 class="headingH2"> Final Site Inspection</h2>
+                                    </div>
+                                </div>
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Site Inspection Details</legend>
+
+                                    <div class="row">
+
+                                        <input type="hidden" name="AppCode" id="AppCode" value="@Model.AppCode" />
+                                        <input type="hidden" name="SiteInspectionID" id="SiteInspectionID" value="@Model.SiteInspectionID" />
+
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="StatusofNOCComplianceCode">Status of Compliance of noc Conditions:</label>
+                                            @Html.DropDownListFor(model => model.StatusofNOCComplianceCode, new SelectList(ViewBag.ComplianceStatus, "ComplianceStatusCode", "ComplianceStatus"), " - -Select - -", new { @class = "form-select", id = "StatusofNOCComplianceCodeDropdown", required = "required" })
+
+                                        </div>
+
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="NonComplianceReason">Valid Reasons for non-Compliance,if any:<span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.NonComplianceReason, new { htmlAttributes = new { @class = "form-control", type = "text", required = "required" } })
+                                            @Html.ValidationMessageFor(model => model.NonComplianceReason, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="ActionAgainstIndustry">Whether action is to be initiated against the industry?:</label>
+                                            @Html.DropDownListFor(model => model.ActionAgainstIndustry, new SelectList(ViewBag.IsStructureMaintained, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "ActionAgainstIndustryDropdown", required = "required" })
+
+                                        </div>
+
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="ActionTakenDetailbyRD">Details of action Taken at the level of Regional Director:<span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.ActionTakenDetailbyRD, new { htmlAttributes = new { @class = "form-control", type = "text", required = "required" } })
+                                            @Html.ValidationMessageFor(model => model.ActionTakenDetailbyRD, "", new { @class = "text-danger" })
+                                        </div>
+
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="ShowCauseNoticeDate">Date of issuing show cause Notice:</label>
+                                            @Html.EditorFor(model => model.ShowCauseNoticeDate, new { htmlAttributes = new { @class = "form-control datepicker", type = "text", name = "ShowCauseNoticeDate", id = "ShowCauseNoticeDate", placeholder = "dd/mm/yyyy" } })
+                                            @Html.HiddenFor(model => model.ShowCauseNoticeDate, new { id = "ShowCauseNoticeDate" })
+                                            @Html.ValidationMessageFor(model => model.ShowCauseNoticeDate, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="FollowUpActionTaken">Follow-up action taken/recommended, if any:<span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.FollowUpActionTaken, new { htmlAttributes = new { @class = "form-control", type = "text", required = "required" } })
+                                            @Html.ValidationMessageFor(model => model.FollowUpActionTaken, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="IsEligibleForRebate">Whether Applicant eligible for rebate:</label>
+                                            @Html.DropDownListFor(model => model.IsEligibleForRebate, new SelectList(ViewBag.IsStructureMaintained, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "IsEligibleForRebateDropdown", required = "required" })
+
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="IsStructureMaintained">RD/HOO Remarks</label>
+                                            <textarea class="form-control bggray" rows="3" disabled>@Model.HOD_Remarks</textarea>
+                                        </div>
+
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="IsStructureMaintained">Action:</label>
+                                            @Html.DropDownListFor(model => model.ActionId, new SelectList(ViewBag.ActionForRebate, "ActionId", "ActionName"), " - -Select - -", new { @class = "form-select", required = "required" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="RechargeStructureRemarks">Evaluator Remarks<span class="text-danger">*</span></label>
+                                            @Html.TextAreaFor(model => model.EO_Remarks, new { @class = "form-control", type = "text", placeholder = " Remarks", required = "required" })
+                                            @Html.ValidationMessageFor(model => model.EO_Remarks, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </fieldset>
+                            </div>
+                            <div class="row">
+                                <div>
+                                    <div class="my-3 text-end">
+                                        <button type="submit" class="btnNext btn-prev" name="SaveDraft" value="Prev" id="btnPrevious">Prev</button>
+                                        <button type="submit" class="btnNext btn-next" name="SaveDraft" value="Next" onclick="OnFinalSubmit()" id="btnNext">Next</button>
+                                    </div>
+
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('#btnAddPZ_Alert_Next').click(function () {
+                swal('warning!', "Please add an attached photograph to the number of Recharge structures outside the premises. Increase the count value if necessary.", 'warning');
+            });
+
+            $('#btnAddPZ_Alert').click(function () {
+                // swal('warning!', "File not found", 'error');
+                swal('warning!', "Please press the previous button to add the number of Recharge structures outside the premises. Increase the count value and delete for list count values. ", 'warning');
+            });
+
+
+
+            $('#btnPrevious').on('click', function (e) {
+
+                //  var fileInput = document.getElementById('STP_ETP_FormFile');
+                //  var fileInput = document.getElementById('StatusofNOCComplianceCode');
+                $("#STP_ETP_FormFile").removeAttr('required');
+                $("#StatusofNOCComplianceCodeDropdown").removeAttr('required');
+                $("#NonComplianceReason").removeAttr('required');
+                $("#ActionAgainstIndustryDropdown").removeAttr('required');
+                $("#ActionTakenDetailbyRD").removeAttr('required');
+                $("#ShowCauseNoticeDate").removeAttr('required');
+                $("#FollowUpActionTaken").removeAttr('required');
+                $("#IsEligibleForRebateDropdown").removeAttr('required');
+                $("#ActionId").removeAttr('required');
+                // Remove the 'required' attribute
+                // fileInput.removeAttribute('required');
+                // if (IsDateConditionIsOk == true || IsOldAttFileIsOK == true || IsCompCertAttIsOk == true || isLatitudeValid == false || isLongitudeValid == false) {
+                //     e.preventDefault();
+                //     return false;
+                // }
+
+            });
+
+            // $('#btnNext').on('click', function (e) {
+            //     // Add the 'required' attribute back to the fields
+            //     $("#STP_ETP_FormFile").attr('required', 'required');
+            //     $("#StatusofNOCComplianceCodeDropdown").attr('required', 'required');
+            //     $("#NonComplianceReason").attr('required', 'required');
+            //     $("#ActionAgainstIndustryDropdown").attr('required', 'required');
+            //     $("#ActionTakenDetailbyRD").attr('required', 'required');
+            //     $("#ShowCauseNoticeDate").attr('required', 'required');
+            //     $("#FollowUpActionTaken").attr('required', 'required');
+            //     $("#IsEligibleForRebateDropdown").attr('required', 'required');
+            // });
+
+            $("#ShowCauseNoticeDate").datepicker({
+                dateFormat: 'dd/mm/yy',//check change
+                changeMonth: true,
+                changeYear: true,
+                maxDate: -1,
+            });
+        });
+
+        function OpenPdf(fullPath, attachmentID) {
+            var url = "../../SiteInspection/ViewFile?fileName=" + encodeURIComponent(fullPath);
+            document.getElementById(attachmentID).href = url;
+        }
+
+        function OnFinalSubmit() {
+
+            var Message = "Are you sure want to Final Save Site Inspection Detail.";
+
+            var NewMsg = "<p>Site Inspection? <br>" + Message + "</p>";
+            swal({
+                title: "Are you sure?",
+                html: NewMsg,
+                type: "warning",
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Yes, I am sure!',
+                cancelButtonText: "No, cancel it!",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    $("#ID_SiteInpectionActionForm").submit();
+                    return true;
+                } else {
+                    return false;
+                }
+            }).catch(function (reason) {
+                return false;
+            });
+
+        }
+         
+    </script>
+}

@@ -1,0 +1,1084 @@
+﻿@using System.Web
+@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.PP.FinalSubmissionViewModel;
+@inject IConfiguration _configuration;
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+
+    var finalSubmissionViewModelList = ViewData["FinalSubmissionViewModelList"] as FinalSubmissionViewModel;
+
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+
+}
+@* <style type="text/css" id="mediacss"> *@
+
+<style>
+    nav#layout-navbar {
+        box-shadow: none;
+        background-color: transparent !important;
+        margin-top: 0;
+    }
+
+    @@media print {
+        .printicon, button.btn.btn-primary, button.btnNext.btn-prev, #layout-navber {
+            visibility: hidden;
+        }
+
+        .ppFormHeadingMainOne, #progressbarId, #progressbar,
+        .btn-prev, .final-submit {
+            visibility: hidden;
+        }
+
+        #FinalSubmissionDiv {
+            visibility: visible;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        * {
+            font-size: 12px !important
+        }
+
+        table td, table th {
+            max-width: 200px;
+        }
+    }
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Application Form</h2>
+</div>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+
+                        <div>
+                            @await Html.PartialAsync("_PartialTopMenuIcons.cshtml")
+                        </div>
+
+                        <div class="partialView">
+                            <div class="container-xxl" id="FinalSubmissionDiv">
+                                @*<h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Forms/</span> Horizontal Layouts</h4>*@
+                                @if (itemdata != null)
+                                {
+                                    <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="@itemdata.ApplicationCode" />
+                                    @*  <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="0" /> *@
+                                }
+                                <div class="form-group">
+                                    @{
+                                        @if (@TempData["ReturnValue"] != null)
+                                        {
+                                            int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                            @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                            {
+                                                <p style="color:green">@TempData["ReturnMessage"]</p>
+                                            }
+                                            else
+                                            {
+                                                <p style="color:red">@TempData["ReturnMessage"]</p>
+                                            }
+                                        }
+                                    }
+                                </div>
+                                <!-- Basic Layout & Basic with Icons -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="card card-success mb-0">
+                                            <div class="card-body">
+
+                                                <div class="col-md-12 text-end">
+                                                    @*<input type="button" id="btnExport" value="Export" />*@
+                                                    <p class="printicon">
+                                                        <a id="btnExport"><i class='bx bxs-file-pdf'></i></a>
+                                                        <a onclick='handlePrint()'><i class='bx bx-printer'></i></a>
+                                                    </p>
+
+                                                </div>
+                                                <div class="col-md-12 my-3">
+                                                    <input type="hidden" class="form-control" />
+                                                </div>
+
+                                                <div class="col-sm-12 reportFormData" id="tblFinalSubmission">
+                                                    <h2 class="text-dark text-center">Application Preview</h2>
+                                                    <h5 class="text-center hdng">
+                                                        <span>Government of India</span>
+                                                        <span>Ministry of Jal Shakti</span>
+                                                        <span>Department of Water Resources, River Development and Ganga Rejuvenation</span>
+                                                        <span>Central Ground Water Authority (CGWA)</span>
+                                                        <span>Application for Issue of NOC to Abstract Ground Water </span>
+                                                    </h5>
+                                                    <h5 class="text-dark text-center">
+                                                        <span>
+                                                            Application Number :
+                                                            @if (@finalSubmissionViewModelList.applicationBasicDetails.ApplicationNumber != null)
+                                                            {
+                                                                @finalSubmissionViewModelList.applicationBasicDetails.ApplicationNumber
+                                                                ;
+                                                            }
+                                                            else
+                                                            {
+                                                                @finalSubmissionViewModelList.applicationBasicDetails.ApplicationCode
+                                                                ;
+                                                            }
+                                                        </span>
+                                                    </h5>
+                                                    <div class="my-3">
+                                                        <h5 class="text-center hdng">
+                                                            @* <span>Application for Permission to Abstract Ground Water for Industrial Use</span> *@
+                                                            <span>(Save As Draft Application For New NOC)</span>
+                                                        </h5>
+
+                                                        <div class="text-nowrap">
+                                                            <table class="table tbl-main" cellspacing="0" cellpadding="0">
+                                                                @if (finalSubmissionViewModelList != null)
+                                                                {
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <div class="">
+                                                                                    <table class="table table-bordered">
+
+                                                                                        <tbody id="appBasicDetails_TableData">
+
+                                                                                            <tr class="table-active">
+                                                                                                <th colspan="4">App. Basic Details</th>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">PROJECT NAME:</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.ProjectName</td>
+                                                                                            </tr>
+                                                                                            @* <tr>
+                                                                                        <td colspan="2">QUANTUM:</td>
+                                                                                        <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.quantum.QuantumName</td>
+                                                                                        </tr> *@
+                                                                                            @* <tr>
+                                                                                        <td colspan="2">EC:</td>
+                                                                                        <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.ec </td>
+                                                                                        </tr>*@
+                                                                                            <tr class="table-active">
+                                                                                                <th colspan="4">Location Details</th>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">APPLICATION PURPOSE NAME :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.applicationPurpose.AppPurposeDesc </td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">WHETHER GROUND WATER UTILIZATION FOR :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.WeatherGWUtilizationDesc</td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">APPLICATION TYPE :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.applicationType.AppTypeDesc</td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">APPLICATION SUB TYPE :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.applicationSubType.AppSubTypeName</td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">PROJECT TYPE :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.applicationTypeCategory.AppTypeCatDesc</td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">WATER QUALITY TYPE :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.waterQualityType.WaterQualityDesc</td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">WHETHER INDUSTRY IS MSME :</td>
+                                                                                                @if (@finalSubmissionViewModelList.applicationBasicDetails.WhetherIndustryIsMSME == Convert.ToString("Y"))
+                                                                                                {
+                                                                                                    <td colspan="2">YES</td>
+                                                                                                }
+                                                                                                else
+                                                                                                {
+                                                                                                    <td colspan="2">NO</td>
+                                                                                                }
+
+
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">MSME TYPE :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.MSMETypeDesc</td>
+                                                                                            </tr>
+
+
+                                                                                            <tr>
+                                                                                                <td colspan="2">PROJECT FALL WITH IN 500M IN THE PERIPHERY OF WETLAND AREAS:</td>
+
+                                                                                                @if (@finalSubmissionViewModelList.applicationBasicDetails.isWetLandArea == Convert.ToChar("Y"))
+                                                                                                {
+                                                                                                    <td colspan="2">YES</td>
+                                                                                                }
+                                                                                                else
+                                                                                                {
+                                                                                                    <td colspan="2">NO</td>
+                                                                                                }
+
+
+                                                                                            </tr>
+
+
+
+
+
+                                                                                            @if (finalSubmissionViewModelList.applicationBasicDetails.WeatherGWUtilizationDesc == "Existing Project")
+                                                                                            {
+                                                                                                <tr>
+                                                                                                    <td colspan="2">WHETHER NOC OBTAINED FOR EXISTING USAGE OF GROUNDWATER :</td>
+                                                                                                    @if (@finalSubmissionViewModelList.applicationBasicDetails.isExistingNOC == Convert.ToChar("Y"))
+                                                                                                    {
+                                                                                                        <td colspan="2">YES</td>
+                                                                                                    }
+                                                                                                    else
+                                                                                                    {
+                                                                                                        <td colspan="2">NO</td>
+                                                                                                    }
+
+
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td colspan="2">Old NOC :</td>
+                                                                                                    <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.ExistingNOCNumber</td>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td colspan="2">Old NOC Attatchment:</td>
+                                                                                                    <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.ExistingNOCNumber</td>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td colspan="2">DATE OF COMMENCEMENT :</td>
+                                                                                                    <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.DateOfCommencementExistingNOCAsString</td>
+                                                                                                </tr>
+                                                                                            }
+
+
+                                                                                            <tr>
+                                                                                                <td colspan="2">GREEN BELT AREA (SQ METER) :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.GreenBeltArea</td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">No Of Existing GW Abstraction Structures :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.NoOfExistingGWAbstractionStructures</td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">No Of Proposed GW Abstraction Structures :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.NoOfProposedGWAbstractionStructures</td>
+                                                                                            </tr>
+
+                                                                                            <tr>
+                                                                                                <td colspan="2">STATE :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.states.StateName</td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">DISTRICT :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.districts.DistrictName</td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">ASSESSMENT UNIT (BLOCK/TEHSIL) :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.subDistrictBlocks.BlockName</td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">ADDRESS :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.Address</td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">PINCODE  :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.Pincode</td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">LATITUDE :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.Latitude</td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2">LONGITUDE :</td>
+                                                                                                <td colspan="2">@finalSubmissionViewModelList.applicationBasicDetails.Longitude</td>
+                                                                                            </tr>
+
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <div class="">
+                                                                                    <table class="table table-bordered">
+                                                                                        <tbody>
+                                                                                            <tr class="table-active">
+                                                                                                <th colspan="6">Breakup of Water Requirement, Availability and Usage</th>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td class="w-500">ACTIVITY</td>
+                                                                                                <td class="w-500">EXSITING QUANTUM (M3 /DAY)</td>
+                                                                                                <td class="w-500">PROPOSED QUANTUM (M3 /DAY)</td>
+                                                                                                <td class="w-500">QUANTUM Total (M3 /DAY)</td>
+                                                                                                <td class="w-500">NO. OF OPERATIONAL </td>
+                                                                                                <td class="w-500">DAYS IN A YEAR<br>ANNUAL REQUIREMENT (M3 /DAY)</td>
+                                                                                            </tr>
+                                                                                        </tbody>
+                                                                                        <tbody id="BreakupofWaterRequirement_TableData_ACTIVITY">
+
+                                                                                            @{
+                                                                                                int BreakupofWaterRequirement_TableData_ACTIVITY = 0;
+                                                                                                decimal grandTotalExitingQuantum = 0;
+                                                                                                decimal grandTotalProposedQuantum = 0;
+                                                                                                decimal grandTotalQuantumTotal = 0;
+                                                                                                //decimal grandTotalOperationalDays = 0;
+                                                                                                decimal grandTotalAnnualQuantum = 0;
+
+                                                                                                @foreach (var item in finalSubmissionViewModelList.applicationWaterRequirements)
+                                                                                                {
+                                                                                                    @if (item.WaterRequirementCategoryCode == 1)
+                                                                                                    {
+                                                                                                        // Ground Water Requirement Details
+                                                                                                        if (BreakupofWaterRequirement_TableData_ACTIVITY == 0)
+                                                                                                        {
+                                                                                                            <tr class="table-active">
+                                                                                                                <th colspan="6">Ground Water Requirement Details</th>
+                                                                                                            </tr>
+                                                                                                            BreakupofWaterRequirement_TableData_ACTIVITY++;
+                                                                                                        }
+
+                                                                                                        <tr>
+                                                                                                            <td>@item.WaterRequirementActivityName</td>
+                                                                                                            <td>@item.ExitingQuantumPerDay</td>
+                                                                                                            <td>@item.ProposedQuantumPerDay</td>
+                                                                                                            <td>@item.QuantumTotalPerDay</td>
+                                                                                                            <td>@item.NoOfOperationalDays</td>
+                                                                                                            <td>@item.AnnualQuantum</td>
+                                                                                                        </tr>
+
+                                                                                                        // Accumulate values for grand total
+                                                                                                        grandTotalExitingQuantum += item.ExitingQuantumPerDay;
+                                                                                                        grandTotalProposedQuantum += item.ProposedQuantumPerDay;
+                                                                                                        grandTotalQuantumTotal += item.QuantumTotalPerDay;
+                                                                                                        //grandTotalOperationalDays += item.NoOfOperationalDays;
+                                                                                                        grandTotalAnnualQuantum += item.AnnualQuantum;
+                                                                                                    }
+                                                                                                }
+
+                // Display Grand Total row
+                                                                                                <tr>
+                                                                                                    <td><label col-form-label"><strong>GRAND TOTAL</strong></label></td>
+                                                                                                    <td><strong>@grandTotalExitingQuantum</strong></td>
+                                                                                                    <td><strong>@grandTotalProposedQuantum</strong></td>
+                                                                                                    <td id="td_grandTotalQuantumTotal"><strong>@grandTotalQuantumTotal</strong></td>
+                                                                                                    <td><strong></td>
+                                                                                                    <td><strong>@grandTotalAnnualQuantum</strong> </td>
+                                                                                                </tr>
+                                                                                            }
+
+                                                                                            @{
+
+                                                                                                if (finalSubmissionViewModelList.applicationBasicDetails.applicationType.AppTypeCode != 4)
+                                                                                                {
+                                                                                                    int Availability = 0;
+                                                                                                    decimal TotalExitingQuantum = 0;
+                                                                                                    decimal TotalProposedQuantum = 0;
+                                                                                                    decimal TotalQuantumTotal = 0;
+                                                                                                    //decimal TotalOperationalDays = 0;
+                                                                                                    decimal TotalAnnualQuantum = 0;
+
+                                                                                                    @foreach (var item in finalSubmissionViewModelList.applicationWaterRequirements)
+                                                                                                    {
+                                                                                                        @if (item.WaterRequirementCategoryCode == 2)
+                                                                                                        {
+
+                                                                                                            @if (Availability == 0)
+                                                                                                            {
+                                                                                                                <tr class="table-active">
+                                                                                                                    <th colspan="6">Availability</th>
+                                                                                                                </tr>
+                                                                                                                Availability++;
+                                                                                                            }
+
+                                                                                                            <tr>
+                                                                                                                <td>@item.WaterRequirementActivityName</td>
+                                                                                                                <td>@item.ExitingQuantumPerDay</td>
+                                                                                                                <td>@item.ProposedQuantumPerDay</td>
+                                                                                                                <td>@item.QuantumTotalPerDay</td>
+                                                                                                                <td>@item.NoOfOperationalDays</td>
+                                                                                                                <td>@item.AnnualQuantum</td>
+                                                                                                            </tr>
+
+
+                                                                                                            TotalExitingQuantum += item.ExitingQuantumPerDay;
+                                                                                                            TotalProposedQuantum += item.ProposedQuantumPerDay;
+                                                                                                            TotalQuantumTotal += item.QuantumTotalPerDay;
+                                                                                                            //TotalOperationalDays += item.NoOfOperationalDays;
+                                                                                                            TotalAnnualQuantum += item.AnnualQuantum;
+                                                                                                        }
+                                                                                                    }
+
+
+                                                                                                    <tr>
+                                                                                                        <td><label col-form-label"><strong>GRAND TOTAL</strong></label></td>
+                                                                                                        <td><strong>@TotalExitingQuantum</strong></td>
+                                                                                                        <td><strong>@TotalProposedQuantum</strong></td>
+                                                                                                        <td><strong>@TotalQuantumTotal</strong></td>
+                                                                                                        <td><strong></strong></td>
+                                                                                                        <td><strong>@TotalAnnualQuantum</strong></td>
+                                                                                                    </tr>
+                                                                                                }
+                                                                                            }
+
+                                                                                            @{
+                                                                                                int Usage = 0;
+                                                                                                decimal sumExitingQuantum = 0;
+                                                                                                decimal sumProposedQuantum = 0;
+                                                                                                decimal sumQuantumTotal = 0;
+                                                                                                //decimal sumOperationalDays = 0;
+                                                                                                decimal sumAnnualQuantum = 0;
+
+                                                                                                @foreach (var item in finalSubmissionViewModelList.applicationWaterRequirements)
+                                                                                                {
+                                                                                                    @if (item.WaterRequirementCategoryCode == 3)
+                                                                                                    {
+                                                                                                        @if (Usage == 0)
+                                                                                                        {
+                                                                                                            <tr class="table-active">
+                                                                                                                <th colspan="6">Usage</th>
+                                                                                                            </tr>
+                                                                                                            Usage++;
+                                                                                                        }
+
+                                                                                                        <tr>
+                                                                                                            <td>@item.WaterRequirementActivityName</td>
+                                                                                                            <td>@item.ExitingQuantumPerDay</td>
+                                                                                                            <td>@item.ProposedQuantumPerDay</td>
+                                                                                                            <td>@item.QuantumTotalPerDay</td>
+                                                                                                            <td>@item.NoOfOperationalDays</td>
+                                                                                                            <td>@item.AnnualQuantum</td>
+                                                                                                        </tr>
+
+
+                                                                                                        sumExitingQuantum += item.ExitingQuantumPerDay;
+                                                                                                        sumProposedQuantum += item.ProposedQuantumPerDay;
+                                                                                                        sumQuantumTotal += item.QuantumTotalPerDay;
+                                                                                                        //sumOperationalDays += item.NoOfOperationalDays;
+                                                                                                        sumAnnualQuantum += item.AnnualQuantum;
+                                                                                                    }
+                                                                                                }
+
+
+                                                                                                <tr>
+                                                                                                    <td><label col-form-label"><strong>GRAND TOTAL</strong></label></td>
+                                                                                                    <td><strong>@sumExitingQuantum</strong></td>
+                                                                                                    <td><strong>@sumProposedQuantum</strong></td>
+                                                                                                    <td><strong>@sumQuantumTotal</strong></td>
+                                                                                                    <td><strong></strong></td>
+                                                                                                    <td><strong>@sumAnnualQuantum</strong></td>
+                                                                                                </tr>
+                                                                                            }
+
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+
+                                                                        <tr>
+                                                                            <td>
+                                                                                <div class="">
+                                                                                    <table class="table table-bordered">
+                                                                                        <tbody>
+                                                                                            <tr class="table-active">
+                                                                                                <th colspan="4">Groundwater Structure Existing</th>
+                                                                                            </tr>
+
+                                                                                            <tr>
+                                                                                                <td class="w-500">TYPE OF STRUCTURE</td>
+                                                                                                <td class="w-500">YEAR OF CONSTRUCTION</td>
+                                                                                                <td class="w-500">DEPTH (METER) </td>
+                                                                                                <td class="w-500">WHETHER FITTED WITH WATER METER</td>
+                                                                                            </tr>
+                                                                                        </tbody>
+                                                                                        <tbody id="GroundwaterAbstractionStructureExisting_TableData">
+                                                                                            @if (finalSubmissionViewModelList.applicationExistingGWStructures.Count == 1 && finalSubmissionViewModelList.applicationExistingGWStructures.FirstOrDefault().TypeOfAbstStructDesc == "")
+                                                                                            {
+                                                                                                {
+                                                                                                    <tr>
+                                                                                                        <td>&nbsp;</td>
+                                                                                                        <td>&nbsp;</td>
+                                                                                                        <td>&nbsp;</td>
+                                                                                                        <td>&nbsp;</td>
+                                                                                                    </tr>
+                                                                                                }
+                                                                                            }
+                                                                                            else
+                                                                                            {
+                                                                                                @foreach (var item in finalSubmissionViewModelList.applicationExistingGWStructures)
+                                                                                                {
+
+                                                                                                    <tr>
+                                                                                                        <td>@item.TypeOfAbstStructDesc</td>
+                                                                                                        <td>@item.YearOfConstruction</td>
+                                                                                                        <td>@item.DepthMeter</td>
+                                                                                                        <td>@item.WhetherFittedWithWaterMeterDetail</td>
+                                                                                                    </tr>
+
+                                                                                                }
+                                                                                            }
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+
+                                                                        <tr>
+                                                                            <td>
+                                                                                <div class="">
+                                                                                    <table class="table table-bordered">
+                                                                                        <tbody>
+                                                                                            <tr class="table-active">
+                                                                                                <th colspan="2">Groundwater Structure Proposed</th>
+                                                                                            </tr>
+
+                                                                                            <tr>
+                                                                                                <td class="w-500">Sr No.</td>
+                                                                                                <td class="w-500">TYPE OF STRUCTURE</td>
+                                                                                            </tr>
+                                                                                        </tbody>
+                                                                                        <tbody id="GroundwaterAbstractionStructureProposed_TableData">
+                                                                                            @{
+                                                                                                int index = 1;
+
+                                                                                                @if (finalSubmissionViewModelList.applicationProposedGWStructures.Count == 1 && finalSubmissionViewModelList.applicationProposedGWStructures.FirstOrDefault().TypeOfAbstStructDesc == "")
+                                                                                                {
+                                                                                                    {
+                                                                                                        <tr>
+                                                                                                            <td>&nbsp;</td>
+                                                                                                            <td>&nbsp;</td>
+                                                                                                        </tr>
+                                                                                                    }
+                                                                                                }
+                                                                                                else
+                                                                                                {
+                                                                                                    foreach (var item in finalSubmissionViewModelList.applicationProposedGWStructures)
+                                                                                                    {
+                                                                                                        <tr>
+                                                                                                            <td>@index</td>
+                                                                                                            <td>@item.TypeOfAbstStructDesc</td>
+                                                                                                        </tr>
+                                                                                                        index++;
+                                                                                                    }
+                                                                                                }
+                                                                                            }
+
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+                                                                        @if (finalSubmissionViewModelList.nBCDataDetails[0].ApplicationCode != 0)
+                                                                        {
+                                                                            <tr>
+                                                                                <td>
+                                                                                    <div class="">
+                                                                                        <table class="table table-bordered">
+                                                                                            <tbody>
+                                                                                                <tr class="table-active">
+                                                                                                    <th colspan="12">NBC RESIDENTIAL APPLICATION DETAIL</th>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td>Income </td>
+                                                                                                    <td>Accommendation </td>
+                                                                                                    <td>Population </td>
+                                                                                                    <td>Unit </td>
+                                                                                                    <td>Total Population </td>
+                                                                                                    <td>Fresh Basis </td>
+                                                                                                    <td>Fresh Demand </td>
+                                                                                                    <td>Treated Basis </td>
+                                                                                                    <td>Treated Demand </td>
+                                                                                                    <td>Total Fresh </td>
+                                                                                                    <td>Total Treated </td>
+                                                                                                    <td>Total </td>
+                                                                                                </tr>
+                                                                                            </tbody>
+                                                                                            <tbody id="NBCResidential_TableData">
+                                                                                                @{
+                                                                                                    foreach (var item in finalSubmissionViewModelList.nBCDataDetails)
+                                                                                                    {
+                                                                                                        <tr>
+                                                                                                            <td>@item.IncomeCategoryCode</td>
+                                                                                                            <td>@item.AccommodationTypeCode</td>
+                                                                                                            <td>@item.Population</td>
+                                                                                                            <td>@item.NoOfDwellingUnits</td>
+                                                                                                            <td>@item.TotalPopulationWithUnits</td>
+                                                                                                            <td>@item.RateFreshWaterLPCD</td>
+                                                                                                            <td>@item.RateTreatedWaterLPCD</td>
+                                                                                                            <td>@item.DemandFreshWaterLPCD</td>
+                                                                                                            <td>@item.DemandTreatedWaterLPCD</td>
+                                                                                                            <td>@item.TotalFreshWaterRequirementKLD</td>
+                                                                                                            <td>@item.TotalTreatedWaterRequirementKLD</td>
+                                                                                                            <td>@item.TotalRequirementKLD</td>
+                                                                                                        </tr>
+                                                                                                    }
+                                                                                                }
+                                                                                            </tbody>
+                                                                                        </table>
+                                                                                    </div>
+                                                                                </td>
+                                                                            </tr>
+                                                                        }
+                                                                        @if (finalSubmissionViewModelList.nonNBCDataDetails[0].ApplicationCode != "0")
+                                                                        {
+                                                                            <tr>
+                                                                                <td>
+                                                                                    <div class="">
+                                                                                        <table class="table table-bordered">
+                                                                                            <tbody>
+                                                                                                <tr class="table-active">
+                                                                                                    <th colspan="10">NBC NON RESIDENTIAL APPLICATION DETAIL</th>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td>Building Type </td>
+                                                                                                    <td>Population </td>
+                                                                                                    <td>Fresh Basis </td>
+                                                                                                    <td>Fresh Demand </td>
+                                                                                                    <td>Treated Basis </td>
+                                                                                                    <td>Treated Demand </td>
+                                                                                                    <td>Total Fresh </td>
+                                                                                                    <td>Total Treated </td>
+                                                                                                    <td>Total </td>
+                                                                                                </tr>
+                                                                                            </tbody>
+                                                                                            <tbody id="NonNBCResidential_TableData">
+                                                                                                @{
+                                                                                                    //float x =0;
+                                                                                                    //float y = 0;
+                                                                                                    foreach (var item in finalSubmissionViewModelList.nonNBCDataDetails)
+                                                                                                    {
+                                                                                                        <tr>
+                                                                                                            <td>@item.BuildingTypeCode</td>
+                                                                                                            <td>@item.Population</td>
+                                                                                                            <td>@item.RateFreshWaterLPCD</td>
+                                                                                                            <td>@item.DemandFreshWaterLPCD</td>
+                                                                                                            <td>@item.RateTreatedWaterLPCD</td>
+                                                                                                            <td>@item.DemandTreatedWaterLPCD</td>
+                                                                                                            <td>@item.TotalFreshWaterRequirementKLD</td>
+                                                                                                            <td>@item.TotalTreatedWaterRequirementKLD</td>
+                                                                                                            <td>@item.TotalFreshWaterRequirementKLD + @item.TotalTreatedWaterRequirementKLD </td>
+                                                                                                        </tr>
+                                                                                                    }
+                                                                                                }
+                                                                                            </tbody>
+                                                                                        </table>
+                                                                                    </div>
+                                                                                </td>
+                                                                            </tr>
+                                                                        }
+
+                                                                        @if (@finalSubmissionViewModelList.dewateringExistingDetails.ApplicationCode != 0 || finalSubmissionViewModelList.dewateringExistingStructures[0].ApplicationCode != 0)
+                                                                        {
+                                                                            <tr>
+                                                                                <td>
+                                                                                    <div class="">
+                                                                                        <table class="table table-bordered">
+                                                                                            <tbody>
+                                                                                                <tr class="table-active">
+                                                                                                    <th colspan="4">InfraStructure Unit De-Watering Requirement and Existing Structure Detail</th>
+                                                                                                </tr>
+
+                                                                                            </tbody>
+                                                                                            <tbody id="DeWateringExisting_TableData">
+                                                                                                <tr>
+                                                                                                    <td colspan="2">DE-WATERING REQUIRED, WHETHER THE GROUNDWATER TABLE WILL BE INTERSECTED: </td>
+                                                                                                    @if (@finalSubmissionViewModelList.dewateringExistingDetails.DeWateringGWIntersected == 1)
+                                                                                                    {
+                                                                                                        <td colspan="2">YES</td>
+                                                                                                    }
+                                                                                                    else
+                                                                                                    {
+                                                                                                        <td colspan="2">NO</td>
+                                                                                                    }
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td colspan="2">DEPTH TO WATER LEVEL(M BGL): </td>
+                                                                                                    <td colspan="2">@finalSubmissionViewModelList.dewateringExistingDetails.DepthToWaterLevelMBGL</td>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td colspan="2">DEPTH UPTO WHICH DEWATERING PROPOSED(M BGL): </td>
+                                                                                                    <td colspan="2">@finalSubmissionViewModelList.dewateringExistingDetails.DepthDewateringProposedMBGL</td>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td colspan="2">NO. OF DAYS FOR DEWATERING: </td>
+                                                                                                    <td colspan="2">@finalSubmissionViewModelList.dewateringExistingDetails.NoDaysForDewatering</td>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td colspan="2">ESTIMATED QUANTITY OF GROUND WATER TO BE DEWATERD (Per/Days): </td>
+                                                                                                    <td colspan="2">@finalSubmissionViewModelList.dewateringExistingDetails.EstimatedGWQtyDewateredPerDay</td>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td colspan="2">ESTIMATED QUANTITY OF GROUND WATER TO BE DEWATERD (Per/Year): </td>
+                                                                                                    <td colspan="2">@finalSubmissionViewModelList.dewateringExistingDetails.EstimatedGWQtyDewateredPerYear</td>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td colspan="2">PROPOSED UTILIZATION OF DEWATERED WATER(S): </td>
+                                                                                                    <td colspan="2">@finalSubmissionViewModelList.dewateringExistingDetails.ProposedUtilizationOfDewatering</td>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td colspan="2">No Of Existing De-watering Structures: </td>
+                                                                                                    <td colspan="2">@finalSubmissionViewModelList.dewateringExistingDetails.NoOfExistingDewateringStructures</td>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td colspan="2">No Of Proposed De-watering Structures: </td>
+                                                                                                    <td colspan="2">@finalSubmissionViewModelList.dewateringExistingDetails.NoOfProposedDewateringStructures</td>
+                                                                                                </tr>
+                                                                                            </tbody>
+                                                                                        </table>
+                                                                                    </div>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td>
+                                                                                    <div class="">
+                                                                                        <table class="table table-bordered">
+                                                                                            <tbody>
+                                                                                                <tr class="table-active">
+                                                                                                    <th colspan="4">Number Of Existing Structures</th>
+                                                                                                </tr>
+
+
+                                                                                                <tr class="table-active">
+                                                                                                    <th class="W-500">TYPE OF STRUCTURE: </th>
+                                                                                                    <th class="W-500">YEAR OF CONSTRUCTION: </th>
+                                                                                                    <th class="W-500">DEPTH (METER): </th>
+
+                                                                                                </tr>
+                                                                                            </tbody>
+                                                                                            <tbody id="DeWateringExistingList_TableData">
+                                                                                                @{
+                                                                                                    @if (finalSubmissionViewModelList.dewateringExistingStructures.Count == 1 && finalSubmissionViewModelList.dewateringExistingStructures.FirstOrDefault().TypeOfAbstStructDesc == "")
+                                                                                                    {
+                                                                                                        {
+                                                                                                            <tr>
+                                                                                                                <td>&nbsp;</td>
+                                                                                                                <td>&nbsp;</td>
+                                                                                                                <td>&nbsp;</td>
+                                                                                                            </tr>
+                                                                                                        }
+                                                                                                    }
+                                                                                                    else
+                                                                                                    {
+                                                                                                        foreach (var item in finalSubmissionViewModelList.dewateringExistingStructures)
+                                                                                                        {
+                                                                                                            <tr>
+                                                                                                                <td>@item.TypeOfAbstStructDesc</td>
+                                                                                                                <td>@item.YearOfConstruction</td>
+                                                                                                                <td>@item.DepthMeter</td>
+
+                                                                                                            </tr>
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+                                                                                            </tbody>
+                                                                                        </table>
+                                                                                    </div>
+                                                                                </td>
+                                                                            </tr>
+                                                                        }
+
+                                                                        @if (finalSubmissionViewModelList.dewateringProposedStructures[0].ApplicationCode != 0)
+                                                                        {
+                                                                            <tr>
+                                                                                <td>
+                                                                                    <div class="">
+                                                                                        <table class="table table-bordered">
+                                                                                            <tbody>
+                                                                                                <tr class="table-active">
+                                                                                                    <th colspan="4">Infrastructure Unit De-Watering Proposed Structure Detail:</th>
+                                                                                                </tr>
+                                                                                                <tr class="table-active">
+                                                                                                    <th colspan="4">Number Of Proposed Structures</th>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td class="w-500">Sr No.</td>
+                                                                                                    <td colspan="3" class="w-500">TYPE OF STRUCTURE</td>
+                                                                                                </tr>
+                                                                                            </tbody>
+                                                                                            <tbody id="DeWateringProposedList_TableData">
+                                                                                                @{
+                                                                                                    @if (finalSubmissionViewModelList.dewateringProposedStructures.Count == 1 && finalSubmissionViewModelList.dewateringProposedStructures.FirstOrDefault().TypeOfAbstStructDesc == "")
+                                                                                                    {
+                                                                                                        {
+                                                                                                            <tr>
+                                                                                                                <td colspan="2">&nbsp;</td>
+                                                                                                                <td colspan="2">&nbsp;</td>
+                                                                                                            </tr>
+                                                                                                        }
+                                                                                                    }
+                                                                                                    else
+                                                                                                    {
+                                                                                                        int ind = 1;
+                                                                                                        @foreach (var item in finalSubmissionViewModelList.dewateringProposedStructures)
+                                                                                                        {
+                                                                                                            <tr>
+                                                                                                                <td colspan="2">@ind</td>
+                                                                                                                <td colspan="2">@item.TypeOfAbstStructDesc</td>
+                                                                                                            </tr>
+                                                                                                        }
+                                                                                                        ind++;
+                                                                                                    }
+                                                                                                }
+                                                                                            </tbody>
+                                                                                        </table>
+                                                                                    </div>
+                                                                                </td>
+                                                                            </tr>
+                                                                        }
+
+                                                                        <tr>
+                                                                            <td>
+                                                                                <div>
+                                                                                    <table class="table table-bordered">
+                                                                                        <tbody>
+                                                                                            <tr class="table-active">
+                                                                                                <th colspan="4">Charge Calculation</th>
+                                                                                            </tr>
+
+                                                                                            <tr>
+                                                                                                <td colspan="" class="w-500">Charge Calculation Link</td>
+                                                                                                <td colspan="" class="w-500">
+                                                                                                    <input type="hidden" name="AppCodeFind" id="AppCodeFind" value="@finalSubmissionViewModelList.applicationBasicDetails.ApplicationCode">
+
+                                                                                                    <a class="text-primary text-decoration-none" href="#" data-bs-toggle="modal" data-bs-target="#modalToggle">View Details Rate</a>
+                                                                                                </td>
+
+                                                                                            </tr>
+                                                                                        </tbody>
+
+                                                                                    </table>
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+
+
+                                                                        <tr>
+                                                                            <td>
+                                                                                <div class="">
+                                                                                    <table class="table table-bordered">
+                                                                                        <tbody>
+                                                                                            <tr class="table-active">
+                                                                                                <th colspan="4">Attachments</th>
+                                                                                            </tr>
+
+                                                                                            <tr>
+                                                                                                <td colspan="" class="w-500">NAME</td>
+                                                                                                <td colspan="" class="w-500">Remark</td>
+                                                                                                <td colspan="2" class="w-500">File</td>
+                                                                                            </tr>
+                                                                                        </tbody>
+                                                                                        <tbody id="Attachments_TableData">
+                                                                                            @{
+                                                                                                if (finalSubmissionViewModelList.attachments[0].ApplicationCode != 0)
+                                                                                                {
+                                                                                                    foreach (var item in finalSubmissionViewModelList.attachments)
+                                                                                                    {
+                                                                                                        var fullPath = @item.FilePath;
+                                                                                                        var attachmentID = @item.AttachmentID;
+
+                                                                                                        <tr>
+                                                                                                            <td colspan="">@item.AttachmentName</td>
+                                                                                                            <td colspan="">@item.Remark</td>
+                                                                                                            <td colspan="2">
+                                                                                                                <a id="@item.AttachmentID" target="_blank" href="javascript:void(0)" onclick="OpenPdf('@fullPath','@attachmentID')">
+                                                                                                                    <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                                                                                                </a><span class="d-block text-dark"></span>
+                                                                                                            </td>
+                                                                                                        </tr>
+                                                                                                    }
+                                                                                                }
+
+                                                                                            }
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                }
+
+
+
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <p id="errorMsgFinalSubmission"></p>
+                                                <div class="col-md-2 my-3">
+                                                    <p id="errorMsgFinalSubmission"></p>
+                                                    <button class="btn btn-primary final-submit" onclick="finalSubmit('@itemdata.states.StateCode');">Final Submit</button>
+
+                                                </div>
+                                                <div class="my-3 text-end">
+
+                                                    @if (itemdata != null)
+                                                    {
+
+                                                        <a href="@Url.Action("ApplicationRateCalculated", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.ApplicationCode })" title="Widget View" class="btnNext btn-prev">
+                                                            Prev
+                                                        </a>
+
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+
+
+@*Start Modal*@
+<div class="modal fade" id="modalToggle" data-bs-backdrop="static" aria-labelledby="modalToggleLabel" tabindex="-1" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @{
+                    var model = "PopModel";
+                    <div class="partialItem">@await Html.PartialAsync("~/Views/Form/partial_chargeCalculationPopup.cshtml", model) </div>
+                }
+
+            </div>
+
+        </div>
+    </div>
+</div>
+@*End Modal*@
+
+
+
+@section Scripts {
+    <script src="~/lib/pdf/jspdf.umd.min.js"></script>
+    <script src="~/lib/pdf/html2canvas.min.js"></script>
+    <script src="~/lib/pdf/jspdf-html2canvas.min.js"></script>
+    <script type="text/javascript">
+
+        let page = $('#tblFinalSubmission');
+
+
+
+
+        function finalSubmit(StateCode) {
+            let approvalIdCode = $("#approvalIdCode").val();
+            let investorRequestIdCode = $("#investorRequestIdCode").val();
+            let investorSWSIdCode = $("#investorSWSIdCode").val();
+            let investorProjectId = $("#investorProjectId").val();
+
+            let gTotal = $("#td_grandTotalQuantumTotal").text();
+            if (parseFloat(gTotal) <= 10) {
+                if (!confirm('After the Submission of Application no modification in the Application will be Allowed. Your NOC Generating Now!')) return false;
+            } else {
+                if (!confirm('After the Submission of Application no modification in the Application will be Allowed. You will be Redirect to the Payment Gateway!')) return false;
+            }
+            var appCode = $("#ApplicationCode").val();
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("FinalSubmissionByAppaCodeUpdate", "AppBasicDetails")',
+                data: {
+                    AppCode: appCode,
+                    StateCode: StateCode,
+                },
+                success: function (result) {
+                    //debugger;
+                    // if()
+                    if (result.outputID != 0) {
+                        if (parseFloat(gTotal) <= 10) {
+                            alert("Your NOC Generate Successfully");
+                            window.location.href = result.redirectUrl;
+                        }
+                        else {
+                            alert("Your Application Submit Successfully");
+                            window.location.href = result.redirectUrl;
+                        }
+                        // var url = "../../ProfileDashboard/Index";
+                        if (approvalIdCode != undefined) {
+                            //window.location.href = `../../ProfileDashboard/NSWSUser?InvestorSWSId=${investorSWSIdCode}?InvestorRequestId=${investorRequestIdCode}?ApprovalId=${approvalIdCode}`;
+                            window.location.href = `../../ProfileDashboard/NSWSUser?InvestorSWSId=${investorSWSIdCode}&InvestorRequestId=${investorRequestIdCode}&ApprovalId=${approvalIdCode}&ProjectId=${investorProjectId}`;
+                        }
+                    }
+                    else {
+                        alert(result.errorMessage);
+                    }
+                },
+                error: function (error) {
+                    console.error(error);
+                }
+            });
+        }
+
+
+        $(document).ready(function () {
+            let ApplicationCode = $("#ApplicationCode").val();
+            //console.log(ApplicationCode);
+            //    FinalSubmisssion(ApplicationCode);
+
+
+            $(".btnNext,.btn-prev").click(function () {
+                $("#mediacss").html('');
+            });
+            $("#appCodeReport").html($("#ApplicationCode").val());
+            let btn = document.getElementById('btnExport');
+
+            $("#btnExport").click(function () {
+                html2PDF(page, {
+                    jsPDF: {
+                        format: 'a4',
+                    },
+                    imageType: 'image/jpeg',
+                    output: './pdf/report.pdf'
+                });
+            });
+
+        });
+
+
+
+
+        function handlePrint(event) {
+            $("#mediacss").html(mediacss);
+            window.print();
+        }
+
+        function OpenPdf(fullPath, attachmentID) {
+            // Encode the filename
+            // var encodedPath = btoa(fullPath);
+            // Decode the path
+            // var decodedPath = atob(encodedPath);
+            // Construct the URL
+            var url = "../../AppBasicDetails/ViewFile?fileName=" + encodeURIComponent(fullPath);
+            // Set the href attribute
+            document.getElementById(attachmentID).href = url;
+            // Return false to prevent the default click behavior
+        }
+    </script>
+
+
+}

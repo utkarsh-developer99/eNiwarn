@@ -1,0 +1,1079 @@
+﻿@model eNiwarn.Domain.Entities.Internal.SiteInspectionDetail
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var modelList = ViewData["ConditionAsPerNOC"] as dynamic;
+}
+
+<style>
+    .input-group {
+        display: flex;
+        align-items: center;
+    }
+
+        .input-group input {
+            text-align: center;
+            width: 60px; /* Adjust width as needed */
+            margin-right: 5px;
+        }
+
+        .input-group .separator {
+            margin-right: 5px;
+        }
+
+    @@media (max-width:1400px) {
+        .noOfInputs input {
+            display: flex;
+            flex-direction: column;
+            width: 40px !important;
+            margin-bottom: 5px;
+        }
+    }
+</style>
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+
+<!-- Moment Js -->
+
+<script src="~/js/moment.min.js"></script>
+
+
+<!-- Year Picker Js -->
+<link href="~/css/yearpicker.css" rel="stylesheet" />
+
+<script src="~/js/yearpicker.js"></script>
+
+<!-- Basic Layout -->
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-12 px-0" style="border-right:1px solid #ddd;">
+                    <div class="container-fluid py-5">
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+                                <h2 class="headingH2">Site Inspection</h2>
+                            </div>
+                        </div>
+                        @using (Html.BeginForm("SiteInpectionAction", "SiteInspection", FormMethod.Post, new { enctype = "multipart/form-data", id = "ID_SiteInpectionActionForm" }))
+                        {
+                            <div>
+                                <div class="row">
+                                    @*    @if (@ViewBag.ApplicationCode != null)
+                                {
+                                <input type="hidden" name="AppCode" id="AppCode" value="@ViewBag.ApplicationCode" />
+                                @*  @Html.HiddenFor(model => model.AppCode, new { name = "AppCode", id = "AppCode", value = @ViewBag.ApplicationCode }) *
+                                } *@
+                                    <input type="hidden" name="AppCode" id="AppCode" value="@Model.AppCode" />
+                                    <input type="hidden" name="SiteInspectionID" id="SiteInspectionID" value="@Model.SiteInspectionID" />
+
+                                    <div class="col-lg-4 mb-3">
+                                        <label for="ProjectName" class="form-label">Project Name:</label>
+                                        <input type="text" class="form-control bggray" value="@modelList.ProjectName" readonly />
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label for="FullAddressBlock" class="form-label"> Village/ Block/ District/ State: </label>
+                                        <input type="text" class="form-control bggray" value="@modelList.FullAddress" readonly />
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="DateOfIssuanceOfNOC">Date of Issuance of NOC: </label>
+                                        <input type="text" class="form-control bggray" value="@modelList.NOCDateOfIssuance" readonly />
+                                    </div>
+
+                                    <div class="col-lg-4 mb-3">
+                                        <label for="ValidityOfNOCY" class="form-label">Validity of NOC (Years):</label>
+                                        <input type="text" class="form-control bggray" value="@modelList.NOC_ValidUpto" readonly />
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="DateOfInspection">Date of Site Inspection:</label>
+                                        @Html.EditorFor(model => model.DateOfInspection, new { htmlAttributes = new { @class = "form-control datepicker", type = "text", name = "DateOfInspection", id = "DateOfInspection", placeholder = "dd/mm/yyyy", required = "required" } })
+                                        @Html.HiddenFor(model => model.DateOfInspection, new { id = "DateOfInspection" })
+                                        @Html.ValidationMessageFor(model => model.DateOfInspection, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+
+                                <div class="col-lg-12 mt-0">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr class="bg-primary">
+                                                <td class="text-uppercase form-label text-white">Sr No.</td>
+                                                <td class="text-uppercase form-label text-white">Condition as per NOC</td>
+
+                                                <td class="text-uppercase form-label text-white">Compliance status observed</td>
+                                                <td class="text-uppercase form-label text-white">Remarks</td>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>1a</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="QuantumOfGround">Quantum of ground water withdrawal through abstraction structure (TW/BW/DW) m3/day:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group">
+                                                                <input type="text" class="form-control bggray" value="@modelList.QuantumKLD_abstraction" readonly />
+                                                                <span class="separator">m3/day</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="QuantumWithdrawn">Quantum withdrawal by the firm (Check log book) m3/day:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group">
+                                                                @Html.EditorFor(model => model.QuantumKLD, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", required = "required" } })
+                                                                <span class="separator">m3/day</span>
+                                                                @Html.ValidationMessageFor(model => model.QuantumKLD, "", new { @class = "text-danger" })
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.QuantumKLD_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.QuantumKLD_Remarks, "", new { @class = "text-danger" })
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>1b</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="NoOf_DW_TWs_BWs">No. of DW/TWs/BWs/DCBWs :</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group noOfInputs">
+                                                                <input type="text" class="form-control bggray" value="@modelList.DWCount" readonly />
+                                                                <span class="separator">/</span>
+                                                                <input type="text" class="form-control bggray" value="@modelList.TWCount" readonly />
+                                                                <span class="separator">/</span>
+                                                                <input type="text" class="form-control bggray" value="@modelList.BWCount" readonly />
+                                                                <span class="separator">/</span>
+                                                                <input type="text" class="form-control bggray" value="@modelList.DCBWCount" readonly />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="NoOf_DW_TWs_BWs_Constructed">No. of DW/TWs/BWs/DWBWs Constructed:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group noOfInputs">
+                                                                @Html.EditorFor(model => model.Nos_DW, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", required = "required" } })
+                                                                @Html.ValidationMessageFor(model => model.Nos_DW, "", new { @class = "text-danger" })
+
+                                                                <span class="separator">/</span>
+                                                                @Html.EditorFor(model => model.Nos_TW, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", required = "required" } })
+                                                                @Html.ValidationMessageFor(model => model.Nos_TW, "", new { @class = "text-danger" })
+
+                                                                <span class="separator">/</span>
+                                                                @Html.EditorFor(model => model.Nos_BW, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", required = "required" } })
+                                                                @Html.ValidationMessageFor(model => model.Nos_BW, "", new { @class = "text-danger" })
+
+                                                                <span class="separator">/</span>
+                                                                @Html.EditorFor(model => model.Nos_DCBW, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", required = "required" } })
+                                                                @Html.ValidationMessageFor(model => model.Nos_DCBW, "", new { @class = "text-danger" })
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.NoOfStrucures_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.NoOfStrucures_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>1c</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="Nos_WellsDWLR">Wells fitted with digital water flow meter :</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <label class="bggray">All wells to be fitted with flow meters </label>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="Nos_WellsDWLR">Check at site:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            @Html.EditorFor(model => model.Nos_WellsDWLR, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", required = "required" } })
+                                                            @Html.ValidationMessageFor(model => model.Nos_WellsDWLR, "", new { @class = "text-danger" })
+
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.Nos_WellsDWLR_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.Nos_WellsDWLR_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>1d</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="WorkingStatusOfDWLR">Functional status of flow meter :</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <label class="bggray">All flow meters should be functional </label>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="WorkingStatusOfDWLR">Are all flow meters in working condition ?:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            @Html.DropDownListFor(model => model.WorkingStatusOfDWLR, new SelectList(ViewBag.WorkingStatusOfDWLR, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "WorkingStatusOfDWLRDropdown", required = "required" })
+
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.WorkingStatusOfDWLR_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.WorkingStatusOfDWLR_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>2a</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="DeWateringKLD">Quantum of Dewatering of Groundwater:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group">
+                                                                <input type="text" class="form-control bggray" value="@modelList.QuantumKLD_dewatering" readonly />
+                                                                <span class="separator">m3/day</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="DeWateringKLD">Quantum of Dewatering withdrawn by the firm (Check log book):</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group">
+                                                                @Html.EditorFor(model => model.DeWateringKLD, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", required = "required" } })
+                                                                <span class="separator">m3/day</span>
+                                                                @Html.ValidationMessageFor(model => model.DeWateringKLD, "", new { @class = "text-danger" })
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.DeWateringKLD_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.DeWateringKLD_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>2b</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="Nos_Minepits">No. of Mine Pits/Pump De-watering structure:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group">
+                                                                <input type="text" class="form-control bggray" value="@modelList.MinePitsCounts" readonly />
+                                                                <span class="separator">/</span>
+                                                                <input type="text" class="form-control bggray" value="@modelList.MinePumpCounts" readonly />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="Nos_Minepits">No. of Mine Pit/Sump/De-watering structure constructed:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group">
+                                                                @Html.EditorFor(model => model.Nos_Minepits, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", required = "required" } })
+                                                                @Html.ValidationMessageFor(model => model.Nos_Minepits, "", new { @class = "text-danger" })
+                                                                <span class="separator">/</span>
+                                                                @Html.EditorFor(model => model.Nos_Pumps, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", required = "required" } })
+                                                                @Html.ValidationMessageFor(model => model.Nos_Pumps, "", new { @class = "text-danger" })
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.Nos_MinePitsPumps_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.Nos_MinePitsPumps_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>2c</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="Nos_DeWateringStructresDWLR">Dewatering structure fitted with digital water flow meter:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <label class="bggray">All Dewatering structures to be fitted with digital water flow meters </label>
+
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="Nos_DeWateringStructresDWLR">Check at site:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            @Html.EditorFor(model => model.Nos_DeWateringStructresDWLR, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", required = "required" } })
+                                                            @Html.ValidationMessageFor(model => model.Nos_DeWateringStructresDWLR, "", new { @class = "text-danger" })
+
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.NoOfDeWateringStrucure_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.NoOfDeWateringStrucure_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>3</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="GWDataSubmittedUpto">Submission of data on GW extraction/dewatering to CGWA:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <label class="bggray">GW extraction/dewatering data to be submitted to CGWA </label>
+
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="GWDataSubmittedUpto">Whether ground water extraction/dewatering data submitted to CGWA:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            @Html.DropDownListFor(model => model.IsGWDataSubmitted, new SelectList(ViewBag.IsGWDataSubmitted, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "IsGWDataSubmittedDropdown", required = "required" })
+
+                                                            <br />
+
+                                                            <div class="" id="ID_GWDataSubmittedUpto">
+                                                                <label class="form-label" for="IsGWDataSubmitted">Month up to which data submitted:</label>
+                                                                @Html.EditorFor(model => model.GWDataSubmittedUpto, new { htmlAttributes = new { @class = "form-control datepicker", type = "text", name = "GWDataSubmittedUpto", id = "GWDataSubmittedUpto", placeholder = "dd/mm/yyyy", required = "required" } })
+                                                                @Html.HiddenFor(model => model.GWDataSubmittedUpto, new { id = "GWDataSubmittedUpto" })
+                                                                @Html.ValidationMessageFor(model => model.GWDataSubmittedUpto, "", new { @class = "text-danger" })
+                                                            </div>
+
+
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.GWDataSubmitted_Remarks, new { @class = "form-control ", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.GWDataSubmitted_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>4a</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="Nos_PZ">No. of piezometers to be constructed:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group">
+                                                                <input type="text" class="form-control bggray" value="@modelList.NumberOfPZ" readonly />
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="Nos_PZ">No. of piezometers constructed (Check monthly water level data):</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group">
+                                                                @Html.EditorFor(model => model.Nos_PZ, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", id = "Nos_PZ", name = "Nos_PZ", required = "required" } })
+                                                                @Html.ValidationMessageFor(model => model.Nos_PZ, "", new { @class = "text-danger" })
+
+                                                                @*  <br />
+                                                            <label class="form-label" for="IsGWDataSubmitted">(Attach photograph):</label>
+                                                            <div class="d-flex">
+                                                            @Html.Hidden("HndPZ_PhotoFilePathCount", "0", new { id = "HndPZ_PhotoFilePathCountId" })
+                                                            <input type="file" id="PZ_PhotoFilePath" class="form-control" name="PZ_PhotoFilePath" required="required" onchange="return OnGeoTaggedFileUpload(this);" />
+                                                            <p class="p_PZ_Checked"></p>
+                                                            <div class="text-end">
+                                                            <button type="button" id="" onclick="btnUploadAffidavitFun()" class="btn btn-success btn-sm"><i class='bx bx-upload'></i></button>
+                                                            </div>
+
+                                                            <p class="p_PZ_Photo"></p>
+                                                            </div> *@
+
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    @*   <div class="row" id="Id_PZ_attachmentTB">
+                                                <table class="table table-bordered">
+                                                <thead>
+                                                <tr class="bg-primary">
+                                                <th class="text-uppercase form-label text-white">S.NO.</th>
+                                                <th class="text-uppercase form-label text-white">File</th>
+                                                <th class="text-uppercase form-label text-white">Action</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody id="Id_PZ_Body_Table">
+                                                </tbody>
+                                                </table>
+                                                <p class="Delete_PZ_Photo"></p>
+                                                </div> *@
+                                                </td>
+
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.PZ_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.PZ_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            @*  <tr>
+                                        <td>4b</td>
+                                        <td>
+                                        <div class="row">
+                                        <div class="col-md">
+                                        <label class="form-label" for="Nos_PZWithAWLR">a) NO. of piezometers to be fitted with AWLR/DWLR:</label>
+                                        <br />
+                                        <hr />
+                                        <label class="form-label" for="Nos_PZWithTelemetry">b) NO. of piezometers to be fitted with telemetry:</label>
+                                        </div>
+                                        <div class="col-md">
+                                        <div class="input-group">
+                                        <span class="separator"> a)</span>
+                                        <input type="text" class="form-control bggray" value="@modelList.NumberOfDWLR" readonly />
+                                        </div>
+                                        <br />
+                                        <hr />
+                                        <div class="input-group">
+                                        <span class="separator"> b)</span>
+                                        <input type="text" class="form-control bggray" value="@modelList.NumberOfDWLRwithTelemetry" readonly />
+
+                                        </div>
+                                        </div>
+                                        </div>
+                                        </td>
+
+                                        <td>
+                                        <div class="row">
+                                        <div class="col-md">
+                                        <label class="form-label" for="Nos_PZWithDWLR">a) NO. of piezometers to be fitted with AWLR/DWLR:</label>
+                                        <br />
+                                        <hr />
+                                        <label class="form-label" for="Nos_PZWithTelemetry">b) NO. of piezometers to be fitted with telemetry:</label>
+                                        </div>
+                                        <div class="col-md">
+                                        <div class="input-group">
+                                        <span class="separator"> a)</span>
+                                        @Html.EditorFor(model => model.Nos_PZWithDWLR, new { htmlAttributes = new { @class = "form-control", type = "number" } })
+                                        @Html.ValidationMessageFor(model => model.Nos_PZWithDWLR, "", new { @class = "text-danger" })
+                                        </div>
+                                        <br />
+                                        <hr />
+                                        <div class="input-group">
+                                        <span class="separator"> b)</span>
+                                        @Html.EditorFor(model => model.Nos_PZWithTelemetry, new { htmlAttributes = new { @class = "form-control", type = "number" } })
+                                        @Html.ValidationMessageFor(model => model.Nos_PZWithTelemetry, "", new { @class = "text-danger" })
+
+                                        </div>
+                                        </div>
+                                        </div>
+                                        </td>
+                                        <td>
+                                        <div class="">
+                                        @Html.TextAreaFor(model => model.NosOfPZ_Remarks, new { @class = "form-control", type = "text", placeholder = "Nos Of PZ  Remarks"  })
+                                        @Html.ValidationMessageFor(model => model.NosOfPZ_Remarks, "", new { @class = "text-danger" })
+
+                                        </div>
+                                        </td>
+                                        </tr> *@
+
+                                            <tr>
+                                                <td>4c</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="IsWaterLevelDataSubmitted">Submission of water level data to CGWA :</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <label class="bggray">Monthly WL data to be submitted to CGWA </label>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="IsWaterLevelDataSubmitted">Whether monthly water level data submitted to Regional Office:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            @Html.DropDownListFor(model => model.IsWaterLevelDataSubmitted, new SelectList(ViewBag.IsWaterLevelDataSubmitted, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "IsWaterLevelDataSubmittedDropdown", required = "required" })
+                                                            @*   <br />
+                                                        @Html.EditorFor(model => model.Nos_PZ, new { htmlAttributes = new { @class = "form-control", type = "number", id = "Nos_PZ", name = "Nos_PZ", required = "required" } })
+                                                        @Html.ValidationMessageFor(model => model.Nos_PZ, "", new { @class = "text-danger" })
+                                                        *@
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.IsWaterLevelDataSubmitted_Remarks, new { @class = "form-control ", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.IsWaterLevelDataSubmitted_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>5</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="IsWaterQualityDataSubmitted">Monitoring of GW quality :</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <label class="bggray">GW quality to be monitored </label>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="IsWaterQualityDataSubmitted">Whether quality data submitted to Regional Office:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            @Html.DropDownListFor(model => model.IsWaterQualityDataSubmitted, new SelectList(ViewBag.IsWaterQualityDataSubmitted, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "IsWaterQualityDataSubmittedDropdown", required = "required" })
+
+                                                            <br />
+                                                            <div class="div_WaterQualityDataSubmittedUpto">
+                                                                <label class="form-label" for="WaterQualityDataSubmittedUpto">Year upto which data submitted:</label>
+
+                                                                @Html.EditorFor(model => model.WaterQualityDataSubmittedUpto, new
+                                                                    {
+                                                                        @class = "yearpicker form-control",
+                                                                        type = "text",
+                                                                    // min = "1900",
+                                                                        // max = "2099",
+                                                                        // step = "1" ,
+                                                                        id = "WaterQualityDataSubmittedUpto",
+                                                                        name = "WaterQualityDataSubmittedUpto",
+                                                                        required = "required"
+                                                                    })
+                                                                @Html.ValidationMessageFor(model => model.WaterQualityDataSubmittedUpto, "", new { @class = "text-danger" })
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.WaterQualityDataSubmitted_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.WaterQualityDataSubmitted_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>6a</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="Nos_WellMonitoredAround">No. of wells to be monitored around the mining area :</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <label class="bggray">Both in core and buffer zone</label>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="Nos_WellMonitoredAround">No. of wells monitored around the industry :</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            @Html.EditorFor(model => model.Nos_WellMonitoredAround, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", id = "Nos_WellMonitoredAround", name = "Nos_WellMonitoredAround", required = "required" } })
+                                                            @Html.ValidationMessageFor(model => model.Nos_WellMonitoredAround, "", new { @class = "text-danger" })
+
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.WellMonitored_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.WellMonitored_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>6b</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="IsWLWellsDataSubmittedRO">Submission of water level data of core and buffer zone:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <label class="bggray">Pre-and post-mosoon data</label>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="IsWLWellsDataSubmittedRO">Whether water level data of wells monitored submitted to Regional Office:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            @Html.DropDownListFor(model => model.IsWLWellsDataSubmittedRO, new SelectList(ViewBag.IsWLWellsDataSubmittedRO, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "IsWLWellsDataSubmittedRODropdown", required = "required" })
+
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.WLWellsData_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.WLWellsData_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>7a</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="RechargeKLY">Annual quantum of water to be harvested/recharged:</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group">
+                                                                <input type="text" class="form-control bggray" value="@modelList.QuaRainArtiHarv" readonly />
+                                                                <span class="separator">m3/annum</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="RechargeKLY">Quantum of Dewatering withdrawn by the firm (Check log book):</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group">
+                                                                @Html.EditorFor(model => model.RechargeKLY, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", required = "required" } })
+                                                                <span class="separator">m3/annum</span>
+                                                                @Html.ValidationMessageFor(model => model.RechargeKLY, "", new { @class = "text-danger" })
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.ReahcrageKLY_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.ReahcrageKLY_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>7b</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="NoOfRechargeStructuresInside"> NO. of Recharge structures inside the premises:</label>
+
+                                                        </div>
+                                                        <div class="col-md">
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="NoOfRechargeStructuresInside">NO. of Recharge Structures Implemented inside the premises :</label>
+
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group">
+                                                                @Html.EditorFor(model => model.NoOfRechargeStructuresInside, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", required = "required" } })
+                                                                @Html.ValidationMessageFor(model => model.NoOfRechargeStructuresInside, "", new { @class = "text-danger" })
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.NoOfRechargeStructuresInside_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.NoOfRechargeStructuresInside_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>7c</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="NoOfRechargeStructuresOutside"> NO. of Recharge structures Outside the premises:</label>
+
+                                                        </div>
+                                                        <div class="col-md">
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="NoOfRechargeStructuresOutside">NO. of Structures Implemented outside the premises :</label>
+
+                                                        </div>
+                                                        <div class="col-md">
+                                                            <div class="input-group">
+                                                                @Html.EditorFor(model => model.NoOfRechargeStructuresOutside, new { htmlAttributes = new { @class = "form-control", type = "text", required = "required" } })
+                                                                @Html.ValidationMessageFor(model => model.NoOfRechargeStructuresOutside, "", new { @class = "text-danger" })
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.NoOfRechargeStructuresOutside_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.NoOfRechargeStructuresOutside_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>8</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="IsSTPInstalled">Recycling / reuse of water :</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="IsSTPInstalled">Check at site the STP/ETP installed :</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            @Html.DropDownListFor(model => model.IsSTPInstalled, new SelectList(ViewBag.IsSTPInstalled, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "IsSTPInstalledDropdown", required = "required" })
+                                                            @*   <label class="form-label IsSTP_Photo d-none">Next Page Add Attach Photograph</label> *@
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.STPInstalled_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.STPInstalled_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>9</td>
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="DeWateringActivities">Water from de-watering in Mining/Infrastructure project to be put to gainful use :</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="row">
+                                                        <div class="col-md">
+                                                            <label class="form-label" for="DeWateringActivities">Acivity for which water from dewatring project is being used :</label>
+                                                        </div>
+                                                        <div class="col-md">
+                                                            @Html.EditorFor(model => model.DeWateringActivities, new { htmlAttributes = new { @class = "form-control", type = "text", required = "required" } })
+                                                            @Html.ValidationMessageFor(model => model.DeWateringActivities, "", new { @class = "text-danger" })
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="">
+                                                        @Html.TextAreaFor(model => model.DeWateringActivities_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                                        @Html.ValidationMessageFor(model => model.DeWateringActivities_Remarks, "", new { @class = "text-danger" })
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                            </div>
+
+                            <div class="my-3 text-end">
+                                @if (@Model.SiteInspectionID != 0)
+                                {
+                                    <button type="submit" class="btnNext btn-draft" name="SaveDraft" value="Save">Save Draft</button>
+                                    <button type="submit" id="btnSaveAppBasicDetailsUpdate" class="btnNext btn-next d-none" name="SaveDraft" value="Next">Next</button>
+                                    <button type="button" id="btnSaveAppBasicDetailsUpdateBtn" class="btnNext btn-next" name="SaveDraft" value="Next">Next</button>
+                                }
+                                else
+                                {
+                                    <button type="button" id="btnSaveAppBasicDetails" class="btnNext btn-next" name="SaveDraft" value="Next" new { onclick="return OnFinalSubmit(1);" })>Next</button>
+                                }
+
+                            </div>
+
+
+                        }
+
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#btnSaveAppBasicDetailsUpdateBtn").click(function (e) {
+                SiteInspectionActionNext();
+              
+            });
+            // Get the current year
+            var currentYear = new Date().getFullYear();
+        @{
+            // Assume Model.IsGWDataSubmitted is an integer or nullable integer
+            var isGWDataSubmitted = Model.IsGWDataSubmitted ?? 0; // Default to 0 if null
+            var IsWaterQualityDataSubmitted = Model.IsWaterQualityDataSubmitted ?? 0; // Default to 0 if null
+        }
+          let CheckIsGWDataSubmittedDropdownValue = @Html.Raw(isGWDataSubmitted);
+
+            if (CheckIsGWDataSubmittedDropdownValue == 0) {
+                $("#ID_GWDataSubmittedUpto").addClass('d-none'); // Hide the input field
+            }
+
+            var CheckIsWaterQualityDataSubmittedDropdownValue = @Html.Raw(IsWaterQualityDataSubmitted);
+            if (CheckIsWaterQualityDataSubmittedDropdownValue == 0) {
+                $("#WaterQualityDataSubmittedUpto").val('');
+                $(".div_WaterQualityDataSubmittedUpto").addClass('d-none'); // Show the input field
+
+            }
+            // Get the value from the input field, if it exists, and convert it to an integer
+            var initialYear = parseInt($("#WaterQualityDataSubmittedUpto").val(), 10);
+
+            // Initialize yearpicker with the model value or current year
+            $("#WaterQualityDataSubmittedUpto").yearpicker({
+                year: isNaN(initialYear) ? currentYear : initialYear,
+                startYear: 2000,
+                endYear: currentYear
+            });
+
+
+        });
+
+        
+
+        $('#IsGWDataSubmittedDropdown').on('change', function () {
+            var selectedValue = this.value;
+            $("#GWDataSubmitted_Remarks").val('');
+            $("#GWDataSubmittedUpto").val('');
+            var targetElement = document.getElementById('GWDataSubmitted_Remarks'); // Change to the actual element ID where you want to add/remove the class
+            if (selectedValue === '1') {
+                $("#ID_GWDataSubmittedUpto").removeClass('d-none'); // Show the input field
+                // targetElement.classList.remove('bggray'); // Add the 'bggray' class
+                // targetElement.disabled = false; // Enable input
+                // targetElement.required = true;
+            } else {
+                $("#ID_GWDataSubmittedUpto").addClass('d-none'); // Hide the input field
+                // targetElement.classList.add('bggray'); // Remove the 'bggray' class
+                // targetElement.disabled = true; // Disable input
+                // targetElement.required = false; // Make the textarea not required
+            }
+
+        });
+
+      
+
+        $('#IsWaterQualityDataSubmittedDropdown').on('change', function () {
+            var selectedValue = this.value;
+            $("#WaterQualityDataSubmitted_Remarks").val('');
+            $("#WaterQualityDataSubmittedUpto").val('');
+            var targetElement = document.getElementById('WaterQualityDataSubmitted_Remarks'); // Change to the actual element ID where you want to add/remove the class
+            if (selectedValue === '1') {
+                $(".div_WaterQualityDataSubmittedUpto").removeClass('d-none'); // Show the input field
+                // targetElement.classList.remove('bggray'); // Add the 'bggray' class
+                // targetElement.disabled = false; // Enable input
+                // targetElement.required = true;
+            } else {
+                $(".div_WaterQualityDataSubmittedUpto").addClass('d-none'); // Show the input field
+                // targetElement.classList.add('bggray'); // Remove the 'bggray' class
+                // targetElement.disabled = true; // Disable input
+                // targetElement.required = false; // Make the textarea not required
+            }
+
+        });
+
+       
+
+
+        $("#GWDataSubmittedUpto").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            changeMonth: true,
+            changeYear: true,
+            maxDate: -1,
+        });
+
+        $("#DateOfInspection").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            changeMonth: true,
+            changeYear: true,
+            maxDate: -1,
+        });
+
+
+       
+
+        function OnFinalSubmit(value) {
+            var Message = "";
+            if (value == 1 ) {
+                Message = "Are you sure want to submit Site Inspection Detail.";
+            }
+            else{
+                Message = "Are you sure want to Save Site Inspection Detail.";
+            }
+            var NewMsg = "<p>Site Inspection? <br>" + Message + "</p>";
+            swal({
+                title: "Are you sure?",
+                html: NewMsg,
+                type: "warning",
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Yes, I am sure!',
+                cancelButtonText: "No, cancel it!",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    $("#ID_SiteInpectionActionForm").submit();
+                    return true;
+                } else {
+                    return false;
+                }
+            }).catch(function (reason) {
+                return false;
+            });
+
+        }
+
+
+        function SiteInspectionActionNext() {
+            let Msg1 = "Are you sure want to Save Site Inspection Detail";
+            swal({
+                //title: Msg1, //"Apply for Renewal?",
+                text: Msg1,
+                imageUrl: '../../images/question.png', // Replace with your own image URL
+                imageWidth: 100,
+                imageHeight: 100,
+                imageAlt: Msg1,
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Ok',
+                cancelButtonText: "Cancel",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    //  $("#Id_FormPost_ApplicationBDetail").submit();
+                    showLoader();
+                    $("#btnSaveAppBasicDetailsUpdate").click();
+                    // hideLoader();
+                } else {
+                    return false;
+                }
+            }).catch(function (reason) {
+                return false;
+            });
+            hideLoader();
+        }
+
+    </script>
+}

@@ -1,0 +1,144 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+	Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+<head>
+	<link href="~/jquery/jquery-ui.css" rel="stylesheet" asp-append-version="true" />
+	<script src="~/jquery/jquery-ui.js" asp-append-version="true"></script>
+	<style>
+		.card .table thead th {
+			white-space: normal;
+		}
+
+		.acard {
+			line-height: 80px;
+			display: block;
+			font-size: 24px;
+		}
+
+		input#datePikByForm::-webkit-calendar-picker-indicator {
+			display: none;
+		}
+
+		table#example tr th:nth-child(3) {
+			min-width: 132px;
+		}
+		@@media (min-width:1024px) {
+    .btn-pos-right {
+        right: 40% !important;
+    }
+}
+	</style>
+
+</head>
+
+<div class="content-wrapper">
+	<!-- Content -->
+
+	<div class="container-xxl flex-grow-1 container-p-y">
+
+		<div class="col-lg-12 mb-4 order-0">
+
+			<div class="card p-4">
+
+				<h2 class="text-dark">External User</h2>
+
+				<div class="form-group">
+					@{
+						{
+							int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+							@if (Convert.ToInt64(@TempData["ReturnValue"]) != 1)
+							{
+								<p style="color:red">@TempData["ReturnMessage"]</p>
+							}
+						}
+					}
+				</div>
+				<form action="ExternalUser" method="post">
+					<div class="row">
+						@await Html.PartialAsync("~/Views/Shared/_Searchingfilter.cshtml")
+						<button class="btn btn-primary fr btn-pos-right" type="submit">Search</button>
+
+					</div>
+
+				</form>
+				<div class="row mt-3 table-responsive">
+					<table id="example" class="dt-table table table-bordered display" style="width:100%">
+						<thead>
+							<tr class="bg-primary">
+								<th class="text-white">Sr No.</th>
+								<th class="text-white">ApplicantType Name</th>
+								<th class="text-white" style="width: 300px;">Name</th>
+								<th class="text-white">Email</th>
+								<th class="text-white">Mobile</th>
+								<th class="text-white">Last Login</th>
+								<th class="text-white">PAN Card No</th>
+								<th class="text-white">Address</th>
+								<th class="text-white">State Name</th>
+								<th class="text-white">District Name</th>
+								<th class="text-white">Pin Code</th>
+								<th class="text-white">Gender</th>
+								<th class="text-white">IsActive</th>
+								<th class="text-white">CreatedOn</th>
+
+							</tr>
+						</thead>
+
+
+						<tbody>
+							@{
+								int J = 1;
+							}
+							@if (@ViewBag.dataList != null)
+							{
+								@foreach (var item in @ViewBag.dataList)
+								{
+									<tr class="odd">
+										<td> @J</td>
+										@{
+											J++;
+										}
+										<td>@item.ApplicantTypeName</td>
+										<td>@item.FirstName</td>
+										<td>@item.Email</td>
+										<td>@item.Mobile</td>
+										<td>@Convert.ToDateTime(item.LastLogin).ToString("dd-MM-yyyy")</td>
+										<td>@item.PANCardNo</td>
+										<td>@item.AddressLine1</td>
+										<td>@item.StateName</td>
+										<td>@item.DistrictName</td>
+										<td>@item.PinCode</td>
+										<td>@item.Gender</td>
+										<td>@item.isactive</td>
+										<td> @Convert.ToDateTime(item.CreatedOn).ToString("dd-MM-yyyy")</td>
+
+									</tr>
+								}
+							}
+
+
+						</tbody>
+
+
+					</table>
+				</div>
+
+
+			</div>
+		</div>
+	</div>
+
+</div>
+
+
+
+<script>
+	$(document).ready(function () {
+		$('#PARTIAL_OFFICE_ID').hide();
+		$('#PARTIAL_ApplicationCode').hide();
+	})
+	$(function () {
+		$("#FromDate").datepicker({ dateFormat: 'dd/mm/yy' });
+		$("#ToDate").datepicker({ dateFormat: 'dd/mm/yy' });
+	});
+</script>

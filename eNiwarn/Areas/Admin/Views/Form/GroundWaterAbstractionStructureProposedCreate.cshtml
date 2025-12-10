@@ -1,0 +1,379 @@
+﻿@model eNiwarn.Domain.Entities.Admin.Form.Ad_GroundwaterAbstractionStructureProposed
+@{
+    ViewData["Title"] = "GroundwaterAbstractionStructureProposed";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+    // var DataApplication = ViewData["ApplicationBasicDetails"] as Ad_LocationDetails;
+}
+
+
+<style>
+    /*.d-non {
+            display: none;
+        }*/
+</style>
+
+<div class="container pt-3">
+    <div class="card p-3">
+        <div class="row">
+            <div class="col-md-12">
+                <!-- Button trigger modal -->
+                <button type="button" style="display:none" class="btn btn-primary modal_ID" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                    Add Buttom
+                </button>
+            </div>
+        </div>
+        <hr />
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="header-elements">
+                    <h1>
+                        Ground Water Abstraction Structure Proposed
+                    </h1>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>ApplicationBasicDetails</th>
+                                <th>Number Of Proposed Structures</th>
+                                <th>Type Of Structure Proposed</th>
+                                <th>Year Of Construction Proposed</th>
+                                <th>Depth Meter Proposed</th>
+                                <th>Diameter MM Proposed</th>
+                                <th>Depth To Water Level Proposed</th>
+                                <th>Discharge Proposed</th>
+                                <th>Operational Hours Proposed</th>
+                                <th>Operational Days Proposed</th>
+                                <th>Mode Of Lift Proposed</th>
+                                <th>Horse Power Of Pump Proposed</th>
+                                <th>Whether Fitted With Water Meter Proposed</th>
+                                <th>Whether Permission Registered With CGWA Proposed</th>
+                                <th>If So Details There Of Proposed</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.GroundWaterAbstractionStructureProposed != null)
+                            {
+                                foreach (var DataApplication1 in ViewBag.GroundWaterAbstractionStructureProposed)
+                                {
+                                    <tr>
+                                        <td>@DataApplication1.GroundwaterAbstractionStructureProposedCode</td>
+                                        <td>@DataApplication1.DivChecked</td>
+                                        <td>@DataApplication1.NumberOfProposedStructures</td>
+                                        <td>@DataApplication1.TypeOfStructureProposed</td>
+                                        <td>@DataApplication1.YearOfConstructionProposed</td>
+                                        <td>@DataApplication1.DepthMeterProposed</td>
+                                        <td>@DataApplication1.DiameterMMProposed</td>
+                                        <td>@DataApplication1.DepthToWaterLevelProposed</td>
+                                        <td>@DataApplication1.DischargeProposed</td>
+                                        <td>@DataApplication1.OperationalHoursProposed</td>
+                                        <td>@DataApplication1.OperationalDaysProposed</td>
+                                        <td>@DataApplication1.ModeOfLiftProposed</td>
+                                        <td>@DataApplication1.HorsePowerOfPumpProposed</td>
+                                        <td>@DataApplication1.WhetherFittedWithWaterMeterProposed</td>
+                                        <td>@DataApplication1.WhetherPermissionRegisteredWithCGWAProposed</td>
+                                        <td>@DataApplication1.IfSoDetailsThereOfProposed</td>
+                                        <td>
+                                            @* <button class="btn btn-primary" type="button" asp-action="" asp-contraller="" asp-aear="">E</button>
+                                    <button class="btn btn-primary" type="button" asp-action="" asp-contraller="" asp-aear="">D</button>*@
+                                            <button class="btn btn-primary btnSelect" type="button">E</button>
+
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div>
+        <!-- Modal -->
+        <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staticBackdropLabel">Modal title</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <h1>Create Ground Water Abstraction Structure Proposed</h1>
+                            <hr />
+
+                            <div class="col-md-12">
+                                @*  <form asp-action="GroundWaterAbstractionStructureProposedCreate" asp-controller="Form" asp-area="Admin" method="post">*@
+                                <form id="formApplicationBasic">
+                                    <input type="hidden" value="" name="GroundWaterAbstractionStructureProposedCode" id="GroundWaterAbstractionStructureProposedCode" />
+                                    <small class="text-light fw-semibold">Checkboxes</small>
+                                    <div class="form-check mt-3">
+
+                                        @*<input class="form-check-input" type="checkbox" value="true" name="DivChecked" id="GroundWaterAbstractionStructureProposed" onclick="return OptionsSelected(this)">*@
+                                        <input class="form-check-input" type="checkbox" value="true" name="DivChecked" id="GroundWaterAbstractionStructureProposed" />
+                                        <label class="form-check-label">Ground Water Abstraction Structure Proposed </label>
+
+
+                                    </div>
+
+
+
+                                    <div class="row gy-3 d-non">
+                                        <div class="col-md">
+                                            <input type="hidden" id="GroundWaterAbstractionStructureProposed" />
+                                            <small class="text-light fw-semibold d-block">Inline Checkboxes</small>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="NumberOfProposedStructures" id="NumberOfProposedStructures" value="true">
+                                                <label class="form-check-label"> Number Of Proposed Structures</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="TypeOfStructureProposed" id="TypeOfStructureProposed" value="true">
+                                                <label class="form-check-label">Type Of Structure Proposed</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="YearOfConstructionProposed" maxlength="4" id="YearOfConstructionProposed" value="true">
+                                                <label class="form-check-label">Year Of Construction Proposed</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="DepthMeterProposed" maxlength="6" id="DepthMeterProposed" value="true">
+                                                <label class="form-check-label">Depth Meter Proposed</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="DiameterMMProposed" maxlength="6" id="DiameterMMProposed" value="true">
+                                                <label class="form-check-label">Diameter MM Proposed</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="DepthToWaterLevelProposed" id="DepthToWaterLevelProposed" value="true">
+                                                <label class="form-check-label">Depth To Water Level Proposed</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="DischargeProposed" id="DischargeProposed" value="true">
+                                                <label class="form-check-label">Discharge Proposed</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="OperationalHoursProposed" id="OperationalHoursProposed" value="true">
+                                                <label class="form-check-label">Operational Hours Proposed</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="OperationalDaysProposed" id="OperationalDaysProposed" value="true">
+                                                <label class="form-check-label">Operational Days Proposed</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="ModeOfLiftProposed" id="ModeOfLiftProposed" value="true">
+                                                <label class="form-check-label">Mode Of Lift Proposed</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="HorsePowerOfPumpProposed" id="HorsePowerOfPumpProposed" value="true">
+                                                <label class="form-check-label">Horse Power Of Pump Proposed</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="WhetherFittedWithWaterMeterProposed" id="WhetherFittedWithWaterMeterProposed" value="true">
+                                                <label class="form-check-label">Whether Fitted With Water Meter Proposed</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="WhetherPermissionRegisteredWithCGWAProposed" id="WhetherPermissionRegisteredWithCGWAProposed" value="true">
+                                                <label class="form-check-label">Whether Permission Registered With CGWA Proposed</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="IfSoDetailsThereOfProposed" id="IfSoDetailsThereOfProposed" value="true">
+                                                <label class="form-check-label">If So Details There Of Proposed</label>
+                                            </div>
+                                        </div>
+                                        <div class="row gy-3 mt-2">
+                                            <div class="modal-footer">
+                                                @* <button type="submit" class="btn btn-primary">Create</button>*@
+                                                <button type="button" class="btn btn-primary" id="btnCreateAndUpdate" onclick="myFuncationApplication()">Create</button>
+                                                @*<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>*@
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+</div>
+@section Scripts {
+    <script type="text/javascript" language="javascript">
+
+        $(document).ready(function () {
+
+
+            $(".modal_ID").click(function () {
+                $('#btnCreateAndUpdate').html('Create')
+            });
+
+            // $(`divid["*"]`).hide();
+            //function OptionsSelected(me) {
+            //	//alert(me.id);
+
+            //	$(`[divid="${me.id}"]`).toggle();
+            //}
+
+            $(".btnSelect").on('click', function () {
+                //$("#ApplicationBasicDetails,#CompanyName,#AppTypeCode,#AppPurposeCode,#WaterQualityType,#AppTypeCategory").removeAttr();
+                var currentRow = $(this).closest("tr");
+                var col1 = currentRow.find("td:eq(0)").html();
+                var col2 = currentRow.find("td:eq(1)").html().toLowerCase();
+                var col3 = currentRow.find("td:eq(2)").html().toLowerCase();
+                var col4 = currentRow.find("td:eq(3)").html().toLowerCase();
+                var col5 = currentRow.find("td:eq(4)").html().toLowerCase();
+                var col6 = currentRow.find("td:eq(5)").html().toLowerCase();
+                var col7 = currentRow.find("td:eq(6)").html().toLowerCase();
+                var col8 = currentRow.find("td:eq(7)").html().toLowerCase();
+                var col9 = currentRow.find("td:eq(8)").html().toLowerCase();
+                var col10 = currentRow.find("td:eq(9)").html().toLowerCase();
+                var col11 = currentRow.find("td:eq(10)").html().toLowerCase();
+                var col12 = currentRow.find("td:eq(11)").html().toLowerCase();
+                var col13 = currentRow.find("td:eq(12)").html().toLowerCase();
+                var col14 = currentRow.find("td:eq(13)").html().toLowerCase();
+                var col15 = currentRow.find("td:eq(14)").html().toLowerCase();
+                var col16 = currentRow.find("td:eq(15)").html().toLowerCase();
+
+
+                $('#btnCreateAndUpdate').html('Update')
+
+                $('#GroundWaterAbstractionStructureProposedCode').val(col1);
+                if (col2 === 'true') {
+                    $('#GroundWaterAbstractionStructureProposed').attr('checked', col2);
+                } else {
+                    $('#GroundWaterAbstractionStructureProposed').removeAttr('checked', col2);
+                }
+                if (col3 === 'true') {
+                    $('#NumberOfProposedStructures').attr('checked', col3);
+                } else {
+                    $('#NumberOfProposedStructures').removeAttr('checked', col3);
+                }
+                if (col4 === 'true') {
+                    $('#TypeOfStructureProposed').attr('checked', col4);
+                } else {
+                    $('#TypeOfStructureProposed').removeAttr('checked', col4);
+                }
+                if (col5 === 'true') {
+                    $('#YearOfConstructionProposed').attr('checked', col5);
+                } else {
+                    $('#YearOfConstructionProposed').removeAttr('checked', col5);
+                }
+                if (col6 === 'true') {
+                    $('#DepthMeterProposed').attr('checked', col6);
+                } else {
+                    $('#DepthMeterProposed').removeAttr('checked', col6);
+                }
+                if (col7 === 'true') {
+                    $('#DiameterMMProposed').attr('checked', col7);
+                } else {
+                    $('#DiameterMMProposed').removeAttr('checked', col7);
+                }
+                if (col8 === 'true') {
+                    $('#DepthToWaterLevelProposed').attr('checked', col8);
+                } else {
+                    $('#DepthToWaterLevelProposed').removeAttr('checked', col8);
+                }
+                if (col9 === 'true') {
+                    $('#DischargeProposed').attr('checked', col9);
+                } else {
+                    $('#DischargeProposed').removeAttr('checked', col9);
+                }
+                if (col10 === 'true') {
+                    $('#OperationalHoursProposed').attr('checked', col10);
+                } else {
+                    $('#OperationalHoursProposed').removeAttr('checked', col10);
+                }
+                if (col11 === 'true') {
+                    $('#OperationalDaysProposed').attr('checked', col11);
+                } else {
+                    $('#OperationalDaysProposed').removeAttr('checked', col11);
+                }
+                if (col12 === 'true') {
+                    $('#ModeOfLiftProposed').attr('checked', col12);
+                } else {
+                    $('#ModeOfLiftProposed').removeAttr('checked', col12);
+                }
+                if (col13 === 'true') {
+                    $('#HorsePowerOfPumpProposed').attr('checked', col13);
+                } else {
+                    $('#HorsePowerOfPumpProposed').removeAttr('checked', col13);
+                }
+                if (col14 === 'true') {
+                    $('#WhetherFittedWithWaterMeterProposed').attr('checked', col14);
+                } else {
+                    $('#WhetherFittedWithWaterMeterProposed').removeAttr('checked', col14);
+                }
+                if (col15 === 'true') {
+                    $('#WhetherPermissionRegisteredWithCGWAProposed').attr('checked', col15);
+                } else {
+                    $('#WhetherPermissionRegisteredWithCGWAProposed').removeAttr('checked', col15);
+                }
+                if (col16 === 'true') {
+                    $('#IfSoDetailsThereOfProposed').attr('checked', col16);
+                } else {
+                    $('#IfSoDetailsThereOfProposed').removeAttr('checked', col16);
+                }
+
+
+                $('.modal').modal('toggle');
+
+
+            });
+
+        });
+        function GetTable() {
+
+            $.ajax({
+                type: 'GET',
+                url: '../../Form/GroundWaterAbstractionStructureProposedCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: data,
+                success: function (result) {
+                    alert('Successfully received Data ');
+                    console.log(result);
+                },
+                error: function () {
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+
+        function myFuncationApplication() {
+
+            //alert(" Valid");
+            let data = $("#formApplicationBasic").serialize();
+            if (data != null) {
+                // alert("Is Valid" + data);
+            }
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/GroundWaterAbstractionStructureProposedCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: data,
+                success: function (data) {
+                    alert('Successfully received Data ');
+                    console.log(result);
+                },
+                error: function () {
+                    alert('Updated Successfully!');
+                    setTimeout(function () {
+                        $('.btn-close').click();
+                    }, 50);
+                }
+            });
+        }
+
+
+    </script>
+}

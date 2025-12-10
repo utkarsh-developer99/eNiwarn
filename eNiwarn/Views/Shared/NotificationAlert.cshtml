@@ -1,0 +1,59 @@
+﻿ 
+@if (TempData["Return_Success"] != null && TempData["Return_Success"] != "")
+{
+    <script type="text/javascript">
+        swal(
+            'Success',
+            '<p style="color:green">@TempData["Return_Success"]<p>',
+            'success'
+        )
+    </script> 
+    TempData["Return_Success"] = null;
+}
+
+@if (TempData["Return_Error"] != null && TempData["Return_Error"] != "")
+{
+    <script type="text/javascript">
+        swal(
+            'Error!',
+            '<p style="color:red">@TempData["Return_Error"]<p>',
+            'error'
+        )
+    </script>
+    TempData["Return_Error"] = null;
+}
+@if (TempData["Return_Warning"] != null && TempData["Return_Warning"] != "")
+{
+    <script type="text/javascript">
+        swal(
+            'Warning!',
+            '@TempData["Return_Warning"]',
+            'warning'
+        )
+    </script>
+    TempData["Return_Warning"] = null;
+}
+@if (TempData["Return_Info"] != null && TempData["Return_Info"] != "")
+{
+    <script type="text/javascript">
+        swal(
+            'Info!',
+            '<p style="color:blue">@TempData["Return_Info"]<p>',
+            'info'
+        )
+    </script>
+    TempData["Return_Info"] = null;
+}
+
+ 
+@if (TempData["Return_Welcome"] != null && TempData["Return_Welcome"] != "")
+{
+    <script type="text/javascript">
+        swal(
+            'Welcome to The BhuNeer APP',
+            '<p style="color:green;">@TempData["Return_Welcome"]<p>',
+            'success'
+        )
+    </script>
+    TempData["Return_Welcome"] = null;
+}

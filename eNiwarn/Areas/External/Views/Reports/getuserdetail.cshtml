@@ -1,0 +1,134 @@
+﻿@model eNiwarn.Domain.Entities.PP.UserHelpDesk
+
+@{
+	Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+
+<div class="card shadow">
+	<div class="card-body">
+
+		<div class="row">
+			<div class="col-md-6 mb-3">
+				<div class="form-group">
+					<label class="fw-bold">Issue Name</label>
+					<input type="text" class="form-control" readonly value="@Model.IssueName">
+				</div>
+			</div>
+			<div class="col-md-6 mb-3">
+				<div class="form-group">
+					<label class="fw-bold">Module</label>
+					<input type="text" class="form-control" readonly value="@Model.Module">
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-md-6 mb-3">
+				<div class="form-group">
+					<label class="fw-bold">Application Code</label>
+					<input type="text" class="form-control" readonly value="@Model.ApplicationCode">
+				</div>
+			</div>
+			<div class="col-md-6 mb-3">
+				<div class="form-group">
+					<label class="fw-bold">Application Number</label>
+					<input type="text" class="form-control" readonly value="@Model.ApplicationNumber">
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-md-6 mb-3">
+				<div class="form-group">
+					<label class="fw-bold">Issue Raise Date</label>
+					<input type="text" class="form-control" readonly value="@Model.QueryDate">
+				</div>
+			</div>
+		</div>
+
+
+		<div class="row">
+			<div class="col-md-12 mb-3">
+				<div class="form-group">
+					<label class="fw-bold" for="modalNewRemark">New Remark</label>
+					<textarea id="modalNewRemark_@Model.Id" name="NewRemark" rows="6" class="form-control"></textarea>
+				</div>
+			</div>
+		</div>
+		<fieldset>
+			<table id="exampleAAd" class="table table-bordered table-hover" style="width:100%">
+				<thead>
+					<tr>
+						<th>Attachment</th>
+						<th>Existing Remark</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (var item in Model.UserHelpDeskDetails)
+					{
+						<tr>
+							<td>
+								@if (!string.IsNullOrEmpty(item.FilePath))
+								{
+									<a id="@item.Id" target="_blank" href="javascript:void(0)" onclick="OpenPdf('@item.FilePath', '@item.Id')">
+										<i class="bx bxs-file-pdf" style="font-size: 46px; color: red"></i>
+									</a>
+								}
+								 
+							</td>
+							<td>@item.Remark</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+
+		</fieldset>
+		<div class="row">
+			<div class="col-md-12 text-end">
+				<button type="button" class="btn btn-primary" onclick="submitReply(@Model.Id)">Submit</button>
+			</div>
+		</div>
+		<hr />
+
+
+		@* <div class="row">
+			<div class="col-md-12 text-end">
+				<a href="@Url.Action("Index", "HelpDesk")" class="btn btn-secondary">Back</a>
+			</div>
+		</div> *@
+	</div>
+</div>
+
+<script type="text/javascript">
+	function submitReply(id) {
+		var newRemark = document.getElementById("modalNewRemark_" + id).value.trim();
+
+		if (newRemark === "") {
+			alert("Please enter a remark before submitting.");
+			return;
+		}
+
+		$.ajax({
+			url: "/Admin/UserHelpDesk/InsertnewRemark",
+			type: "POST",
+			data: { Id: id, Remark: newRemark },
+			success: function (response) {
+				if (response.success) {
+					alert(response.message);
+					location.reload();
+				} else {
+					alert(response.message);
+				}
+			},
+			error: function (xhr, status, error) {
+				console.error("AJAX Error:", error);
+				alert("An error occurred while submitting the reply.");
+			}
+		});
+	}
+
+	function OpenPdf(filePath, id) {
+		var url = "/UserHelpDesk/ViewFile?fileName=" + encodeURIComponent(filePath);
+		document.getElementById(id).href = url;
+	}
+</script>

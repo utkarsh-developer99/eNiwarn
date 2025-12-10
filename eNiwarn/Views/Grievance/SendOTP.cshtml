@@ -1,0 +1,61 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_Website_Layout_Home.cshtml";
+    ViewData["Title"] = "Grievance";
+
+}
+}
+<div class="container py-5 h-100">
+    <div class="row d-flex justify-content-center align-items-center h-100">
+        <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+            <div class="card text-black login-card">
+                <div class="card-body p-3 text-center">
+                    <div class="mt-md-2">
+                        <div class="login_header">
+                            <div class="row">
+                                <div class="form-group">
+                                    @{
+                                        @if (@TempData["Return_Error"] != null)
+                                        {
+                                            <p style="color:red">@TempData["Return_Error"]</p>
+                                        }
+                                        @if (@TempData["Return_Warning"] != null)
+                                        {
+                                            <p style="color:yellow">@TempData["Return_Warning"]</p>
+                                        }
+                                    }
+                                </div>
+                                <div class="col-12 col-md-12">
+                                    <h4 class="text-uppercase text-center">Grievance</h4>
+
+                                </div>
+
+
+                            </div>
+                            <!-- Send OTP Form -->
+                            <form class="mx-4" role="form" asp-action="SendOTP" asp-controller="Grievance" method="post">
+
+                                <div class="form-outline form-white mb-2 text-start">
+                                    <label class="form-label" for="typeMobile">Mobile</label>
+                                    <input type="text" name="Mobile" onkeydown="ValidateIntegerValue(event);"
+                                           maxlength="10" id="Mobile" pattern="^(?:(?:\+|0{0,2})91(\s*[\-]\s*)?|[0]?)?[6789]\d{9}$"
+                                           placeholder="Enter Number ex.9811111111" class="form-control form-control-lg" required
+                                     />
+
+                                </div>
+
+                                <button class="btn btn-outline-dark btn-lg px-5" id="btnSubmit" onclick="showLoader()" type="submit"   >
+                                    Send OTP
+                                </button>
+
+
+
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

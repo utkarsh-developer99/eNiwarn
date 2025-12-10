@@ -1,0 +1,38 @@
+﻿@model List<eNiwarn.Domain.Entities.Internal.UsersAndRole.Users_Internal>
+
+<div class="mt-2 table-responsive">
+        <table class="table table-bordered display" style="width:100%">
+            <thead>
+                <tr class="bg-primary">
+                    <th class="text-white">Sr No.</th>
+                    <th class="text-white">From User (Role)</th>
+                    <th class="text-white">To User (Role)</th>
+                    <th class="text-white">Transfer Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    int J = 1;
+                    foreach (var item in Model)
+                    {
+                        <tr class="odd">
+                            <td>@J</td>
+                            @{
+                                J++;
+                            }
+                        <td>
+                            @Html.DisplayFor(m => item.FromUser)
+                            </td>
+                            <td>
+                             @Html.DisplayFor(m => item.ToUser)
+                            </td>
+                            <td style="min-width:120px;" class="text-center p-0">
+                                @Convert.ToDateTime(item.LastLogin).ToString("dd-MM-yyyy")
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+</div>

@@ -1,0 +1,171 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+<style type="text/css" id="mediacss">
+    .compliance-image {
+        font-size: 30px;
+        color: #0d528b;
+    }
+
+    .compliance-pdf {
+        font-size: 30px;
+        color: red;
+    }
+
+    .page-break {
+        page-break-before: always;
+    }
+
+
+    @@media print {
+        .printicon {
+            display: none !important;
+        }
+    }
+
+</style>
+
+<div class="container-xxl mt-3" id="FinalSubmissionDiv1">
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-success mb-0">
+                <div class="card-body">
+                    <div class="col-md-12 text-end">
+
+
+                        <p class="printicon">
+
+                            <a onclick='handlePrint()'><i class='bx bx-printer'></i></a>
+                        </p>
+
+                    </div>
+                    <div class="col-sm-12 reportFormData tablePrint" id="tblFinalSubmission">
+                        <h2 class="text-dark text-center headingH2"> <span>Grievance Details</span></h2>
+
+                        <div class="my-3">
+                            <div class="text-nowrap">
+                                <table class="table tbl-main" cellspacing="0" cellpadding="0">
+
+                                    <tbody>
+                                        <tr>
+                                            <td>
+
+                                                <table class="table table-bordered table-collapsed" style="width:100%">
+                                                    <thead>
+                                                        <tr>
+                                                            <th colspan="3">Grievance Details</th>
+                                                        </tr>
+
+                                                    </thead>
+                                                    <tbody>
+                                                        @{ 
+                                                            var Status = "";
+                                                            switch (@Model.Status)
+                                                            {
+                                                                case eNiwarn.Domain.Entities.Common.EnumComman.GrievanceStatus.Submitted:
+                                                                    Status = "Submitted";
+                                                                    break;
+                                                                case eNiwarn.Domain.Entities.Common.EnumComman.GrievanceStatus.Closed:
+                                                                    Status = "Closed";
+                                                                    break;
+                                                                case eNiwarn.Domain.Entities.Common.EnumComman.GrievanceStatus.Inprocess:
+                                                                    Status = "Inprocess";
+                                                                    break;
+                                                                default:
+                                                                    Status = "Submitted";
+                                                                    break;
+                                                            }
+                                                       } 
+
+                                                        <tr>
+                                                            <td><strong>Grievance Ref Number: </strong><span>@Model.GrievanceRefNumber</span></td>
+                                                            <td><strong>Applicant Name: </strong><span>@Model.ApplicantName</span></td>
+                                                            <td><strong>Mobile: </strong><span>@Model.Mobile</span></td>
+
+                                                        </tr>
+                                                        <tr>
+                                                            <td><strong>Email: </strong><span>@Model.Email</span></td>
+                                                            <td><strong>State: </strong><span>@Model.StateName</span></td>
+                                                            <td><strong>District: </strong><span>@Model.DistrictName</span></td>
+
+
+
+
+                                                        </tr>
+                                                        <tr>
+
+                                                            <td><strong>Block: </strong><span>@Model.BlockName</span></td>
+                                                            <td><strong>Grievance Category Name: </strong><span>@Model.GrievanceCatName</span></td>
+                                                            <td><strong>Grievance Sub Category Name: </strong><span>@Model.GrievanceSubCatName</span></td>
+
+
+                                                        </tr>
+                                                        <tr>
+                                                            <td><strong>Grievance Details: </strong><span>@Model.GrievanceDetails</span></td>
+                                                            <td><strong>Submitted Date: </strong><span>@Convert.ToDateTime(@Model.CreatedOn).ToString("dd-MM-yyyy")</span></td>
+
+
+                                                            <td>
+                                                                @if (Model.ExternalFileName !="")
+                                                                {
+                                                                    <a target="_blank" href="javascript:void(0)" id="GrieFile"
+                                                                    onclick="OpenPdf('@ViewBag.FileData','@Model.ExternalFileName')">
+
+
+                                                                    <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                                                </a>
+                                                                }
+
+                                                            </td>
+                                                        </tr>
+                                                        <tr><td><strong>Status: </strong><span>@Status</span></td></tr>
+
+
+
+
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <button class="btn btn-success" id="AllGrievance">Dashboard</button>
+
+
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    document.getElementById('AllGrievance').addEventListener('click', function () {
+        // Redirect to the Grievance action
+        window.location.href = '@Url.Action("Dashboard", "PPGrievance")';
+    });
+     function handlePrint(event) {
+        $("#mediacss").html(mediacss);
+        window.print();
+    }
+     
+    function OpenPdf(fullPath,externalFileName) {
+
+
+        var url = "ViewFile?fileName=" + encodeURIComponent(fullPath)+"&externalFileName="+externalFileName;
+        document.getElementById('GrieFile').href = url;
+         // window.location.href = url;
+    }
+</script>
+

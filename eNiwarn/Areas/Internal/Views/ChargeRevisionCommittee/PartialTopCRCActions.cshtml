@@ -1,0 +1,36 @@
+﻿
+@inject IHttpContextAccessor Accessor
+@inject eNiwarn.Infrastructure.Interface.PP.IPpUnitOfWork _ppUnitOfWork;
+@{
+	Int64 UserId = Convert.ToInt64(Accessor.HttpContext.Session.GetString("InternalUserId"));
+	var result = await _ppUnitOfWork.chargeRevisionRequest.GetListByAssignedUser(UserId);
+	var CRCList = result.Item1;
+	var CRC_New = CRCList.Where(x => x.CRC_Action == 1).Count();
+	var CRC_Schedule = CRCList.Where(x => x.CRC_Action == 2).Count();
+	var CRC_Cancel = CRCList.Where(x => x.CRC_Action == 3).Count();
+	var CRC_Decision = CRCList.Where(x => x.CRC_Action == 4).Count();
+	var CRC_Approval = CRCList.Where(x => x.CRC_Action == 5).Count();
+}
+
+<div class="basicBorderBox">
+
+	<div class="topDivName">ACTIONS</div>
+	<div>
+		<a asp-area="Internal" href="../ChargeRevisionCommittee/ChargeRevisionCommitteeIndex?CRCAction=1" asp-action="ChargeRevisionCommitteeIndex" asp-route-CRCAction="1" asp-controller="ChargeRevisionCommittee" class="lg-box-app bg-draft text-white">
+			<span>New &nbsp; @CRC_New</span>
+		</a>
+		<a asp-area="Internal" href="../ChargeRevisionCommittee/ChargeRevisionCommitteeIndex?CRCAction=2" asp-action="ChargeRevisionCommitteeIndex" asp-route-ActionId="2" asp-controller="ChargeRevisionCommittee" class="lg-box-app bg-eac2 text-white">
+			<span>Schedule &nbsp; @CRC_Schedule</span>
+		</a>
+		<a asp-area="Internal" href="../ChargeRevisionCommittee/ChargeRevisionCommitteeIndex?CRCAction=3" asp-action="ChargeRevisionCommitteeIndex" asp-route-ActionId="3" asp-controller="ChargeRevisionCommittee" class="lg-box-app bg-scheduled text-white">
+			<span>Cancel &nbsp; @CRC_Cancel </span>
+		</a>
+		<a asp-area="Internal" href="../ChargeRevisionCommittee/ChargeRevisionCommitteeIndex?CRCAction=4" asp-action="ChargeRevisionCommitteeIndex" asp-route-ActionId="4" asp-controller="ChargeRevisionCommittee" class="lg-box-app btn-prev text-white">
+			<span>Decision &nbsp; @CRC_Decision</span>
+		</a>
+		<a asp-area="Internal" href="../ChargeRevisionCommittee/ChargeRevisionCommitteeIndex?CRCAction=5" asp-action="ChargeRevisionCommitteeIndex" asp-route-ActionId="5" asp-controller="ChargeRevisionCommittee" class="lg-box-app bg-decision text-white">
+			<span>Approval &nbsp; @CRC_Approval</span>
+		</a> 
+	</div>
+
+</div>

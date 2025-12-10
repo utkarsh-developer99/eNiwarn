@@ -1,0 +1,106 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<div class="container-xxl mt-3" id="FinalSubmissionDiv1">
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-success mb-0">
+                <div class="card-body">
+                    <div class="col-md-12 text-end">
+
+
+                        <p class="printicon">
+
+                            <a onclick='handlePrint()'><i class='bx bx-printer'></i></a>
+                        </p>
+
+                    </div>
+                    <div class="col-sm-12 reportFormData tablePrint" id="tblFinalSubmission">
+                        <h2 class="text-dark text-center headingH2"> <span>Grievance Details</span></h2>
+
+                        <div class="my-3">
+                            <div class="text-nowrap">
+                                <table class="table tbl-main" cellspacing="0" cellpadding="0">
+
+                                    <tbody>
+                                        <tr>
+                                            <td>
+
+                                                <table class="table table-bordered table-collapsed" style="width:100%">
+                                                    <thead>
+                                                        <tr>
+                                                            <th colspan="3">Grievance Response Details</th>
+                                                        </tr>
+
+                                                    </thead>
+                                                    <tbody>
+                                                        @if (Model != null)
+                                                        {
+                                                            int Counter = 0;
+                                                            foreach (var item in Model)
+                                                            {
+
+                                                                Counter++;
+                                                                <tr>
+                                                                    <td><strong>Grievance Ref Number: </strong><span>@item.GrievanceRefNumber</span></td>
+                                                                    <td><strong>Applicant Name: </strong><span>@item.ApplicantName</span></td>
+                                                                    <td><strong>Email: </strong><span>@item.Email</span></td>
+
+
+                                                                </tr>
+                                                                
+                                                                <tr>
+                                                                    <td><strong>State: </strong><span>@item.StateName</span></td>
+                                                                    <td><strong>District: </strong><span>@item.DistrictName</span></td>
+                                                                    <td><strong>Block: </strong><span>@item.BlockName</span></td>
+
+
+                                                                </tr>
+                                                                
+                                                            }
+                                                           
+                                                        }
+
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <button class="btn btn-success" id="AllGrievance">Back</button>
+
+
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    document.getElementById('AllGrievance').addEventListener('click', function () {
+        // Redirect to the Grievance action
+        window.location.href = '@Url.Action("GrievanceList", "GrievanceResponse")';
+    });
+     function handlePrint(event) {
+        $("#mediacss").html(mediacss);
+        window.print();
+    }
+     function OpenPdf(fullPath,externalFileName) {
+
+
+        var url = "ViewFile?fileName=" + encodeURIComponent(fullPath)+"&externalFileName="+externalFileName;
+        document.getElementById('GrieFile').href = url;
+         // window.location.href = url;
+    }
+</script>

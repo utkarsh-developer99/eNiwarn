@@ -1,0 +1,179 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.Internal.PendancyReport>
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+<head>
+    <link href="~/jquery/jquery-ui.css" rel="stylesheet" asp-append-version="true" />
+    <script src="~/jquery/jquery-ui.js" asp-append-version="true"></script>
+    <style>
+        .card .table thead th {
+            white-space: normal;
+        }
+
+        .acard {
+            line-height: 80px;
+            display: block;
+            font-size: 24px;
+        }
+
+        input#datePikByForm::-webkit-calendar-picker-indicator {
+            display: none;
+        }
+    </style>
+</head>
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+
+        <div class="col-lg-12 mb-4 order-0">
+
+            <div class="card p-4">
+
+                <h2 class="headingH2">Total Submitted Application</h2>
+
+                <div class="form-group">
+                    @{
+                        var returnValues = TempData["ReturnValue"];
+                        if (returnValues != null && Convert.ToInt64(returnValues) != 1)
+                        {
+                            <p style="color:red">@TempData["ReturnMessage"]</p>
+                        }
+                    }
+                </div>
+
+                <!-- Search Form (if applicable) -->
+                <form action="RptGetOrgDashBoardofficeStateDistrictWise" method="post">
+                    <!-- Add any relevant search fields here if needed   public int Infrastructure { get; set; }
+                    public int Mining { get; set; } -->
+                </form>
+
+                <div class="row mt-3">
+                    <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                        <thead>
+                            <tr class="bg-primary">
+                                <th class="text-white">Sr No.</th>
+                                <th class="text-white">Office Name</th>
+                                <th class="text-white">State Name</th>
+                                <th class="text-white">District Name</th>
+                                <th class="text-white">Bulk Water Supply</th>
+                                <th class="text-white">Industry</th>
+                                <th class="text-white">Infrastructure</th>
+                                <th class="text-white">Mining</th>
+                                <th class="text-white">Individual Domestic Consumer</th>
+                                <th class="text-white">Agriculture Activities</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @{
+                                int J = 1;
+                            }
+                            @foreach (var item in Model)
+                            {
+                                <tr class="odd">
+                                    <td>@J</td>
+                                    @{
+                                        J++;
+                                    }
+                                    <td>@Html.DisplayFor(modelItem => item.OfficeName)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.StateName)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.DistrictName)</td>
+                                    @{
+                                        <td>
+                                            @{
+                                                var officeDis = item.OfficeId;
+                                                var DistrictDis = item.DistrictCode;
+                                                var StateDis = item.StateCode;
+                                            }
+                                            @if (item.BulKWaterSuppy != 0){
+                                                <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "Form", new { OfficeId = officeDis,DistrictCode=DistrictDis,StateCode=StateDis,ApplicationTypeCode=1,type = "BulkWaterSupply" })">
+                                                @Html.DisplayFor(modelItem => item.BulKWaterSuppy)
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                @Html.DisplayFor(modelItem => item.BulKWaterSuppy)
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.Industry != 0){
+                                            
+                                                <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "Form", new { OfficeId = officeDis,DistrictCode=DistrictDis,StateCode=StateDis,ApplicationTypeCode=2,type = "Industry" })">
+                                                @Html.DisplayFor(modelItem => item.Industry)
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                @Html.DisplayFor(modelItem => item.Industry)
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.IndividualDomestic != 0)
+                                            {
+                                                <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "Form", new {  OfficeId = officeDis,DistrictCode=DistrictDis,StateCode=StateDis,ApplicationTypeCode=5,type = "IndividualDomestic" })">
+                                                @Html.DisplayFor(modelItem => item.IndividualDomestic)
+                                            </a>
+                                            }
+                                            else
+                                            {
+                                                @Html.DisplayFor(modelItem => item.IndividualDomestic)
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.AgricultureActivities != 0)
+                                            {
+                                                <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "Form", new { OfficeId = officeDis,DistrictCode=DistrictDis,StateCode=StateDis,ApplicationTypeCode=6,type = "AgricultureActivities" })">
+                                                @Html.DisplayFor(modelItem => item.AgricultureActivities)
+                                            </a>
+                                            }
+                                            else
+                                            {
+                                                @Html.DisplayFor(modelItem => item.AgricultureActivities)
+                                            }
+                                        </td>
+                                    
+
+                                    <td>
+                                        @if (item.AgricultureActivities != 0)
+                                        {
+                                                <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "Form", new { OfficeId = officeDis,DistrictCode=DistrictDis,StateCode=StateDis,ApplicationTypeCode=3,type = "Infrastructure" })">
+                                                @Html.DisplayFor(modelItem => item.Infrastructure)
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            @Html.DisplayFor(modelItem => item.Infrastructure)
+                                        }
+                                    </td>
+                                    
+
+                                    <td>
+                                        @if (item.AgricultureActivities != 0)
+                                        {
+                                                <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "Form", new { OfficeId = officeDis,DistrictCode=DistrictDis,StateCode=StateDis,ApplicationTypeCode=4,type = "Mining" })">
+                                                @Html.DisplayFor(modelItem => item.Mining)
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            @Html.DisplayFor(modelItem => item.Mining)
+                                        }
+                                    </td>
+
+                                }
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+

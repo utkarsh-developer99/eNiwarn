@@ -1,0 +1,135 @@
+﻿@using System.Globalization;
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+
+@{
+    ViewData["Title"] = "Create";
+    //   //  Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    // }
+}
+
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+</style>
+<div class="container-xxl" id="DeWateringProposedDiv">
+
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-primary mb-0">
+
+                <div class="card-body">
+
+                    <div class="" id="DeWateringProposedDivToggle">
+
+                        <!-- Basic Layout -->
+                        <div class="row bg-f9">
+                            <div class="col-xl">
+                                <div class="mb-4">
+
+                                    <div class="container">
+                                        <h2 class="deWaterHeading2 text-dark">Evaluation Process </h2>
+
+                                        <div class="card bgf9 p-4">
+                                            @*<div class="row">
+                                            <div class="col-md-12 mb-3">
+                                            <h3 class="dewateringHeading">Number Of Proposed Structures:</h3>
+                                            </div>
+                                            </div>*@
+                                            <div class="form-group">
+                                                @if (@TempData["msg"] != null)
+                                                {
+                                                    <p style="color:green">@TempData["msg"]</p>
+                                                }
+                                            </div>
+                                            <div class="row mb-4">
+                                                <div class="col-md-12">
+
+
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-hover">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Sr No.</th>
+
+                                                                    <th>
+                                                                        Application Number
+                                                                    </th>
+                                                                    <th>
+                                                                        App Type
+                                                                    </th>
+                                                                    <th>
+                                                                        App Purpose
+                                                                    </th>
+
+                                                                    <th>
+                                                                        Project Name(Company Name)
+                                                                    </th>
+
+                                                                    <th>
+                                                                        App Submitted Date
+                                                                    </th>
+                                                                    <th>
+                                                                        Evaluation
+                                                                    </th>
+                                                                </tr>
+                                                            </thead>
+                                                            @{
+                                                                int i = 1;
+                                                            }
+                                                            <tbody>
+                                                                @foreach (var item in Model)
+                                                                {
+                                                                    <tr>
+                                                                        <td>
+                                                                            @i
+                                                                        </td>
+                                                                        @{
+                                                                            i++;
+                                                                        }
+
+                                                                        <td>
+                                                                            @Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                                                        </td>
+                                                                        <td>
+                                                                            @Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc)
+                                                                        </td>
+                                                                        <td>
+                                                                            @Html.DisplayFor(modelItem => item.applicationPurpose.AppPurposeDesc)
+                                                                        </td>
+                                                                        <td>
+                                                                            @Html.DisplayFor(modelItem => item.ProjectName)
+                                                                        </td>
+
+                                                                        <td>
+                                                                            @Convert.ToDateTime(item.SubmittedDate).ToString("dd-MM-yyyy")
+                                                                        </td>
+                                                                        <td>
+                                                                            @Html.ActionLink("Process", "EvaluationProcess", new { ApplicationCode = item.ApplicationCode })
+
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

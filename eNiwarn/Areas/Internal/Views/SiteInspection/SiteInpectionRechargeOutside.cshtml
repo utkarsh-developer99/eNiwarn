@@ -1,0 +1,343 @@
+﻿@using eNiwarn.Domain.Entities.Internal
+@model eNiwarn.Domain.Entities.Internal.SiteInspection_RechargeInsideAndOutsideDetails
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var modelList = ViewData["ConditionAsPerNOC"] as dynamic;
+}
+<style>
+    .FieldSet_Legend_Piezometer {
+        all: revert;
+    }
+
+    .FieldSet_Legend {
+        all: revert;
+    }
+
+    .FieldSet_Legend_to_list {
+        all: revert;
+    }
+
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+
+    .chosen-drop {
+        min-width: 300px;
+    }
+</style>
+
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-12 px-0" style="border-right:1px solid #ddd;">
+                    <div class="container-fluid py-5">
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+                                <h2 class="headingH2"> Recharge Structures Details (Outsite Premises)</h2>
+                            </div>
+                        </div>
+
+                        @using (Html.BeginForm("AddSiteInspection_RechargeInsideAndOutside_AttachedDetails", "SiteInspection", FormMethod.Post, new { enctype = "multipart/form-data", id = "ID_SiteInpectionActionForm" }))
+                        {
+                            <div>
+                               
+
+                                    <input type="hidden" name="AppCode" id="AppCode" value="@Model.AppCode" />
+                                    <input type="hidden" name="SiteInspectionID" id="SiteInspectionID" value="@Model.SiteInspectionID" />
+                                    <input type="hidden" name="LocationStatusFromPremises" id="LocationStatusFromPremises" value="OUTSIDE" />
+
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="Nos_PZWithAWLR">NO. of Recharge structures Outside the premises:</label>
+                                        <input type="text" class="form-control bggray" name="NoOfRechargeStructuresOutside" id="NoOfRechargeStructuresOutside" value="@Model.NoOfRechargeStructuresOutside" readonly />
+                                    </div>
+                                <fieldset class="FieldSet_Legend_Piezometer mb-3">
+                                    <legend class="FieldSet_Legend_Piezometer">Recharge Structures Outside Details</legend>
+                                    <div class="row">
+                                    <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="TypeOfRechargeStructureCode">Recharge Structure Type:</label>
+                                        @Html.DropDownListFor(model => model.TypeOfRechargeStructureCode, new SelectList(ViewBag.RechargeStructureType, "RechargeStructureTypeCode", "RechargeStructure"), " - -Select - -", new { @class = "form-select", id = "TypeOfRechargeStructureCodeDropdown", required = "required" })
+
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="IsStructureMaintained">Whether All structures are maintained properly:</label>
+                                        @Html.DropDownListFor(model => model.IsStructureMaintained, new SelectList(ViewBag.IsStructureMaintained, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "IsStructureMaintainedDropdown", required = "required" })
+
+                                    </div>
+
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="Nos_PZWithDWLR">Location of structures:</label>
+                                        @Html.EditorFor(model => model.LocationOfStructure, new { htmlAttributes = new { @class = "form-control", type = "text", required = "required" } })
+                                        @Html.ValidationMessageFor(model => model.LocationOfStructure, "", new { @class = "text-danger" })
+                                    </div>
+
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="RechargeStructureRemarks">Remarks</label>
+                                        @Html.TextAreaFor(model => model.RechargeStructureRemarks, new { @class = "form-control", type = "text", placeholder = "Remarks" })
+                                        @Html.ValidationMessageFor(model => model.RechargeStructureRemarks, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="IsGWDataSubmitted">(GeoTagged Photo):</label>
+                                        <div class="d-flex">
+                                            @Html.Hidden("HndPZ_PhotoFilePathCount", "0", new { id = "HndPZ_PhotoFilePathCountId" })
+                                            <input type="file" id="FormFile" class="form-control" name="FormFile" required="required" onchange="return OnGeoTaggedFileUpload(this,'A');" />
+                                            <br />
+                                            <p class="p_PZ_Photo"></p>
+                                        </div>
+                                    </div>
+                                    <div class="my-3">
+                                        @if (@ViewBag.PZ_LIST_COUNT_VALUE != null)
+                                        {
+                                            @if (!@ViewBag.PZ_LIST_COUNT_VALUE)
+                                            {
+                                                    <button type="submit" id="btnSaveAppBasicDetails" class="btn btn-primary" name="SaveDraft" value="Next" new { onclick="return confirm('Are you sure want to save application Detail?')" })>Add To List</button>
+                                            }
+                                            else
+                                            {
+                                                    <button type="button" id="btnAddPZ_Alert" class="btn btn-primary" disabled>Add To List</button>
+                                            }
+                                        }
+                                    </div>
+                                    </div>
+                                    <div class="">
+                                        <fieldset class="FieldSet_Legend mb-3">
+                                            <legend class="FieldSet_Legend">Site Inspection Details</legend>
+                                            <div class="row">
+                                                <div class="table-responsive">
+
+                                                    <div class="col-lg-12 mt-0">
+                                                        <table class="table table-bordered">
+                                                            <thead>
+                                                                <tr class="bg-primary">
+                                                                    <th class="text-uppercase form-label text-white">S.NO.</th>
+                                                                    <th class="text-uppercase form-label text-white">Recharge Structure Name</th>
+                                                                    <th class="text-uppercase form-label text-white">Location Of Structure</th>
+                                                                    <th class="text-uppercase form-label text-white">Whether All structures are maintained</th>
+                                                                    <th class="text-uppercase form-label text-white">Photograph</th>
+                                                                    <th class="text-uppercase form-label text-white">Remarks</th>                                                                  
+                                                                    <th class="text-uppercase form-label text-white">Action</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @{
+                                                                    int indexValue = 1;
+                                                                    if (@ViewBag.RS_LIST != null)
+                                                                    {
+                                                                        foreach (var item in @ViewBag.RS_LIST as IList<SiteInspection_RechargeInsideAndOutsideDetails>)
+                                                                        {
+                                                                            string strYesAndNo = item.IsStructureMaintained == 1 ? "YES" : "NO";
+                                                                            <tr>
+                                                                                <td>@indexValue</td>
+                                                                                <td>@item.RechargeStructureName</td>
+                                                                                <td>@item.LocationOfStructure</td>
+                                                                                <td>@strYesAndNo</td>
+                                                                             
+                                                                                <td>
+                                                                                    @{
+                                                                                        var GTPhoto = "groundWaterPhoto" + indexValue;
+                                                                                    }
+                                                                                    @if (item.PhotoPath != null && item.PhotoPath != "")
+                                                                                    {
+                                                                                        <a id="@GTPhoto" href="javascript:void(0)" target="_blank"
+                                                                                           onclick="OpenPdf('@item.PhotoPath','@GTPhoto')">
+                                                                                            <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                                                        </a>
+                                                                                        <span class="d-block text-dark"></span>
+                                                                                    }
+                                                                                </td>
+                                                                                <td>@item.RechargeStructureRemarks</td>
+                                                                                <td>
+                                                                                    <a href="@Url.Action("DeleteSiteInspection_RechargeInsideAndOutsideAttachmentFile", "SiteInspection" ,new {AttachmentId=@item.DecodeId,AppCode=item.AppCode,ImageUrl=item.PhotoPath,locationStatusFromPremises=item.LocationStatusFromPremises,nos_count =Model.NoOfRechargeStructuresOutside,siteInspection_ID=item.SiteInspectionID })" title="Delete record" class="btn btn-danger" new { onclick="return confirm('Are you sure want to delete this data?')" }">
+                                                                                        Delete
+                                                                                    </a>
+                                                                                </td>
+
+                                                                            </tr>
+
+                                                                            indexValue++;
+                                                                        }
+
+                                                                    }
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </fieldset>
+                                    </div>
+
+                                </fieldset>
+                               
+                            </div>
+
+                         
+
+                        }
+
+                        <div class="row">
+                            <div>
+                                @if (@Model.SiteInspectionID != 0)
+                                {
+
+                                    @using (Html.BeginForm("GoToNextPageFromSiteInpectionRechargeOutside", "SiteInspection", FormMethod.Post, new { id = "Id_FormPostSubmit" }))
+                                    {
+                                        @Html.HiddenFor(model => model.AppCode)
+                                        @Html.HiddenFor(model => model.SiteInspectionID)
+                                        @Html.HiddenFor(model => model.NoOfRechargeStructuresOutside)
+                                        <div class="my-3 text-end">
+                                            <button type="submit" class="btnNext btn-prev" name="SaveDraft" value="Prev" id="btnPrevious">Prev</button>
+                                            @if (@ViewBag.PZ_LIST_COUNT_VALUE != null)
+                                            {
+                                                @if (@ViewBag.PZ_LIST_COUNT_VALUE)
+                                                {
+                                                    <button type="submit" class="btnNext btn-next" name="SaveDraft" value="Next">Next</button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" id="btnAddPZ_Alert_Next" class="btnNext btn-next ">Next</button>
+                                                }
+                                            }
+                                        </div>
+                                    }
+
+                                }
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('#btnAddPZ_Alert_Next').click(function () {
+                swal('warning!', "Please add an attached photograph to the number of Recharge structures outside Value.", 'warning');
+            });
+
+            $('#btnAddPZ_Alert').click(function () {
+                // swal('warning!', "File not found", 'error');
+                swal('warning!', "Please press the previous button to add the number of Recharge structures outside Value. Increase the count value and delete for To list count values. ", 'warning');
+            });
+
+            var val_CommercialUse = ('@Html.Raw(ViewBag.PZ_LIST_COUNT_VALUE)'.toLowerCase() === "true");
+            if (!val_CommercialUse) {
+                $('#TypeOfRechargeStructureCodeDropdown').removeClass('bggray');
+                $('#TypeOfRechargeStructureCodeDropdown').prop('disabled', false);
+
+                $('#IsStructureMaintainedDropdown').removeClass('bggray');
+                $('#IsStructureMaintainedDropdown').prop('disabled', false);
+
+                $('#LocationOfStructure').removeClass('bggray');
+                $('#LocationOfStructure').prop('disabled', false);
+
+                $('#RechargeStructureRemarks').removeClass('bggray');
+                $('#RechargeStructureRemarks').prop('disabled', false);
+                $('#FormFile').removeClass('bggray');
+                $('#FormFile').prop('disabled', false);
+            }
+            else {
+                $('#TypeOfRechargeStructureCodeDropdown').addClass('bggray');
+                $('#TypeOfRechargeStructureCodeDropdown').prop('disabled', true);
+
+                $('#IsStructureMaintainedDropdown').addClass('bggray');
+                $('#IsStructureMaintainedDropdown').prop('disabled', true);
+
+                $('#LocationOfStructure').addClass('bggray');
+                $('#LocationOfStructure').prop('disabled', true);
+
+                $('#RechargeStructureRemarks').addClass('bggray');
+                $('#RechargeStructureRemarks').prop('disabled', true);
+                $('#FormFile').addClass('bggray');
+                $('#FormFile').prop('disabled', true);
+            }
+
+
+            $('#btnPrevious').on('click', function (e) {
+
+                var fileInput = document.getElementById('STP_ETP_FormFile');
+
+                // Remove the 'required' attribute
+                fileInput.removeAttribute('required');
+                // if (IsDateConditionIsOk == true || IsOldAttFileIsOK == true || IsCompCertAttIsOk == true || isLatitudeValid == false || isLongitudeValid == false) {
+                //     e.preventDefault();
+                //     return false;
+                // }
+
+            });
+        });
+
+        // document.getElementById('btnPrevious').addEventListener('click', function (event) {
+        //     // Find the file input element
+        //     var fileInput = document.getElementById('STP_ETP_FormFile');
+
+        //     // Remove the 'required' attribute
+        //     fileInput.removeAttribute('required');
+
+        //     // Optional: If you want to prevent the default form submission for demonstration purposes
+        //     // event.preventDefault();
+        // });
+
+
+
+        function OnGeoTaggedFileUpload(e, param1) {
+            let files = $("#" + e.id).prop('files');
+            let FileNameCheck = '';
+            var attachment = new FormData();
+            for (var i = 0; i < files.length; i++) {
+                attachment.append("FileName", files[i]);
+                FileNameCheck = files[i];
+            }
+            if (FileNameCheck != '') {
+                $.ajax({
+                    url: '@Url.Action("CheckedGeoTaggedPhoto", "SiteInspection")',
+                    type: "POST",
+                    data: attachment,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        if (response.result == 'false') {
+                            $("#" + e.id).val('');
+                            swal('Error!', response.messsageD, 'error');
+                            return false;
+                        } else {
+                            if (param1 == 'A') {
+                                // $(".p_PZ_Photo").html("file Ok").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                            }
+                            else {
+                                // $(".p_STP_ETP_Photo").html("file Ok").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                            }
+
+                            return true;
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        $("#" + e.id).val('');
+                        swal('Error!', "Something went wrong" + status, 'error');
+                        return false;
+                    }
+                });
+            }
+            else {
+                $("#" + e.id).val('');
+                swal('Error!', "File not found", 'error');
+                return false;
+            }
+        };
+
+
+        function OpenPdf(fullPath, attachmentID) {
+            var url = "../../SiteInspection/ViewFile?fileName=" + encodeURIComponent(fullPath);
+            document.getElementById(attachmentID).href = url;
+        }
+
+    </script>
+}

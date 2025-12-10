@@ -1,0 +1,67 @@
+﻿ @using System.Globalization;
+ @inject IHttpContextAccessor Accessor
+
+
+    <div class="row">
+	<div class="col-sm-3" id="PARTIAL_ApplicationCode">
+            <label class="control-label text-dark">Application Code/Number</label>
+            <input type="text" name="ApplicationCode" id="ApplicationCode" onchange="appChange()" class="form-control" />
+            <input type="hidden" name="ApplicationCode" id="hdn_ApplicationCode" />
+
+        </div>
+        <div class="col-sm-2" id="PARTIAL_OFFICE_ID">
+            <label class="control-label text-dark">Office</label>
+            <select class="form-control" name="OfficeID" id="OfficeID" oninput="Validationhide();" required>
+                <option value="0">--Select--</option>
+            </select>
+
+        </div>
+        <div class="col-sm-3" id="PartialFromdate">
+            <label class="control-label text-dark">From</label>
+            <input type="text" class="form-control" name="FromDate" id="FromDate" />
+
+        </div>
+        <div class="col-sm-3" id="PartialTodate">
+            <label class="control-label text-dark">To</label>
+            <input type="text" class="form-control" name="ToDate" id="ToDate" />
+
+        </div>
+      
+    </div>
+       
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        officebind();
+        $('#ApplicationCode').val(@ViewBag.AppCode);
+        var FDate = '@Html.Raw(@ViewBag.FromDate)';
+        var TDate = '@Html.Raw(@ViewBag.ToDate)';
+        $('#FromDate').val(FDate);
+        $('#ToDate').val(TDate);
+        $("#FromDate").datepicker({ dateFormat: 'dd/mm/yy' });
+        $("#ToDate").datepicker({ dateFormat: 'dd/mm/yy' });
+    });
+    function officebind() {
+        $.ajax({
+            url: '../../Common/GetAllOffice',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#OfficeID').append('<option value="' + state.officeID + '">' + state.officeName + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+</script>

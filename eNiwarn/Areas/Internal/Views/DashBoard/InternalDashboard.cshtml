@@ -1,0 +1,372 @@
+﻿@using eNiwarn.Domain.Entities.Internal
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@model IEnumerable<eNiwarn.Domain.Entities.Internal.InternalDashBoardCount>
+@inject IConfiguration _configuration;
+@{
+    string[] Roles = HttpContextAccessor.HttpContext.Session.GetString("InternalUserRoles").Split(",");
+    Int32 OfficeTypeId = Convert.ToInt32(HttpContextAccessor.HttpContext.Session.GetString("InternalUserOfficeTypeID"));
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var data_site = ViewData["siteInpection_Data"] as List<InternalDashBoardCount>;
+    var RecommendedQuantumKLD = ViewData["RecommendedQuantumKLD"];
+    var NOCAPChargesVerificationCount = Convert.ToInt32(ViewData["NOCAPChargesVerification"].ToString());
+    var HODChargeVerificationCount = Convert.ToInt32(ViewData["HODChargeVerificationCount"].ToString());
+    var EACTypeModificationCount = Convert.ToInt32(ViewData["EACTypeModificationCount"].ToString());
+    var EAC_CountModificationCount = Convert.ToInt32(ViewData["EAC_CountModificationCount"].ToString());
+    int NOCAPChargesVerificationLinkShow = 1;
+    int ReccommendedChangeQuantumLinkShow = 1;
+
+}
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+               @*  @if (Roles.Contains("19"))
+                {
+                    <h2 class="headingH2">Bharatkosh Offline Payment Status</h2>
+                }
+                else
+                { *@
+                <h2 class="headingH2">User DashBoard</h2>
+               @*  } *@
+                <div class="card p-4">
+                    <div class="row btn-cards internalCards">
+                        @{
+                            if (Model != null)
+                            {
+                                @if (Roles.Contains("3") || Roles.Contains("10"))
+                                {
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card bg-1 text-white mb-3">
+                                            <div class="text-center">
+                                                <a class="text-white acard" href="../EvaluationProcessStage/EvaluationProcessIndex">
+                                                    Evaluation Stage
+                                                    <span class="count-stage align-self-center">@((Model.Where(x => x.StageID == 1).Count() == 0 ? 0.ToString() : Model.Where(x => x.StageID == 1).FirstOrDefault().TotalApplicationCount.ToString()))</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card bg-4 text-white mb-3">
+                                            <div class="text-center">
+                                                <a class="text-white acard" href="../SiteInspection/SiteInspectionEOIndex">
+                                                    Site Inspection
+                                                    <span class="count-stage align-self-center">@((@data_site.Where(x => x.StageID == 1).Count() == 0 ? 0.ToString() : data_site.Where(x => x.StageID == 1).FirstOrDefault().TotalApplicationCount.ToString()))</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @if (NOCAPChargesVerificationLinkShow == 1)
+                                    {
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card bg-6 text-white mb-3">
+                                            <div class="text-center">
+                                                <a class="text-white acard" href="../RenewableNoCapPayment/Index">
+                                                    Pending Charges Verification
+                                                    <span class="count-stage align-self-center">@NOCAPChargesVerificationCount</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                        NOCAPChargesVerificationLinkShow = 0;
+                                    }
+                                 
+                                }
+                                @if (Roles.Contains("8") || Roles.Contains("11"))
+                                {
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card bg-2 text-white mb-3">
+                                            <div class="text-center">
+                                                <a class="text-white acard" href="../EACNEW/NewEAC_Grid">
+                                                    EAC Stage<br />
+                                                    <span class="count-stage">@((Model.Where(x => x.StageID == 2).Count() == 0 ? 0.ToString() : Model.Where(x => x.StageID == 2).FirstOrDefault().TotalApplicationCount.ToString()))</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                @if ((Roles.Contains("5") || Roles.Contains("12")) || (Roles.Contains("6") || Roles.Contains("13")) && OfficeTypeId == 1)  
+                                {
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card bg-3 text-white mb-3">
+                                            <div class="text-center">
+                                                <a class="text-white acard" href="../ReccommendationStage/ReccommendationStageIndex">
+                                                    Recommendation Stage<br />
+                                                    <span class="count-stage">@((Model.Where(x => x.StageID == 3).Count() == 0 ? 0.ToString() : Model.Where(x => x.StageID == 3).FirstOrDefault().TotalApplicationCount.ToString()))</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @if (ReccommendedChangeQuantumLinkShow == 1)
+                                    {
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card bg-3 text-white mb-3">
+                                            <div class="text-center">
+                                                    <a class="text-white acard" href="../RecommendationForQuantumChange/ReccommendedQuantumKLDIndex">
+                                                    Reccommended Change Quantum<br />
+                                                    <span class="count-stage">@(RecommendedQuantumKLD)</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                        ReccommendedChangeQuantumLinkShow = 0;
+                                    }
+                                   
+                                    @if (NOCAPChargesVerificationLinkShow == 1)
+                                    {
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card bg-6 text-white mb-3">
+                                            <div class="text-center">
+                                                <a class="text-white acard" href="../RenewableNoCapPayment/Hod_Index">
+                                                        Pending Charges Verification
+                                                    <span class="count-stage align-self-center">@HODChargeVerificationCount</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                        NOCAPChargesVerificationLinkShow = 0;
+                                    }
+                                    
+                                }
+                                @if ((Roles.Contains("4") || Roles.Contains("15")) || ((Roles.Contains("5") || Roles.Contains("12")) && OfficeTypeId == 2) || (Roles.Contains("7") || Roles.Contains("14")) || (Roles.Contains("6") || Roles.Contains("13")))
+                                {
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card bg-4 text-white mb-3">
+                                            <div class="text-center">
+                                                <a class="text-white acard" href="../HOD_RD_Approval/HOD_RD_Index">
+                                                    Approval Stage<br />
+                                                    <span class="count-stage">@((Model.Where(x => x.StageID == 4).Count() == 0 ? 0.ToString() : Model.Where(x => x.StageID == 4).FirstOrDefault().TotalApplicationCount.ToString()))</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card bg-4 text-white mb-3">
+                                            <div class="text-center">
+                                                <a class="text-white acard" href="../SiteInspection/SiteInspectionIndex">
+                                                    Site Inspection<br />
+                                                    <span class="count-stage">@((data_site.Where(x => x.StageID == 4).Count() == 0 ? 0.ToString() : data_site.Where(x => x.StageID == 4).FirstOrDefault().TotalApplicationCount.ToString()))</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @if (NOCAPChargesVerificationLinkShow == 1)
+                                    {
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card bg-6 text-white mb-3">
+                                            <div class="text-center">
+                                                <a class="text-white acard" href="../RenewableNoCapPayment/Hod_Index">
+                                                        Pending Charges Verification
+                                                    <span class="count-stage align-self-center">@HODChargeVerificationCount</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                        NOCAPChargesVerificationLinkShow = 0;
+                                    }
+                                    @if (ReccommendedChangeQuantumLinkShow == 1)
+                                    {
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card bg-3 text-white mb-3">
+                                            <div class="text-center">
+                                                    <a class="text-white acard" href="../RecommendationForQuantumChange/ReccommendedQuantumKLDIndex">
+                                                    Reccommended Change Quantum <br />
+                                                    <span class="count-stage">@(RecommendedQuantumKLD)</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                        ReccommendedChangeQuantumLinkShow = 0;
+                                    }
+                                }
+                                @if (Roles.Contains("23"))
+                                {
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card bg-7 text-white mb-3">
+                                            <div class="text-center">
+                                                <a class="text-white acard" href="../EACModification/EAC_Modification">
+                                                    EAC Type Modification
+                                                    <span class="count-stage align-self-center">@EACTypeModificationCount</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card bg-8 text-white mb-3">
+                                            <div class="text-center">
+                                                <a class="text-white acard" href="../EACModification/EAC_Count_Modification">
+                                                    EAC Count Modification
+                                                    <span class="count-stage align-self-center">@EAC_CountModificationCount</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:IsAdminGrievance").Value) == true)
+                                {
+                                    @if (Roles.Contains("16"))
+                                    {
+                                        <div class="col-lg-3">
+                                            <div class="card bg-draft text-white mb-3">
+                                                <div class="text-center">
+                                                    <a href="../GrievanceResponse/Dashboard" class="text-white acard cursor-pointer">
+                                                        Grievance  <span class="count-stage align-self-center">@ViewBag.InprocessGrieCount.ToString()</span>
+                                                    </a>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+
+                                        <div class="col-lg-3">
+                                            <div class="card bg-draft text-white mb-3">
+                                                <div class="text-center">
+                                                    <a href="../GrievanceResponse/Dashboard" class="text-white acard cursor-pointer">
+                                                        Grievance Query  <span class="count-stage align-self-center">@ViewBag.InprocessGrieCount.ToString()</span>
+                                                    </a>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    }
+
+                                }
+                                @if (Roles.Contains("19"))
+                                {
+                                    <div class="card card-success mb-0">
+
+                                        <div class="card-body">
+                                            <div class="container">
+                                                <div class="row my-3">
+                                                    <div class="col-md-12">
+                                                        <h4 class="text-dark text-left mb-5" id="headOfMovement"></h4>
+                                                        <table id="directPaymentStatus" class="table table-bordered display" style="width:100%">
+                                                            <thead>
+                                                                <tr class="bg-primary">
+                                                                    <th class="text-white" style="width:min-content;">Sr No.</th>
+                                                                    <th class="text-white">App Code <br /> Application Number</th>
+                                                                    <th class="text-white">Charge Amount</th>
+                                                                    <th class="text-white">Penalty Amount</th>
+                                                                    <th class="text-white">EC Amount</th>
+                                                                    <th class="text-white">Total Amount</th>
+                                                                    <th class="text-white">Transaction Number</th>
+                                                                    <th class="text-white">Transaction Date</th>
+                                                                    <th class="text-white">File</th>
+                                                                    <th class="text-white">Status</th>
+
+                                                                    <th class="text-white">Action</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="data_tbody_data">
+                                                                @{
+                                                                    var directPayments = ViewBag.DirectPayments as List<eNiwarn.Domain.Entities.Payment.DirectPaymentExt>;
+                                                                    int serialNumber = 1;
+                                                                }
+
+                                                                @if (directPayments != null)
+                                                                {
+                                                                    foreach (var item in directPayments)
+                                                                    {
+                                                                        <tr>
+                                                                            <td>@serialNumber</td>
+                                                                            <td>@item.ApplicationCode  <br /> @item.ApplicationNumber</td>
+                                                                            <td>@item.ChargeAmount</td>
+                                                                            <td>@item.PenaltyAmount</td>
+                                                                            <td>@item.ECAmount</td>
+                                                                            <td>@(item.ChargeAmount + item.PenaltyAmount + item.ECAmount)</td>
+                                                                            <td>@item.TransactionRefNo</td>
+                                                                            <td>@item.TransactionDate.ToString("dd/MM/yyyy")</td>
+                                                                            <td>
+                                                                                <a href="@Url.Action("DownloadFile", new { fileName = @item.InternalFileName+","+@item.ExternalFileName })">
+                                                                                    <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                                                                </a>
+                                                                            </td>
+                                                                            <td>@item.ActionDesc</td>
+                                                                            <td>
+                                                                                @if (item.ActionID == 3)
+                                                                                {
+                                                                                    <a href="@Url.Action("Index","PaymentApprovingOfficer",
+                                                                                    new { area="Internal"
+                                                                                    ,ApplicationCode = item.ApplicationCode,
+                                                                                    TransactionRefNo = item.TransactionRefNo,
+                                                                                    Status=item.Status})">
+                                                                                        Process
+                                                                                    </a>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <a href="@Url.Action("Index","PaymentApprovingOfficer",
+                                                                                    new { area="Internal"
+                                                                                    ,ApplicationCode = item.ApplicationCode,
+                                                                                    TransactionRefNo = item.TransactionRefNo,
+                                                                                    Status=item.Status})" class="btn btn-primary">
+                                                                                        View
+                                                                                    </a>
+                                                                                }
+                                                                            </td>
+
+                                                                        </tr>
+                                                                        serialNumber++;
+                                                                    }
+                                                                }
+                                                            </tbody>
+                                                        </table>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        }
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+                // Initialize DataTable with options
+        var table = $('#directPaymentStatus').DataTable(
+        {
+             paging: true,          // Enable pagination
+             searching: true,       // Enable search bar
+             ordering: true,        // Enable column sorting
+             lengthChange: false,   // Disable the number of entries per page dropdown
+             info: true,            // Display information like "Showing 1 to 10 of 50 entries"
+             pageLength: 10,         // Set default number of records per page
+             language: {
+                 search: "Search:", // Customize search box label
+                 lengthMenu: "Show _MENU_ records per page", // Customize page length options
+                 zeroRecords: "No matching records found", // Message when no records match
+                 info: "Showing _START_ to _END_ of _TOTAL_ entries", // Info message
+                 infoEmpty: "Showing 0 to 0 of 0 entries" // When no records are found
+             } ,columnDefs:
+                            [
+                                { orderable: true, targets: [0] },
+                                { orderable: true, targets: [6] },
+                                  { orderable: true, targets: [9] },
+                                { orderable: false, targets: '_all' } // Disable ordering on all others
+                            ]
+          });
+         //table end
+
+
+
+     });
+
+
+
+
+
+</script>

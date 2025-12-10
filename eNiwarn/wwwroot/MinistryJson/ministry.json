@@ -1,0 +1,26 @@
+[
+  {
+    "Gov_NameInHindi": "भारत सरकार",
+    "Ministry_NameInHindi": "जल शक्ति मंत्रालय",
+    "Dep_NameInHindi": "जल संसाधन विभाग",
+    "Org_NameInHindi": "केंद्रीय भूमि जल प्राधिकरण",
+    "Gov_Name": "GOVERNMENT OF INDIA",
+    "Ministry_Name": "MINISTRY OF JAL SHAKTI",
+    "Dep_Name": "DEPARTMENT OF WATER RESOURCES, RIVER DEVELOPMENT & GANGA REJUVENATION",
+    "Org_Name": "CENTRAL GROUND WATER AUTHORITY",
+    "Org_AddressInHindi": "सेंट्रल ग्राउंड वाटर अथॉरिटी,मिनिस्ट्री ऑफ़ जल शक्ति, कस्मर्स कैंपस, ओलोफ पालमे मार्ग, हौज़ ख़ास,नई दिल्ली-110016",
+    "Org_Address": "Central Ground Water Authority,Ministry of Jal Shakti, CSMRS Campus, Olof Palme Marg, Hauz Khas, New Delhi-110016",
+    "Org_ContactNo": "011-23383824",
+    "Org_WhatsAppNo": "9868232311",
+    "Org_FaxNo": "011-23383824",
+    "Gov_BlogInHindi": "पानी बचाएं जीवन बचाएं",
+    "Gov_Blog": "SAVE WATER- SAVE LIFE",
+    "Org_Url": "bhuneersupport-cgwa@gov.in",
+    "Marquee_Validate": 0,
+    "Marquee_Message": "Server will be down between 3:30 PM to 3:45 PM, due to update on project.",
+    "Marquee_IssueReporting": 1,
+    "Marquee_IssueReportingMessage": "Report all issues through Issue Reporting Module, issues submitted via WhatsApp, email, or any other channels will not be entertained.",
+    "Marquee_IssueReporting_Int": 0,
+    "Marquee_IssueReportingMessageInt": "Important Notice :-The Issue Reporting Module is now live <br/> All users are requested to submit their issues exclusively through the Issue Reporting Module. <br/> Please note that issues sent via WhatsApp, email, or any other communication channels will not be entertained. <br/> Additionally, all pending unresolved issues from users will be recorded and tracked within the Issue Reporting Module.<br/> We appreciate your cooperation and understanding."
+  }
+]

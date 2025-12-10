@@ -1,0 +1,605 @@
+﻿@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IHttpContextAccessor Accessor
+@{
+    var itemdata = ViewData["EAC_Decisions"];
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+	var Total_KLD = Model.EAC_Details.QuantumKLD;
+	var Total_KLY = Model.EAC_Details.QuantumKLY;
+    // add anil this value QuantumKLD or DeWateringQuantumKLD value both add remove
+	Model.EAC_Details.QuantumKLD = (Model.EAC_Details.QuantumKLD - Model.EAC_Details.DeWateringQuantumKLD - Model.EAC_Details.SwimmingPoolQuantumKLD);
+	Model.EAC_Details.QuantumKLY = (Model.EAC_Details.QuantumKLY - Model.EAC_Details.DeWateringQuantumKLY - Model.EAC_Details.SwimmingPoolQuantumKLY);
+
+}
+ 
+<head>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <style>
+        .p-man {
+            padding: 8px 3px;
+        }
+
+        select#TimeslotList {
+            border: 1px solid #000;
+        }  
+
+        .FieldSet_Legend {
+            all: revert;
+        } 
+
+        .chosen-container {
+            width: 100% !important;
+            text-align: left !important;
+        } 
+
+        .chosen-drop {
+            min-width: 300px;
+        }
+
+        select.text-dark {
+            color: #000 !important;
+            border: 1px solid;
+        }
+    </style>
+</head>
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/TopPartialButtonFilter.cshtml")
+        <div class="card">
+
+            <div class="row">
+                <div class="col-lg-12 p-3">
+                    <h2 class="headingH2 mt-3 mb-5">EAC Decision</h2>
+                    <div class="">
+                        @*   @await Html.PartialAsync("~/Areas/Internal/Views/Shared/PartialButtonFilter.cshtml") *@
+                        <form class="scroll-y" action="DecisionEAC" method="post" id="formProcessingInfra" enctype="multipart/form-data">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="form-group">
+                                        @{
+                                            @if (@TempData["ReturnValue"] != null)
+                                            {
+                                                int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                                @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                                {
+                                                    <p style="color:green">@TempData["ReturnMessage"]</p>
+                                                }
+                                                else
+                                                {
+                                                    <p style="color:red">@TempData["ReturnMessage"]</p>
+                                                }
+                                            }
+                                        }
+                                    </div>
+                                    @if (Model != null)
+                                    {
+                                        @if (Model.ApplicationCode != null)
+                                        {
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Code</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ApplicationCode</span>
+                                                @Html.HiddenFor(@Model => Model.ApplicationCode, new { id = "EACApplicationCode" })
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Number</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ApplicationNumber</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Type</label>
+
+                                                <span id="PApplicationCode" class="inputFields">@Model.applicationType.AppTypeDesc</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Project Name</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ProjectName</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Quantum (KLD)</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.QuantumKLD</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Area Type Category</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.AreaTypeCatDesc</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Proposal is for</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.applicationPurpose.AppPurposeDesc</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">EAC Type</label>
+                                                @Html.HiddenFor(@Model => Model.EAC_Details.EAC_ID)
+
+                                                <span id="PApplicationCode" class="inputFields">@Model.EAC_Types.EAC_Type</span>
+                                            </div>
+
+
+                                            if (itemdata != null)
+                                            {
+                                                <div class="col-lg-3 mb-3">
+                                                    <label for="EACDecisionList" class="form-label">EAC Decision <span class="text-danger">*</span></label>
+                                                    @Html.DropDownListFor(model => model.EAC_Details.EAC_DecisionCode, new SelectList(ViewBag.EAC_Decisions, "EAC_DecisionCode", "EAC_Decision"), "- -Select- - ", htmlAttributes: new { @class = "form-select" })
+                                                    @Html.ValidationMessageFor(model => model.EAC_Details.EAC_DecisionCode, "", new { @class = "text-danger" })
+                                                </div>
+                                            }
+
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="PActionStatus" class="form-label">Forward To <span class="text-danger">*</span></label>
+                                                @Html.DropDownListFor(model => model.EAC_Details.InternalUser_Id, new SelectList(ViewBag.GetListUsers, "UserID", "UserName"),
+                                                         "--Select--", htmlAttributes: new { @class = "form-select" })
+                                                @Html.ValidationMessageFor(model => model.EAC_Details.InternalUser_Id, "", new { @class = "text-danger" })
+
+                                            </div>
+
+
+
+
+                                            @* <div class="col-lg-3 mb-3">
+                                                <label for="RequestforAditionalDocuments" class="form-label">Request for Aditional Documents </label>
+                                                @Html.TextAreaFor(model => model.EAC_Details.EAC_Observations, new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(model => model.EAC_Details.EAC_Observations, "", new { @class = "text-danger" })
+                                            </div> *@
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="Revisedreport" class="form-label">Days to Submit Revised Report :</label>
+                                                @Html.TextAreaFor(model => model.EAC_Details.RR_DaysToSubmit, new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(model => model.EAC_Details.RR_DaysToSubmit, "", new { @class = "text-danger" })
+
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="Observationeacid" class="form-label">Observation of EAC <span class="text-danger">*</span></label>
+                                                @Html.TextAreaFor(model => model.EAC_Details.EAC_Observations, new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(model => model.EAC_Details.EAC_Observations, "", new { @class = "text-danger" })
+                                            </div>
+
+
+                                            <div class="col-sm-12 col-md-5 col-lg-4 mb-3">
+                                                @{
+                                                    var p_Tag_cls = "p" + @Model.ApplicationCode;
+                                                    var DivImg_cls = "divImgas" + @Model.ApplicationCode;
+                                                }
+                                                <label for="MOMAttachments" class="form-label">Minutes of Meeting <span class="text-danger">*</span></label>
+                                                <table class="table table-borderless">
+                                                    <tbody>
+                                                        <tr id="MOMAttachmentsTr">
+                                                            <td class="p-0">
+                                                                <input type="file" id="NocFileName" class="form-control" accept="application/pdf" name="NocFileName" />
+                                                                <p id="FileNameCheckFileIsPdf"></p>
+                                                                <input type="hidden" id="hdnPdfFilePathBeforeSubmit" />
+                                                                @Html.HiddenFor(model => model.states.StateCode)
+                                                            </td>
+                                                            <td class="pt-0">
+                                                                <a href="javascript:void(0)" id="hrfBeforeSubmit" onclick="OpenUrl()" disabled><i class="bx bxs-file-pdf text-danger fs-2"></i> </a>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="Accept" class="form-label">Is there any change in Quantum <span class="text-danger">*</span></label>
+                                                <div class="d-flex" id="inputActions">
+                                                    <div class="form-check mx-2">
+                                                        <input type="radio" id="Accept" value="Accept" class="form-check-input" name="submitButton" @(Model.EAC_Details.IsQuantumChange == true ? "checked" : "") />
+                                                        <label class="form-label" for="html">Yes</label>
+                                                    </div>
+                                                    <div class="form-check mx-2">
+                                                        <input type="radio" id="Reject" value="Regret" class="form-check-input" name="submitButton" @(Model.EAC_Details.IsQuantumChange == false ? "checked" : "") />
+                                                        <label class="form-label" for="html">No</label>
+                                                    </div>
+                                                </div>
+                                                <p class="text-danger" id="ActionsError"></p>
+                                                @Html.HiddenFor(model => model.EAC_Details.IsQuantumChange, new { id = "IsQuantum_Change" })
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3 d-none" id="display_KLD_Remark"> 
+                                                <label for="Accept" class="form-label">Quantum Change Remarks <span class="text-danger">*</span></label> 
+                                                @Html.TextAreaFor(model => model.EAC_Details.QuantumChangeRemarks, new { htmlAttributes = new { @class = "w-100 TextAreaForWidth" } })
+                                                @Html.ValidationMessageFor(model => model.EAC_Details.QuantumChangeRemarks, "", new { @class = "text-danger" }) 
+                                            </div>
+
+                                            <div class="col-lg-12 mb-3" id="display_KLD">
+                                                <fieldset class="FieldSet_Legend mb-3">
+                                                    <legend class="FieldSet_Legend">EAC Approved Quantum Details</legend>
+                                                    <div class="row">
+
+                                                        <div class="table-responsive">
+
+                                                            <div class="col-lg-12 mt-0">
+                                                                <table class="table table-bordered">
+                                                                    <thead>
+                                                                        <tr class="bg-primary">
+                                                                            <td class="text-uppercase form-label text-white"></td>
+                                                                            <td class="text-uppercase form-label text-white">Quantum (KLD)</td>
+                                                                            <td class="text-uppercase form-label text-white">Quantum (KLY)</td>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <div class="col-md">
+                                                                                    <label class="form-label" for="QuantumKLD">Through Abstraction:</label>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <div class="col-md">
+                                                                                    @Html.EditorFor(model => model.EAC_Details.QuantumKLD, new { htmlAttributes = new { id = "Quantum_KLD", @class = "form-control", min = "0", type = "number", onchange = "CalculateQuantumKLD()" } })
+                                                                                    @Html.ValidationMessageFor(model => model.EAC_Details.QuantumKLD, "", new { @class = "text-danger" })
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <div class="col-md">
+                                                                                    @Html.EditorFor(model => model.EAC_Details.QuantumKLY, new { htmlAttributes = new { @class = "form-control", id = "Quantum_KLY", min = "0", type = "number", onchange = "CalculateQuantumKLY()" } })
+                                                                                    @Html.ValidationMessageFor(model => model.EAC_Details.QuantumKLY, "", new { @class = "text-danger" })
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td>
+                                                                                <div class="col-md">
+                                                                                    <label class="form-label" for="DeWateringQuantumKLD">De-Watering:</label>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <div class="col-md">
+                                                                                    @Html.EditorFor(model => model.EAC_Details.DeWateringQuantumKLD, new { htmlAttributes = new { id = "DeWateringQuantum_KLD", @class = "form-control", min = "0", type = "number", onchange = "CalculateQuantumKLD()" } })
+                                                                                    @Html.ValidationMessageFor(model => model.EAC_Details.DeWateringQuantumKLD, "", new { @class = "text-danger" })
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <div class="col-md">
+                                                                                    @Html.EditorFor(model => model.EAC_Details.DeWateringQuantumKLY, new { htmlAttributes = new { @class = "form-control", id = "DeWateringQuantum_KLY", min = "0", type = "number", onchange = "CalculateQuantumKLY()" } })
+                                                                                    @Html.ValidationMessageFor(model => model.EAC_Details.DeWateringQuantumKLY, "", new { @class = "text-danger" })
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+																		@if (Model.ApplicationTypeCode == 3)
+																		{
+																			<tr>
+																				<td>
+																					<div class="col-md">
+																						<label class="form-label" for="DeWateringQuantumKLD">Swimming Pool:</label>
+																					</div>
+																				</td>
+																				<td>
+																					<div class="col-md">
+																						@Html.EditorFor(model => model.EAC_Details.SwimmingPoolQuantumKLD, new { htmlAttributes = new { id = "SwimmingPoolQuantumKLD", @class = "form-control", min = "0", type = "number", onchange = "CalculateQuantumKLD()" } })
+																						@Html.ValidationMessageFor(model => model.EAC_Details.SwimmingPoolQuantumKLD, "", new { @class = "text-danger" })
+																					</div>
+																				</td>
+																				<td>
+																					<div class="col-md">
+																						@Html.EditorFor(model => model.EAC_Details.SwimmingPoolQuantumKLY, new { htmlAttributes = new { @class = "form-control", id = "SwimmingPoolQuantumKLY", min = "0", type = "number", onchange = "CalculateQuantumKLY()" } })
+																						@Html.ValidationMessageFor(model => model.EAC_Details.SwimmingPoolQuantumKLY, "", new { @class = "text-danger" })
+																					</div>
+																				</td>
+																			</tr>
+																		}
+                                                                        <tr>
+                                                                            <td>
+                                                                                <div class="col-md">
+                                                                                    <label class="form-label" for="DeWateringQuantumKLD">Total:</label>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <div class="col-md">
+																					<input type="text" class="form-control bggray" id="TotalQuantumKLD" value="@Total_KLD" readonly />
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <div class="col-md">
+																					<input type="text" class="form-control bggray" id="TotalQuantumKLY" value="@Total_KLY" readonly />
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+
+                                                        </div>
+
+
+                                                    </div>
+                                                </fieldset>
+                                            </div>
+                                            <div class="col-lg-12 mb-3">
+                                                <label for="Observationeacid" class="form-label">Noting of the Officer<span class="text-danger">*</span></label>
+                                                @Html.TextAreaFor(model => model.EAC_Details.EAC_Final_Remarks, new { @class = "form-control" })
+                                            </div>
+                                            <div class="col-lg-12 mb-3">
+                                                <label for="" class="form-label">Special Condition for NOC</label>
+                                                <div>
+                                                    <table class="table table-bordered" id="tblPiezometer">
+                                                        <thead class="bg-primary">
+                                                            <tr>
+                                                                <th class="text-white sn col-sm-1">Sr No.</th>
+                                                                <th class="text-white">Condition</th>
+                                                                <th class="col-sm-1"><input type="button" id="btnPiezometerAddRow" class="btnNext  btn-draft" value="Add Row" onclick="OnPiezometerAddRow()" /></th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody class="PiezometerTable_Body">
+                                                        </tbody>
+                                                    </table>
+                                                    @Html.HiddenFor(model => model.EAC_Schedule.Remarks, new { id = "hdnPZDetails" })
+                                                </div>
+                                            </div>
+
+
+
+                                            <div class="col-lg-12 mb-3">
+                                                @if (Convert.ToString(Model.InternalUserId) == @Accessor.HttpContext.Session.GetString("InternalUserId"))
+                                                {
+                                                    <button type="submit" id="submitButton" class="btnNext btn bg-decision text-white fr" onclick="handleSubmit()">
+                                                        Submit
+                                                    </button>
+                                                }
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        OnPiezometerAddRow();
+        $("#EAC_Details_RR_DaysToSubmit").val("");
+        $("#EAC_Details_RR_DaysToSubmit").attr("disabled", "disabled").addClass("inputFields"); 
+    });
+    pdfShowHide();
+
+    let Counter_ForRow = 1;
+
+    function OnPiezometerAddRow() {
+        var RowCounter = Counter_ForRow;
+        var htmlt = htmlt + '<tr class="RowClass_' + RowCounter + '">';
+        htmlt = htmlt + '<td>' + RowCounter + '</td>';
+        htmlt = htmlt + '<td>';
+        htmlt = htmlt + ' <textarea id="EAC_Condition_RemarksID_' + RowCounter + '" class="form-control Remarks" name="EAC_Condition_RemarksID_[' + RowCounter + ']">';
+        htmlt = htmlt + ' </textarea> ';
+        htmlt = htmlt + ' </td>';
+        htmlt = htmlt + '<td><i class="bx bxs-trash text-danger cursor-pointer" onclick="RemovePiezometerRow(' + RowCounter + ')"></i></td>'
+        htmlt = htmlt + '</tr>';
+        $(".PiezometerTable_Body").append(htmlt);
+        Counter_ForRow = Counter_ForRow + 1;
+    }
+
+    function RemovePiezometerRow(RowId) {
+        $(".PiezometerTable_Body").find(".RowClass_" + RowId + "").remove();
+    }
+
+    function CollectPizometerDetail() {
+        var PizometerDetail = [];
+        var DataDetailRows = $(".PiezometerTable_Body").find("tr");
+        $.each(DataDetailRows, function (key, value) {
+            var PZDetail = {};
+            PZDetail["EAC_Remarks"] = $(this).find(".Remarks").val();
+            PizometerDetail.push(PZDetail);
+        });
+        if (PizometerDetail != null) {
+            $("#hdnPZDetails").val(JSON.stringify(PizometerDetail));
+        }
+    }
+
+    function pdfShowHide() {
+        if ($("#hdnPdfFilePathBeforeSubmit").val() !== '') {
+            $("#hrfBeforeSubmit").show();
+        } else {
+            $("#hrfBeforeSubmit").hide();
+        }
+    }
+
+    $("#EAC_Details_EAC_DecisionCode").on("change", function () {
+        if ($("#EAC_Details_EAC_DecisionCode").val() == 2) {
+            $("#EAC_Details_RR_DaysToSubmit").removeAttr("disabled").removeClass("inputFields")
+            $("#EAC_Details_RR_DaysToSubmit").val("");
+        }
+        else {
+            $("#EAC_Details_RR_DaysToSubmit").val("");
+        }
+    });
+
+    $("#NocFileName:file").change(function () {
+        let originalFileURL = "";
+        let originalFile = this.files[0];
+        let reader = new FileReader();
+        reader.readAsDataURL(originalFile);
+        reader.onload = () => {
+            let json = JSON.stringify({ dataURL: reader.result });
+            // View the file
+            let fileURL = JSON.parse(json).dataURL;
+            originalFileURL = URL.createObjectURL(originalFile);
+        };
+        let files = $('#NocFileName').prop('files');
+        let FileNameCheck = '';
+
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: "../../EACNEW/CheckedPDF",
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'true') {
+                        // Set PdfFilePath
+                        $("#hdnPdfFilePathBeforeSubmit").val(originalFileURL);
+                        $("#hrfBeforeSubmit").removeAttr("disabled");
+                        $('#FileNameCheckFileIsPdf').html(response.mesg).css({ "color": "green", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                    else {
+                        $('#FileNameCheckFileIsPdf').html(response.mesg).css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $('#FileNameCheckFileIsPdf').html("Something went wrong" + status).css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            });
+        }
+        else {
+            $('#FileNameCheckFileIsPdf').html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+        }
+        setTimeout(() => {
+            pdfShowHide();
+        }, 500)
+    });
+
+    function OpenUrl() {
+        window.open($("#hdnPdfFilePathBeforeSubmit").val());
+    }
+
+    // function handleSubmit() {
+    // 	CollectPizometerDetail();
+    // 	if (confirm('Are you sure, you want to submit data?')) {
+    // 		var validator = $("#formProcessingInfra").validate();
+    // 		if (validator.form() == true) {
+    // 			if ($('input[name="submitButton"]').is(':checked')) {
+    // 				$('input[name="submitButton"]').css("border-color", "#e1e1e1");
+    // 				$("#ActionsError").text("");
+    // 			} else {
+    // 				$('input[name="submitButton"]').css("border-color", "red");
+    // 				$("#ActionsError").text("Required to check change in Quantum");
+    // 				return false;
+    // 			}
+    // 			if ($("#NocFileName").val() == "" || $("#NocFileName").val() == null) {
+    // 				$("#FileNameCheckFileIsPdf").html("Please upload file first").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+    // 				event.preventDefault();
+    //             return false;
+    // 			} else {
+    // 				// addRowEACmsg();
+    // 				showLoader();
+    // 				document.getElementById("formProcessingInfra").submit();
+    // 			}
+    // 		} else {
+    // 			// addRowEACmsg();
+    // 			$("#FileNameCheckFileIsPdf").html("Please upload file first").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+    //             event.preventDefault();
+    // 			return false;
+    // 		}
+    //         } else {
+    // 		hideLoader();
+    // 		event.preventDefault();
+    //         }
+    // 	return false; // Prevent default form submission
+    // }
+
+    function handleSubmit() {
+        event.preventDefault();
+        CollectPizometerDetail();
+        swal({
+            title: 'Are you sure you want to submit this EAC form with the "Approved" decision?',
+            text: 'Once submitted, the approval will be final, and no further changes can be made.',
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Yes, submit it!',
+            cancelButtonText: 'No, cancel',
+        }).then(function (isConfirm) {
+            if (isConfirm.value === true) {
+            var validator = $("#formProcessingInfra").validate();
+            if (validator.form() == true) {
+                if ($('input[name="submitButton"]').is(':checked')) {
+                    $('input[name="submitButton"]').css("border-color", "#e1e1e1");
+                    $("#ActionsError").text("");
+                } else {
+                    $('input[name="submitButton"]').css("border-color", "red");
+                    $("#ActionsError").text("Required to check change in Quantum");
+                    return false;
+                }
+
+                if ($("#NocFileName").val() == "" || $("#NocFileName").val() == null) {
+                        $("#FileNameCheckFileIsPdf").html("Please upload file first").css({
+                            "color": "red",
+                            "margin-bottom": "0px",
+                            "font-size": "14px"
+                        });
+
+                    return false;
+                } else {
+                    showLoader();
+                    document.getElementById("formProcessingInfra").submit();
+                }
+            } else {
+                    $("#FileNameCheckFileIsPdf").html("Please upload file first").css({
+                        "color": "red",
+                        "margin-bottom": "0px",
+                        "font-size": "14px"
+                    });
+                return false;
+            }
+        } else {
+            hideLoader();
+        }
+        });
+        return false; // Prevent default form submission
+    }
+
+    var val_EO_IsQuantumChange = ('@Html.Raw(Model.EAC_Details.IsQuantumChange)'.toLowerCase() === "true");
+    if (val_EO_IsQuantumChange) {
+       $('#display_KLD').prop("disabled", false)  
+       $("#display_KLD").removeAttr('disabled');
+    }
+    else {
+      $("#display_KLD").attr('disabled','disabled');
+       $('#display_KLD').prop("disabled", true)
+    }
+
+    $('input[name="submitButton"]').change(function () {
+        toggleTextboxes();
+    });
+
+    function toggleTextboxes() {
+        // $('#Quantum_KLD, #Quantum_KLY, #DeWateringQuantum_KLD, #DeWateringQuantum_KLY ').val('');
+        if ($('#Accept').is(':checked')) {
+            $('#display_KLD').prop("disabled", false)
+            $('#display_KLD_Remark').removeClass('d-none');
+            $('#IsQuantum_Change').val('true');
+            $("#display_KLD").removeAttr('disabled');
+        }
+        else {
+            $("#display_KLD").attr('disabled','disabled');
+           $('#display_KLD').prop("disabled", true)
+            $('#display_KLD_Remark').addClass('d-none');
+            $('#IsQuantum_Change').val('false');
+        }
+    }
+
+    function CalculateQuantumKLD() {
+        var txtDailyGWAbstrationQuantum = 0;
+        var txtDailyGWDewateringQuantum = 0;
+		var txtSwimmingPoolQuntum=0
+        var txtDailyGWQuantumTotal = 0;
+        txtDailyGWAbstrationQuantum = parseFloat($("#Quantum_KLD").val()) || 0;
+        txtDailyGWDewateringQuantum = parseFloat($("#DeWateringQuantum_KLD").val()) || 0;
+		txtSwimmingPoolQuntum=parseFloat($("#SwimmingPoolQuantumKLD").val()) || 0;
+		txtDailyGWQuantumTotal = txtDailyGWAbstrationQuantum + txtDailyGWDewateringQuantum +txtSwimmingPoolQuntum ;
+        $("#TotalQuantumKLD").val(txtDailyGWQuantumTotal.toFixed(2));
+    }
+
+    function CalculateQuantumKLY() {
+        var txtAnnualGWAbstrationQuantum = 0;
+        var txtAnnualGWDewateringQuantum = 0;
+		var txtAnnualSwimmingPoolQuantum=0;
+        var txtAnnualGWQuantumTotal = 0;
+        txtAnnualGWAbstrationQuantum = parseFloat($("#Quantum_KLY").val()) || 0;
+        txtAnnualGWDewateringQuantum = parseFloat($("#DeWateringQuantum_KLY").val()) || 0;
+		txtAnnualSwimmingPoolQuantum = parseFloat($("#SwimmingPoolQuantumKLY").val()) || 0;
+		txtAnnualGWQuantumTotal = txtAnnualGWAbstrationQuantum + txtAnnualGWDewateringQuantum +txtAnnualSwimmingPoolQuantum;
+        $("#TotalQuantumKLY").val(txtAnnualGWQuantumTotal.toFixed(2));
+    }
+</script>

@@ -1,0 +1,67 @@
+﻿@model eNiwarn.Domain.Entities.PP.UserHelpDesk
+
+@{
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+
+<div class="container-fluid">
+	<div class="row justify-content-center">
+		<div class="card-body">
+			<div class="d-flex justify-content-center align-items-center">
+				<h2 class="headingH2 m-0 text-center">Issue Reporting (Forward To NIC)</h2>
+			</div>
+			<div class="form-group">
+				<label class="fw-bold" for="modalNewRemark">Remark</label>
+				<textarea id="modalNewRemark_@Model.Id" name="NewRemark" rows="6"
+						  style="height: 300px; max-height: 400px; resize: vertical;"
+						  class="form-control"></textarea>
+			</div>
+
+
+			<div class="d-flex justify-content-between mt-3">
+				<a href="@Url.Action("GetUserHelp", "UserHelp")" class="btn btn-primary">Back</a>
+				<button type="button" class="btn btn-primary" onclick="submitReply(@Model.Id)">Forward</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+
+<script type="text/javascript">
+
+		function submitReply(id) {
+		var newRemark = document.getElementById("modalNewRemark_" + id).value.trim();
+
+
+		if (newRemark === "") {
+			alert("Please enter a remark before submitting.");
+			return;
+		}
+
+		var formData = new FormData();
+		formData.append("Id", id);
+		formData.append("Remark", newRemark);
+
+		$.ajax({
+		url: "/Internal/UserHelp/InsertRemarkNic",
+		type: "POST",
+		data: formData,
+		processData: false,
+		contentType: false,
+		success: function (response) {
+			if (response.redirectTo) {
+				window.location.href = response.redirectTo;
+			} else {
+				alert("Failed to redirect.");
+			}
+		},
+		error: function () {
+			alert("An error occurred while submitting the reply.");
+		}
+	});
+
+	}
+
+
+</script>

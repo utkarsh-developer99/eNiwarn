@@ -1,0 +1,209 @@
+﻿@model List<eNiwarn.Domain.Entities.ChargeRevision.ChargeRevisionRequest>
+@inject eNiwarn.Infrastructure.Interface.IUnitOfWork _unitOfWork;
+@using Newtonsoft.Json
+@using Newtonsoft.Json.Converters
+@{
+	ViewBag.Title = "Home";
+	Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+
+
+}
+
+<div class="content-wrapper">
+	<!-- Content -->
+	<form method="post" id="myform">
+		<div class="container-xxl flex-grow-1 container-p-y">
+			<div class="row btn-cards internalCards header-elements topFilter ">
+				<div class="row">
+					<div class="col-lg-12 mb-4 order-0">
+						<div class="card p-4">
+							<h2 class="headingH2">Requested Charge Revision</h2>
+
+							<table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+								<thead>
+									<tr>
+										<th>Sr No.</th>
+										<th>App Code<br />Office Name</th>
+										<th>App Number<br />Request Date</th>
+										<th>App Type<br />App Purpose</th>
+										<th>Project Name</th>
+										<th>Quantum <br />Area Type Category</th>
+										<th>Remarks</th>
+										<th></th>
+									</tr>
+								</thead>
+								<tbody>
+									@{
+										if (Model != null)
+										{
+											int Counter = 1;
+											foreach (var item in Model)
+											{
+												<tr>
+													<td>@(Counter++)</td>
+													<td>@item.ApplicationCode <br /><b>@item.SortName </b></td>
+													<td>@item.ApplicationNumber <br /><b>@item.RequestedDate.ToString("dd-MM-yyyy")</b></td>
+													<td><b>@item.ApplicationType</b> <br />@item.ApplicationPurpose </td>
+													<td>@item.ProjectName </td>
+													<td>@item.QuantumKLD<br />@item.AreaTypeCatDesc </td>
+													<td>
+														@item.RequestedRemarks
+													</td>
+													<td>
+														@if (@item.CRC_Status != null)
+														{
+															<span class="btn btn-sm my-1 p-1 btn-warning">@item.CRC_Status</span>
+														}<br />
+														@{
+															var dateTimeConverter = new IsoDateTimeConverter { DateTimeFormat = "dd/MM/yyyy" };
+															var JsonData = JsonConvert.SerializeObject(item.ChargeRevisionDetails, dateTimeConverter);
+														}
+														<button type="button" class="btn bg-submitted text-white btn-sm" onclick="OpenPopopOnClick(@JsonData,'@item.ApplicationCode','@item.ApplicationNumber','@item.RequestedDate.ToString("dd-MM-yyyy")')">
+															Open
+														</button>
+														@{
+															var DAppCode = _unitOfWork.customIDataProtection.Decode(item.ApplicationCode.ToString());
+														}<br />
+														@Html.ActionLink("Cance Request", "ChargeRevisionRequest", "ChargeRevision", new { AppCode = DAppCode, InvoiceId = item.InvoiceId, CRCId = item.ChargeRevisionId, Query = "CANCEL_REQUEST" }, new { @class = "btn btn-danger text-white mt-1", @id = "btnCancel", onclick = "return confirm('Are you sure you want to cancel this request?');" })
+													</td>
+												</tr>
+											}
+										}
+									}
+
+								</tbody>
+
+							</table>
+
+						</div>
+					</div>
+				</div>
+
+
+			</div>
+		</div>
+	</form>
+</div>
+<div class="modal fade" id="Mymodal" tabindex="-1" aria-hidden="true" style="display: none;">
+	<div class="modal-dialog modal-xl" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body">
+				<h2 class="headingH2">Charge Revision Details</h2>
+				<div class="row">
+					<div class="col-lg-4 mb-4">
+						<label class="form-label">Application Code</label>
+						<input type="text" id="txtApplicationCode" class="form-control bggray" disabled />
+					</div>
+					<div class="col-lg-4 mb-4">
+						<label class="form-label">Application Number</label>
+						<input type="text" id="txtApplicationNumber" class="form-control bggray" disabled />
+					</div>
+					<div class="col-lg-4 mb-4">
+						<label class="form-label">Request Date</label>
+						<input type="text" id="txtRequestDate" class="form-control bggray" disabled />
+					</div>
+				</div>
+				<div class="row"> 
+					<div class="col-lg-12 mb-4 order-0"> 
+						<table id="tblPopup" class="dt-table table table-bordered table-striped display" style="width:100%">
+							<thead>
+								<tr class="bg-primary">
+									<th class="text-white">Sr No.</th>
+									<th class="text-white">Payment Head</th>
+									<th class="text-white">Remraks</th>
+									<th class="text-white"></th>
+								</tr>
+							</thead>
+							<tbody id="tblBody">
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+					Close
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+@section Scripts
+{
+	<script type="text/javascript">
+
+		$(document).ready(function () {
+		$('#example').dataTable({
+		"bProcessing": true,
+		"sAutoWidth": false,
+		"bDestroy": true,
+		"sPaginationType": "bootstrap", // full_numbers
+		"iDisplayStart ": 10,
+		"iDisplayLength": 10,
+		"bPaginate": false, //hide pagination
+		"bFilter": false, //hide Search bar
+		"bInfo": false,// hide showing entries
+		"targets": 'no-sort',
+		"bSort": false,
+		"order": []
+		//"order": [[4, "desc"]]
+		});
+		});
+
+		function OpenPdf(fullPath, attachmentID) {
+		var url = "../Common/ViewFile?fileName=" + encodeURIComponent(fullPath);
+		document.getElementById(attachmentID).href = url;
+		}
+
+		function OpenPopopOnClick(jData,AppCode,AppNo,ReqDate){
+			$("#txtApplicationCode").val(AppCode);
+			$("#txtApplicationNumber").val(AppNo);
+			$("#txtRequestDate").val(ReqDate); 
+			var JsonValue =jData; 
+			if (JsonValue.length > 0) {
+			var html="";
+			$("#tblBody").empty();
+			var rowNo=1;
+			$.each(JsonValue, function (key, valD) {
+				key=key+1;
+				rowNo=rowNo+1;
+				 html=html+`<tr>
+						<td>${key}</td>
+						<td>${valD.PaymentHead}</td>
+						<td>${valD.RequestedRemarks}</td>
+						<td>
+							<a target='_blank' href='javascript:void(0)' onclick="OpenPdf('${valD.RequestedFilePath}','RequestedFilePath_${rowNo}')" id='RequestedFilePath_${rowNo}'>
+									<i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+							</a>
+						</td>
+					</tr>`;
+			});
+			$("#tblBody").append(html);
+		}
+		   new bootstrap.Modal($("#Mymodal")).show();
+		}
+		 
+
+
+		$('#tblPopup').dataTable({
+			"bProcessing": true,
+			"sAutoWidth": false,
+			"bDestroy": true,
+			"sPaginationType": "bootstrap", // full_numbers
+			"iDisplayStart ": 10,
+			"iDisplayLength": 10,
+			"bPaginate": false, //hide pagination
+			"bFilter": false, //hide Search bar
+			"bInfo": false,// hide showing entries
+			"targets": 'no-sort',
+			"bSort": false,
+			"order": []
+			//"order": [[4, "desc"]]
+			});
+
+
+	</script>
+}

@@ -1,0 +1,77 @@
+﻿ @using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@using eNiwarn.Domain.Entities.Internal.EAC
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    EAC_Movement_Histry EAC_Movement_Histry = new EAC_Movement_Histry();
+    if (ViewData["EAC_Movement_Histry"] != null)
+    {
+        EAC_Movement_Histry = (EAC_Movement_Histry)ViewData["EAC_Movement_Histry"];
+    }
+    string Roles = HttpContextAccessor.HttpContext.Session.GetString("InternalUserRoles");
+}
+<h2 class="headingH2 mb-5">Applications for EAC Stage</h2>
+<div class="basicBorderBox">
+    @if (Roles.Contains("8"))
+    {
+        <div class="topDivName">Stages</div>
+        <div>
+
+            <a asp-area="Internal" href="../EACNEW/NewEAC_Grid?EAC_TypeCode=Internal" asp-action="NewEAC_Grid" asp-route-ActionId="0" asp-controller="EACNEW" class="lg-box-app bg-draft text-white">
+                <span>Internal EAC &nbsp; @EAC_Movement_Histry.NewCountInternal</span>
+                @*   <span class="appCount">@EAC_Movement_Histry.NewCount</span> *@
+            </a>
+            <a asp-area="Internal" href="../EACNEW/NewEAC_Grid?EAC_TypeCode=External" asp-action="NewEAC_Grid" asp-route-ActionId="0" asp-controller="EACNEW" class="lg-box-app bg-eac2 text-white">
+                <span>External EAC &nbsp; @EAC_Movement_Histry.NewCountExternal</span>
+                @*   <span class="appCount">@EAC_Movement_Histry.NewCount</span> *@
+            </a>
+
+            <a asp-area="Internal" href="../EACNEW/ScheduleEAC_Grid" asp-action="ScheduleEAC_Grid" asp-controller="EACNEW" class="lg-box-app bg-scheduled text-white">
+                <span>Scheduled &nbsp; @EAC_Movement_Histry.ScheduleCount </span>
+                @*    <span class="appCount">@EAC_Movement_Histry.ScheduleCount</span> *@
+            </a>
+
+            <a asp-area="Internal" href="../EACNEW/ReScheduleEACIndex" asp-action="ReScheduleEACIndex" asp-controller="EACNEW" class="lg-box-app btn-prev text-white">
+                <span>Rescheduled &nbsp; @EAC_Movement_Histry.ReScheduleCount</span>
+                @* <span class="appCount">@EAC_Movement_Histry.ReScheduleCount</span> *@
+
+            </a>
+
+            <a asp-area="Internal" href="../EACNEW/DecisionEACIndex" asp-action="DecisionEACIndex" asp-controller="EACNEW" class="lg-box-app bg-decision text-white">
+                <span>Decision &nbsp; @EAC_Movement_Histry.DecisionCount</span>
+                @*  <span class="appCount">@EAC_Movement_Histry.DecisionCount</span> *@
+
+            </a>
+
+            <a asp-area="Internal" href="../EACNEW/RADEACIndex" asp-action="RADEACIndex" asp-controller="EACNEW" class="lg-box-app bg-info text-white d-none">
+                <span>RAD &nbsp; @EAC_Movement_Histry.RADCount</span>
+                @*   <span class="appCount">@EAC_Movement_Histry.RevisedReportCount</span> *@
+
+            </a>
+            <a asp-area="Internal" href="../EACNEW/RevisedReportEACIndex" asp-action="RevisedReportEACIndex" asp-controller="EACNEW" class="lg-box-app bg-revise-report text-white">
+                <span>Revised Report &nbsp; @EAC_Movement_Histry.RevisedReportCount</span>
+                @*   <span class="appCount">@EAC_Movement_Histry.RevisedReportCount</span> *@
+
+            </a>
+            <a asp-area="Internal" href="../EACNEW/ReScheduleRequestReceivedIndex" asp-action="ReScheduleRequestReceivedIndex" asp-controller="EACNEW" class="lg-box-app bg-reschedule text-white">
+                <span>Reschedule Requested &nbsp; @EAC_Movement_Histry.ReScheduleRequestReceivedCount</span>
+                @*  <span class="appCount">@EAC_Movement_Histry.ReScheduleRequestReceivedCount</span> *@
+
+            </a>
+            <a asp-area="Internal" class="lg-box-app bg-submitted text-white" href="../EACNEW/CompletedEACIndex" asp-action="CompletedEACIndex" asp-controller="EACNEW">
+                <span>Completed &nbsp; @EAC_Movement_Histry.CompletedEAC</span>
+                @*    <span class="appCount">@EAC_Movement_Histry.ScheduleCount</span> *@
+            </a>
+            <a asp-area="Internal" class="lg-box-app bg-submitted text-white" href="../EACNEW/ModificationEACIndex" asp-action="ModificationEACIndex" asp-controller="EACNEW">
+                <span>EAC Correction &nbsp; @EAC_Movement_Histry.ModificationEAC</span>
+                @*    <span class="appCount">@EAC_Movement_Histry.ScheduleCount</span> *@
+            </a>
+            <a asp-area="Internal" class="lg-box-app bg-submitted text-white" href="../EACNEW/CancelEACIndex" asp-action="CancelEACIndex" asp-controller="EACNEW">
+                <span>EAC Cancel &nbsp; @EAC_Movement_Histry.CancelEAC</span>
+                @*    <span class="appCount">@EAC_Movement_Histry.ScheduleCount</span> *@
+            </a>
+
+
+        </div>
+    }
+</div>

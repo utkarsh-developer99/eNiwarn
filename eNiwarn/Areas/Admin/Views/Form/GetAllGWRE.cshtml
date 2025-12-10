@@ -1,0 +1,187 @@
+﻿@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+@using eNiwarn.Domain.Entities.Common;
+
+@{
+	Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+
+<div class="content-wrapper">
+    <div class="container-xxl mt-3">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <h2 class="headingH2">GWRE Application</h2>
+                <form method="post">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label" for="StateCode">State</label><span class="text-danger">*</span>
+                            @Html.DropDownListFor(model => model.states.StateCode, new SelectList(ViewBag.State, "StateCode", "StateName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "StateDropdown", onchange = "BindDistrict()" })
+                            @Html.ValidationMessageFor(model => model.states.StateCode, "", new { @class = "text-danger" })
+                            @Html.HiddenFor(model => model.states.StateCode)
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label for="DistrictCode" class="form-label">District</label><span class="text-danger">*</span>
+                            @Html.DropDownListFor(model => model.districts.DistrictCode, new SelectList((ViewBag.Disticts == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.Disticts, "DistrictCode", "DistrictName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "DistictDropdown", onchange = "BindSubDistrict()" })
+                            @Html.ValidationMessageFor(model => model.districts.DistrictCode, "", new { @class = "text-danger" })
+                            @Html.HiddenFor(model => model.districts.DistrictCode)
+                        </div>
+
+                        <div class="col-md-3 mb-2">
+                            <label for="SubDistrict" class="form-label">Assessment Unit(Block/Tehsil) <span class="text-danger">*</span></label>
+                            @Html.DropDownListFor(model => model.subDistrictBlocks.BlockCode, new SelectList((ViewBag.SubDisticts == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.SubDisticts, "BlockCode", "BlockName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "SubDistrictDropdown", onchange = "GetLatitudeAndLongitude()" })
+                            @Html.ValidationMessageFor(model => model.subDistrictBlocks.BlockName, "", new { @class = "text-danger" })
+                        </div>
+                        @*  <div class="col-md-2 mb-2">
+                        <label class="form-label" for="ToDate">To</label>
+                        <input type="text" id="ToDate" class="form-control datepicker" name="ToDate" />
+                        </div> *@
+
+                        <div class="col-md-2 mb-2" style="margin-top: 1.4rem;">
+                            <button class="btn btn-primary fr" type="submit">Search</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+       function BindDistrict() {
+        var StateDropdown = $("#StateDropdown").val();
+        $("#DistictDropdown").empty();
+        var stateCode = StateDropdown;
+        let Query = "GWRE";
+        $.ajax({
+            url: '@Url.Action("GetAllDistrict", "Form")',
+            type: 'POST',
+            dataType: 'json',
+            data: { stateCode: stateCode, Query: Query },
+            success: function (response) {
+                var data = response;
+                if (data != null) {
+                    $('select#DistictDropdown').append('<option value="0">- Select District -</option>');
+                    $.each(data, function (i, district) {
+                        $('select#DistictDropdown').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                    });
+                }
+            },
+            error: function () {
+                swal('Error!', 'Error while Bind District', 'error');
+            }
+        });
+    }
+     function BindSubDistrict() {
+        var DistictDropdown = $("#DistictDropdown").val();
+        var StateDropdown = $("#StateDropdown").val();
+        $("#SubDistrictDropdown").empty();
+        var districtCode = DistictDropdown;
+        var stateCode = StateDropdown;
+        let Query = "GWRE";
+        $.ajax({
+            url: '@Url.Action("GetAllSubDistrictBlocks", "Form")',
+            type: 'POST',
+            dataType: 'json',
+            data: { stateCode: stateCode, DistrictCode: districtCode },
+            success: function (response) {
+                var data = response;
+                if (data != null) {
+                    $('select#SubDistrictDropdown').append('<option value="0">- Select District -</option>');
+                    $.each(data, function (i, subdistrict) {
+                        $('select#SubDistrictDropdown').append('<option value="' + subdistrict.blockCode + '">' + subdistrict.blockName + '</option>');
+                    });
+                }
+            },
+            error: function () {
+                swal('Error!', 'Error while Bind District', 'error');
+            }
+        });
+    }
+
+   
+</script>
+
+@* <script type="text/javascript">
+    $(document).ready(function () {
+        DisticstBind();
+        BlockBind();  
+    });
+    $('#DistrictId').on('change', function () {
+        BlockBind();
+    });
+
+    function DisticstBind() {
+        var stateCode = @Html.Raw(Json.Serialize(Model.StateCode));
+        let Query = "GWRE";
+        if (stateCode != 0) {
+            $('#DistrictId').empty()
+                .append('<option value="">-- Select District --</option>');
+            $.ajax({
+                url: '@Url.Action("GetAllDistrict", "Common")',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, Query: Query },
+                success: function (response) {
+                    if (response != null && response.length > 0) {
+                        response.forEach(state => {
+                            let isSelected = (state.districtCode == @Html.Raw(Json.Serialize(Model.DistrictCode))) ? 'selected' : '';
+                            $('#DistrictId').append(
+                                `<option value="${state.districtCode}" ${isSelected}>${state.districtName}</option>`
+                            );
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Error loading districts!');
+                }
+            });
+        }
+    }
+
+    function BlockBind() {
+        var stateCode = $("#StateCode").val();
+        var modelDistrict = @Html.Raw(Json.Serialize(Model.DistrictCode)); 
+        var selectedDistrict = $("#DistrictId").val(); 
+
+        var districtCode;
+        if (selectedDistrict && selectedDistrict != modelDistrict) {
+            districtCode = selectedDistrict;
+        } else {
+            districtCode = modelDistrict;
+        }
+
+        if (districtCode != 0 && districtCode != "") {
+            $('#SubDistrict').empty()
+                .append('<option value="">-- Select Sub District --</option>');
+
+            $.ajax({
+                url: '../Common/GetAllSubDistrictBlocks',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, districtCode: districtCode },
+                success: function (response) {
+                    if (response != null && response.length > 0) {
+                        response.forEach(district => {
+                            let isSelected = (district.blockCode == @Html.Raw(Json.Serialize(Model.BlockCode))) ? 'selected' : '';
+                            $('#SubDistrict').append(
+                                `<option value="${district.blockCode}" ${isSelected}>${district.blockName}</option>`
+                            );
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Error loading blocks!');
+                }
+            });
+        } else {
+            $('#SubDistrict').empty()
+                .append('<option value="">-- Select Sub District --</option>');
+        }
+    }
+</script> *@
+
+
+
+
+
+

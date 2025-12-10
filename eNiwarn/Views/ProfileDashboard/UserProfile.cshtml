@@ -1,0 +1,101 @@
+﻿@model eNiwarn.Domain.Entities.User.Users
+@{
+    
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+   
+}
+<section class="vh-100 gradient-custom">
+ 
+                    @if (Model.isActive)
+                    {
+                        <div class="container">
+                        <!-- Basic Layout -->
+                        <div class="row">
+                            <div class="col-xl">
+                                <div class="card mb-4 mt-3">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">Profile Detaits</h5>
+                                        <small class="text-muted float-end"></small>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered table-striped table-hover userTable" style="width:100%">
+                                                    <thead>
+                                                        <tr>
+                                                <th class="w-25">Full Name:</th>
+                                                            <th>(@Model.FirstName.ToUpper() @Model.LastName.ToUpper())</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <th>Applicant Type </th>
+                                                            <td>@Model.ApplicantTypeName</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Gender</th>
+                                                            @if (Model.Gender == "M")
+                                                            {
+                                                                <td>
+                                                                    Male
+                                                                </td>
+                                                            }
+                                                            else
+                                                            {
+                                                                <td>
+                                                                    Female
+                                                                </td>
+                                                            }
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Email</th>
+                                                            <td>@Model.Email</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Mobile</th>
+                                                            <td>@Model.Mobile</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Address</th>
+                                                            <td>
+                                                                @Model.AddressLine1 @Model.AddressLine2 @Model.AddressLine3
+
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>State Name</th>
+                                                            <td>
+                                                                @Model.StateName
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>District Name</th>
+                                                            <td>
+                                                                @Model.DistrictName
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Pin Code</th>
+                                                            <td>
+                                                                @Model.PinCode
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                  </div>
+                    }
+                 
+                    
+     
+</section>
+
+
+
+

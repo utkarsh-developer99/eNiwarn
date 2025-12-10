@@ -1,0 +1,144 @@
+﻿@model eNiwarn.Domain.Entities.Internal.DashBoardSearchData
+
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    List<eNiwarn.Domain.Entities.Internal.DashboardFilterData> ListData = new List<eNiwarn.Domain.Entities.Internal.DashboardFilterData>();
+    if (Model != null)
+    {
+        ListData = Model.ListOfFilterData;
+    }
+    string FDate = Model.FromDateOrgDashboard.ToString("dd/MM/yyyy");
+    string TDate = Model.ToDateOrgDashboard.ToString("dd/MM/yyyy");
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-body">
+            <fieldset class="FieldSet_Legend_S mb-3">
+                <legend class="FieldSet_Legend">@(Model.PageType) APPLICATION FILTER DATA</legend>
+                <div class="row">
+                    <div class="col-lg-3 mb-3">
+                        <label class="form-label" for="OfficeOrgDashboard">Office</label>
+                        @Html.DropDownListFor(model => model.OfficeId, new SelectList(ViewBag.AllTypeOfOffice, "OfficeID", "OfficeName"), "- -All- - ", new { @class = "form-select bggray", disabled = "disabled" })
+                        @Html.HiddenFor(model => model.OfficeId)
+                    </div>
+                    <div class="col-lg-2 mb-2">
+                        <label class="form-label" for="ApplicationType">Application Type</label><span class="text-danger">*</span>
+                        @Html.DropDownListFor(model => model.AppTypeCode, new SelectList(ViewBag.AllAppTypeName, "AppTypeCode", "AppTypeDesc"), "- -All- - ", new { @class = "form-select bggray", disabled = "disabled" })
+                        @Html.HiddenFor(model => model.AppTypeCode)
+                    </div>
+                    <div class="col-lg-2 mb-2">
+                        <label class="form-label" for="ApplicationStatusType">Status Type</label><span class="text-danger">*</span>
+                        @Html.EditorFor(model => model.ApplicationStatusType, new { htmlAttributes = new { @class = "form-control  bggray", type = "text", name = "ApplicationStatusType", id = "ApplicationStatusType", disabled = "disabled" } })
+                    </div>
+                    <div class="col-lg-2 mb-2">
+                        <label class="form-label" for="FromDateOrgDashboard">From Date</label><span class="text-danger">*</span>
+                        @Html.EditorFor(model => FDate, new { htmlAttributes = new { @class = "form-control bggray", type = "text", name = "FromDateOrgDashboard", id = "FromDateOrgDashboard3", placeholder = "dd/MM/yyyy", disabled = "disabled" } })
+                    </div>
+                    <div class="col-lg-2 mb-2">
+                        <label class="form-label" for="ToDateOrgDashboard">To Date</label><span class="text-danger">*</span>
+                        @Html.EditorFor(model => TDate, new { htmlAttributes = new { @class = "form-control bggray", type = "text", name = "ToDateOrgDashboard", id = "ToDateOrgDashboard3", placeholder = "dd/MM/yyyy", disabled = "disabled" } })
+                    </div>
+                    <div class="col d-flex justify-content-end align-items-end mb-2">
+                        <button id="btnExport" class="btn btn-success btn-sm">
+                            <i class="bi bi-download"></i> Export Excel
+                        </button>
+                    </div>
+                    <div class="col-lg-1 mb-2 pt-4">
+                        @Html.HiddenFor(model => model.ApplicationStatusType)
+                        @* <button class="btn btn-primary fr" asp-action="DashboardNOCFilerDetail" asp-controller="OrgDashboard" type="submit" id="btnFilter">Filter</button> *@
+                    </div>
+                </div>
+            </fieldset>
+            <div class="row my-3">
+                <div class="col-md-12">
+                    <table id="TableData" class="table table-bordered display" style="width:100%">
+                        <thead>
+                            <tr class="bg-primary">
+                                <th class="text-white" style="width:min-content;">Sr No.</th>
+                                <th class="text-white">App Code <br /> Office Name</th>
+                                <th class="text-white">App Number <br /> App Date</th>
+                                <th class="text-white">App Type<br />App Purpose</th>
+                                <th class="text-white">Project Name</th>
+                                <th class="text-white search_ALL">Quantum <br /> Area Type Category</th>
+                                @*   <th class="text-white d-none search_ALL_NOCAP">Quantum (KLD)<br /> Old NOC Number</th> *@
+                                <th class="text-white">Current Stage</th>
+                                <th class="text-white">Current User <br />Current Date</th>
+                                <th class="text-white">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ListData != null)
+                            {
+                                int Counter = 0;
+                                foreach (var item in ListData)
+                                {
+                                    Counter = Counter + 1;
+                                    <tr>
+                                        <td>@Counter</td>
+                                        <td>@item.ApplicationCode<br />@item.SortOfficeName</td>
+                                        <td>@item.ApplicationNumber<br />@item.SubmittedDate</td>
+                                        <td>@item.AppTypeDesc<br />@item.AppPurposeDesc</td>
+                                        <td>@item.ProjectName</td>
+                                        <td>@item.QuantumKLD<br />@item.AreaTypeCatDesc</td>
+                                        <td>
+                                            @item.CurrentStage
+                                            @if (item.ApplicationStatus == 8)
+                                            {
+                                                <br />
+                                                if (item.IsPaymentStatus == false)
+                                                {
+                                                    <span style='color:red'>NOC Approved (Payment Pending)</span>
+                                                }
+                                                else
+                                                {
+                                                    <span style='color:green'>NOC Issued</span>
+                                                }
+                                            }
+                                        </td>
+                                        <td>@item.CurrentUserName<br />@item.CurrentStatusDate.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            @Html.ActionLink("View", "EAC_View", "EACNEW", new { ApplicationCode = item.ApplicationCode }, new
+                                            {
+                                                @class = "btn btn-primary text-white btn-sm my-1 p-1",
+                                                                        @target = "_blank"
+                                                                        })
+                                    @if (item.ApplicationStatus == 8 && item.NocFilePath != null)
+                                            {
+                                                <br />
+                                                var NewNOCPath = eNiwarn.Models.CheckFile.Encrypt(item.NocFilePath);
+                                                var DataFilePath = "DataFilePath" + Counter;
+                                                <a target="_blank" href="javascript:void(0)" id="@DataFilePath" onclick="OpenPdf('@NewNOCPath','@DataFilePath')">
+                                                    View NOC
+                                                </a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 
+<script src="~/datatable/xlsx.full.min.js"></script>
+<script src="~/custom/exportexcel.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        // $("#FromDateOrgDashboard3").datepicker({
+        //     dateFormat: 'dd/mm/yy',//check change
+        //     maxDate: 0,
+        // });
+        // $("#ToDateOrgDashboard3").datepicker({
+        //     maxDate: 0,
+        //     dateFormat: 'dd/mm/yy',//check change
+        // });
+    });
+    function OpenPdf(fullPath, attachmentID) {
+    var url = "../Common/ViewFile?fileName=" + encodeURIComponent(fullPath);
+    document.getElementById(attachmentID).href = url;
+    }
+</script>

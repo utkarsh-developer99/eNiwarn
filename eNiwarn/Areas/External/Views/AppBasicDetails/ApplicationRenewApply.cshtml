@@ -1,0 +1,180 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users; 
+}
+
+<style>
+    nav#layout-navbar {
+        box-shadow: none;
+        background-color: transparent !important;
+        margin-top: 0;
+    }
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Application Form</h2>
+</div>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+
+                        <div>
+                            <div class="imgbelowline"></div>
+                            <div class="imgbelowline2"></div>
+                            <ul id="progressbar">
+
+                                <li class="active">
+                                    <img src="~/images/icon/plan-detail.png" alt="plan details" />
+                                    <strong>RenewApplication Type</strong>
+                                </li>
+
+                                <li id="">
+                                    <img src="~/images/icon/finish.jpeg" alt="plan details" />
+                                    <strong>Final</strong>
+                                </li>
+
+
+                            </ul>
+
+                            <div class="progress" id="progressbarId">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="greenBar"></div>
+                                <div class="progress-bar bg-secondary" id="grayBar"></div>
+                            </div>
+                        </div>
+
+                        <div class="partialView">
+                            <div class="container-xxl" id="">
+                                <!-- Basic Layout & Basic with Icons -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="card card-dissable mb-0">
+                                            <div class="card-body">
+
+                                                <div class="" id="">
+
+                                                    <!-- Basic Layout -->
+                                                    <div class="row bg-f9">
+                                                        <div class="col-xl">
+                                                            <div class="mb-4">
+                                                                <div class="container">                                                                    
+                                                                    <h2 class="headingH2">Renew Project </h2>
+
+                                                                    @using (Html.BeginForm("ApplicationRenewApply", "AppBasicDetails", FormMethod.Post))
+                                                                    {
+                                                                        <input id="ApplicationPurposeCode" name="ApplicationPurposeCode" value="2" type="hidden" />
+                                                                       
+                                                                        <div class="row">                                                                         
+                                                                            <div class="mb-3 col-md-6">
+                                                                                @Html.HiddenFor(m => m.applicationPurpose.AppPurposeCode)
+                                                                               @*  @Html.LabelFor(model => model.ApplicationNumber, htmlAttributes: new { @class = "control-label col-md-3" }) *@
+                                                                                <label class="form-label" for="ApplicationNumber">Application  Number <span class="text-danger">*</span>
+                                                                                @Html.EditorFor(model => model.ApplicationNumber, new { htmlAttributes = new { @class = "form-control" } })
+                                                                                @Html.ValidationMessageFor(model => model.ApplicationNumber, "", new { @class = "text-danger" })
+
+                                                                            </div>             
+                                                                        </div>
+                                                                        <div class="form-group">
+                                                                            @if (@TempData["msg"] != null)
+                                                                            {
+                                                                                <p style="color:red">@TempData["msg"]</p>
+                                                                            }
+                                                                        </div>
+                                                                        <div class="form-group">
+                                                                            <button type="submit" onclick="" class="btnNext btn-next">Submit</button>                                                                          
+                                                                        </div>
+
+                                                                    }
+
+
+                                                                 @*    <form id="">
+                                                                        <input id="ApplicationPurposeCode" name="ApplicationPurposeCode" value="2" type="hidden" />
+                                                                        <div class="row" id="GroundwaterAbstractionStructureProposedFieldsNew">
+                                                                                                                                                       
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label class="form-label" for="ApplicationNumber">
+                                                                                  Application  Number <span class="text-danger">*</span>
+                                                                                </label>
+                                                                                <input type="text" class="form-control" id="ApplicationNumber" name="ApplicationNumber" placeholder="Application Number" value="0">
+                                                                            </div>
+                                                                        </div>                                                                     
+
+                                                                        <div class="my-3 text-end">  
+
+                                                                            <button type="submit" onclick="" class="btnNext btn-next">Next</button>
+                                                                        </div>
+                                                                    </form> *@
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+
+
+@section Scripts{
+    <script type="text/javascript">
+        $(document).ready(function () {
+           
+        });
+      
+        function addRenewApply() {
+            let id = $('#ApplicationCode').val();
+
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("GroundWaterAbstractionStructureProposedPost","AppBasicDetails")',
+                // url: '../Home/TestApp',
+                data: { "appCode": id },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+
+                    if (data.result = 'Redirect') {
+                        window.location = data.url;
+                    }
+
+                    return false;
+
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(errorThrown);
+                    // $("#messageForErrorAppBasic").html('error');
+                }
+            });
+        }
+       
+
+    </script>
+
+}

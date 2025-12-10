@@ -1,0 +1,203 @@
+﻿@{
+	Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+
+<div class="container my-3">
+	<div class="card">
+		<div class="card-header">
+			<h1> Admin Index</h1>
+		</div>
+		<div class="card-body">
+			@*<h4>My Profile Dashboad</h4>*@
+			<div class="row mb-4">
+				<div class="col-lg-3 col-md-3 col-sm-12 pr-2">
+					<div class="info-box teal-bg">
+						<i class='bx bxs-user-plus'></i>
+						<div class="count"><span id="requestCountSpanID">9</span></div>
+						<div class="title">Total Request Submitted</div>
+					</div>
+					<!--/.info-box-->
+				</div>
+				<!--/.col-->
+
+				<div class="col-lg col-md col-sm-12 pl-2 pr-2">
+					<div class="info-box brown-bg">
+						<i class='bx bx-pie-chart-alt-2'></i>
+						<div class="count"><span id="inProcessCountSpanID">9</span></div>
+						<div class="title">In Process</div>
+					</div>
+					<!--/.info-box-->
+				</div>
+				<!--/.col-->
+
+				<div class="col-lg col-md col-sm-12 pr-2">
+					<div class="info-box pink-bg">
+						<i class='bx bx-x-circle'></i>
+						<div class="count"><span id="rejectedCountSpanID">0</span></div>
+						<div class="title">Rejected</div>
+					</div>
+					<!--/.info-box-->
+				</div>
+
+				<div class="col-lg col-md col-sm-12 pr-2">
+					<div class="info-box red-bg">
+						<i class='bx bx-block'></i>
+						<div class="count"><span id="closeCountSpanID">0</span></div>
+						<div class="title">Closed</div>
+					</div>
+					<!--/.info-box-->
+				</div>
+				<!--/.col-->
+
+				<div class="col-lg col-md col-sm-12 pr-2">
+					<div class="info-box green-bg">
+						<i class='bx bx-check-circle'></i>
+						<div class="count"><span id="aprrovedCountSpanID">0</span></div>
+						<div class="title">Approved</div>
+					</div>
+					<!--/.info-box-->
+				</div>
+				<!--/.col-->
+
+			</div>
+			<div class="row mb-4">
+				<div class="col-md-12">
+					<a href="javascript:void(0);" class="submitted">Submitted <i class='bx bxs-square-rounded submitted'></i></a> |
+					<a href="javascript:void(0);" class="approved">Approved <i class='bx bxs-square-rounded approved'></i></a> |
+					<a href="javascript:void(0);" class="draft">Draft <i class='bx bxs-square-rounded draft'></i></a> |
+					<a href="javascript:void(0);" class="rejected">Rejected <i class='bx bxs-square-rounded rejected'></i></a> |
+					<a href="javascript:void(0);" class="closed">Closed <i class='bx bxs-square-rounded closed'></i></a> |
+					<a href="javascript:void(0);" class="query">Query <i class='bx bxs-square-rounded query'></i></a> |
+					<a href="javascript:void(0);" class="pending">Pending <i class='bx bxs-square-rounded pending'></i></a>
+				</div>
+			</div>
+			<div class="table-responsive text-nowrap">
+				<table class="table table-bordered table-hover">
+					<thead>
+						<tr>
+							<th>S.No.</th>
+							<th>Name</th>
+							<th>Total Applications</th>
+							<th>View</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>1</td>
+							<td>
+								Application Basic Details
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded submitted'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded approved'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded draft'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded rejected'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded closed'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded query'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded pending'></i></a>
+							</td>
+							<td>10</td>
+							<td><a class="btn btn-success btn-sm text-white" href="/Admin/Form/ApplicationBasicDetailsCreate"><i class='bx bx-low-vision'></i></a></td>
+						</tr>
+						<tr>
+							<td>2</td>
+							<td>
+								Location Details
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded submitted'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded approved'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded draft'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded rejected'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded closed'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded query'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded pending'></i></a>
+							</td>
+							<td>15</td>
+							<td><a class="btn btn-success btn-sm text-white" href="/Admin/Form/LocationDetailsCreate"><i class='bx bx-low-vision'></i></a></td>
+						</tr>
+						<tr>
+							<td>3</td>
+							<td>
+								Attachments Details
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded submitted'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded approved'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded draft'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded rejected'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded closed'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded query'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded pending'></i></a>
+							</td>
+							<td>65</td>
+							<td><a class="btn btn-success btn-sm text-white" href="/Admin/Form/AttachmentsCreate"><i class='bx bx-low-vision'></i></a></td>
+						</tr>
+						<tr>
+							<td>4</td>
+							<td>
+								Water Requirement Of Details Create
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded submitted'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded approved'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded draft'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded rejected'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded closed'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded query'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded pending'></i></a>
+							</td>
+							<td>40</td>
+							<td><a class="btn btn-success btn-sm text-white" href="/Admin/Form/WaterRequirementOfDetailsCreate"><i class='bx bx-low-vision'></i></a></td>
+						</tr>
+						<tr>
+							<td>5</td>
+							<td>
+								Breakup Of Water Requirement Create
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded submitted'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded approved'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded draft'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded rejected'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded closed'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded query'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded pending'></i></a>
+							</td>
+							<td>22</td>
+							<td><a class="btn btn-success btn-sm text-white" href="/Admin/Form/BreakupOfWaterRequirementCreate"><i class='bx bx-low-vision'></i></a></td>
+						</tr>
+						<tr>
+							<td>6</td>
+							<td>
+								Ground Water Abstraction Structure Existing Create
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded submitted'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded approved'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded draft'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded rejected'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded closed'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded query'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded pending'></i></a>
+							</td>
+							<td>11</td>
+							<td><a class="btn btn-success btn-sm text-white" href="/Admin/Form/GroundWaterAbstractionStructureExistingCreate"><i class='bx bx-low-vision'></i></a></td>
+						</tr>
+						<tr>
+							<td>7</td>
+							<td>
+								Ground Water Abstraction Structure Proposed Create
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded submitted'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded approved'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded draft'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded rejected'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded closed'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded query'></i></a>
+								<a href="javascript:void(0);"><i class='bx bxs-square-rounded pending'></i></a>
+							</td>
+							<td>66</td>
+							<td><a class="btn btn-success btn-sm text-white" href="/Admin/Form/GroundWaterAbstractionStructureProposedCreate"><i class='bx bx-low-vision'></i></a></td>
+						</tr>
+
+						<tr>
+							<td colspan="2"><strong class="text-dark">Grand Total</strong></td>
+							<td colspan="2"><strong class="text-dark">123</strong></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+@*	<div>
+		@await Html.PartialAsync("~/Views/Shared/PartialViewModalForTempData.cshtml")
+	</div>*@
+</div>

@@ -1,0 +1,151 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@using eNiwarn.Domain.Entities.User;
+@inject eNiwarn.Infrastructure.Interface.IUnitOfWork _unitOfWork;
+@{
+    ViewBag.Title = "Search Application";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var AplicationD = ViewBag.AllAppTypeName as List<eNiwarn.Domain.Entities.Common.ApplicationType>;
+}
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <div class="card p-4">
+                    <h2 class="headingH2">Search Applications </h2>
+                    <form method="post">
+                        <div class="row">
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label">Application Number</label>
+                                <input type="text" id="ApplicationNumber" class="form-control" name="ApplicationNumber" />
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label">Project Name</label>
+                                <input type="text" id="ProjectName" class="form-control" name="ProjectName" />
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label">Application Code</label>
+                                <input type="text" id="ApplicationCode" class="form-control" name="ApplicationCode" />
+                            </div>
+                            <div class="col-md-2 mb-2" style="margin-top: 1.4rem;">
+                                <button class="btn btn-primary fr" type="submit">Search</button>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="row">
+                        <div class="table-responsive">
+                            <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                                <thead>
+                                    <tr class="bg-primary">
+                                        <th class="text-white">Sr No.</th>
+                                        <th class="text-white">App Code <br /> Application Number</th>
+                                        <th class="text-white">Project Name</th>
+                                        <th class="text-white">App Type <br />App Purpose</th>
+                                        <th class="text-white">Create Date<br />Submitted Date</th>
+                                        <th class="text-white">Current User<br />Last Action Date</th>
+                                        <th class="text-white">Application Form</th>
+                                        <th class="text-white">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        if (Model != null)
+                                        {
+                                            int Counter = 1;
+                                            foreach (var item in Model)
+                                            {
+                                                var result = @item.Submitted == 0 ? "No" : "Yes";
+                                                <tr>
+                                                    <td>@(Counter++)</td>
+                                                    <td>
+                                                        <i class="bx bxs-square-rounded draft"></i>
+                                                        <span> @item.ApplicationCode </span> <br />
+                                                        <span>@item.ApplicationNumber</span>
+                                                    </td>
+                                                    <td>@item.ProjectName</td>
+
+                                                    @{
+                                                        if (@item.applicationType.AppTypeCode == 2)
+                                                        {
+                                                            <td class="text-white btn-industry">@item.applicationType.AppTypeDesc<br />@item.applicationPurpose.AppPurposeDesc</td>
+                                                        }
+                                                        else if (@item.applicationType.AppTypeCode == 3)
+                                                        {
+                                                            <td class="text-white btn-infra">@item.applicationType.AppTypeDesc<br />@item.applicationPurpose.AppPurposeDesc</td>
+                                                        }
+                                                        else if (@item.applicationType.AppTypeCode == 4)
+                                                        {
+                                                            <td class="text-white btn-mining">@item.applicationType.AppTypeDesc<br />@item.applicationPurpose.AppPurposeDesc</td>
+                                                        }
+                                                        else if (@item.applicationType.AppTypeCode == 1)
+                                                        {
+                                                            <td class="text-white btn-domestic">@item.applicationType.AppTypeDesc<br />@item.applicationPurpose.AppPurposeDesc</td>
+                                                        }
+                                                        else if (@item.applicationType.AppTypeCode == 5)
+                                                        {
+                                                            <td class="text-white btn-domestic-consumer">@item.applicationType.AppTypeDesc<br />@item.applicationPurpose.AppPurposeDesc</td>
+                                                        }
+                                                        else if (@item.applicationType.AppTypeCode == 6)
+                                                        {
+                                                            <td class="text-white btn-agriculture">@item.applicationType.AppTypeDesc<br />@item.applicationPurpose.AppPurposeDesc</td>
+                                                        }
+                                                        else
+                                                        {
+                                                            <td>&nbsp;</td>
+                                                        }
+                                                    }
+
+                                                    <td class="dateShort">
+                                                        <span style="color:blue;font-weight:bold">C -</span>@item.CreatedOn.ToString("dd-MM-yyyy")
+                                                        @if (item.SubmittedDate != Convert.ToDateTime("01-01-0001"))
+                                                        {
+                                                            <br />
+                                                            <span style="color:green;font-weight:bold">S -</span>
+
+                                                            @(item.SubmittedDate?.ToString("dd-MM-yyyy") ?? "N/A")
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        @item.InternalTOUserName
+                                                        @if (item.ActionDate != Convert.ToDateTime("01-01-0001"))
+                                                        {
+                                                            <br />
+                                                            @(item.ActionDate.ToString("dd-MM-yyyy") ?? "N/A")
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        @Html.ActionLink("View", "EAC_View", "EACNEW", new { ApplicationCode = item.ApplicationCode }, new
+                                                            {
+                                                                @class = "btn btn-primary text-white btn-sm my-1 p-1",
+                                                                @target = "_blank"
+                                                            })
+                                                    </td>
+                                                    <td>
+                                                        @if (item.ApplicationStatus != null)
+                                                        {
+                                                            <span class="text-dark fw-600">@item.ApplicationStatus</span>
+                                                        }
+                                                        @if (item.ChargeRevisionStatus != "")
+                                                        {
+                                                            <br />
+                                                            <span class="badge bg-danger">@item.ChargeRevisionStatus</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

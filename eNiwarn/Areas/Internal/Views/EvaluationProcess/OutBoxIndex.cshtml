@@ -1,0 +1,136 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    //ViewData["ApplicationMovementCounter"]
+    CountApplicationMovementHistory ApplicationMovementCounter = new CountApplicationMovementHistory();
+    if (ViewData["ApplicationMovementCounter"] != null)
+    {
+        ApplicationMovementCounter = (CountApplicationMovementHistory)ViewData["ApplicationMovementCounter"];
+    }
+
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+</style>
+
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <h2 class="headingH2">Applications for Evaluation Stage</h2>
+                <div class="header-elements mb-3 topFilter">
+                    <div class="basicBorderBox filterBox">
+
+                        <div>
+                            @await Html.PartialAsync("~/Areas/Internal/Views/Shared/PartialButtonFilterTop.cshtml")
+                        </div>
+                    </div>
+                    <div class="card p-4">
+                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/PartialButtonFilter.cshtml")
+                        <div class="form-group">
+                            @{
+                                @if (@ViewData["ReturnValue"] != null)
+                                {
+                                    int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                    @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 1)
+                                    {
+                                        <p style="color:green">@ViewData["ReturnMessage"]</p>
+                                    }
+                                    else
+                                    {
+                                        <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                    }
+                                }
+                            }
+                        </div>
+
+                        <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <th class="text-white">Sr No.</th>
+                                    <th class="text-white">App Code</th>
+                                    <th class="text-white">App Number</th>
+                                    <th class="text-white">Project Name</th>
+                                    <th class="text-white">App Type</th> 
+                                    <th class="text-white">From - To User</th> 
+                                    <th class="text-white">App Purpose</th>
+                                    <th class="text-white">Submit Date</th>
+                                    <th class="text-white">Action</th>
+                                    
+                                </tr>
+                            </thead> 
+                            <tbody>
+                                @{
+                                    int J = 1;
+                                }
+                                @foreach (var item in Model)
+                                {
+                                    <tr class="odd">
+                                        <td> @J</td> @{
+                                            J++;
+                                        }
+                                        <td class="sorting_1">
+                                            <i class="bx bxs-square-rounded draft"></i>
+                                            @Html.DisplayFor(modelItem => item.ApplicationCode)
+                                        </td>
+                                        <td>@Html.DisplayFor(modelItem => item.ApplicationNumber)</td>
+                                        <td> @Html.DisplayFor(modelItem => item.ProjectName)</td>
+
+                                        @if (@item.applicationType.AppTypeDesc == "Industry")
+                                        {
+                                            <td class="text-white btn-industry">@Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc)</td>
+                                        }
+                                        else if (@item.applicationType.AppTypeDesc == "Infrastructure")
+                                        {
+                                            <td class="text-white btn-infra">@Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc)</td>
+                                        }
+                                        else if (@item.applicationType.AppTypeDesc == "Mining")
+                                        {
+                                            <td class="text-white btn-mining">@Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc)</td>
+                                        }
+                                        else if (@item.applicationType.AppTypeDesc == "Bulk Water Supply")
+                                        {
+                                            <td class="text-white btn-domestic">@Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc)</td>
+                                        }
+                                        else
+                                        {
+                                            <td>&nbsp;</td>
+                                        } 
+                                            <td> @Html.DisplayFor(modelItem => item.PPUserName) -  @Html.DisplayFor(modelItem => item.InternalTOUserName)</td>
+                                        }
+
+                                        <td>@Html.DisplayFor(modelItem => item.applicationPurpose.AppPurposeDesc)</td>
+                                        <td>  @Convert.ToDateTime(item.SubmittedDate).ToString("dd-MM-yyyy")</td>
+                                        <td>
+                                            @Html.ActionLink("Process", "EvaluationProcess", "EvaluationProcessStage", new { ApplicationCode = item.ApplicationCode })
+                                        </td> 
+                                    </tr>
+                                }
+
+                            </tbody>
+
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>

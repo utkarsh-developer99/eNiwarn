@@ -1,0 +1,1374 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+@{
+    var data = ViewData["UserData"] as Users;
+
+    var longlat = ViewBag.Subdistricts as List<SubDistrictBlocks>;
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var RdiobuttonData = ViewData["GWCONSTRUCTION"] as List<eNiwarn.Domain.Entities.Common.CommonChar>;
+    var WetLandList = ViewBag.WetLandCodeData as List<Wetland>;
+    var IsHaveWetLand = (WetLandList == null) ? false : (WetLandList.Count > 0) ? true : false;
+    var DisableFieldCondition = "";// "disableInput";
+    var DisableClassCondition = "";// "bggray";
+    // @if (Model.applicationPurpose.AppPurposeCode == 2 && (Model.RefNOCNumber != null && Model.RefNOCNumber != ""))
+    // {
+    //     DisableFieldCondition = "";
+    //     DisableClassCondition = "";
+    // }
+
+    var IsAlreadyUploaded = false;
+    IsAlreadyUploaded = (Model.RevivalWaiveOffFilePath != null) ? true : false;
+}
+
+<style>
+    nav#layout-navbar {
+        box-shadow: none;
+        background-color: transparent !important;
+        margin-top: 0;
+    }
+
+    .FieldSet_Legend {
+        all: revert;
+    }
+
+    .disableInput {
+        pointer-events: none;
+    }
+
+    /*  .form-check-input[checked="checked"] {
+                    background-color: #0d528b !IMPORTANT;
+                } */
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Renewal Application Form</h2>
+</div>
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+
+            <!-- Basic Layout -->
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+                        @using (Html.BeginForm("UpsertApplicationOnRenewal", "Renew", FormMethod.Post, new { enctype = "multipart/form-data", id = "Id_FormPost_ApplicationBDetail" }))
+                        {
+
+                            <div class="container">
+                                <h2 class="headingH2">Application Type</h2>
+
+                                @if (Model.IsReviveProcessing == 1 || Model.RevivalRefAppCode > 0)
+                                {
+                                    <div class="col-lg-12 mb-3 px-0 mt-3">
+                                        <fieldset class="FieldSet_Legend">
+                                            <legend class="FieldSet_Legend">Rejected Application Details</legend>
+                                            <div class="row">
+                                                @if (Model.IsReviveProcessing == 1)
+                                                {
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label" for="AppSubTypeCode">Rejected Application Code</label>
+                                                        @Html.EditorFor(model => model.ApplicationCode, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label" for="AppSubTypeCode">Rejected Application Number</label>
+                                                        @Html.EditorFor(model => model.ApplicationNumber, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label" for="AppSubTypeCode">Date Of Rejection</label>
+                                                        @Html.EditorFor(model => model.DateOfRejection, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label" for="AppSubTypeCode">NOC Valid From</label>
+                                                        @Html.EditorFor(model => model.Rev_NOCValidFrom, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label" for="AppSubTypeCode">Noc Valid To</label>
+                                                        @Html.EditorFor(model => model.Rev_NOCValidTo, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="col-md-4">
+                                                        <label class="form-label" for="AppSubTypeCode">Rejected Application Code</label>
+                                                        @Html.EditorFor(model => model.RevivalRefAppCode, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label" for="AppSubTypeCode">Rejected Application Number</label>
+                                                        @Html.EditorFor(model => model.RevivalRefApplicationNumber, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label" for="AppSubTypeCode">Date Of Rejection</label>
+                                                        @Html.EditorFor(model => model.DateOfRejection, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label" for="AppSubTypeCode">NOC Valid From</label>
+                                                        @Html.EditorFor(model => model.Rev_NOCValidFrom, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label" for="AppSubTypeCode">Noc Valid To</label>
+                                                        @Html.EditorFor(model => model.Rev_NOCValidTo, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12 mb-5">
+                                                    <label class="form-label" for="AppSubTypeCode">Reason for Rejection</label>
+                                                    <textarea class="form-control bggray" id="RejectMovement" name="RejectMovement" type="text" rows="3" required style="height: 100%;" readonly>@Model.RejectMovement</textarea>
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="mb-3 col-md-6">
+                                                    <label for="WaiveOffRevival" class="form-label">Is Revival Fee Applicable</label>
+                                                    @Html.DropDownListFor(model => model.IsRevivalFeeApplicable, new SelectList(ViewBag.WetLandArea, "B_Value", "Name").Prepend(new SelectListItem { Value = "0", Text = "---Select---" }), new { @class = "form-select", id = "IsRevivalFeeApplicable" })
+                                                    @Html.ValidationMessageFor(model => model.IsRevivalFeeApplicable, "", new { @class = "text-danger" })
+                                                    <input type="hidden" id="WaiveOffRequest" name="WaiveOffRequest" value="@(Model.IsRevivalFeeApplicable == false ? "false" : "true")" />
+                                                </div>
+
+
+                                                <div class="mb-3 col-md-6 WaiveOff_Remarks_Att" style="display:none">
+                                                    <label for="RevivalWaiveOffFilePdf" class="form-label">Revival Fee WaiveOff Attachment</label><span class="text-danger">*</span>
+                                                    <div class="input-group">
+                                                        @Html.TextBoxFor(model => model.RevivalWaiveOffFilePdf, "", new { @class = "form-control", type = "file", id = "RevivalWaiveOffFilePdf", onchange = "return OnPdfFileUpload(this); " })
+                                                        @if (Model.RevivalWaiveOffFilePath != null & Model.RevivalWaiveOffFilePath != "" && Model.IsReviveProcessing != 1)
+                                                        {
+                                                            <a target="_blank" href="javascript:void(0)" onclick="WaiveOffOpenPdf('@Model.RevivalWaiveOffFilePath','RevivalWaiveOffFilePath_1')" id="RevivalWaiveOffFilePath_1">
+                                                                <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                                            </a>
+                                                            @Html.HiddenFor(model => model.RevivalWaiveOffFilePath, new { id = "RevivalWaiveOffFilePath" })
+                                                        }
+                                                    </div>
+                                                    <div>
+                                                        <p id="FileNameCheckFileIsPdf"></p>
+                                                    </div>
+                                                </div>
+                                                <div class="mb-3 col-md-12 WaiveOff_Remarks_Att" style="display:none">
+                                                    <label for="RevivalWaiveOffRemarks" class="form-label">Revival Fee WaiveOff Remarks</label><span class="text-danger">*</span>
+                                                    @Html.EditorFor(model => model.RevivalWaiveOffRemarks, new { htmlAttributes = new { @class = "form-control", type = "text", name = "RevivalWaiveOffRemarks", id = "RevivalWaiveOffRemarks", required = "required" } })
+                                                    @Html.HiddenFor(model => model.RevivalWaiveOffRemarks, new { id = "RevivalWaiveOffRemarks" })
+                                                    @Html.ValidationMessageFor(model => model.RevivalWaiveOffRemarks, "", new { @class = "text-danger" })
+                                                </div>
+
+                                            </div>
+
+                                            <div class="col-md-12 mb-3">
+                                                <p class="text-danger h6">
+                                                    <strong>Note:</strong> <span>Please ensure that the Reason for Rejection has been complied while filling this Revival Application.</span>
+                                                </p>
+                                            </div>
+
+                                        </fieldset>
+                                    </div>
+
+                                    @Html.HiddenFor(model => model.IsReviveProcessing)
+                                    @Html.HiddenFor(model => model.RevivalRefAppCode)
+
+                                }
+
+                                <div class="col-lg-12 mb-3 px-0 mt-3">
+                                    <fieldset class="FieldSet_Legend">
+                                        <legend class="FieldSet_Legend">Previous NOC Details</legend>
+                                        <div class="row">
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label" for="Previous_NocNumber">Previous NOC NUMBER</label>
+                                                @Html.EditorFor(model => model.previousApplicationDetails.Previous_NocNumber, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label" for="Previous_NocValidFrom">Previous NOC Valid From</label>
+                                                @Html.EditorFor(model => model.previousApplicationDetails.Previous_NocValidFrom, new { htmlAttributes = new { @class = "form-control DateFormatNOC bggray", type = "text", disabled = "disabled" } })
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label" for="Previous_NocValidTo">Previous NOC Valid To</label>
+                                                @Html.EditorFor(model => model.previousApplicationDetails.Previous_NocValidTo, new { htmlAttributes = new { @class = "form-control DateFormatNOC bggray", type = "text", disabled = "disabled" } })
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                </div>
+
+
+                                <div class="row" id="appBasicDetailsFields">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="ApplicationTypeCode">Application Type</label><span class="text-danger">*</span>
+                                        @Html.DropDownListFor(model => model.applicationType.AppTypeCode, new SelectList(ViewBag.AllAppTypeName, "AppTypeCode", "AppTypeDesc"), "- -Select- - ", new { @class = "form-select bggray", id = "AppTypeCodeDropdown", onchange = "BindAppSubType()", disabled = "disabled" })
+                                        @Html.ValidationMessageFor(model => model.applicationType.AppTypeCode, "", new { @class = "text-danger" })
+                                        @if (Model.ApplicationCode != 0)
+                                        {
+                                            @Html.HiddenFor(model => model.applicationType.AppTypeCode)
+                                        }
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="AppSubTypeCode">Application Sub Type</label><span class="text-danger">*</span>
+                                        @Html.DropDownListFor(model => model.applicationSubType.AppSubTypeCode, new SelectList((ViewBag.AllApplicationSubType == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.AllApplicationSubType, "AppSubTypeCode", "AppSubTypeName"), "- -Select- - ", htmlAttributes: new { @class = "form-select " + DisableClassCondition + " " + DisableFieldCondition + "", id = "AppSubTypeCodeDropdown", onchange = "BindAppTypeCategories()" })
+                                        @Html.ValidationMessageFor(model => model.applicationSubType.AppSubTypeCode, "", new { @class = "text-danger" })
+                                        @Html.HiddenFor(model => model.applicationSubType.AppSubTypeCode)
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="ApplicationTypeCatCode">Project Type</label><span class="text-danger">*</span>
+                                        @Html.DropDownListFor(model => model.applicationTypeCategory.AppTypeCatCode, new SelectList((ViewBag.AllApplicationTypeCategories == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.AllApplicationTypeCategories, "AppTypeCatCode", "AppTypeCatDesc"), "- -Select- - ", htmlAttributes: new { @class = "form-select " + DisableClassCondition + " " + DisableFieldCondition + "", id = "AppTypeCategoriesDropdown", required = "required" })
+                                        @Html.ValidationMessageFor(model => model.applicationTypeCategory.AppTypeCatCode, "", new { @class = "text-danger" })
+                                        @Html.HiddenFor(model => model.applicationTypeCategory.AppTypeCatCode)
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="WaterQualityTypeCode">Water Quality Type</label><span class="text-danger">*</span>
+                                        @Html.DropDownListFor(model => model.waterQualityType.WaterQualityCode, new SelectList(ViewBag.AllWaterQuality, "WaterQualityCode", "WaterQualityDesc"), "- -Select- - ", htmlAttributes: new { @class = "form-select " + DisableClassCondition + " " + DisableFieldCondition + " ", id = "WaterQualityCodeDropdown" })
+                                        @Html.ValidationMessageFor(model => model.waterQualityType.WaterQualityCode, "", new { @class = "text-danger" })
+                                        @Html.HiddenFor(model => model.waterQualityType.WaterQualityCode)
+                                    </div>
+                                    <div class="col-lg-6 mb-3">
+                                        <label for="WhetherIndustryIsMSME" class="form-label">Whether industry is MSME <span class="text-danger">*</span></label>
+                                        @Html.DropDownListFor(model => model.WhetherIndustryIsMSME, new SelectList(ViewBag.WetLandArea, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "WhetherIndustryIsMSMEDropdown" })
+                                        @Html.ValidationMessageFor(model => model.WhetherIndustryIsMSME, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-6 mb-3">
+                                        <label class="form-label" for="MSMETypeCode">MSME Type</label><span class="text-danger">*</span>
+                                        @Html.DropDownListFor(model => model.MSMETypeCode, new SelectList(ViewBag.AllMSMEType, "MSMETypeCode", "MSMETypeDesc"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "MSMETypeDropdown" })
+                                        @Html.ValidationMessageFor(model => model.MSMETypeCode, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-6 mb-3">
+                                        <label class="form-label" for="RenewalQuantumConditionId">Renewal Applied For</label><span class="text-danger">*</span>
+                                        @Html.DropDownListFor(model => model.RenewalQuantumConditionId, new SelectList(ViewBag.Renewal_Quantam_Condition, "RenewalQuantumConditionId", "RenewalQuantumCondition"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "RenewalQuantumConditionDropdown" })
+                                        @Html.ValidationMessageFor(model => model.RenewalQuantumConditionId, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-12 mb-3">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th></th>
+                                                    <th>Previous NOC Quantum (A)</th>
+                                                    <th>Change In Quantum (B)</th>
+                                                    <th><span id="IdFinalQuantumApplied">Final Quantum Applied [C = A]</span></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>  KLD </td>
+                                                    <td>
+                                                        @Html.EditorFor(model => model.Previous_Noc_Quantum_KLD, new { htmlAttributes = new { @class = "form-control bggray", type = "text", placeholder = "KLD", disabled = "disabled", id = "txtPreviousQuantumKLD" } })
+                                                        @Html.HiddenFor(model => model.Previous_Noc_Quantum_KLD)
+                                                    </td>
+                                                    <td>
+                                                        @Html.EditorFor(model => model.RenewalQuantum_KLD, new { htmlAttributes = new { @class = "form-control", type = "text", placeholder = "KLD", id = "txtRenewalQuantumKLD", onchange = "CalculateKLDQuantum()", onkeydown = "ValidateIntegerValue(event);" } })
+                                                        @Html.ValidationMessageFor(model => model.RenewalQuantum_KLD, "", new { @class = "text-danger" })
+                                                        @Html.HiddenFor(model => model.RenewalQuantum_KLD)
+                                                    </td>
+                                                    <td>
+                                                        @Html.EditorFor(model => model.QuantumKLD, new { htmlAttributes = new { @class = "form-control bggray", type = "text", placeholder = "KLD", disabled = "disabled", id = "txtTotalQuantumKLD" } })
+                                                        @Html.HiddenFor(model => model.QuantumKLD, new { @id = "hdnTotalQuantumKLD" })
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>KLY</td>
+                                                    <td>
+                                                        @Html.EditorFor(model => model.Previous_Noc_Quantum_KLY, new { htmlAttributes = new { @class = "form-control bggray", type = "text", placeholder = "KLY", disabled = "disabled", id = "txtPreviousNocQuantumKLY" } })
+                                                        @Html.HiddenFor(model => model.Previous_Noc_Quantum_KLY)
+                                                    </td>
+                                                    <td>
+                                                        @Html.EditorFor(model => model.RenewalQuantum_KLY, new { htmlAttributes = new { @class = "form-control", type = "text", placeholder = "KLY", id = "txtRenewalQuantumKLY", onchange = "CalculateKLYQuantum()", onkeydown = "ValidateIntegerValue(event);" } })
+                                                        @Html.ValidationMessageFor(model => model.RenewalQuantum_KLY, "", new { @class = "text-danger" })
+                                                        @Html.HiddenFor(model => model.RenewalQuantum_KLY)
+                                                    </td>
+                                                    <td>
+                                                        @Html.EditorFor(model => model.QuantumKLY, new { htmlAttributes = new { @class = "form-control bggray", type = "text", placeholder = "KLY", disabled = "disabled", id = "txtTotalQuantumKLY" } })
+                                                        @Html.HiddenFor(model => model.QuantumKLY, new { @id = "hdnTotalQuantumKLY" })
+                                                    </td>
+                                                </tr>
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="col-lg-12 mb-3 px-0 mt-3">
+                                        <fieldset class="FieldSet_Legend">
+                                            <legend class="FieldSet_Legend">Ground Water Usage</legend>
+                                            <div class="row">
+                                                <div class="col-lg-4 form-check mt-0">
+                                                    @Html.HiddenFor(model => model.CommercialUse, new { id = "hdnCommercialUse", data_val = "false" })
+                                                    @Html.CheckBoxFor(model => model.CommercialUse, new { @class = "form-check-input RequiredCheck", type = "checkbox", id = "CommercialUse", name = "CommercialUse" })
+                                                    <label class="form-check-label text-dark" for="CommercialUse"> Commercial Use </label>
+                                                </div>
+                                                <div class="col-lg-4 form-check mt-0">
+                                                    @Html.HiddenFor(model => model.DrinkingDomesticUse, new { id = "hdnDrinkingDomesticUse", data_val = "false" })
+                                                    @Html.CheckBoxFor(model => model.DrinkingDomesticUse, new { @class = "form-check-input RequiredCheck", type = "checkbox", id = "drinkingDomesticUse", name = "drinkingDomesticUse" })
+                                                    <label class="form-check-label text-dark" for="drinkingDomesticUse"> Drinking Domestic Use </label>
+                                                </div>
+
+                                                <div class="col-lg-4 form-check mt-0">
+                                                    @Html.HiddenFor(model => model.DewateringUse, new { id = "hdnDewateringUse", data_val = "false" })
+                                                    @Html.CheckBoxFor(model => model.DewateringUse, new { @class = "form-check-input RequiredCheck", type = "checkbox", id = "DewateringUse", name = "DewateringUse" })
+                                                    <label class="form-check-label text-dark" for="DewateringUse"> Dewatering </label>
+                                                </div>
+                                            </div>
+                                        </fieldset>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="container">
+                                <h2 class="headingH2">Project Details</h2>
+                                <div class="row" id="appBasicDetailsFields">
+
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="ProjectName">Project Name</label><span class="text-danger">*</span>
+                                        @Html.EditorFor(model => model.ProjectName, new { htmlAttributes = new { @class = "form-control bggray", type = "text", placeholder = "Project Name", disabled = "disabled" } })
+                                        @Html.ValidationMessageFor(model => model.ProjectName, "", new { @class = "text-danger" })
+                                        @Html.HiddenFor(model => model.ProjectName)
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="StateCode">State</label><span class="text-danger">*</span>
+                                        @Html.DropDownListFor(model => model.states.StateCode, new SelectList(ViewBag.State, "StateCode", "StateName"), "- -Select- - ", htmlAttributes: new { @class = "form-select bggray", id = "StateDropdown", onchange = "BindDistrict()", disabled = "disabled" })
+                                        @Html.ValidationMessageFor(model => model.states.StateCode, "", new { @class = "text-danger" })
+                                        @Html.HiddenFor(model => model.states.StateCode)
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="DistrictCode" class="form-label">District</label><span class="text-danger">*</span>
+                                        @Html.DropDownListFor(model => model.districts.DistrictCode, new SelectList((ViewBag.Disticts == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.Disticts, "DistrictCode", "DistrictName"), "- -Select- - ", htmlAttributes: new { @class = "form-select bggray", id = "DistictDropdown", onchange = "BindSubDistrict()", disabled = "disabled" })
+                                        @Html.ValidationMessageFor(model => model.districts.DistrictCode, "", new { @class = "text-danger" })
+                                        @Html.HiddenFor(model => model.districts.DistrictCode)
+                                    </div>
+
+                                    <div class="col-lg-6 mb-3">
+                                        <label for="SubDistrict" class="form-label">Assessment Unit(Block/Tehsil) <span class="text-danger">*</span></label>
+                                        @Html.DropDownListFor(model => model.subDistrictBlocks.BlockCode, new SelectList((ViewBag.SubDisticts == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.SubDisticts, "BlockCode", "BlockName"), "- -Select- - ", htmlAttributes: new { @class = "form-select bggray", id = "SubDistrictDropdown", onchange = "GetLatitudeAndLongitude()", disabled = "disabled" })
+                                        @Html.ValidationMessageFor(model => model.subDistrictBlocks.BlockCode, "", new { @class = "text-danger" })
+                                        @Html.HiddenFor(model => model.subDistrictBlocks.BlockCode)
+                                    </div>
+                                    <div class="col-lg-6 mb-3">
+                                        <label class="form-label" for="Address">Address<span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.Address, new { htmlAttributes = new { @class = "form-control bggray", type = "text", maxlength = "200", placeholder = "Address", disabled = "disabled" } })
+                                        @Html.ValidationMessageFor(model => model.Address, "", new { @class = "text-danger" })
+                                        @Html.HiddenFor(model => model.Address)
+                                    </div>
+                                    @{
+                                        var DisableIfRefNocIsNull = "disableInput";
+                                        var DisableClass = "bggray";
+                                        if (Model.RefNOCNumber != "" && Model.RefNOCNumber != null)
+                                        {
+                                            DisableIfRefNocIsNull = "";
+                                            DisableClass = "";
+                                        }
+                                    }
+                                    <div class="col-lg-6 mb-3">
+                                        <label class="form-label" for="pincode">Pincode<span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.Pincode, new { htmlAttributes = new { @class = "form-control " + DisableClass + " " + DisableIfRefNocIsNull + " ", id = "txtPinCode", type = "text", onkeydown = "ValidateIntegerValue(event);", maxlength = "6", minlength = "6", placeholder = "Pincode" } })
+                                        @Html.ValidationMessageFor(model => model.Pincode, "", new { @class = "text-danger" })
+                                        @Html.HiddenFor(model => model.Pincode)
+                                        <span id="errorPincode"></span>
+                                    </div>
+                                    <div class="col-lg-6 mb-3">
+                                        <label class="form-label" for="Latitude">Latitude<span class="text-danger">*</span></label><span id="dynamicLat"></span>
+                                        @Html.EditorFor(model => model.Latitude, new { htmlAttributes = new { @class = "form-control " + DisableClass + " " + DisableIfRefNocIsNull + " ", type = "text", onkeydown = "ValidateIntegerValue(event);", onkeyup = "ValidateLatitude();", placeholder = "Latitude", minlength = "1" } })
+                                        @Html.ValidationMessageFor(model => model.Latitude, "", new { @class = "text-danger" })
+                                        <span id="errorLatitude"></span>
+                                        @Html.HiddenFor(model => model.subDistrictBlocks.LatMin, new { id = "LatMin" })
+                                        @Html.HiddenFor(model => model.subDistrictBlocks.LatMax, new { id = "LatMax" })
+                                        @Html.HiddenFor(model => model.subDistrictBlocks.LongMin, new { id = "LongMin" })
+                                        @Html.HiddenFor(model => model.subDistrictBlocks.LongMax, new { id = "LongMax" })
+                                    </div>
+                                    <div class="col-lg-6 mb-3">
+                                        <label class="form-label" for="Longitude">Longitude<span class="text-danger">*</span></label><span id="dynamicLong"></span>
+                                        @Html.EditorFor(model => model.Longitude, new { htmlAttributes = new { @class = "form-control " + DisableClass + " " + DisableIfRefNocIsNull + " ", type = "text", onkeydown = "ValidateIntegerValue(event);", onkeyup = "ValidateLongitude();", value = "", placeholder = "Longitude" } })
+                                        @Html.ValidationMessageFor(model => model.Longitude, "", new { @class = "text-danger" })
+                                        <span id="errorLongitude"></span>
+                                    </div>
+                                    <div class="col-lg-6 mb-3">
+                                        <label class="form-label" for="GreenBeltArea">Geology  <span class="text-danger">*</span></label>
+                                        @Html.DropDownListFor(model => model.Geology_PP, new SelectList(ViewBag.AllGeology_PP, "Id", "Name"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "GeologyDropdown" })
+                                        @Html.ValidationMessageFor(model => model.Geology_PP, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-6 mb-3" id="DivSwimmingPoolCheck">
+                                        <small class="form-label d-block">Water Required For Swimming Pool <span class="text-danger">*</span></small>
+                                        @{
+                                            <div class="form-check form-check-inline">
+                                                @Html.RadioButtonFor(model => model.SwimmingPoolCheck, true, new { @class = "form-check-input SwimmingPoolCheckYes", name = "SwimmingPoolCheck" })
+                                                <label class="form-check-label" for="SwimmingPoolCheck"> YES </label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                @Html.RadioButtonFor(model => model.SwimmingPoolCheck, false, new { @class = "form-check-input SwimmingPoolCheckNo", name = "SwimmingPoolCheck" })
+                                                <label class="form-check-label" for="SwimmingPoolCheck"> NO </label>
+                                            </div>
+                                        }
+                                        @Html.ValidationMessageFor(model => model.SwimmingPoolCheck, "", new { @class = "text-danger" })
+
+                                    </div>
+                                    <div class="col-lg-6 mb-3">
+                                        <small class="form-label d-block">Water Required For Green Belt <span class="text-danger">*</span></small>
+                                        @{
+                                            <div class="form-check form-check-inline">
+                                                @Html.RadioButtonFor(model => model.GreenBeltCheck, true, new { @class = "form-check-input GreenBeltCheckYes", name = "GreenBeltCheck" })
+                                                <label class="form-check-label" for="GreenBeltCheck"> YES </label>
+                                            </div>
+
+                                            <div class="form-check form-check-inline">
+                                                @Html.RadioButtonFor(model => model.GreenBeltCheck, false, new { @class = "form-check-input GreenBeltCheckNo", name = "GreenBeltCheck" })
+                                                <label class="form-check-label" for="GreenBeltCheck"> NO </label>
+                                            </div>
+                                        }
+                                        @Html.ValidationMessageFor(model => model.GreenBeltCheck, "", new { @class = "text-danger" })
+
+                                    </div>
+
+                                    <div class="col-lg-6 mb-3">
+                                        <label for="GreenBeltArea" class="form-label">  Green Belt Area(sq meter) <span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.GreenBeltArea, new { htmlAttributes = new { @class = "form-control", type = "text", onkeydown = "ValidateIntegerValue(event);", onkeyup = "latlongFunc('#GreenBeltArea', '#greenBeltNot' , 'Please enter non negative value');", placeholder = "Green Belt Area", maxlength = "10" } })
+                                        @Html.ValidationMessageFor(model => model.GreenBeltArea, "", new { @class = "text-danger" })
+                                        <span id="greenBeltNot"></span>
+                                    </div>
+                                    <div class="col-lg-6 mb-3">
+                                        <label for="isWetLandArea" class="form-label"> PROJECTS FALL WITH IN 500M IN THE PERIPHERY OF WETLAND AREAS <span class="text-danger">*</span></label>
+                                        @Html.DropDownListFor(model => model.isWetLandArea, new SelectList(ViewBag.WetLandArea, "Value", "Name"), "- -Select- - ", new { @class = "form-select", id = "WetLandAread" })
+                                        @Html.ValidationMessageFor(model => model.isWetLandArea, "", new { @class = "text-danger" })
+                                        @Html.HiddenFor(model => model.isWetLandArea, new { id = "hdnWetLandArea" })
+                                    </div>
+                                    <div class="col-lg-6 mb-3">
+                                        <label for="WetLandArea" class="form-label">  WETLAND AREAS NAME <span class="text-danger">*</span></label>
+                                        @Html.DropDownListFor(model => model.WetLandCode, new SelectList((ViewBag.WetLandCodeData == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.WetLandCodeData, "WetlandCode", "WetlandName"), "- -Select- - ", new { @class = "form-select", id = "SelectWetLandAreaValue" })
+                                        @Html.ValidationMessageFor(model => model.WetLandCode, "", new { @class = "text-danger" })
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div>
+                                    @Html.HiddenFor(model => model.ApplicationCode)
+                                    @Html.HiddenFor(model => model.applicationPurpose.AppPurposeCode, new { @value = "2" })
+                                    <input type="hidden" id="SaveDraft" name="SaveDraft" />
+                                    @if (Model.ApplicationCode != 0)
+                                    {
+                                        <div class="my-3 text-end">
+                                            <button type="submit" id="btnDraftAppBasicDetails" class="btnNext btn-draft" name="SaveDraft1" value="Save">Save Draft</button>
+                                            <button type="submit" id="btnSaveAppBasicDetails" class="btnNext btn-next" name="SaveDraft1" value="Next">Next</button>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="my-3 text-end">
+                                            <button type="submit" id="btnSaveAppBasicDetails" class="btnNext btn-next" name="SaveDraft1" value="Next">Submit</button>
+                                        </div>
+                                    }
+
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script type="text/javascript">
+
+        var IsDateConditionIsOk = false;
+        var IsOldAttFileIsOK = false;
+        var IsCompCertAttIsOk = false;
+        var isLatitudeValid = false;
+        var isLongitudeValid = false;
+        $(document).ready(function () {
+            var buttonValue = '';
+            $('.btn-draft, .btn-next').on('click', function (e) {
+                buttonValue = $(this).val();
+            });
+
+            $('#Id_FormPost_ApplicationBDetail').on('submit', function (e) {
+                $('input[name="SaveDraft"]').val(buttonValue);
+                ValidateLatitude();
+                ValidateLongitude();
+
+                if (parseFloat($("#txtRenewalQuantumKLD").val()) != null && parseFloat($("#txtRenewalQuantumKLD").val()) != 0) {
+                    if (!(parseFloat($("#txtTotalQuantumKLD").val()) > 0)) {
+                        swal("Error!", "Total Quantum KLD must be Greater Than Zero(0).", "error");
+                        hideLoader();
+                        e.preventDefault();
+                        return false;
+                    }
+                }
+
+                if (parseFloat($("#txtRenewalQuantumKLY").val()) != null && parseFloat($("#txtRenewalQuantumKLY").val()) != 0) {
+                    if (!(parseFloat($("#txtTotalQuantumKLY").val()) > 0)) {
+                        swal("Error!", "Total Quantum KLY must be Greater Than Zero(0).", "error");
+                        hideLoader();
+                        e.preventDefault();
+                        return false;
+                    }
+                }
+                if (IsDateConditionIsOk == true || IsOldAttFileIsOK == true || IsCompCertAttIsOk == true || isLatitudeValid == false || isLongitudeValid == false) {
+                    e.preventDefault();
+                    return false;
+                }
+                var ApplicationTypeCode = $("#AppTypeCodeDropdown").val();
+                var CheckBoxCount = $(".RequiredCheck:checked").length;
+                if (CheckBoxCount <= 0) {
+                    swal("Error!", "Please Select Ground Water Usage Checkbox.", "error");
+                    hideLoader();
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (IsReviveApp == '1' || ReviveAppCode > 0) {
+                    var MSMEData = $("#IsRevivalFeeApplicable option:selected").text();
+                    if (MSMEData == "NO") {
+                        var a = $("#RevivalWaiveOffFilePdf").val();
+                        var IsOkToValidate = '@Html.Raw(IsAlreadyUploaded)'.toLowerCase();
+                        if (IsOkToValidate == 'false') {
+                            if (a == "" || a == null || a == undefined) {
+                                $("#FileNameCheckFileIsPdf").html("Please upload a file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                                swal("Error!", "Please upload Revival Fee WaiveOff Attachment.", "error");
+                                return false;
+                            }
+                        }
+                    }
+                }
+
+                let msg;
+                if (buttonValue === 'Save') {
+                    msg = "Are you sure want to save application Detail?";
+                }
+                else {
+                    msg = "Are you sure want to save application Detail and move to next Stage?";
+                }
+
+                swal({
+                    text: msg,
+                    imageUrl: '../../images/question.png', // Replace with your own image URL
+                    imageWidth: 100,
+                    imageHeight: 100,
+                    showCancelButton: true,
+                    confirmButtonColor: '#DD6B55',
+                    confirmButtonText: 'Ok',
+                    cancelButtonText: "Cancel"
+                }).then(function (isConfirm) {
+                    if (isConfirm.value) {
+                        // Check if the form is valid
+                        var form = $('#Id_FormPost_ApplicationBDetail');
+                        if (form.valid()) {
+                            // Show loader
+                            showLoader();
+
+                            // Proceed with form submission
+                            $('#Id_FormPost_ApplicationBDetail').off('submit').submit();
+                        } else {
+                            // Form is not valid, prevent form submission
+                            swal('Error!', 'Please fill out all required fields correctly.', 'error');
+                            hideLoader();
+                            return false;
+                        }
+
+                    } else {
+                        hideLoader();
+                        return false;
+                    }
+                }).catch(function (reason) {
+                    hideLoader();
+                    return false;
+                });
+
+                e.preventDefault(); // Prevent default form submission
+            });
+            //--------- Disable If Revive Application-----
+
+            var IsReviveApp = '@Html.Raw(Model.IsReviveProcessing)';
+            if (IsReviveApp == '1') {
+                $("#IsRevivalFeeApplicable").val('True');
+            } else {
+                $("#IsRevivalFeeApplicable").val('@Html.Raw(Model.IsRevivalFeeApplicable)');
+                if ('@Html.Raw(Model.IsRevivalFeeApplicable)' == 'True') {
+                    $(".WaiveOff_Remarks_Att").hide()
+                } else {
+                    $(".WaiveOff_Remarks_Att").show()
+                }
+            }
+
+            var IsReviveApp = '@Html.Raw(Model.IsReviveProcessing)';
+            var ReviveAppCode = Number('@Html.Raw(Model.RevivalRefAppCode)');
+            if (IsReviveApp == '1' || ReviveAppCode > 0) {
+                $("#ProjectName").attr("disabled", "disabled").addClass("bggray");
+                $("#StateDropdown").attr("disabled", "disabled").addClass("bggray");
+                $("#DistictDropdown").attr("disabled", "disabled").addClass("bggray");
+            }
+            //
+            if ('@Html.Raw(Model.RevivalWaiveOffFilePath)' != '') {
+                $('#RevivalWaiveOffFilePdf').attr("data-val", "false");
+            }
+
+        });
+
+        $("#WetLandAread").change(function () {
+            var WetLand = $("#WetLandAread option:selected").val();
+            $("#WetLandAread").removeAttr("disabled").removeClass("bggray");
+            if (WetLand == "Y") {
+                $("#SelectWetLandAreaValue").removeAttr("disabled").removeClass("bggray");
+                BindWetLandCode();
+            } else {
+                $('select#SelectWetLandAreaValue').empty()
+                    .append('<option  value="">-- Select Wetland Code --</option>');
+                $("#SelectWetLandAreaValue").attr("disabled", "disabled").addClass("bggray");
+            }
+        });
+
+        function BindWetLandCode() {
+            $('select#SelectWetLandAreaValue').empty()
+                .append('<option  value="">-- Select Wetland Code --</option>');
+            var districtCode = $("#DistictDropdown").val();
+            $.ajax({
+                url: '@Url.Action("GetWetLandAreaCode", "ApplicationBasicDetails")',
+                type: 'POST',
+                dataType: 'json',
+                data: { districtCode: districtCode },
+                success: function (response) {
+                    var data = response;
+                    if (data != null) {
+                        if (data.length > 0) {
+                            $.each(data, function (i, district) {
+                                $('select#SelectWetLandAreaValue').append('<option value="' + district.wetlandCode + '">' + district.wetlandName + '</option>');
+                            });
+                            $("#WetLandAread").removeAttr("disabled").removeClass("bggray");
+                            $("#SelectWetLandAreaValue").val('@Html.Raw(Model.WetLandCode)');
+                        } else {
+                            $("#WetLandAread").val('N');
+                            $("#hdnWetLandArea").val('N');
+                            $("#WetLandAread").attr("disabled", "disabled").addClass("bggray");
+                        }
+                    } else {
+                        $("#WetLandAread").val('N');
+
+                        $("#WetLandAread").attr("disabled", "disabled").addClass("bggray");
+                    }
+                },
+                error: function () {
+                    alert('Error!');
+                }
+            });
+        }
+        $("#WhetherIndustryIsMSMEDropdown").change(function () {
+            var MSMEData = $("#WhetherIndustryIsMSMEDropdown option:selected").text();
+            if (MSMEData == "NO") {
+                $("#MSMETypeDropdown").parent(".col-lg-6").hide()
+            } else {
+                $("#MSMETypeDropdown").parent(".col-lg-6").show()
+            }
+        });
+        $("#IsRevivalFeeApplicable").change(function () {
+            var MSMEData = $("#IsRevivalFeeApplicable option:selected").text();
+            if (MSMEData == "YES") {
+                $(".WaiveOff_Remarks_Att").hide()
+            } else {
+                $(".WaiveOff_Remarks_Att").show()
+            }
+        });
+        function BindAppSubType() {
+
+            $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").hide();
+            $(".FieldSet_Legend").hide();
+            $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").prop("checked", false);
+            $("#hdnDrinkingDomesticUse").val(false);
+            $("#hdnCommercialUse").val(false);
+            $("#hdnDewateringUse").val(false);
+
+            // Hide Dropdown on Industry
+            $(".nocTaken").hide();
+
+
+            var ApplicationTypeCode = $("#AppTypeCodeDropdown").val();
+            $("#AppSubTypeCodeDropdown").empty();
+            $("#AppSubTypeCodeDropdown").append($("<option></option>").val("0").html('- - Select - -'));
+            var applicationTypeCode = $("#AppTypeCodeDropdown").val();
+            $.ajax({
+                url: '@Url.Action("GetAllApplicationSubType", "ApplicationBasicDetails")',
+                dataType: "json",
+                type: "POST",
+                data: { AppTypeCode: applicationTypeCode },
+                success: function (response) {
+                    let result = response
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#AppSubTypeCodeDropdown').append('<option value="' + state.appSubTypeCode + '">' + state.appSubTypeName + '</option>');
+                        });
+
+                    }
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+
+            OnLoadOnEdit();
+        }
+
+        function BindAppTypeCategories() {
+            var ApplicationTypeCode = $("#AppTypeCodeDropdown").val();
+            var AppSubTypeCodeName = $("#AppSubTypeCodeDropdown").val();
+            CheckBoxConditions(ApplicationTypeCode, AppSubTypeCodeName);
+
+            var AppSubTypeCode = $("#AppSubTypeCodeDropdown").val();
+            $("#AppTypeCategoriesDropdown").empty();
+            $("#AppTypeCategoriesDropdown").append($("<option></option>").val("0").html('- - Select - -'));
+            $.ajax({
+                url: '@Url.Action("GetAllApplicationTypeCategories", "ApplicationBasicDetails")',
+                dataType: "json",
+                type: "POST",
+                data: { ApplicationSubTypeCode: AppSubTypeCode },
+                success: function (response) {
+                    let result = response
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#AppTypeCategoriesDropdown').append('<option value="' + state.appTypeCatCode + '">' + state.appTypeCatDesc + '</option>');
+                        });
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+        let counterNumber = 0;
+        // let latZ = false; let lngZ = false;
+        let greenBArea = false;
+
+        function ValidateIntegerValue(e) {
+            // Allow: backspace, delete, tab, escape, enter and .
+            if ($.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) !== -1 ||
+                // Allow: Ctrl+A, Command+A
+                (e.keyCode == 65 && (e.ctrlKey === true || e.metaKey === true)) ||
+                // Allow: home, end, left, right, down, up
+                (e.keyCode >= 35 && e.keyCode <= 40)) {
+                // let it happen, don't do anything
+                return;
+            }
+            // Ensure that it is a number and stop the keypress
+            if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
+                e.preventDefault();
+            }
+        }
+
+        function BindDistrict() {
+            var StateDropdown = $("#StateDropdown").val();
+            $("#DistictDropdown").empty();
+            var stateCode = StateDropdown;
+            let Query = "GWRE";
+            $.ajax({
+                //  url: '../../Common/GetAllDistrict',
+                url: '@Url.Action("GetAllDistrict", "ApplicationBasicDetails")',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, Query: Query },
+                success: function (response) {
+                    var data = response;
+                    if (data != null) {
+                        $('select#DistictDropdown').append('<option value="0">- Select District -</option>');
+                        $.each(data, function (i, district) {
+                            $('select#DistictDropdown').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Error!');
+                }
+            });
+        }
+        function BindSubDistrict() {
+            BindWetLandCode();
+            $('select#SelectWetLandAreaValue').empty()
+                .append('<option  value="">-- Select Wetland Code --</option>');
+            $("#SelectWetLandAreaValue").attr("disabled", "disabled").addClass("bggray");
+            $('select#SubDistrictDropdown').empty()
+                .append('<option  value="">-- Select Sub District --</option>')
+            var stateCode = $("#StateDropdown").val();
+            var districtCode = $("#DistictDropdown").val();
+            $.ajax({
+                // url: '../../Common/GetAllSubDistrictBlocks',
+                url: '@Url.Action("GetAllSubDistrictBlocks", "ApplicationBasicDetails")',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, districtCode: districtCode },
+                success: function (response) {
+                    var data = response;
+                    if (data != null) {
+                        $.each(data, function (i, district) {
+                            $('select#SubDistrictDropdown').append('<option value="' + district.blockCode + '">' + district.blockName + '</option>');
+                        });
+                    }
+                    $('select#SubDistrictDropdown').val(@Html.Raw(Model.subDistrictBlocks.BlockCode));
+                },
+                error: function () {
+                    alert('Error!');
+                }
+            });
+        }
+        //#endregion
+        function latlongFunc(id, errmsgid, msg) {
+            if (errmsgid == "#greenBeltNot") {
+                if ($(id).val() == "") {
+                    $(id).css("border-color", "red");
+                    $(errmsgid).text(msg).css("color", "red");
+                    return false;
+                } else {
+                    $(id).css("border-color", "#d9dee3");
+                    $(errmsgid).empty();
+                }
+            } else {
+                if ($(id).val() == "" || $(id).val() == 0 || $(id).val() == "0") {
+                    $(id).css("border-color", "red");
+                    $(errmsgid).text(msg).css("color", "red");
+                    return false;
+                } else {
+                    $(id).css("border-color", "#d9dee3");
+                    $(errmsgid).empty();
+                }
+            }
+        }
+
+        $("#drinkingDomesticUse").click(function () {
+            if ($("#drinkingDomesticUse").prop("checked") == true) {
+                $("#hdnDrinkingDomesticUse").val(true);
+            } else {
+                $("#hdnDrinkingDomesticUse").val(false);
+            }
+            var ApplicationTypeCode = $("#AppTypeCodeDropdown").val();
+            var AppSubTypeCode = $("#AppSubTypeCodeDropdown").val();
+
+        });
+        $("#CommercialUse").click(function () {
+            if ($("#CommercialUse").prop("checked") == true) {
+                $("#hdnCommercialUse").val(true);
+            } else {
+                $("#hdnCommercialUse").val(false);
+            }
+            var ApplicationTypeCode = $("#AppTypeCodeDropdown").val();
+
+            if (ApplicationTypeCode == 3) {
+                if (this.checked) {
+                    $("input#DewateringUse").removeAttr("disabled").removeClass("bggray");
+                    $('label[for="DewateringUse"]').removeClass("bggray");
+                } else {
+                    $("input#DewateringUse").attr("disabled", "disabled").addClass("bggray");
+                    $('label[for="DewateringUse"]').addClass("bggray");
+                    $("input#DewateringUse").prop("checked", false);
+                    $("#hdnDewateringUse").val(false);
+
+                }
+            }
+            var AppSubTypeCode = $("#AppSubTypeCodeDropdown").val();
+
+        });
+        $("#DewateringUse").click(function () {
+			var DUse=false;
+            if ($("#DewateringUse").prop("checked") == true) {
+					DUse=true;
+                $("#hdnDewateringUse").val(true);
+            } else {
+					DUse=false;
+                $("#hdnDewateringUse").val(false);
+            }
+
+            var ApplicationTypeCode = $("#AppTypeCodeDropdown").val();
+            var AppSubTypeCode = $("#AppSubTypeCodeDropdown").val();
+			// if(ApplicationTypeCode==4){
+			// 	if(DUse==true){
+			// 		 $("#CommercialUse").prop("checked",true);
+			// 		  $("#hdnCommercialUse").val(true);
+			// 	}
+			// 	if(DUse==false){
+			// 		 $("#CommercialUse").prop("checked",false);
+			// 		  $("#hdnCommercialUse").val(false);
+			// 	}
+			// }
+
+        });
+
+
+
+        function OnLoadOnEdit() {
+            var ApplicationTypeCode = $("#AppTypeCodeDropdown").val();
+            var AppSubTypeCode = 0;
+            if ($("#AppSubTypeCodeDropdown").val() != null && $("#AppSubTypeCodeDropdown").val() != 0 && $("#AppSubTypeCodeDropdown").val() != "") {
+                AppSubTypeCode = $("#AppSubTypeCodeDropdown").val();
+            }
+
+            CheckBoxConditions(ApplicationTypeCode, AppSubTypeCode);
+
+
+            if ($("input[name='constructionCompletionM.GWCONSTRUCTION']").prop("checked") == false) {
+                $(".nocTaken").hide();
+                $(".NOCTaken_radioButton").hide();
+            }
+
+            var MSMEData = $("#WhetherIndustryIsMSMEDropdown option:selected").text();
+            if (MSMEData == "NO") {
+                $("#MSMETypeDropdown").parent(".col-lg-6").hide()
+            } else {
+                $("#MSMETypeDropdown").parent(".col-lg-6").show()
+            }
+
+        }
+
+        var v_ApplicationCode = 0;
+        $(document).ready(function () {
+            $(".DateFormatNOC").datepicker({
+                dateFormat: 'dd/mm/yy',//check change
+            });
+
+            GetLatitudeAndLongitude();
+            CalculateKLDQuantum();
+            CalculateKLYQuantum();
+            BindSubDistrict();
+            $("#DivSwimmingPoolCheck").hide();
+            if (@Model.RenewalQuantumConditionId == 0) {
+                $("#GreenBeltArea").val('');
+            }
+
+            if ($("#txtPinCode").val() == 0 || $("#txtPinCode").val() == "0") {
+                $("#txtPinCode").val("");
+            }
+            $("#SelectWetLandAreaValue").attr("disabled", "disabled").addClass("bggray");
+
+            $(".FieldSet_Legend").hide();
+            $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").hide();
+            $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").prop("checked", false);
+
+            $("#hdnDrinkingDomesticUse").val(false);
+            $("#hdnCommercialUse").val(false);
+            $("#hdnDewateringUse").val(false);
+
+            v_ApplicationCode = @Html.Raw(Model.ApplicationCode);
+            if (v_ApplicationCode != 0) {
+
+
+
+                var v_AppTypeCode = @Html.Raw(Model.applicationType.AppTypeCode);
+                var v_AppPurposeTypeCode = @Html.Raw(Model.applicationPurpose.AppPurposeCode);
+                var v_AppSubTypeCode = $("#AppSubTypeCodeDropdown").val();
+
+                if (v_AppPurposeTypeCode == 2) {
+
+                    $("#AppPurposeCodeDropdown").attr("disabled", "disabled").addClass("bggray");
+                }
+                $("#AppTypeCodeDropdown").attr("disabled", "disabled").addClass("bggray");
+                // $("#AppSubTypeCodeDropdown").attr("disabled", "disabled").addClass("bggray");
+
+                OnLoadOnEdit();
+                if (v_AppTypeCode == 2) {
+
+                    if (v_AppSubTypeCode == 1) {
+                        $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").attr("disabled", "disabled");
+                        $("#drinkingDomesticUse,#DewateringUse").addClass("bggray");
+                        $('label[for="drinkingDomesticUse"]').addClass("bggray");
+                        $('label[for="DewateringUse"]').addClass("bggray");
+                        $('label[for="CommercialUse"]').addClass("bggray");
+                    }
+                    if (v_AppSubTypeCode == 2) {
+                        $("#DewateringUse").attr("disabled", "disabled");
+                        $('label[for="DewateringUse"]').addClass("bggray");
+                        $("#drinkingDomesticUse,#CommercialUse").removeAttr("disabled");
+                        $("#drinkingDomesticUse,#CommercialUse").removeClass("bggray");
+                        $('label[for="drinkingDomesticUse"]').removeClass("bggray");
+                        $('label[for="CommercialUse"]').removeClass("bggray");
+                    }
+                }
+                if (v_AppTypeCode == 3) {
+                    if (val_CommercialUse == true) {
+                        $("input#DewateringUse").removeAttr("disabled").removeClass("bggray");
+                        $('label[for="DewateringUse"]').removeClass("bggray");
+                    } else {
+                        $("input#DewateringUse").attr("disabled", "disabled").addClass("bggray");
+                        $('label[for="DewateringUse"]').addClass("bggray");
+
+                    }
+                }
+
+                var WetLand = $("#WetLandAread option:selected").val();
+                if (WetLand == "Y") {
+                    $("#SelectWetLandAreaValue").removeAttr("disabled").removeClass("bggray");
+                } else {
+                    $("#SelectWetLandAreaValue").attr("disabled", "disabled").addClass("bggray");
+                }
+
+                if ('@Html.Raw(IsHaveWetLand)'.toLowerCase() === "true") {
+                    $("#WetLandAread").removeAttr("disabled", "disabled").removeClass("bggray");
+                } else {
+                    $("#WetLandAread").attr("disabled", "disabled").addClass("bggray");
+                }
+
+                // CheckBoxConditions(v_AppTypeCode, v_AppSubTypeCode);
+
+            }
+            else {
+                $("#Latitude,#Longitude,#GreenBeltArea").val('');
+            }
+
+        });
+
+        function CheckBoxConditions(ApplicationTypeCode, AppSubTypeCode) {
+            $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").removeAttr("disabled").removeClass("bggray");
+            $('label[for="drinkingDomesticUse"]').removeClass("bggray");
+            $('label[for="DewateringUse"]').removeClass("bggray");
+            $('label[for="CommercialUse"]').removeClass("bggray");
+            $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").prop("checked", false);
+
+            $("#hdnDrinkingDomesticUse").val(false);
+            $("#hdnDewateringUse").val(false);
+            $("#hdnCommercialUse").val(false);
+
+
+            var val_CommercialUse = ('@Html.Raw(Model.CommercialUse)'.toLowerCase() === "true");
+            var val_DrinkingDomesticUse = ('@Html.Raw(Model.DrinkingDomesticUse)'.toLowerCase() === "true");
+            var val_DewateringUse = ('@Html.Raw(Model.DewateringUse)'.toLowerCase() === "true");
+
+            $("#CommercialUse").prop("checked", val_CommercialUse);
+            $("#hdnCommercialUse").val(val_CommercialUse);
+            $("#drinkingDomesticUse").prop("checked", val_DrinkingDomesticUse);
+            $("#hdnDrinkingDomesticUse").val(val_DrinkingDomesticUse);
+            $("#DewateringUse").prop("checked", val_DewateringUse);
+            $("#hdnDewateringUse").val(val_DewateringUse);
+
+            if (ApplicationTypeCode > 0) {
+
+                if (ApplicationTypeCode == 1) {
+                    $("#DivSwimmingPoolCheck").hide();
+                    $(".FieldSet_Legend").show();
+                    $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+
+                    $("#DewateringUse").attr("disabled", "disabled");
+                    $('label[for="CommercialUse"]').text("Commercial");
+                    $('label[for="DewateringUse"]').addClass("bggray");
+                }
+                if (ApplicationTypeCode == 2) {
+                    $("#DivSwimmingPoolCheck").hide();
+                    $(".FieldSet_Legend").show();
+                    $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+                    $('label[for="CommercialUse"]').text("Commercial/Industrial");
+                    $('label[for="drinkingDomesticUse"]').text("Drinking Domestic Use");
+                    $("#DewateringUse").attr("disabled", "disabled").addClass("bggray");
+                    $('label[for="DewateringUse"]').addClass("bggray");
+
+                }
+                if (ApplicationTypeCode == 3) {
+                    $("#DivSwimmingPoolCheck").show();
+                    $(".FieldSet_Legend").show();
+                    $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+                    $('label[for="CommercialUse"]').text("Commercial/Construction");
+                    $('label[for="drinkingDomesticUse"]').text("Drinking Domestic Use");
+                    $('label[for="DewateringUse"]').text("Dewatering");
+                    if (!(val_DewateringUse == true || val_CommercialUse == true)) {
+                        $("#DewateringUse").attr("disabled", "disabled").addClass("bggray");
+                        $('label[for="DewateringUse"]').addClass("bggray");
+                    }
+                }
+                if (ApplicationTypeCode == 4) {
+                    $("#DivSwimmingPoolCheck").hide();
+                    $(".FieldSet_Legend").show();
+                    $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+                    $('label[for="CommercialUse"]').text("Commercial/Mining");
+                    $('label[for="drinkingDomesticUse"]').text("Drinking Domestic Use");
+                    $('label[for="DewateringUse"]').text("Dewatering");
+
+                    //$("#CommercialUse").attr("disabled", "disabled");
+                  //  $("#CommercialUse").prop("checked", true);
+                  // $("#hdnCommercialUse").val(true);
+                   // $('label[for="CommercialUse"]').addClass("bggray");
+                }
+                if (ApplicationTypeCode == 5) {
+                    $("#DivSwimmingPoolCheck").hide();
+                    $(".FieldSet_Legend").show();
+                    $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+
+                    $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").attr("disabled", "disabled");
+                    $('label[for="CommercialUse"]').text("Commercial");
+                    $('label[for="drinkingDomesticUse"]').addClass("bggray");
+                    $('label[for="DewateringUse"]').addClass("bggray");
+                    $('label[for="CommercialUse"]').addClass("bggray");
+                    $("#drinkingDomesticUse").prop("checked", true);
+                    $("#hdnDrinkingDomesticUse").val(true);
+                }
+
+                if (ApplicationTypeCode == 6) {
+                    $("#DivSwimmingPoolCheck").hide();
+                    $(".FieldSet_Legend").show();
+                    $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+
+                    $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").attr("disabled", "disabled");
+                    $('label[for="CommercialUse"]').text("Agriculture");
+                    $('label[for="drinkingDomesticUse"]').addClass("bggray");
+                    $('label[for="DewateringUse"]').addClass("bggray");
+                    $('label[for="CommercialUse"]').addClass("bggray");
+                    $("#CommercialUse").prop("checked", true);
+                    $("#hdnCommercialUse").val(true);
+                }
+            }
+            if (ApplicationTypeCode > 0 && AppSubTypeCode > 0) {
+
+                if (ApplicationTypeCode == 2 && AppSubTypeCode == 1) {
+                    $("#CommercialUse").prop("checked", true);
+                    $("#hdnCommercialUse").val(true);
+                    $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").attr("disabled", "disabled");
+                    $("#drinkingDomesticUse,#DewateringUse").addClass("bggray");
+                    $('label[for="drinkingDomesticUse"]').addClass("bggray");
+                    $('label[for="DewateringUse"]').addClass("bggray");
+                    $('label[for="CommercialUse"]').addClass("bggray");
+                }
+                if (ApplicationTypeCode == 2 && AppSubTypeCode == 2) {
+                    $("#DewateringUse").attr("disabled", "disabled");
+                    $('label[for="DewateringUse"]').addClass("bggray");
+
+                    if (val_CommercialUse != true) {
+                        $("#CommercialUse").prop("checked", false);
+                        $("#hdnCommercialUse").val(false);
+                    }
+
+                    $("#drinkingDomesticUse,#CommercialUse").removeAttr("disabled");
+                    $("#drinkingDomesticUse,#CommercialUse").removeClass("bggray");
+                    $('label[for="drinkingDomesticUse"]').removeClass("bggray");
+                    $('label[for="CommercialUse"]').removeClass("bggray");
+
+                }
+
+
+            }
+        }
+
+        function ValidateLatitude() {
+            //  $("#lblLat").hide();
+            var latRangeRegex = /^([6-9](\.\d{1,4})?|([1-2]\d)(\.\d{1,4})?|3[0-6](\.\d{1,4})?)$/;
+            var latRangeRegex = /^([6-9](\.\d{1,6})?|([1-2]\d)(\.\d{1,6})?|3[0-6](\.\d{1,6})?)$/;
+            var latitudeMax = parseFloat($("#LatMax").val());
+            var latitudeMin = parseFloat($("#LatMin").val());
+            var latitude = parseFloat($("#Latitude").val());
+
+            if (latitudeMin == "0" || latitudeMax == "0" || latitudeMin == "0.0000000000" || latitudeMax == "0.0000000000") {
+                if (latRangeRegex.test($("#Latitude").val())) {
+                    $("#Latitude").css("border-color", "#d9dee3");
+                    $('#errorLatitude').empty();
+                    // latZ = true;
+                    isLatitudeValid = true;
+                    return true;
+                }
+                else {
+                    $("#Latitude").css("border-color", "red");
+                    $('#errorLatitude').text("please enter value between 6.0000 and 36.0000 with up to 6 decimal places").css("color", "red");
+                    // latZ = false;
+                    isLatitudeValid = false;
+                    return false;
+                }
+            }
+            else {
+                CheckLatitude(latitude, latitudeMax, latitudeMin);
+            }
+        }
+
+        function CheckLatitude(latitude, latitudeMax, latitudeMin) {
+            if (latitude <= latitudeMin || latitude >= latitudeMax) {
+                $("#Latitude").css("border-color", "red");
+                $('#errorLatitude').text("please enter value between " + latitudeMin + " and " + latitudeMax + " with up to 6 decimal places").css("color", "red");
+                isLatitudeValid = false;
+                return false;
+            } else {
+                $("#Latitude").css("border-color", "#d9dee3");
+                $('#errorLatitude').empty();
+                isLatitudeValid = true;
+                return true;
+            }
+        }
+
+        function ValidateLongitude() {
+            var latRangeRegex = /^(68(\.\d{1,6})?|69(\.\d{1,6})?|79(\.\d{1,6})?|89(\.\d{1,6})?|[7-9][0-8](\.\d{1,6})?)$/;
+            var longitudeMax = parseFloat($("#LongMax").val());
+            var longitudeMin = parseFloat($("#LongMin").val());
+            var longitude = parseFloat($("#Longitude").val());
+
+            if (longitudeMin == "0" || longitudeMax == "0" || longitudeMin == "0.0000000000" || longitudeMax == "0.0000000000") {
+                if (latRangeRegex.test($("#Longitude").val())) {
+                    $("#Longitude").css("border-color", "#d9dee3");
+                    $('#errorLongitude').empty();
+                    // lngZ = true;
+                    isLongitudeValid = true;
+                    return true;
+                }
+                else {
+                    $("#Longitude").css("border-color", "red");
+                    $('#errorLongitude').text("please enter value between 68.0000 and 98.0000 with up to 6 decimal places").css("color", "red");
+                    // lngZ = false;
+                    isLongitudeValid = false;
+                    return false;
+                }
+            }
+            else {
+                CheckLongitude(longitude, longitudeMax, longitudeMin);
+            }
+        }
+
+        function CheckLongitude(longitude, longitudeMax, longitudeMin) {
+            if (longitude <= longitudeMin || longitude >= longitudeMax) {
+                $("#Longitude").css("border-color", "red");
+                $('#errorLongitude').text("please enter value between " + longitudeMin + " and " + longitudeMax + " with up to 6 decimal places").css("color", "red");
+                isLongitudeValid = false;
+                return false;
+            } else {
+                $("#Longitude").css("border-color", "#d9dee3");
+                $('#errorLongitude').empty();
+                isLongitudeValid = true;
+                return true;
+            }
+        }
+
+        function GetLatitudeAndLongitude() {
+            var blockcode = $("#SubDistrictDropdown").val();
+             var BlockSelectedText =$("#SubDistrictDropdown option:selected").text();
+            let OE_result = BlockSelectedText.split("-")[1].replace(")", "").trim();
+            if($("#AppTypeCodeDropdown").val()==3){ 
+                if(OE_result=="OVER EXPLOITED"){
+                       $("#DivSwimmingPoolCheck").hide();
+                }else{
+                     $("#DivSwimmingPoolCheck").show();
+                }
+            }else{
+                $("#DivSwimmingPoolCheck").hide();
+            }
+            $.ajax({
+                url: '@Url.Action("GetLatitudeAndLongitude", "ApplicationBasicDetails")',
+                dataType: "json",
+                type: "POST",
+                data: { BlockCode: blockcode },
+                success: function (result) {
+                    $("#LatMax").val(result[0].latMax);
+                    $("#LatMin").val(result[0].latMin);
+                    $("#LongMax").val(result[0].longMax);
+                    $("#LongMin").val(result[0].longMin);
+
+                    if (result[0].latMax == 0) {
+                        var a = parseFloat(36.0000).toFixed(4);
+                    }
+                    else {
+                        var a = result[0].latMax;
+                    }
+                    if (result[0].latMin == 0) {
+                        var b = parseFloat(6.0000).toFixed(4);
+                    }
+                    else {
+                        var b = result[0].latMin;
+                    }
+                    if (result[0].longMax == 0) {
+                        var c = parseFloat(98.0000).toFixed(4);
+                    }
+                    else {
+                        var c = result[0].longMax;
+                    }
+                    if (result[0].longMin == 0) {
+                        var d = parseFloat(68.0000).toFixed(4);
+                    }
+                    else {
+                        var d = result[0].longMin;
+                    }
+
+                    var formattedLat = '(' + b + ' - ' + a + ')';
+                    var formattedLong = '(' + d + ' - ' + c + ')';
+
+                    $("#dynamicLat").text(formattedLat);
+                    $("#dynamicLong").text(formattedLong);
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+        function CalculateKLDQuantum() {
+            var AppliedForId = ($("#RenewalQuantumConditionDropdown").val() === '' || $("#RenewalQuantumConditionDropdown").val() === null) ? 0 : parseInt($("#RenewalQuantumConditionDropdown").val());
+            var txtPreviousQuantumKLD = 0;
+            var txtRenewalQuantumKLD = 0;
+            var txtTotalQuantumKLD = 0;
+
+            txtPreviousQuantumKLD = ($("#txtPreviousQuantumKLD").val() === "" || $("#txtPreviousQuantumKLD").val() === undefined || $("#txtPreviousQuantumKLD").val() === null) ? 0 : parseFloat($("#txtPreviousQuantumKLD").val());
+            txtRenewalQuantumKLD = ($("#txtRenewalQuantumKLD").val() === "" || $("#txtRenewalQuantumKLD").val() === undefined || $("#txtRenewalQuantumKLD").val() === null) ? 0 : parseFloat($("#txtRenewalQuantumKLD").val());
+
+            if (AppliedForId == 0 || AppliedForId == 1) {
+                txtTotalQuantumKLD = txtPreviousQuantumKLD;
+                $("#txtRenewalQuantumKLD").attr('disabled', 'disabled').addClass('bggray');
+                $("#txtRenewalQuantumKLY").attr('disabled', 'disabled').addClass('bggray');
+                $("#txtRenewalQuantumKLD").val('');
+                $("#txtRenewalQuantumKLY").val('');
+            } else {
+                $("#txtRenewalQuantumKLD").removeAttr('disabled').removeClass('bggray');
+                $("#txtRenewalQuantumKLY").removeAttr('disabled').removeClass('bggray');
+            }
+            if (AppliedForId == 2) {
+                txtTotalQuantumKLD = txtPreviousQuantumKLD + txtRenewalQuantumKLD;
+            }
+            if (AppliedForId == 3) {
+                txtTotalQuantumKLD = txtPreviousQuantumKLD - txtRenewalQuantumKLD;
+                if (!(txtTotalQuantumKLD > 0)) {
+                    txtTotalQuantumKLD = 0;
+                    swal("Error!", "Total Quantum KLD must be Greater Than Zero(0) [A-B > 0].", "error");
+                }
+            }
+            $("#txtTotalQuantumKLD").val(txtTotalQuantumKLD.toFixed(2));
+            $("#hdnTotalQuantumKLD").val(txtTotalQuantumKLD.toFixed(2));
+
+        }
+
+        function CalculateKLYQuantum() {
+            var AppliedForId = ($("#RenewalQuantumConditionDropdown").val() === '' || $("#RenewalQuantumConditionDropdown").val() === null) ? 0 : parseInt($("#RenewalQuantumConditionDropdown").val());
+
+            var txtPreviousNocQuantumKLY = 0;
+            var txtRenewalQuantumKLD = 0;
+            var txtTotalQuantumKLY = 0;
+
+            txtPreviousNocQuantumKLY = ($("#txtPreviousNocQuantumKLY").val() === "" || $("#txtPreviousNocQuantumKLY").val() === undefined || $("#txtPreviousNocQuantumKLY").val() === null) ? 0 : parseFloat($("#txtPreviousNocQuantumKLY").val());
+            txtRenewalQuantumKLY = ($("#txtRenewalQuantumKLY").val() === "" || $("#txtRenewalQuantumKLY").val() === undefined || $("#txtRenewalQuantumKLY").val() === null) ? 0 : parseFloat($("#txtRenewalQuantumKLY").val());
+            if (AppliedForId == 0 || AppliedForId == 1) {
+                txtTotalQuantumKLY = txtPreviousNocQuantumKLY;
+            }
+            if (AppliedForId == 2) {
+                txtTotalQuantumKLY = txtPreviousNocQuantumKLY + txtRenewalQuantumKLY;
+            }
+            if (AppliedForId == 3) {
+                txtTotalQuantumKLY = txtPreviousNocQuantumKLY - txtRenewalQuantumKLY;
+                if (!(txtTotalQuantumKLY > 0)) {
+                    swal("Error!", "Total Quantum KLY must be Greater Than Zero(0) [A-B > 0]", "error");
+                    txtTotalQuantumKLY = 0;
+                }
+            }
+
+            $("#txtTotalQuantumKLY").val(txtTotalQuantumKLY.toFixed(2));
+            $("#hdnTotalQuantumKLY").val(txtTotalQuantumKLY.toFixed(2));
+        }
+        $("#RenewalQuantumConditionDropdown").change(function () {
+
+            CalculateKLDQuantum();
+            CalculateKLYQuantum();
+            if (this.value == 1) {
+                $("#txtRenewalQuantumKLD").attr('disabled', 'disabled').addClass('bggray');
+                $("#txtRenewalQuantumKLY").attr('disabled', 'disabled').addClass('bggray');
+                $("#IdFinalQuantumApplied").text("Final Quantum Applied [C = A]");
+            } else {
+                $("#txtRenewalQuantumKLD").removeAttr('disabled').removeClass('bggray');
+                $("#txtRenewalQuantumKLY").removeAttr('disabled').removeClass('bggray');
+                if (this.value == 2) {
+                    $("#IdFinalQuantumApplied").text("Final Quantum Applied [C = A+B]");
+                }
+                if (this.value == 3) {
+                    $("#IdFinalQuantumApplied").text("Final Quantum Applied [C = A-B]");
+                }
+            }
+        });
+
+        function WaiveOffOpenPdf(fullPath, attachmentID) {
+            var url = "../../ApplicationBasicDetails/ViewFile?fileName=" + encodeURIComponent(fullPath);
+            document.getElementById(attachmentID).href = url;
+        }
+
+    </script>
+}
+

@@ -1,0 +1,20 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+
+
+<h1>hello test</h1>
+<br />
+<button id="downloadButton">Download Invoice</button>
+
+<script type="text/javascript">
+    document.getElementById('downloadButton').addEventListener('click', function () {
+        window.location.href = '@Url.Action("DownloadInvoice")';
+    });
+
+    // // Automatically trigger the download when the page loads
+    // window.onload = function () {
+    //     window.location.href = '@Url.Action("DownloadInvoice")';
+    // };
+</script>

@@ -1,0 +1,136 @@
+﻿@using eNiwarn.Domain.Entities.Admin.Form;
+@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+@using eNiwarn.Domain.Entities.User;
+
+@using System.Globalization;
+@model IEnumerable<eNiwarn.Domain.Entities.Internal.RaiseQueryDetail>
+
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    //   //  Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    // }
+}
+
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+</style>
+<div class="container-xxl" id="DeWateringProposedDiv">
+
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-primary mb-0 mt-3">
+
+                <div class="card-body">
+
+                    <div class="" id="DeWateringProposedDivToggle">
+
+                        <!-- Basic Layout -->
+                        <div class="row bg-f9">
+                            <div class="col-xl">
+                                <div class="mb-4">
+
+                                    <div class="container">
+                                        <h2 class="text-dark">Evaluation Officer Raised Query</h2>
+
+                                        <div class="card bgf9 p-4">
+                                            @*<div class="row">
+                                            <div class="col-md-12 mb-3">
+                                            <h3 class="dewateringHeading">Number Of Proposed Structures:</h3>
+                                            </div>
+                                            </div>*@
+                                            <div class="form-group">
+                                                @if (@TempData["msg"] != null)
+                                                {
+                                                    <p style="color:green">@TempData["msg"]</p>
+                                                }
+                                            </div>
+                                            <div class="row mb-4">
+                                                <div class="col-md-12">
+
+
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-hover">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Sr No.</th>
+                                                                    <th>
+																		Application Code<br /> Application Number
+                                                                    </th>
+                                                                    <th>
+																		Project Name
+                                                                    </th>
+                                                                    <th>
+																		App Type<br />App Purpose
+                                                                    </th>
+                                                                    <th>
+																		Received date
+                                                                    </th>
+                                                                    <th>
+                                                                        Action
+                                                                    </th>
+                                                                </tr>
+                                                            </thead>
+                                                            @{
+                                                                int i = 1;
+                                                            }
+                                                            <tbody>
+                                                                @foreach (var item in Model)
+                                                                {
+                                                                    <tr>
+                                                                        <td>
+                                                                            @i
+                                                                        </td>
+                                                                        @{
+                                                                            i++;
+                                                                        }
+                                                                        <td>
+                                                                            @Html.DisplayFor(modelItem => item.ApplicationCode)
+																			<br /> @Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                                                        </td>
+                                                                        <td>
+																			@Html.DisplayFor(modelItem => item.ProjectName)
+                                                                        </td>
+                                                                        <td>
+																			@Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)
+                                                                        </td>
+
+
+                                                                        <td>
+																			@Convert.ToDateTime(item.ReceiptDate).ToString("dd-MM-yyyy")
+                                                                        </td>
+                                                                        <td>
+
+                                                                            @Html.ActionLink("Process", "QueryraisedAction", "ExRaisedQuery", new { ApplicationCode = item.ApplicationCode })
+                                                                            @* @Html.ActionLink("Click","QueryraisedAction", "AppBasicDetails", new { ApplicationCode = item.ApplicationCode }) *@
+
+
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

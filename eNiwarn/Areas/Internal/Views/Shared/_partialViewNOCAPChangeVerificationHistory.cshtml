@@ -1,0 +1,185 @@
+﻿@using eNiwarn.Domain.Entities.Internal
+
+@* @model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails; *@
+@{
+    var final_NOCAPChangeVerificationHistoryForOfficeChangeList = ViewData["NOCAPChangeHistoryForOfficeChangeList"] as List<NOCAPChangeHistoryForOfficeChange>;
+}
+<style type="text/css" id="mediacss">
+
+</style>
+<div class="container-xxl mt-3" id="FinalSubmissionDiv1">
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-success mb-0">
+                <div class="card-body">
+
+                    <div class="col-md-12 text-end">
+
+                        <p class="printicon">
+                            <a id="btnExport"><i class='bx bxs-file-pdf'></i></a>
+                            <a onclick='handlePrint()'><i class='bx bx-printer'></i></a>
+                        </p>
+
+                    </div>
+                    <div class="col-md-12 my-3">
+                        <input type="hidden" class="form-control" />
+                    </div>
+                    <div class="col-md-12 my-3 text-end printicon">
+                        <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+                    </div>
+                   
+                        <div class="col-sm-12 reportFormData tablePrint PdfDivSection" id="tblFinalSubmission">
+
+                        <div class="my-3">
+
+
+                            <div class="text-nowrap table-responsive">
+                                <table class="table tbl-main" cellspacing="0" cellpadding="0">
+                                    @if (final_NOCAPChangeVerificationHistoryForOfficeChangeList != null)
+                                    {
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <table class="table table-bordered table-collapsed">
+                                                        <thead>
+                                                            <tr>
+                                                                <th colspan="3">NOCAP Change Verification History For Office Change Details</th>
+                                                            </tr>
+
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td><strong>APPLICATION CODE: </strong><span>@final_NOCAPChangeVerificationHistoryForOfficeChangeList[0].ApplicationCode</span></td>
+                                                                <td><strong>Project Name: </strong><span>@final_NOCAPChangeVerificationHistoryForOfficeChangeList[0].ProjectName</span></td>
+                                                                <td><strong>Application Number: </strong><span>@final_NOCAPChangeVerificationHistoryForOfficeChangeList[0].ApplicationNumber</span></td>
+                                                        </tr>
+                                                      
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            <tr class="indusProcessingField">
+                                                <td style="border-bottom: none;">
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered">
+                                                           
+                                                            <tbody>
+
+                                                                <tr class="bg-primary">
+                                                                    <td class="text-white">Sr No.</td>
+                                                                    <td class="text-white">EO_UserName</td>
+                                                                    <td class="text-white">EO_CreateDate</td>
+                                                                    <td class="text-white">EO_Remarks</td>
+                                                                    <td class="text-white">HOD_UserName</td>
+                                                                    <td class="text-white">HOD_ApprovedDate</td>
+                                                                    <td class="text-white">HOD_Remark</td>
+                                                                    <td class="text-white">ActionDate</td>
+                                                                    <td class="text-white">ActionName</td>                                                                   
+                                                          
+                                                                </tr>
+                                                            </tbody>
+                                                            <tbody id="EACSummary_TableData">
+
+                                                                @{
+                                                                    int SrNo = 1;
+                                                                    foreach (var item in @final_NOCAPChangeVerificationHistoryForOfficeChangeList)
+                                                                    {
+                                                                        <tr>
+                                                                            <td style="width:5%">@SrNo</td>
+                                                                            <td style="width:12%">@item.EO_UserName</td>
+                                                                            @if (@item.EO_CreateDate == null)
+                                                                            {
+                                                                                <td></td>
+                                                                            }
+                                                                            else{
+                                                                                <td style="width:25%">@Convert.ToDateTime(@item.EO_CreateDate).ToString("dd-MM-yyyy")</td>
+                                                                            }
+                                                                                                                                 
+                                                                            <td style="width:13%">@item.EO_Remarks</td>
+                                                                            <td style="width:13%">@item.HOD_UserName</td>
+                                                                            @if (@item.HOD_ApprovedDate == null)
+                                                                            {
+                                                                                <td></td>
+                                                                            }
+                                                                            else
+                                                                            {                                                                               
+                                                                                <td style="width:25%">@Convert.ToDateTime(@item.HOD_ApprovedDate).ToString("dd-MM-yyyy")</td>
+                                                                            }
+                                                                                                                                                 
+                                                                            <td style="width:13%">@item.HOD_Remark</td>
+                                                                          
+                                                                            <td style="width:25%">@Convert.ToDateTime(@item.ActionDate).ToString("dd-MM-yyyy")</td>
+                                                                         
+                                                                                                                                                   
+                                                                            <td style="width:13%">@item.ActionName</td>
+                                                                        </tr>
+                                                                        SrNo++;
+                                                                    }
+                                                                }
+
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                        </tbody>
+
+                                    }
+
+
+
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+
+<script src="~/lib/pdf/jspdf.umd.min.js"></script>
+<script src="~/lib/pdf/html2canvas.min.js"></script>
+<script src="~/lib/pdf/jspdf-html2canvas.min.js"></script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        //let ApplicationCode = $("#ApplicationCode").val();
+        //console.log(ApplicationCode);
+        $(".divImgas_NocFile").hide();
+        pdfViewLink("#Id_FilePath");
+        pdfViewLink("#Id_FilePathRR");
+        pdfViewLink("#Id_FilePathEACRR");
+        $(".btnNext,.btn-prev").click(function () {
+            $("#mediacss").html('');
+        });
+        $("#appCodeReport").html($("#ApplicationCode").val());
+        let btn = document.getElementById('btnExport');
+
+        $("#btnExport").click(function () {
+            html2PDF(page, {
+                jsPDF: {
+                    format: 'a4',
+                },
+                imageType: 'image/jpeg',
+                output: './pdf/report.pdf'
+            });
+        });
+
+    });
+    function pdfViewLink(id) {
+        if ($(id).val() != '') {
+            var idVal = $(id).val();
+            var MoM_Path1 = "../../AppBasicDetails/ViewFilePage?fileName=" + encodeURIComponent(idVal);
+            $(id).siblings(".divImgas_NocFile").show();
+            $(id).siblings(".divImgas_NocFile").html('<a target="_blank" href="' + MoM_Path1 + '"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span>');
+        }
+    }
+
+</script>

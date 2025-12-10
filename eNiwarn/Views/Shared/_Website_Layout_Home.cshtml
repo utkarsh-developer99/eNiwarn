@@ -1,0 +1,381 @@
+﻿@using eNiwarn.Domain.Entities.User;
+@using eNiwarn.Domain.Entities.PP;
+@using eNiwarn.Domain.Entities.Common;
+@inject IHttpContextAccessor _contx;
+@inject IConfiguration _configuration;
+@{
+    //var modelData = TempData["UserDetails"] as eNiwarn.Domain.Entities.User.Users;
+    //   eNiwarn.Domain.Entities.User.Users modelData =   (eNiwarn.Domain.Entities.User.Users)ViewData["UserDetails"];
+
+    var modelData = ViewData["UserData"] as Users;
+    var itemdata = ViewData["MinistryDetails"] as List<Comman_HeaderDetail>;
+
+}
+<!DOCTYPE html>
+<html lang="en" class="min-height-100 h-100">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] BhuNeer APP</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="~/images/favicon.ico" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" asp-append-version="true" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
+          rel="stylesheet" asp-append-version="true" />
+
+    <!-- Icons. Uncomment required icon fonts -->
+
+    <link rel="stylesheet" href="~/userprofile/vendor/fonts/boxicons.css" />
+
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="~/userprofile/vendor/css/core.css" class="template-customizer-core-css" />
+    <link rel="stylesheet" type="text/css" href="~/jbility/css/jbility.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/userprofile/vendor/css/theme-default.css" class="template-customizer-theme-css" />
+    <link rel="stylesheet" href="~/userprofile/css/demo.css" asp-append-version="true" />
+    <link href="~/css/admindasboard.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/sweetalert2/sweetalert2.min.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href="~/userprofile/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+
+    <link rel="stylesheet" href="~/userprofile/vendor/libs/apex-charts/apex-charts.css" />
+    <link href="~/css/website.css" rel="stylesheet" asp-append-version="true" />
+    @* <link href="~/particles/css/style.css" rel="stylesheet" /> *@
+    @*<link href="~/css/adminlayout.css" rel="stylesheet" asp-append-version="true" />*@
+    <!-- Page CSS -->
+    <!-- Helpers -->
+    <script src="~/sweetalert2/sweetalert2.all.min.js" asp-append-version="true"></script>
+    <script src="~/userprofile/vendor/js/helpers.js" asp-append-version="true"></script>
+    <script src="~/jquery/jquery.min.js" asp-append-version="true"></script>
+
+    @* <script src="~/jquery/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script> *@
+    <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
+    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
+    @*<script src="~/userprofile/js/config.js"></script>*@
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/website.js" asp-append-version="true"></script>
+    <script src="~/Custom/inputFields.js" asp-append-version="true"></script>
+    <script src="~/custom/ajaxhelper.js" asp-append-version="true"></script>
+    @*  <script src="~/jquery/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js" type="text/javascript" asp-append-version="true"></script>
+    <script src="~/validate-js/validate.min.js" asp-append-version="true"></script> *@
+    <style>
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.5); /* Transparent background */
+            z-index: 999; /* Ensure the overlay is above other content */
+            display: none; /* Initially hidden */
+        }
+    </style>
+
+</head>
+<body id="bodyWeb">
+    @await Html.PartialAsync("~/Views/Shared/PartialLoader.cshtml")
+    <div class="overlay" id="overlay"></div>
+    <!-- Layout wrapper -->
+    <div class="layout-wrapper layout-content-navbar">
+        <div class="layout-container">
+            <!-- Menu -->
+            <!-- / Menu -->
+            <!-- Layout container -->
+            @if (itemdata != null)
+            {
+                <div class="w-100 d-flex flex-column min-vh-100">
+                    <!-- Navbar -->
+                    <div id="headerTop">
+                        <nav class="bg-theme2 border-bottom nav-top">
+                            <div class="container d-flex flex-wrap">
+                                <ul class="nav me-auto">
+                                    <li class="nav-item">
+                                        <a href="#" class="nav-link text-white px-2 active"><i class='bx bxs-phone-call'></i> @itemdata[0].Org_ContactNo</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="#" class="nav-link text-white px-2 active"><i class='bx bxl-whatsapp'></i> @itemdata[0].Org_WhatsAppNo</a>
+                                    </li>
+                                    <li class="nav-item"><a href="mailto:bhuneersupport-cgwa@gov.in" class="nav-link text-white px-2"><i class='bx bxl-gmail'></i> bhuneersupport-cgwa[at]gov[dot]in</a></li>
+                                </ul>
+                                <ul class="nav">
+                                </ul>
+                            </div>
+                        </nav>
+                        <header class="py-2 bg-white">
+                            <div class="container">
+
+                                <div class="row">
+                                    <div class="col-md-7 col-lg-8">
+                                        <div class="d-flex justify-content-md-center justify-content-lg-start">
+                                            @await Html.PartialAsync("~/Views/Shared/PartialSatyamevLogo.cshtml")
+                                            <div class="logo_text">
+                                                <strong lang="hi">@itemdata[0].Ministry_NameInHindi, @itemdata[0].Org_NameInHindi</strong>
+                                                <h1>@itemdata[0].Ministry_Name, <br />@itemdata[0].Org_Name</h1>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5 col-lg-4 text-lg-end">
+                                        <a href="#">
+                                            @await Html.PartialAsync("~/Views/Shared/PartialLogo.cshtml")
+                                            @* <img src="@itemdata[0].Logo_Url" class="img-fluid logoBhu" alt="Bhu Nir App" /> *@
+                                        </a>
+                                        @*<h3 class="logo-subheading">NOC Issuance for Water Extraction</h3>*@
+                                        @* <h3 class="logo-subheading" style="text-transform: uppercase;">
+                                    <span class="char">N</span>OC <span class="char">I</span>ssuance for <span class="char">Wa</span>te<span class="char">r</span> <span class="char">A</span>bstractio<span class="char">n</span>
+                                    </h3> *@
+                                    </div>
+                                </div>
+                            </div>
+                        </header>
+
+                    </div>
+
+
+                    <!-- / Navbar -->
+                    <!-- Content wrapper -->
+                    @* <div class="content-wrapper gradient-custom webLayout" id="particles-js"> *@
+                    <div class="content-wrapper webLayout">
+                        @if (itemdata[0].Marquee_Validate == 1)
+                        {
+                            <marquee direction="left" behavior="alternate" style="font-size: 25px;color: aliceblue;">
+                                @itemdata[0].Marquee_Message
+                            </marquee>
+                        }
+
+                        <partial name="NotificationAlert" />
+                        @RenderBody()
+                        <div class="content-backdrop fade"></div>
+                    </div>
+
+                    @*Start Modal*@
+                    <!-- Feedback Button -->
+
+                    <div class="feedBackBtn">
+                        <a href="~/pdf/usermannual(bhuneerapp).pdf" target="_blank" class="btn btn-primary" style="width:151px;">
+                            <i class='bx bx-file me-2'></i>
+                            <span class="align-middle">User Mannual</span>
+                        </a>
+                    </div>
+                    <div class="feedBackBtn1">
+                        <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#feedbackModal" style="width:151px;">
+                            <i class='bx bx-message-rounded-dots me-2'></i>
+                            <span class="align-middle">Feedback</span>
+                        </a>
+                    </div>
+                    <div class="feedBackBtn2">
+                        <a href="~/pdf/FAQ.pdf" target="_blank" class="btn btn-primary" style="width:151px;">
+                            <i class='bx bx-help-circle me-2'></i>
+                            <span class="align-middle">FAQ</span>
+                        </a>
+                    </div>
+
+                    <div class="feedBackBtn3">
+
+                        <a href="#" class="btn btn-primary" style="width:151px;">
+                            Help Desk
+                            <br />
+                            <i class='bx bxl-whatsapp'></i>
+
+                            @itemdata[0].Org_WhatsAppNo
+                        </a>
+
+
+                    </div>
+                    @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:Grievance").Value) == true)
+                    {
+                        <div class="feedBackBtn3">
+                            <a class="btn btn-primary" asp-action="SendOTP" asp-controller="Grievance" style="width:151px;">
+                                <i class='bx bx-comment-dots me-2'></i>
+                                <span class="align-middle">Grievance</span>
+                            </a>
+                        </div>
+                        <div class="feedBackBtn4">
+                            <a class="btn btn-primary" asp-action="TrackGrievance" asp-controller="Grievance" style="width:151px;">
+                                <i class='bx bx-grid-horizontal me-2'></i>
+                                <span class="align-middle">Track Your Grievance</span>
+                            </a>
+                        </div>
+                    }
+                    <marquee direction="left" behavior="alternate" style="font-size: 15px;color:darkred;">
+                        <strong>
+                            Note: Only Company PAN Is to be used for registration on Bhuneer APP and filing application of the respective project. CGWA shall not be responsible for any future concern(s) arising out of using PAN other than the Company PAN for registration and filing application.
+                        </strong>
+                    </marquee>
+                    <!-- Start Modal -->
+                    <div class="modal fade" id="feedbackModal" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="feedbackModalLabel" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="feedbackModalLabel" style="font-size: 26px; text-transform: uppercase; font-weight: bold;">
+                                        Feedback
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form id="feedbackForm" method="post" asp-action="FeedBackCreate" asp-controller="Login">
+                                        <div class="mb-3">
+                                            <input type="text" class="form-control" id="firstName" name="FirstName" placeholder="First Name" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <input type="text" class="form-control" id="lastName" name="LastName" placeholder="Last Name">
+                                        </div>
+                                        <div class="mb-3">
+                                            <input type="email" class="form-control" id="email" name="Email" placeholder="Email" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <input type="text" id="phone" name="PhoneNumber" maxlength="10" minlength="10" pattern="[1-9]{1}[0-9]{9}" class="form-control" placeholder="Phone Number" required />
+                                        </div>
+                                        <div class="mb-3">
+                                            <textarea class="form-control" id="message" name="UserMessage" rows="4" placeholder="Write your message (100 words)" required></textarea>
+                                        </div>
+                                        <div class="mb-3">
+                                            <div id="rateYo"></div>
+                                            <input type="hidden" name="Bhunir_rating" id="Bhunir_rating" required />
+                                            <span class="text-danger" id="Bhunir_ratingError"></span>
+                                        </div>
+                                        <div class="mb-3">
+                                            <div class="form-outline form-white mb-2">
+                                                <div class="input-group mb-3">
+                                                    <span class="form-control" name="CaptureCode" id="CaptureCode">@TempData["Capture"]</span>
+                                                    <a class="btn btn-success" id="btnload" href="@Url.Action("RandomNoGenrate", "Home")">
+                                                        <i class="bx bx-refresh" style="font-size:30px;color:white"></i>
+                                                    </a>
+                                                    <input type="number" name="capture" id="capture" maxlength="6" class="form-control" placeholder="Please Enter Capture" required oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);" />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            <button type="submit" class="btn btn-primary">Submit</button>
+                                        </div>
+                                    </form>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- End Modal -->
+
+
+                    <footer class="mt-auto" id="footerSite">
+                        <div class="bg-theme">
+                            <div class="container py-2">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <p class="text-white mb-0">@itemdata[0].Org_Address</p>
+                                        <ul class="list-inline mb-0">
+                                            <li class="m-0 pl-10 pr-10">
+                                                <a class="text-white text-decoration-none" href="#">
+                                                    <i class='bx bx-phone-call'>
+
+                                                    </i> @itemdata[0].Org_ContactNo
+                                                </a>
+                                                &nbsp;
+
+                                                <a class="text-white text-decoration-none" href="#">
+                                                    <i class='bx bxl-whatsapp'></i> @itemdata[0].Org_WhatsAppNo
+                                                </a>
+                                                &nbsp;
+
+                                                &nbsp;<a class="text-white text-decoration-none" href="mailto:bhuneersupport-cgwa@gov.in"><i class='bx bxs-envelope'></i> bhuneersupport-cgwa[at]gov[dot]in</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p class="text-white mb-0">
+                                            © 2024 Designed & Developed By
+                                            <a class="text-white text-decoration-none" href="https://www.nic.in/" target="_blank">
+                                                <img class="nic-footer-logo" src="~/images/nicLogo.png" />
+                                            </a>
+                                        </p>
+                                    </div>
+                                    @* <div class="col-md-4">
+                                <ul class="social-icons">
+                                <li><a href="#" target="_blank"><img src="./images/social/fb.png"></a></li>
+                                <li><a href="https://twitter.com/CGWB_CHQ" target="_blank"><img src="./images/social/twitter.png"></a></li>
+                                <li><a href="https://www.instagram.com/centralgroundwaterboard/" target="_blank"><img src="./images/social/insta.png"></a></li>
+                                </ul>
+                                </div> *@
+                                </div>
+                            </div>
+                        </div>
+                        @*  <div class="bg-theme">
+                    <div class="container py-2">
+                    <div class="row">
+                    <div class="col-md-12">
+                    <p class="float-end mb-0"><a class="text-white text-decoration-none" href="#">Privacy</a> &nbsp; <a class="text-white text-decoration-none" href="#">Terms</a></p>
+                    <p class="text-white mb-0">
+                    © 2023 Designed & Developed By
+                    <a class="text-white text-decoration-none" href="https://www.nic.in/" target="_blank">
+                    <img class="nic-footer-logo" src="../images/nicLogo.png" />
+                    </a>
+                    </p>
+                    </div>
+                    </div>
+                    </div>
+                    </div> *@
+
+                    </footer>
+                    <!-- Content wrapper -->
+                </div>
+            }
+            <!-- / Layout page -->
+        </div>
+
+        <!-- Overlay -->
+        <div class="layout-overlay layout-menu-toggle"></div>
+    </div>
+    <!-- / Layout wrapper -->
+    <!-- Core JS -->
+    <!-- build:js assets/vendor/js/core.js -->
+    @*  <script src="~/particles/particles.js" asp-append-version="true"></script>
+    <script src="~/particles/js/app.js" asp-append-version="true"></script>
+    <script src="~/particles/js/lib/stats.js" asp-append-version="true"></script> *@
+    @* <script src="~/userprofile/vendor/libs/jquery/jquery.js"></script> *@
+    <script src="~/userprofile/vendor/libs/popper/popper.js"></script>
+    <script src="~/userprofile/vendor/js/bootstrap.js"></script>
+    <script src="~/userprofile/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+
+    <script src="~/userprofile/vendor/js/menu.js"></script>
+    <!-- endbuild -->
+    <!-- Vendors JS -->
+    <script src="~/userprofile/vendor/libs/apex-charts/apexcharts.js"></script>
+
+    <!-- Main JS -->
+    <script src="~/userprofile/js/main.js" asp-append-version="true"></script>
+
+    <!-- Page JS -->
+    <script src="~/userprofile/js/dashboards-analytics.js"></script>
+    <script type="text/javascript" src="~/jbility/js/jbility.js" asp-append-version="true"></script>
+    <link href="~/starrating/jquery.rateyo.min.css" rel="stylesheet" />
+    <script src="~/starrating/jquery.rateyo.min.js" asp-append-version="true"></script>
+
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#rateYo").rateYo({
+                rating: 0,
+                starWidth: "25px",
+                fullStar: true,
+                onSet: function (rating) {
+                    $("#Bhunir_rating").val(rating);
+                    if (rating > 0) {
+                        $("#Bhunir_ratingError").text("");
+                    }
+                }
+            });
+            $("#feedbackForm").on("submit", function (e) {
+                if (!$("#Bhunir_rating").val()) {
+                    e.preventDefault();
+                    $("#Bhunir_ratingError").text("Rating is required.");
+                }
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

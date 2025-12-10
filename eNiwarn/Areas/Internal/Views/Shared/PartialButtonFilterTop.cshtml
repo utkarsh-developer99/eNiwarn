@@ -1,0 +1,49 @@
+﻿ @using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@{
+    //ViewData["ApplicationMovementCounter"]
+
+    var ApplicationMovementCounter = ViewData["ApplicationMovementCounter"] as CountApplicationMovementHistory;
+
+}
+   
+@{
+    <div class="basicBorderBox filterBox">
+        <div class="topDivName">Filter</div>
+        <div>
+            @if (ApplicationMovementCounter != null)
+            {
+                <a href="@Url.Action("EvaluationProcessIndex","EvaluationProcessStage")" class="bg-danger lg-box-app text-white" data-id="Total"><span>Inbox</span><span class="quantityInd appCount">@ApplicationMovementCounter.Inbox</span></a>
+                <a href="@Url.Action("RaiseQueryIndex","RaiseQuery")" class="lg-box-app bg-primary text-white" data-id="Industry"><span>Response Received</span> <span class="quantityDom appCount">@ApplicationMovementCounter.ResponseReceived</span></a>
+                <a href="@Url.Action("QueryRaisedIndex","EvaluationProcessStage")" class="lg-box-app btn-domestic text-white" data-id="Infrastructure"><span>Query Raised</span> <span class="quantityDom appCount">@ApplicationMovementCounter.RaiseQuery</span></a>
+                <a href="@Url.Action("EvaluationProcessOutBox","EvaluationProcessStage")" class="lg-box-app btn-domestic text-white" data-id="Infrastructure"><span>Out Box</span> <span class="quantityDom appCount">@ApplicationMovementCounter.OutBox</span></a>
+            }
+            else
+            {
+                <a href="@Url.Action("EvaluationProcessIndex","EvaluationProcessStage")" class="bg-danger lg-box-app text-white" data-id="Total"><span>Inbox</span><span class="quantityInd appCount"></span></a>
+                <a href="@Url.Action("RaiseQueryIndex","RaiseQuery")" class="lg-box-app bg-primary text-white" data-id="Industry"><span>Response Received</span> <span class="quantityDom appCount"></span></a>
+                <a href="@Url.Action("QueryRaisedIndex","EvaluationProcessStage")" class="lg-box-app btn-domestic text-white" data-id="Infrastructure"><span>Query Raised</span> <span class="quantityDom appCount"></span></a>
+                <a href="@Url.Action("EvaluationProcessOutBox","EvaluationProcessStage")" class="lg-box-app btn-domestic text-white" data-id="Infrastructure"><span>Out Box</span> <span class="quantityDom appCount"></span></a>
+                <a href="@Url.Action("EvaluationProcessOutBox","EvaluationProcessStage")" class="lg-box-app btn-domestic text-white" data-id="Infrastructure"><span>Out Box</span> <span class="quantityDom appCount"></span></a>
+            }
+
+        </div>
+    </div>
+}
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var table = $('#example').DataTable();
+
+        $("#filterApptype").change(function () {
+            subCate1 = $(this).val();
+            table.column(4).search(subCate1).draw();
+        });
+        $(".layoutUserHeader1 a").click(function () {
+            subCate1 = $(this).attr("data-id");
+            table.column(4).search(subCate1).draw();
+        });
+    });
+</script>

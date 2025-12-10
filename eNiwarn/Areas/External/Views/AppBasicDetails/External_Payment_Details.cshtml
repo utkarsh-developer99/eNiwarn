@@ -1,0 +1,479 @@
+﻿@using eNiwarn.Domain.Entities.Common
+@using eNiwarn.Domain.Entities.Payment
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject eNiwarn.Infrastructure.Interface.IUnitOfWork _unitOfWork;
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var NOCAP_Charge_DetailsList = ViewData["nocapChargeDetailsList"] as List<NOCAP_Charge_Details>;
+    var PendingChargeVerificationList = ViewData["PendingChargeVerificationList"];
+    var processedApplicationCodes = new HashSet<Int64>();
+}
+<head>
+    <style>
+        .p-man {
+            padding: 8px 3px;
+        }
+
+        select#TimeslotList {
+            border: 1px solid #000;
+        }
+
+        .dataTables_length, .dataTables_filter, .dataTables_info, .dataTables_paginate {
+            display: none;
+        }
+    </style>
+</head>
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+
+                <div class="card p-4">
+                    <h2 class="headingH2">Application Payment Details </h2>
+                    <div class="table-responsive">
+                        <div class="form-group">
+                            @{
+                                @if (@ViewData["ReturnValue"] != null)
+                                {
+                                    int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                    @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 1)
+                                    {
+                                        <p style="color:green">@ViewData["ReturnMessage"]</p>
+                                    }
+                                    else
+                                    {
+                                        <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                    }
+                                }
+                            }
+                        </div>
+                        <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                            <thead>
+                                <tr class="bg-primary">
+
+                                    <th>Sr No.</th>
+                                    <th>App Code / Application Number</th>
+                                    <th>Project Name</th>
+                                    <th>App Type</th>
+                                    <th>App Purpose</th>
+                                    <th>Create Date</th>
+                                    <th>Self Inspection</th>
+                                    <th>Application Form</th>
+                                    <th>Status</th>
+
+
+                                </tr>
+                            </thead>
+
+
+                            <tbody>
+                                @{
+                                    if (Model != null)
+                                    {
+                                        int Counter = 1;
+                                        foreach (var item in Model)
+                                        {
+                                            var result = @item.Submitted == 0 ? "No" : "Yes";
+                                            <tr>
+                                                <td>@(Counter++)</td>
+                                                <td>
+                                                    <i class="bx bxs-square-rounded draft"></i>
+                                                    <span> @item.ApplicationCode </span>
+                                                    <span>@item.ApplicationNumber</span>
+
+                                                    <input type="hidden" name="tb_ApplicationCode" id="tb_ApplicationCode" value="@item.ApplicationCode" />
+                                                    <input type="hidden" name="tb_ApplicationTypeCode" id="tb_ApplicationTypeCode" value="@item.applicationType.AppTypeCode" />
+                                                    <input type="hidden" name="tb_AppSubTypeCode" id="tb_AppSubTypeCode" value="@item.applicationSubType.AppSubTypeCode" />
+                                                    <input type="hidden" name="tb_DrinkingDomesticUse" id="tb_DrinkingDomesticUse" value="@item.DrinkingDomesticUse.ToString().ToLower()" />
+
+                                                </td>
+                                                <td>@item.ProjectName</td>
+
+                                                @{
+                                                    if (@item.applicationType.AppTypeCode == 2)
+                                                    {
+                                                        <td class="text-white btn-industry">@item.applicationType.AppTypeDesc</td>
+                                                    }
+                                                    else if (@item.applicationType.AppTypeCode == 3)
+                                                    {
+                                                        <td class="text-white btn-infra">@item.applicationType.AppTypeDesc</td>
+                                                    }
+                                                    else if (@item.applicationType.AppTypeCode == 4)
+                                                    {
+                                                        <td class="text-white btn-mining">@item.applicationType.AppTypeDesc</td>
+                                                    }
+                                                    else if (@item.applicationType.AppTypeCode == 1)
+                                                    {
+                                                        <td class="text-white btn-domestic">@item.applicationType.AppTypeDesc</td>
+                                                    }
+                                                    else if (@item.applicationType.AppTypeCode == 5)
+                                                    {
+                                                        <td class="text-white btn-domestic">@item.applicationType.AppTypeDesc</td>
+                                                    }
+                                                    else if (@item.applicationType.AppTypeCode == 6)
+                                                    {
+                                                        <td class="text-white btn-domestic">@item.applicationType.AppTypeDesc</td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>&nbsp;</td>
+                                                    }
+                                                }
+
+
+                                                <td>@item.applicationPurpose.AppPurposeDesc</td>
+                                                <td class="dateShort">@item.CreatedOn.ToString("dd-MM-yyyy")</td>
+                                                <td>
+                                                    @{
+                                                        @if ((item.RefAppCode != null || item.RefNOCNumber != null) && item.IsInspectionDone == null)
+                                                        {
+                                                            string DecodeId = "";
+                                                            DecodeId = _unitOfWork.customIDataProtection.Decode(item.ApplicationCode.ToString());
+                                                            <a class="btn btn-warning mt-1" method="post" asp-area="External" asp-action="SelfInspection"
+                                                               asp-controller="SelfInspection" asp-route-ACode="@DecodeId">Process</a>
+                                                        }
+                                                        else
+                                                        {
+                                                            if (item.IsInspectionDone == true)
+                                                            {
+                                                                <span class="btn-success btn-next text-white p-1 rounded"> Submitted On</span> <br />
+                                                                @item.InspectionDate?.ToString("dd-MM-yyyy") <br />
+                                                                @if ((item.RefAppCode != null || item.RefNOCNumber != null) && item.InspectionDate != null && item.IsInspectionDone == true)
+                                                                {
+                                                                    string DecodeId = "";
+                                                                    DecodeId = _unitOfWork.customIDataProtection.Decode(item.ApplicationCode.ToString());
+                                                                    var HrefComp4 = "#";
+                                                                    HrefComp4 = Url.Action("ViewSelfInspection", "SelfInspection", new { Area = "External", ACode = DecodeId });
+                                                                    <a href="@HrefComp4" class="btn btn-primary" title="View Self Inspection Details">
+                                                                        View Inspection
+                                                                    </a>
+                                                                }
+                                                            }
+                                                        }
+
+
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <a class="btn btn-primary mt-1" method="post" asp-area="External" asp-action="ApplicationPaymentDetails"
+                                                       asp-controller="AppBasicDetails" asp-route-ApplicationCode="@item.DecodeId">Payment Details</a>
+
+
+                                                    @if (NOCAP_Charge_DetailsList != null)
+                                                    {
+                                                        @foreach (var itemData in (IEnumerable<eNiwarn.Domain.Entities.Payment.NOCAP_Charge_Details>)NOCAP_Charge_DetailsList)
+                                                        {
+                                                            if (itemData.ApplicationCode == item.ApplicationCode)
+                                                            {
+                                                                @if (!processedApplicationCodes.Contains(itemData.ApplicationCode))
+                                                                {
+                                                                    <button type="button" class="btn btn-primary mt-1 NOCAPChargesVerificationDetails" data-bs-toggle="modal" data-bs-target="#modalCenter">
+                                                                        NOCAP Pending Charges
+                                                                    </button>
+                                                                    <input class="ApplicationCode" type="hidden" value="@itemData.ApplicationCode" />
+                                                                    processedApplicationCodes.Add(itemData.ApplicationCode); // Mark as processed
+                                                                }
+                                                            }
+                                                        }
+
+                                                    }
+
+
+                                                </td>
+                                                <td>
+                                                    @{
+                                                        if (@item.Submitted == null || @item.Submitted == 0)
+                                                        {
+                                                            if (item.ActionId == 0)
+                                                            {
+                                                                <span class="badge bg-info">@(item.ApplicationStage)</span>
+                                                                <span class="badge bg-danger">Payment Pending</span>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            if (item.ActionId == 0)
+                                                            {
+                                                                <span class="badge bg-info">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 1)
+                                                            {
+                                                                <span class="badge bg-info">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 2)
+                                                            {
+                                                                <span class="badge bg-info">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 3)
+                                                            {
+                                                                <span class="badge bg-info">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 4)
+                                                            {
+                                                                <span class="badge bg-danger">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 5)
+                                                            {
+                                                                <span class="badge bg-info">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 6)
+                                                            {
+                                                                <span class="badge bg-warning">@(item.ApplicationStage)</span>
+                                                            }
+                                                            else if (item.ActionId == 7)
+                                                            {
+                                                                <span class="badge bg-info">@(item.ApplicationStage)</span>
+                                                            }
+
+
+                                                            else
+                                                            {
+                                                                <span class="badge bg-danger">@(item.ApplicationStage)</span>
+                                                            }
+                                                                // if (item.IsPaymentStatus == 0)
+                                                            // {
+                                                            <span class="badge bg-danger">Payment Pending</span>
+                                                            // }
+
+                                                        }
+                                                    }
+                                                </td>
+
+
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCenter" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalCenterTitle">NOCAP Pending Charges</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <table id="example2" class="dt-table table table-bordered display" style="width:100%">
+                    <thead>
+
+                        <tr class="bg-primary">
+                            <th class="text-white">Application Code</th>
+                            <th class="text-white">Payment Head</th>
+                            <th class="text-white">From Date</th>
+                            <th class="text-white">To Date</th>
+                            <th class="text-white">Quantum KLD</th>
+                            <th class="text-white">Quantum KLY</th>
+                            <th class="text-white">Rebate (%)</th>
+                            <th class="text-white">Final Charge (Rs.)</th>
+                            <th class="text-white">Payment Received (Rs.)</th>
+                            <th class="text-white">Calculator</th>
+                        </tr>
+
+                    </thead>
+                    <tbody>
+                        @if (NOCAP_Charge_DetailsList != null)
+                        {
+                            @foreach (var item in (IEnumerable<eNiwarn.Domain.Entities.Payment.NOCAP_Charge_Details>)NOCAP_Charge_DetailsList)
+                            {
+                                <tr>
+                                    <td>@item.ApplicationCode</td>
+                                    <td><span class="d-none PaymentHeadCode">@item.PaymentHeadCode</span>@item.PaymentHeadName</td>
+                                    <td class="FromDate">@item.FromDate?.ToString("dd/MM/yyyy")</td>
+                                    <td class="ToDate">@item.ToDate?.ToString("dd/MM/yyyy")</td>
+                                    <td class="QuantumKLD">@item.QuantumKLD</td>
+                                    <td class="QuantumKLY">@item.QuantumKLY</td>
+                                    <td class="AppliedRebate">@item.AppliedRebate</td>
+                                    <td class="Amount">@item.Amount</td>
+                                    <td class="PaymentCharge">@item.PaymentCharge</td>
+                                    <td>
+                                        <a id="ActionView" class="text-primary ActionView ms-2 cursor-pointer" onclick="ActionCalculate(this)" data-cal="View"
+                                           data-bs-toggle="modal" data-bs-target="#modalCenter1"><i class='bx bx-calculator font-24'></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+
+                </table>
+                <table id="example1" class="dt-table table table-bordered display" style="width:100%">
+                    <thead>
+                        <tr class="bg-primary">
+                            <th class="text-white">Application Code</th>
+                            <th class="text-white">Total Charges</th>
+                            <th class="text-white">Total Payments</th>
+                            <th class="text-white">Total Pending Charges</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (PendingChargeVerificationList != null)
+                        {
+                            @foreach (var item in (IEnumerable<eNiwarn.Domain.Entities.Common.PendingChargeVerification>)PendingChargeVerificationList)
+                            {
+                                <tr>
+                                    <td>@item.ApplicationCode</td>
+                                    <td>@item.TotalCharge</td>
+                                    <td>@item.TotalPaymentCharge</td>
+                                    <td>@item.TotalPendingCharge</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="modalCenter1" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-center text-primary" id="modalCenterTitle">NOCAP Charge Verification Details</h5>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered">
+                    <thead class="ViewDetailsEC">
+                        <tr>
+                            <td class="text-white bg-primary">From Date	</td>
+                            <td class="text-white bg-primary">To Date	</td>
+                            <td class="text-white bg-primary">Category (GWRE Year)</td>
+                            <td class="text-white bg-primary">EC Rate	</td>
+                            <td class="text-white bg-primary">EC Period Year</td>
+                            <td class="text-white bg-primary">Quantum (KLY)	</td>
+                            <td class="text-white bg-primary">Rebate</td>
+                            <td class="text-white bg-primary">Deterrence Factor	</td>
+                            <td class="text-white bg-primary">EC Charges</td>
+                        </tr>
+                    </thead>
+                    <thead class="ViewDetailsGwCharges">
+                        <tr>
+                            <td class="text-white bg-primary">From Date	</td>
+                            <td class="text-white bg-primary">To Date	</td>
+                            <td class="text-white bg-primary">Category (GWRE Year)	</td>
+                            <td class="text-white bg-primary">GW Abstraction Rate	</td>
+                            <td class="text-white bg-primary">Quantum (KLD)	</td>
+                            <td class="text-white bg-primary">Quantum (KLY)	</td>
+                            <td class="text-white bg-primary">Rebate</td>
+                            <td class="text-white bg-primary">Period in Days (in Years)	</td>
+                            <td class="text-white bg-primary">GW Charges </td>
+                        </tr>
+                    </thead>
+                    <tbody id="ViewDetailsGwCharges"></tbody>
+                    <tbody id="ViewDetailsEC">
+                        @{
+
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+<script>
+    $(document).ready(function () {
+        var table1 = $('#example1').DataTable();
+        var table2 = $('#example2').DataTable();
+        $(".NOCAPChargesVerificationDetails").click(function () {
+            let appCode = $(this).siblings(".ApplicationCode").val();
+            table1.column(0).search(appCode).draw();
+            table2.column(0).search(appCode).draw();
+        });
+    });
+
+    function ActionCalculate(element) {
+        var row = $(element).closest('tr');
+        var formData = {
+            ApplicationCode: $('#tb_ApplicationCode').val(),
+            ApplicationTypeCode: $('#tb_ApplicationTypeCode').val(),
+            AppSubTypeCode: $('#tb_AppSubTypeCode').val(),
+            IsDrinkingDomesticUse: $("#tb_DrinkingDomesticUse").val(),
+            FromDate: row.find('.FromDate').text(), // FromDate
+            ToDate: row.find('.ToDate').text(), // ToDate
+            AppliedRebate: row.find('.AppliedRebate').text(), // hidden column
+            PaymentHeadCode: row.find('.PaymentHeadCode').text(), // hidden column
+            QuantumKLD: row.find('.QuantumKLD').text(), // hidden column
+            QuantumKLY: row.find('.QuantumKLY').text() // hidden column
+        };
+        var PaymentDetail = JSON.stringify(formData);
+        $.ajax({
+            type: 'POST',
+            url: '@Url.Action("PaymentHeadCalculate", "AppBasicDetails")',
+            data: { formData: PaymentDetail },        // Convert formData to JSON
+            dataType: 'json',
+            success: function (response) {
+                let details = response.item4;
+                if (details != null) {
+                    $(".ViewDetailsEC,.ViewDetailsGwCharges").hide();
+                    $("#ViewDetailsEC").html('');
+                    $("#ViewDetailsGwCharges").html('');
+                    for (let item of details) {
+                        if (item.ec != null && item.ec != "") {
+                            $(".ViewDetailsEC").show();
+                            let fDate = item.fromDate.split(" ")[0];
+                            let tDate = item.toDate.split(" ")[0];
+                            let html = ` <tr>
+                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${fDate} </span></label></td>
+                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${tDate} </span></label></td>
+                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.category} </span></label></td>
+                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.ecRate}	</span></label></td>
+                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.ecPeriod_Years}	</span></label></td>
+                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.quantumKLY}	</span></label></td>
+                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.appliedRebate} </span></label></td>
+                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.deterrenceFactor} </span></label></td>
+                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.ec} </span></label></td>
+                                                                        </tr>`;
+                            $("#ViewDetailsEC").append(html);
+                        }
+                        if (item.gwCharges != null && item.gwCharges != "") {
+                            $(".ViewDetailsGwCharges").show();
+                            let fDate = item.fromDate.split(" ")[0];
+                            let tDate = item.toDate.split(" ")[0];
+                            let html = `<tr>
+                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${fDate} </span></label></td>
+                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${tDate} </span></label></td>
+                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.category} </span></label></td>
+                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.gwAbstractionRate} </span></label></td>
+                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.quantumKLD}	</span></label></td>
+                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.quantumKLY}	</span></label></td>
+                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.appliedRebate}	</span></label></td>
+                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.period_Days_Years}	</span></label></td>
+                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.gwCharges} </span></label></td>
+                                                                            </tr>`;
+                            $("#ViewDetailsGwCharges").append(html);
+                        }
+                    }
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error(error);
+            }
+        });
+    }
+</script>
+

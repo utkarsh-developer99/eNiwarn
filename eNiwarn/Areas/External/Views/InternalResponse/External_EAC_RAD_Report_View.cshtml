@@ -1,0 +1,264 @@
+﻿@using System.Text
+@using eNiwarn.Domain.Entities.Admin.Form;
+@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+@using eNiwarn.Domain.Entities.User;
+
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+@inject IHttpContextAccessor Accessor
+
+@{
+    ViewData["Title"] = "EAC Revise Report";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" integrity="sha512-vKMx8UnXk60zUwyUnUPM3HbQo8QfmNx7+ltw8Pm5zLusl1XIfwcxo8DbWCqMGKaWeNxWA8yrx5v3SaVpMvR3CA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<!-- Basic Layout -->
+<style type="text/css">
+    .AttachmentsFields .btn {
+        margin-left: -43px;
+    }
+
+    .processingIndex .layout-page {
+        margin-left: 0;
+    }
+
+    ul#PMandatoryDocumnets {
+        list-style-type: none;
+        padding-left: 5px;
+    }
+</style>
+
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-12 p-3">
+                    <div class="p-3">
+                        <form id="formProcessingIndustry">
+                            <input id="inputProcessing" type="hidden" value="infraProcessingField" />
+                        </form>
+                        <form class="row" id="FormAttachmentsSerialize" method="post" action="External_EAC_RAD_Report_Submitted" enctype="multipart/form-data">
+                            <div class="col-md-12 text-center">
+                                <h2 class="headingH2">EAC RAD Report</h2>
+                            </div>
+
+                            @{
+                                long ApplicationCode = 0;
+                                var RR_PP_Remarks = "";
+                                ApplicationCode = @Model.ApplicationCode;
+                                RR_PP_Remarks = @Model.EAC_Details.RR_PP_Remarks;
+                                var remark_id = "Remark" + @Model.ApplicationCode;
+                                var FileSize_id = "Size" + @Model.ApplicationCode;
+                                var input_oldPath = "OldPath" + @Model.ApplicationCode;
+                                var Btn_id = "btnUpload" + @Model.ApplicationCode;
+                                var DivImg_cls = "divImgas" + @Model.ApplicationCode;
+                                var p_Tag_cls = "p" + @Model.ApplicationCode;
+                                var encryptedFile = "Pdf" + Model.ApplicationCode;
+                            }
+
+
+                            <div class="col-md-12 text-dark">
+                                @Html.HiddenFor(model => model.ApplicationCode)
+                                @Html.HiddenFor(model => model.FullPath)
+                                @* <input type="hidden" id="ApplicationCode" value="@Model.ApplicationCode" /> *@
+                                @* <input type="hidden" id="AttachmentTypeCode" /> *@
+                                @* <input type="hidden" id="OldPath" /> *@
+                                <h5>Application Number : <span id="applicationNumber1"></span>@Model.ApplicationNumber</h5>
+                            </div>
+                            <div class="table-responsive AttachmentsFields">
+                                <table class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Attachment Name</th>
+                                            <th>Upload File</th>
+                                            <th>View File</th>
+                                            <th>Response</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td style="width:17%;">
+                                                <label for="" class="form-label">Revised Report<span class="text-danger" id="spanDanger">*</span></label>
+                                                <br />
+                                                <span class="d-none" id="@FileSize_id">20 MB</span>
+                                                <span class="text-red font-small">20 MB(PDF Only)</span>
+                                            </td>
+                                            <td style="width:30%;">
+                                                <input class="form-control uploadFileCls" type="file" id="@Model.ApplicationCode" name="@Model.ApplicationCode">
+                                                <div class="text-end">
+                                                    <button type="button" id="@Btn_id" onclick="btnUploadAffidavitFun('@Model.ApplicationCode',@Model.states.StateCode)" class="btn btn-success btn-sm">Upload</button>
+                                                </div>
+                                                <p class="@p_Tag_cls"></p>
+                                            </td>
+                                            <td class="p-0" style="width:43px;">
+                                                <div class="@DivImg_cls" id="ImageSourceWaterAvailability">
+                                                    @if (Model.FullPath != "" && Model.FullPath != null)
+                                                    {
+                                                        <p class="d-flex align-items-center">
+                                                            <a target="_blank" href="javascript:void(0)" onclick="openEncryptedFile('@Model.FullPath', @Model.ApplicationCode)" id="@encryptedFile"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a>
+                                                            <a id="DeleteEACRADAppCode" href="@Url.Action("DeleteEACRADReport", "InternalResponse",new { ApplicationCode = Model.ApplicationCode, filepath=Model.FullPath, StateCode=Model.states.StateCode})">
+                                                                <i class="bx bx-trash text-secondary" style="font-size:30px;"></i>
+                                                            </a>
+                                                            <span class="d-block text-dark"></span>
+                                                        </p>
+                                                    }
+                                                    <input type="hidden" class="FullPathOfFile" value="@Model.FullPath" id="@input_oldPath" name="@input_oldPath">
+                                                </div>
+                                            </td>
+                                            <td class="p-1" style="width:60%;">
+                                                @Html.TextAreaFor(x => x.EAC_Details.RR_PP_Remarks, new { @id = "@remark_id", @class = "w-100", @placeholder = "Enter the 1000 characters in words", @maxlength = "1000" })
+                                                @* <textarea class="w-100" value="" placeholder="Enter the 1000 characters in words " maxlength="1000" id="@remark_id" name="@remark_id"></textarea> *@
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tbody>
+                                        @* <tr>
+                                        <td class="text-dark">PP Remarks</td>
+                                        <td colspan="3">
+                                        <textarea class="w-100 EO_Remarks bggray" id="item_EO_Remarks" name="item.EO_Remarks"></textarea>
+                                        </td>
+                                        </tr> *@
+                                        <tr>
+                                            <td class="text-dark">EAC Officer Remarks</td>
+                                            <td colspan="3">
+                                                @* <textarea class="w-100" id="pp_Remarks_By_EO" name="pp_Remarks_By_EO" disabled="disabled">@Model.EAC_Details.EAC_Observations</textarea> *@
+                                                @Html.TextAreaFor(model => model.EAC_Details.EAC_Observations, new { @class = "w-100", @id = "pp_Remarks_By_EO", @name = "pp_Remarks_By_EO", @disabled = "disabled" })
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="my-3 text-end">
+
+                                <input type="submit" class="btnNext btn-next" value="Submit Response" />
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var toastrStatus = '@TempData["ToastrStatus"]';
+        var toastrMessage = '@TempData["ToastrMessage"]';
+
+        if (toastrStatus && toastrMessage) {
+            toastr[toastrStatus](toastrMessage);
+        }
+    });
+</script>
+<script>
+
+    $("#FormAttachmentsSerialize").on('submit', function (e) {
+        if ($(".FullPathOfFile").val() == "" || $(".FullPathOfFile").val() == "") {
+            alert("Please Upload File First");
+            e.preventDefault();
+            return false;
+        }
+    });
+    function btnUploadAffidavitFun(id, StateCode) {
+
+        let oldPathData = $("#OldPath" + id).val();
+        let SizeFile = $("#Size" + id).text();
+        let files = $("#" + id).prop('files');
+        const kb = 1024
+        const FileSizeAdd = files[0].size
+        const checkSize = 20242880;
+
+        if (FileSizeAdd <= checkSize) {
+            let FileNameCheck = '';
+
+            var attachment = new FormData();
+            for (var i = 0; i < files.length; i++) {
+                attachment.append("FileName", files[i]);
+                FileNameCheck = files[i];
+            }
+            var appCode = $('#ApplicationCode').val();
+            // var OldPath = $("#item_FilePath").val();
+            var Remark = $('#pp_Remarks_By_EO').val();
+            attachment.append('ApplicationCode', appCode);
+            attachment.append('StateCode', StateCode);
+            attachment.append('Remark', Remark);
+            attachment.append('OldPath', oldPathData);
+            attachment.append('AttachmentName', "EAC_RAD_BY_PP");
+            if (FileNameCheck != '') {
+                var X = files[0]['name'].split('.').pop();
+                let Y = X.toUpperCase();
+                if (Y === 'PDF') {
+                    $(".divImgas" + id).empty();
+                    uploadImageNewBy(attachment, "../../InternalResponse/AppAttachment", "POST", id);
+                    $(".p" + id).empty();
+                }
+                else {
+                    $(".p" + id).html("Please Attached PDF Files Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            }
+            else {
+                $(".p" + id).html("Please Attached PDF file to upload file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+            }
+        }
+        else {
+            $(".p" + id).html("Please Attached PDF and Files LessThen Size 5Mb Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+        }
+    }
+
+    function uploadImageNewBy(attachment, newUrl, methodType, id) {
+         
+        $.ajax({
+            url: newUrl,
+            type: methodType,
+            data: attachment,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+
+                let oldpath = 'OldPath' + id;
+                var imageUrl = '../../External/InternalResponse/ViewFile?fileName=' + encodeURIComponent(response);
+                var imageUrl1 = '../../External/InternalResponse/DeleteEACRADReport?ApplicationCode=' + @Model.ApplicationCode + '&filepath=' + encodeURIComponent(response) + ' &StateCode = ' + @Model.states.StateCode;
+                $("#OldPath" + id).val(response);
+                var UpperCase = response.split('.').pop();
+                let extension = UpperCase.toUpperCase();
+                $(".divImgas" + id).empty();
+                if (imageUrl !== '') {
+                    $("#newPdfLinks").attr("href", imageUrl);
+                    $(".divImgas" + id).empty();
+                    $(".divImgas" + id).html('<p><a target="_blank" href="' + imageUrl + '"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class= "d-block text-dark" > </span > </p>');
+                    $("#DeleteEACRADAppCode").attr("href", imageUrl1);
+                    // window.location.reload();
+                    $(".p" + id).html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                } else if (extension === '' || extension === '') {
+                    $(".p" + id).html("Please attached pdf file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                } else {
+                    $(".p" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            },
+            error: function (xhr, status, error) {
+                $(".p" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+            }
+        });
+    }
+
+    function ImgFunc(ir) {
+        let url = ir;
+        $('.modalbtn').click();
+        $('#modelImageShow').attr('src', url);
+    }
+
+    function openEncryptedFile(encryptedFilePath, ApplicationCode) {
+
+        var url = "../../InternalResponse/ViewFile?fileName=" + encodeURIComponent(encryptedFilePath);
+        document.getElementById("Pdf" + ApplicationCode).href = url;
+    }
+</script>
+
+
+

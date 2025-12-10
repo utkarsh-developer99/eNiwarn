@@ -1,0 +1,83 @@
+﻿@model IEnumerable< eNiwarn.Domain.Entities.Common.Holidays>
+    @inject IHttpContextAccessor Accessor
+
+
+<head>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+</head>
+
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        <div class="form-group">
+            @{
+                @if (@TempData["ReturnValue"] != null)
+                {
+                    int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                    @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                    {
+                        <p style="color:green">@TempData["ReturnMessage"]</p>
+                    }
+                    else
+                    {
+                        <p style="color:red">@TempData["ReturnMessage"]</p>
+                    }
+                }
+            }
+        </div>
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-12 p-3">
+                    <div class="">
+                        <form class="scroll-y" action="Holidays" method="post" id="formProcessingInfra">
+                            <table class="table tbl-pawan table-striped">
+                                <tr>
+                                    <td colspan="2">
+                                        <div class="card-body container">
+                                            <h2 class="headingH2">Holidays </h2>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tbody>
+                                    <tr>
+                                        <td>Calender:</td>
+                                        <td>
+                                            <input type="text" id="datePikById" />
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+                            </table>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+@if (Model != null)
+{
+    <script>
+        var dateArr = [];
+        var disabledDates = @Html.Raw(Json.Serialize(Model));
+        for (const item of disabledDates) {
+            dateArr.push(item.date.split("T")[0]);
+        }
+    </script>
+}
+<script>
+    $(document).ready(function () {
+        // Initialize the datepicker
+        $("#datePikById").datepicker({
+            beforeShowDay: function (date) {
+                var formattedDate = $.datepicker.formatDate("yy-mm-dd", date);
+
+                // Check if the date is in the array of disabled dates
+                return [dateArr.indexOf(formattedDate) === -1];
+            }
+        });
+    });
+
+</script>

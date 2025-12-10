@@ -1,0 +1,120 @@
+﻿@using System.Web
+@model IEnumerable<eNiwarn.Domain.Entities.PP.UserHelpDesk>
+@{
+
+	Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+
+
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+		<div class="col-lg-12 mb-4 order-0">
+			<div class="card p-4">
+
+				<div class="d-flex justify-content-center align-items-center">
+					<h2 class="headingH2 m-0 text-center">View Reported Issue</h2>
+				</div>
+				<div class="row mt-3 table-responsive">
+					<table id="example" class="dt-table table table-bordered display w-100">
+						<thead>
+							<tr class="bg-primary text-white">
+								<th style="display:none;">ID</th>
+								<th>Sr No.</th>
+								<th>Ticket</th>
+								<th>Issue Name</th>
+								<th>Query Date</th>
+								<th>Attachment</th>
+								<th>Remark</th>
+								<th>Action</th>
+								<th>Status</th>
+							</tr>
+						</thead>
+						<tbody>
+							@{
+								int J = 1;
+							}
+							@foreach (var item in Model)
+							{
+								<tr>
+									<td style="display:none;">
+										@Html.HiddenFor(m => item.Id)
+									</td>
+									<td>@J</td>
+									@{
+										J++;
+									}
+									<td>@Html.DisplayFor(m => item.IssueTicketId)</td>
+									<td>@Html.DisplayFor(m => item.IssueName)</td>
+									<td>@Convert.ToDateTime(item.QueryDate).ToString("dd-MM-yyyy")</td>
+									<td>
+										@if (!string.IsNullOrEmpty(item.FilePath))
+										{
+											<a id="@item.Id" target="_blank" href="javascript:void(0)" onclick="OpenPdf('@item.FilePath', '@item.Id')">
+												<i class="bx bxs-file-pdf" style="font-size: 46px; color: red"></i>
+											</a>
+										}
+										 
+									</td>
+
+
+									<td>
+										
+										<span title="@item.Remark">@item.Remark</span>
+										
+									</td>
+
+									<td>
+										@if (item.ActionId == 5 || item.ActionId == 6)
+										{
+											<a href="@Url.Action("AddReplyEx", "Reports", new { id = item.Id })" class="btn btn-sm btn-success">Reply</a>
+										}
+									</td>
+									<td>@Html.DisplayFor(m => item.Status)</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+
+			</div>
+		</div>
+	</div>
+</div>
+
+
+
+
+<script type="text/javascript">
+
+	$(document).ready(function () {
+			$('[title]').tooltip();
+		 });
+	function IssueDetailsDelete(event) {
+		event.preventDefault();
+
+		const Msg1 = "Are you sure you want to delete this issue detail?";
+		return swal({
+			text: Msg1,
+			imageUrl: '../../images/question.png',
+			imageWidth: 100,
+			imageHeight: 100,
+			showCancelButton: true,
+			confirmButtonColor: '#DD6B55',
+			confirmButtonText: 'Ok',
+			cancelButtonText: "Cancel",
+		}).then(function (result) {
+			if (result.value) {
+				event.target.closest('form').submit();
+			}
+			return false;
+		}).catch(function (reason) {
+			return false;
+		});
+	}
+
+	function OpenPdf(filePath,id) {
+		var url = "../UserHelpDesk/ViewFile?fileName=" + encodeURIComponent(filePath);
+		document.getElementById(id).href = url;
+	}
+
+</script>

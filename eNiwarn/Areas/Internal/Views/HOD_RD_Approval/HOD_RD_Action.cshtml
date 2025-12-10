@@ -1,0 +1,1965 @@
+﻿@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+@using eNiwarn.Domain.Entities.PP
+@using eNiwarn.Domain.Entities.Internal
+@inject IHttpContextAccessor Accessor
+@inject eNiwarn.Infrastructure.Interface.Admin.Form.IFormApplicationBasicDetails _formApplicationBasicDetails;
+@inject eNiwarn.Infrastructure.Interface.Internal.IApplicationInvoiceAdjustAmount _internalAmout;
+
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var IsImposedPenality = false;
+    if (ViewBag.PenaltiesDatasIsImposed != null)
+    {
+        IsImposedPenality = ViewBag.PenaltiesDatasIsImposed;
+    }
+
+    var IsImposedExcessWD = Model.ExcessQuantumWDByAppCodes.Exists(x => x.ExcessQuantumKLD > 0);
+
+    var datas = ViewData["AppBasicDetails"] as eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+    var ModifiedOndata = datas.applicationProposedGWStructure?.StrModifiedOn ?? "";
+    var RecommendedChangeQuantum = ViewData["RecommendedChangeQuantumListReport"] as List<RecommendedQuantumKLD>;
+    bool models = RecommendedChangeQuantum?.FirstOrDefault()?.IsQuantumChange ?? false;
+    var PenalityApplied = IsImposedPenality.ToString().ToLower();
+    var ExcessWD = IsImposedExcessWD.ToString().ToLower();
+    var countData = 0;
+    var datalist = ViewData["AdditionalDatas"] as List<AdditionalAttachments>;
+    if (datalist != null)
+    {
+        countData = datalist.Count();
+    }
+    bool IsQuantumChangedByEO = false;
+    bool IsEACChangeQuantum = false;
+    if (RecommendedChangeQuantum != null)
+    {
+        if (RecommendedChangeQuantum.Count > 0)
+        {
+            IsQuantumChangedByEO = RecommendedChangeQuantum?.OrderByDescending(x => x.ReceiptDate)?.FirstOrDefault().IsQuantumChange ?? false;
+            if (RecommendedChangeQuantum.Exists(x => x.IsEAC_QuantumChange == true) == true)
+            {
+                IsEACChangeQuantum = true;
+            }
+        }
+    }
+     if (datas != null)
+    {
+        ViewBag.ApplicationCode_ForPartial = datas.ApplicationCode;
+    }
+    long appcode = datas.ApplicationCode;
+    var EAClog = await _formApplicationBasicDetails.EAC_Modification_Log(appcode, "EAC_LOGS");
+    var EAE = EAClog.ToList();
+    var importReceipt = await _internalAmout.InvoicePaymentDetails_Import(Model.ApplicationCode);
+    var importAppRecipt = importReceipt.Item1.Count();
+}
+<style>
+    .processingIndex .layout-page {
+        /* padding-left: 0 !important; */
+        margin-left: 0;
+    }
+
+    .btn btn-primary btn-sm {
+        background-color: lightgray;
+        opacity: .5;
+    }
+
+    .removeIcon1 {
+        background-color: red;
+        position: absolute;
+        cursor: pointer;
+        text-align: center;
+        color: #fff;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border-radius: 50px;
+        transform: rotate(45deg);
+        margin-top: -17px;
+    }
+
+    .checkQuantum {
+        display: none;
+    }
+
+    input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        /* margin: 10px; */
+        border-color: #000;
+    }
+
+    .bg-primary .form-label {
+        color: #fff !important;
+    }
+
+    p#textindia {
+        display: flex;
+        flex-wrap: wrap;
+        flex-direction: column;
+    }
+
+    table .card.accordion-item.active {
+        box-shadow: none;
+        border: 1px solid #e9eff5;
+    }
+
+    .accordion-body label {
+        color: #222 !important;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: inherit;
+    }
+
+    .table.accordion {
+        margin-bottom: 10px !important;
+    }
+
+    .accordion-body > .table.table-bordered {
+        margin-bottom: 0px !important;
+    }
+
+    .dlPdf {
+        display: none;
+    }
+
+    .accordion-none::after {
+        display: none;
+    }
+</style>
+<link href="~/css/pdfdownloadsections.css" rel="stylesheet" />
+<!-- Basic Layout -->
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        <div class="card">
+            <div class="card-body">
+                <div class="container">
+                    <h2 class="headingH2">Application Approval Form</h2>
+                </div>
+            </div>
+            <div class="row card-body py-2">
+                <div class="col-lg-12">
+                    <p class="text-end tg-icon text-center mb-0">
+                        <span class="tgl text-center text-primary"><i class='bx bxs-left-arrow-circle'></i></span>
+                        <span class="tgc text-center text-primary"><i class='bx bx-horizontal-center'></i></span>
+                        <span class="tgr text-center text-primary"><i class="bx bxs-right-arrow-circle"></i></span>
+                    </p>
+                </div>
+                <div class="col-lg-6 pe-0 showL" style="border-right:2px solid #0d528b;">
+                    <div class="p-3">
+                        <form id="formProcessingIndustry">
+                            <input id="inputProcessing" type="hidden" value="infraProcessingField" />
+                        </form>
+
+                        <form class="scroll-y" action="HOD_RD_Action" method="post" id="formProcessingInfra" enctype="multipart/form-data">
+                            <div class="form-group">
+                                @{
+                                    @if (@ViewData["ReturnValue"] != null)
+                                    {
+                                        int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                        @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 0)
+                                        {
+                                            <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                        }
+                                    }
+                                }
+                            </div>
+                            <table class="table">
+                                @if (Model != null)
+                                {
+                                    <tr>
+                                        <td colspan="2" class="p-0">
+                                            <table class="table table-bordered table-design2 accordion" id="tblAccAppBasicDetails">
+                                                <tbody class="card accordion-item active">
+                                                    <tr class="accordion-header" id="headingOne1">
+                                                        <td colspan="4" type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accOne1" aria-expanded="true" aria-controls="accOne1">
+                                                            <span>
+                                                                <label class="fw-bold">
+                                                                    Application Basic Details
+                                                                </label>
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                    <tr id="accOne1" class="accordion-collapse collapse show" data-bs-parent="#tblAccAppBasicDetails">
+                                                        <td class="accordion-body d-block p-0" colspan="4">
+                                                            <table class="table table-bordered">
+                                                                <tbody>
+
+                                                                    <tr>
+
+                                                                        <td><strong> <label for="PState" class="form-label fw-bold">Application Code</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.ApplicationCode != null)
+                                                                            {
+                                                                                @Html.HiddenFor(Model => Model.ApplicationCode)
+                                                                                <span id="PApplicationCode" class="inputFields">@Model.ApplicationCode</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td><strong><label for="PDistrict" class="form-label fw-bold">Application Number</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.ApplicationNumber != null)
+                                                                            {
+                                                                                <span id="ApplicationCode" class="inputFields">@Model.ApplicationNumber</span>
+                                                                            }
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+
+                                                                        <td><strong> <label for="PState" class="form-label fw-bold">Application Purpose</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.AppPurposeDesc != null)
+                                                                            {
+                                                                                <span id="PApplicationCode" class="inputFields">@Model.AppPurposeDesc</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td><strong> <label for="PState" class="form-label fw-bold">Application Type</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.AppTypeDesc != null)
+                                                                            {
+                                                                                <span id="PTypeOfProject" class="inputFields">@Model.AppTypeDesc</span>
+                                                                            }
+                                                                        </td>
+
+                                                                    </tr>
+                                                                    <tr>
+
+                                                                        <td><strong><label for="PDistrict" class="form-label fw-bold">Application Sub Type</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.AppSubTypeName != null)
+                                                                            {
+                                                                                <span id="PTypeOfProject" class="inputFields">@Model.AppSubTypeName</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td><strong> <label for="PState" class="form-label fw-bold">Project Name</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.ProjectName != null)
+                                                                            {
+                                                                                <span id="PTypeOfProject" class="inputFields">@Model.ProjectName</span>
+                                                                            }
+                                                                        </td>
+
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><strong> <label for="PState" class="form-label fw-bold">Project Type</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.AppTypeCatDesc != null)
+                                                                            {
+                                                                                <span id="PTypeOfProject" class="inputFields">@Model.AppTypeCatDesc</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td><strong><label for="PDistrict" class="form-label fw-bold">Proposal is for</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.WeatherGWUtilizationDesc != null)
+                                                                            {
+                                                                                <span id="PProposalIsFor" class="inputFields">@Model.WeatherGWUtilizationDesc</span>
+                                                                            }
+                                                                        </td>
+
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><strong><label for="PWetQUANTUM">APPLIED QUANTUM (KLD)</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.PP_Applied_QuantumKLD != null)
+                                                                            {
+                                                                                <span id="PWetlandArea" class="inputFields PP_Applied_QuantumKLD">@Model.PP_Applied_QuantumKLD</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td><strong><label for="PWetQUANTUM">APPLIED QUANTUM (KLY)</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.PP_Applied_QuantumKLY != null)
+                                                                            {
+                                                                                <span id="PWetlandArea" class="inputFields PP_Applied_QuantumKLY">@Model.PP_Applied_QuantumKLY</span>
+                                                                            }
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><strong><label for="PWetQUANTUM">RECOMMENDED QUANTUM (KLD)</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.QuantumKLD != null)
+                                                                            {
+                                                                                <span id="PWetlandArea" class="inputFields">@Model.QuantumKLD</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td><strong><label for="PWetQUANTUM">RECOMMENDED QUANTUM (KLY)</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.QuantumKLD != null)
+                                                                            {
+                                                                                <span id="PWetlandArea" class="inputFields">@Model.QuantumKLY</span>
+                                                                            }
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><strong><label for="PWetQUANTUM">GWRE</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.GWREYearDesc != null)
+                                                                            {
+                                                                                <span id="PWetlandArea" class="inputFields AppliedQuantumKLD">@Model.GWREYearDesc</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td><strong><label for="PWetQUANTUM">App Submitted Date</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.SubmittedDate != null)
+                                                                            {
+                                                                                <span id="PWetlandArea" class="inputFields AppliedQuantumKLY">@Model.SubmittedDate?.ToString("dd/MM/yyyy")</span>
+                                                                            }
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" class="p-0">
+                                            <table class="table table-bordered table-design2 accordion" id="tblAccLocationOfTheProject">
+                                                <tbody class="card accordion-item active">
+                                                    <tr class="accordion-header" id="headingOne2">
+                                                        <td colspan="4" type="button" class="accordion-button w-100" data-bs-toggle="collapse" data-bs-target="#accOne2" aria-expanded="true" aria-controls="accOne2">
+                                                            <span>
+                                                                <label class="fw-bold">
+                                                                    Location Of The Project
+                                                                </label>
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                    <tr id="accOne2" class="accordion-collapse collapse show" data-bs-parent="#tblAccLocationOfTheProject">
+                                                        <td class="accordion-body d-block p-0 w-100" colspan="4">
+                                                            <table class="table table-bordered">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td><strong> <label for="PState" class="form-label fw-bold">State</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.StateName != null)
+                                                                            {
+                                                                                <span id="PState" class="inputFields">@Model.StateName</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td><strong><label for="PDistrict" class="form-label fw-bold">District</label></strong></td>
+                                                                        <td>
+                                                                            @if (Model.DistrictName != null)
+                                                                            {
+                                                                                <span id="PDistrict" class="inputFields">@Model.DistrictName</span>
+                                                                            }
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td class="col-lg-4 px-2">
+                                                                            <label for="PSubDistrict" class="form-label fw-bold">Sub District</label>
+                                                                        </td>
+                                                                        <td class="col-lg-8 px-2">
+                                                                            @if (Model.BlockName != null)
+                                                                            {
+                                                                                <span id="PSubDistrict" class="inputFields">@Model.BlockName</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td class="col-lg-4 px-2">
+                                                                            <label for="PAreaTypeCategoryCode" class="form-label fw-bold">Area Type Category</label>
+                                                                        </td>
+                                                                        <td class="col-lg-8 px-2">
+                                                                            @if (Model.AreaTypeCatDesc != null)
+                                                                            {
+                                                                                <span id="PAreaTypeCategoryCode" class="inputFields">@Model.AreaTypeCatDesc</span>
+                                                                            }
+                                                                        </td>
+                                                                    </tr>
+                                                                    @if (Model.m_EvaluationStageValidate.IsMSME != null)
+                                                                    {
+                                                                        @if (Model.m_EvaluationStageValidate.IsMSME == true)
+                                                                        {
+                                                                            <tr class="indusProcessingField">
+                                                                                <td colspan="2" class="col-lg-4 px-2">
+                                                                                    <label for="PindustryIsMSME" class="form-label fw-bold">Whether industry is MSME</label>
+                                                                                </td>
+                                                                                <td colspan="2" class="col-lg-8 px-2">
+                                                                                    @if (Model.WhetherIndustryIsMSME != null)
+                                                                                    {
+                                                                                        @if (Model.WhetherIndustryIsMSME == "Y")
+                                                                                        {
+                                                                                            <span id="PindustryIsMSME" class="inputFields"> @Model.WhetherIndustryIsMSME ( @Model.MSMETypeDesc )</span>
+                                                                                        }
+                                                                                        else
+                                                                                        {
+                                                                                            <span id="PindustryIsMSME" class="inputFields"> @Model.WhetherIndustryIsMSME</span>
+                                                                                        }
+                                                                                    }
+                                                                                </td>
+                                                                            </tr>
+                                                                        }
+                                                                    }
+
+                                                                    <tr>
+                                                                        <td colspan="2" class="col-lg-4 px-2">
+                                                                            <label for="PWetlandArea" class="form-label fw-bold">Whether the project falls in Wetland Area</label>
+                                                                        </td>
+                                                                        <td colspan="2" class="col-lg-8 px-2">
+                                                                            @if (Model.isWetLandArea != null)
+                                                                            {
+                                                                                <span id="PWetlandArea" class="inputFields">@Model.isWetLandArea</span>
+                                                                            }
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+
+                                    <tr style="display:none;">
+                                        <td colspan="2" class="bg-primary text-center"><span><label class="form-label fw-bold text-white">Charge Details</label></span></td>
+                                    </tr>
+                                    if (Model.applicationInvoiceDetail != null)
+                                    {
+                                        <tr style="display:none;">
+                                            <td colspan="2">
+                                                <table class="class= table table-bordered table-design1">
+                                                    <tbody class="chargeDescTbody">
+                                                        @{
+                                                            decimal total_Charges = 0;
+                                                            if (Model.applicationInvoiceDetail != null)
+                                                            {
+                                                                <tr>
+                                                                    <td colspan="2" class="p-0">
+                                                                        <div class="container">
+                                                                            <div class="row">
+                                                                                @foreach (var item in Model.applicationInvoiceDetail.Where(x => x.C11 != "" && x.C11 != null).ToList())
+                                                                                {
+                                                                                    @if (item.C11 != "" && (!item.C11.Contains("Amount")))
+                                                                                    {
+                                                                                        total_Charges = total_Charges + Convert.ToDecimal(@item.C11);
+                                                                                    }
+                                                                                    <div class="col-lg-3 border py-2"> <label for="PState" class="form-label font-400">@item.C2  (Rs.)</label></div>
+                                                                                    @if (@item.C2.ToUpper() == "Total Charges (A+B+C+D+E)")
+                                                                                    {
+                                                                                        <div class="col-lg-3 border py-2"> <label for="PState" class="inputFields">@item.C11</label></div>
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        <div class="col-lg-3 border py-2"><span class="inputFields">@item.C11</span></div>
+                                                                                    }
+
+
+                                                                                }
+
+                                                                            </div>
+                                                                            <div class="row">
+                                                                                <div class="col-lg-6 border py-2"><label for="PState" class="form-label">Total Charges (Rs.)</label></div>
+                                                                                <div class="col-lg-6 border py-2"><span class="inputFields">@total_Charges</span></div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </td>
+
+                                                                </tr>
+
+                                                            }
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </td>
+
+                                        </tr>
+                                    }
+                                    <tr>
+                                        <td colspan="2" class="p-0">
+                                            <table class="table table-bordered table-design1">
+                                                <tbody>
+                                                    @if (Model.m_EvaluationStageValidate.Is_RechargeProposed != null)
+                                                    {
+                                                        @if (Model.m_EvaluationStageValidate.Is_RechargeProposed == true)
+                                                        {
+                                                            <tr>
+                                                                <td class="col-lg-4 px-2">
+                                                                    <label for="PRechargeProposedAnnum" class="form-label fw-bold">Recharge Proposed per annum/RWH</label>
+                                                                </td>
+                                                                <td class="col-lg-8 px-2">
+                                                                    @Html.EditorFor(model => model.evaluationStageDetail.RechargeProposed, new { htmlAttributes = new { @class = "w-100 form-control", type = "number" } })
+                                                                    @Html.ValidationMessageFor(model => model.evaluationStageDetail.RechargeProposed)
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+
+                                                    @if (Model.m_EvaluationStageValidate.Is_isSiteFallsInSpecialArea != null)
+                                                    {
+                                                        @if (Model.m_EvaluationStageValidate.Is_isSiteFallsInSpecialArea == true)
+                                                        {
+                                                            <tr>
+                                                                <td class="col-lg-4 px-2">
+                                                                    <label for="PSiteFallsInArea" class="form-label fw-bold">Whether the Site Falls in the CRZ/SEZ/Coastal Areas/Any Other Special Area</label>
+                                                                </td>
+                                                                <td class="col-lg-8 px-2">
+                                                                    @Html.DropDownListFor(model => model.evaluationStageDetail.isSiteFallsInSpecialArea, new SelectList(ViewBag.Comman, "Value", "Text"), "- -Select- - ", htmlAttributes: new { @class = "form-select" })
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+
+                                                    @*  anil add this items  *@
+
+                                                    @if (Model.evaluationStageDetail.EAC_DecisionCode == 1) // approved for EAC stage decision code is 1
+                                                    {
+                                                        <tr>
+                                                            <td colspan="2" class="p-0">
+                                                                <table class="table table-bordered table-design2 accordion" id="tblAccRecChangeQuantum">
+                                                                    <tbody class="card accordion-item active">
+                                                                        <tr class="accordion-header" id="headingOne3">
+                                                                            <td colspan="4" type="button" class="accordion-button d-block w-100" data-bs-toggle="collapse" data-bs-target="#accOne3" aria-expanded="true" aria-controls="accOne3">
+                                                                                <span>
+                                                                                    <label class="fw-bold">
+                                                                                        Recommended for Change in Quantum
+                                                                                    </label>
+                                                                                </span>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr id="accOne3" class="accordion-collapse collapse show" data-bs-parent="#tblAccRecChangeQuantum">
+                                                                            <td class="accordion-body d-block p-0 w-100" colspan="4">
+                                                                                <table class="table table-bordered">
+                                                                                    <tbody>
+
+                                                                                        <tr>
+                                                                                            <td>
+                                                                                                <label for="Accept" class="form-label">Recommended for Change in Quantum <span class="text-danger">*</span></label>
+                                                                                            </td>
+                                                                                            <td>
+                                                                                                @{
+                                                                                                    var IsChangeQ = "";
+                                                                                                    var IsNoChageQ = "checked";
+                                                                                                    @if (IsEACChangeQuantum == true)
+                                                                                                    {
+                                                                                                        IsChangeQ = "checked";
+                                                                                                    }
+                                                                                                    else if (IsQuantumChangedByEO == true)
+                                                                                                    {
+                                                                                                        IsChangeQ = "checked";
+                                                                                                    }
+                                                                                                    if (IsChangeQ == "")
+                                                                                                    {
+                                                                                                        IsNoChageQ = "checked";
+                                                                                                    }
+                                                                                                    else
+                                                                                                    {
+                                                                                                        IsNoChageQ = "";
+                                                                                                    }
+                                                                                                }
+                                                                                                <div class="d-flex" id="inputActions">
+                                                                                                    <div class="form-check mx-2">
+                                                                                                        <input type="radio" id="AcceptQuantumChange" value="Accept" class="form-check-input" name="submitButton" @IsChangeQ disabled />
+                                                                                                        <label class="form-label" for="html">Yes</label>
+                                                                                                    </div>
+                                                                                                    <div class="form-check mx-2">
+                                                                                                        <input type="radio" id="RejectQuantumChange" value="Regret" class="form-check-input" name="submitButton" @IsNoChageQ disabled />
+                                                                                                        <label class="form-label" for="html">No</label>
+                                                                                                    </div>
+                                                                                                    <div class="=mx-2">
+                                                                                                @if (IsEACChangeQuantum == true)
+                                                                                                {
+                                                                                                    <label class="form-label">By EAC</label>
+                                                                                                }
+                                                                                                else if (IsQuantumChangedByEO == true)
+                                                                                                {
+                                                                                                    <label class="form-label">By EO</label>
+                                                                                                }
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                                
+                                                                                                <p class="text-danger" id="ActionsError"></p>
+                                                                                                @Html.HiddenFor(model => model.IsEOQuantumChange, new { id = "IsQuantum_Change" })
+                                                                                            </td>
+                                                                                        </tr>
+
+                                                                                        <tr>
+                                                                                            <td colspan="2">
+                                                                                                <div class="col-lg-12 mb-3">
+                                                                                                    <fieldset class="FieldSet_Legend mb-3">
+                                                                                                        <legend class="FieldSet_Legend">Approved Quantum Details</legend>
+                                                                                                        <div class="row">
+
+                                                                                                            <div class="table-responsive">
+
+                                                                                                                <div class="col-lg-12 mt-0">
+                                                                                                                    <table class="table table-bordered">
+                                                                                                                        <thead>
+                                                                                                                            <tr class="bg-primary">
+                                                                                                                                <td class="text-uppercase form-label text-white"></td>
+                                                                                                                                <td class="text-uppercase form-label text-white">Quantum (KLD)</td>
+                                                                                                                                <td class="text-uppercase form-label text-white">Quantum (KLY)</td>
+                                                                                                                            </tr>
+                                                                                                                        </thead>
+                                                                                                                        <tbody>
+                                                                                                                            <tr>
+                                                                                                                                <td>
+                                                                                                                                    <div class="col-md">
+                                                                                                                                        <label class="form-label" for="QuantumKLD">Through Abstraction:</label>
+                                                                                                                                    </div>
+                                                                                                                                </td>
+                                                                                                                                <td>
+
+                                                                                                                                    <input type="text" class="form-control bggray" value="@(Model.EAC_Details.QuantumKLD - Model.EAC_Details.DeWateringQuantumKLD-Model.EAC_Details.SwimmingPoolQuantumKLD)" readonly />
+                                                                                                                                </td>
+                                                                                                                                <td>
+
+                                                                                                                                    <input type="text" class="form-control bggray" value="@(Model.EAC_Details.QuantumKLY - Model.EAC_Details.DeWateringQuantumKLY-Model.EAC_Details.SwimmingPoolQuantumKLY)" readonly />
+                                                                                                                                </td>
+                                                                                                                            </tr>
+                                                                                                                            <tr>
+                                                                                                                                <td>
+
+                                                                                                                                    <label class="form-label" for="DeWateringQuantumKLD">De-Watering:</label>
+
+                                                                                                                                </td>
+                                                                                                                                <td>
+
+
+                                                                                                                                    <input type="text" class="form-control bggray" value="@(Model.EAC_Details.DeWateringQuantumKLD )" readonly />
+
+                                                                                                                                </td>
+                                                                                                                                <td>
+                                                                                                                                    <input type="text" class="form-control bggray" value="@(Model.EAC_Details.DeWateringQuantumKLY )" readonly />
+
+                                                                                                                                </td>
+                                                                                                                            </tr>
+                                                                                                                            @if (datas.applicationType.AppTypeCode == 3)
+                                                                                                                            {
+                                                                                                                                <tr>
+                                                                                                                                    <td>
+
+                                                                                                                                        <label class="form-label" for="DeWateringQuantumKLD">Swimming Pool:</label>
+
+                                                                                                                                    </td>
+                                                                                                                                    <td>
+
+
+                                                                                                                                        <input type="text" class="form-control bggray" value="@(Model.EAC_Details.SwimmingPoolQuantumKLD )" readonly />
+
+                                                                                                                                    </td>
+                                                                                                                                    <td>
+                                                                                                                                        <input type="text" class="form-control bggray" value="@(Model.EAC_Details.SwimmingPoolQuantumKLY )" readonly />
+
+                                                                                                                                    </td>
+                                                                                                                                </tr>
+                                                                                                                            }
+                                                                                                                            <tr>
+                                                                                                                                <td>
+                                                                                                                                    <div class="col-md">
+                                                                                                                                        <label class="form-label" for="DeWateringQuantumKLD">Total:</label>
+                                                                                                                                    </div>
+                                                                                                                                </td>
+                                                                                                                                <td>
+                                                                                                                                    <div class="col-md">
+                                                                                                                                        <input type="text" class="form-control bggray" id="TotalQuantumKLD" value="@(Model.EAC_Details.QuantumKLD )" readonly />
+                                                                                                                                    </div>
+                                                                                                                                </td>
+                                                                                                                                <td>
+                                                                                                                                    <div class="col-md">
+                                                                                                                                        <input type="text" class="form-control bggray" id="TotalQuantumKLY" value="@(Model.EAC_Details.QuantumKLY )" readonly />
+                                                                                                                                    </div>
+                                                                                                                                </td>
+                                                                                                                            </tr>
+                                                                                                                        </tbody>
+                                                                                                                    </table>
+                                                                                                                    <div>
+                                                                                                                        <table class="table table-bordered">
+                                                                                                                            <tbody>
+
+                                                                                                                                <tr class="" id="display_KLD_Remark">
+                                                                                                                                    <td>
+                                                                                                                                        <label for="Accept" class="form-label">Quantum Change Remarks <span class="text-danger">*</span></label>
+                                                                                                                                    </td>
+                                                                                                                                    <td>
+                                                                                                                                        <textarea type="text" class="form-control bggray" disabled>@(Model.EAC_Details.QuantumChangeRemarks)</textarea>
+
+                                                                                                                                    </td>
+                                                                                                                                </tr>
+                                                                                                                                @if (Model.EAC_Details.QuantumChangeHODRemarks != "" && Model.EAC_Details.QuantumChangeHODRemarks != null)
+                                                                                                                                {
+                                                                                                                                    <tr>
+                                                                                                                                        <td>
+                                                                                                                                            <label for="Accept" class="form-label">Quantum Change HOD Remarks <span class="text-danger">*</span></label>
+                                                                                                                                        </td>
+                                                                                                                                        <td>
+                                                                                                                                            <textarea type="text" class="form-control bggray" disabled>@(Model.EAC_Details.QuantumChangeHODRemarks)</textarea>
+
+                                                                                                                                        </td>
+                                                                                                                                    </tr>
+                                                                                                                                }
+
+                                                                                                                            </tbody>
+                                                                                                                        </table>
+                                                                                                                    </div>
+                                                                                                                </div>
+
+
+                                                                                                            </div>
+
+
+                                                                                                        </div>
+                                                                                                    </fieldset>
+                                                                                                </div>
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                    </tbody>
+                                                                                </table>
+
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+
+                                                    }
+
+                                                    @*    end *@
+
+                                                    <tr>
+                                                        <td colspan="2" class="p-0">
+                                                            <table class="table table-bordered table-design2 accordion" id="tblAccGeologyAndEAC">
+                                                                <tbody class="card accordion-item active">
+                                                                    <tr class="accordion-header" id="headingOne4">
+                                                                        <td colspan="4" type="button" class="accordion-button w-100" data-bs-toggle="collapse" data-bs-target="#accOne4" aria-expanded="true" aria-controls="accOne4">
+                                                                            <span>
+                                                                                <label class="fw-bold">
+                                                                                    Geology and EAC
+                                                                                </label>
+                                                                            </span>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr id="accOne4" class="accordion-collapse collapse show" data-bs-parent="#tblAccGeologyAndEAC">
+                                                                        <td class="accordion-body d-block p-0 w-100" colspan="4">
+                                                                            <table class="table table-bordered">
+                                                                                <tbody>
+                                                                                    <tr>
+                                                                                        <td><label for="PWetQUANTUM">PP GEOLOGY</label></td>
+                                                                                        <td>
+                                                                                            @if (Model.Geology_PP != 0)
+                                                                                            {
+                                                                                                <span class="inputFields">@Model.GeologyName_PP</span>
+                                                                                            }
+
+                                                                                        </td>
+                                                                                        <td class="col-lg-4 px-2">
+                                                                                            <label for="PGeology" class="text-uppercase">Geology</label>
+                                                                                        </td>
+                                                                                        <td class="col-lg-8 px-2">
+                                                                                            @Html.HiddenFor(model => model.evaluationStageDetail.IN_EvaluationStageDetails_ID)
+                                                                                            @Html.HiddenFor(model => model.evaluationStageDetail.ApplicationCode)
+                                                                                            <span id="PWetlandArea" class="inputFields">@Model.evaluationStageDetail.GeologyName</span>
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td><label for="PEACStatus" class="text-uppercase">EAC Type</label></td>
+                                                                                        <td>
+                                                                                            <span id="SPEACStatus" class="inputFields">@Model.EAC_Type</span>
+                                                                                        </td>
+                                                                                        <td><label for="PEACStatus" class="text-uppercase">EAC Status</label></td>
+                                                                                        <td>
+                                                                                            <span id="SPEACStatus" class="inputFields">@Model.EAC_Status</span>
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                </tbody>
+                                                                            </table>
+
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td colspan="2" class="p-0">
+                                            <table class="table table-bordered table-design1">
+                                                <tbody>
+                                                    @if (Model.m_EvaluationStageValidate.Is_ChemicalQualityGW != null)
+                                                    {
+                                                        @if (Model.m_EvaluationStageValidate.Is_ChemicalQualityGW == true)
+                                                        {
+                                                            <tr>
+                                                                <td class="col-lg-4 px-2">
+                                                                    <label for="PGeneralChemicalQualityOfGW" class="form-label fw-bold">General Chemical Quality Of Ground Water</label>
+                                                                </td>
+                                                                <td class="col-lg-8 px-2">
+                                                                    @Html.EditorFor(model => model.evaluationStageDetail.ChemicalQualityGW, new { htmlAttributes = new { @class = "w-100 form-control" } })
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                    @if (Model.m_EvaluationStageValidate.Is_Hydrogeology != null)
+                                                    {
+                                                        @if (Model.m_EvaluationStageValidate.Is_Hydrogeology == true)
+                                                        {
+                                                            <tr>
+                                                                <td class="col-lg-4 px-2">
+                                                                    <label for="PHydrogeologyOfTheArea" class="form-label fw-bold">Hydrogeology of the Area (Formulation /Aquifer Tapped)</label>
+                                                                </td>
+                                                                <td class="col-lg-8 px-2">
+                                                                    @Html.EditorFor(model => model.evaluationStageDetail.Hydrogeology, new { htmlAttributes = new { @class = "w-100 form-control" } })
+                                                                </td>
+                                                            </tr>
+
+                                                        }
+                                                    }
+
+                                                    @if (Model.m_EvaluationStageValidate.Is_isSiteFallsInSensitiveArea != null)
+                                                    {
+                                                        @if (Model.m_EvaluationStageValidate.Is_isSiteFallsInSensitiveArea == true)
+                                                        {
+                                                            <tr>
+                                                                <td class="col-lg-4 px-2">
+                                                                    <label for="PProposedSiteFallsinHydrogeologicaly" class="form-label fw-bold">Is the Proposed Site Falls in Hydrogeologicaly Vulnerable/Senstive Area</label>
+                                                                </td>
+                                                                <td class="col-lg-8 px-2">
+                                                                    @Html.DropDownListFor(model => model.evaluationStageDetail.isSiteFallsInSensitiveArea, new SelectList(ViewBag.Comman, "Value", "Text"), "- -Select- - ", htmlAttributes: new { @class = "form-select" })
+                                                                </td>
+
+                                                            </tr>
+                                                        }
+                                                    }
+                                                    @if (Model.m_EvaluationStageValidate.Is_isMeasureToRechargeProposed != null)
+                                                    {
+                                                        @if (Model.m_EvaluationStageValidate.Is_isMeasureToRechargeProposed == true)
+                                                        {
+                                                            <tr>
+                                                                <td class="col-lg-4 px-2">
+                                                                    <label for="PMeasuresRechargeShallowProposed" class="form-label fw-bold">Measures to Recharge shallow and /or Deeper Aquifers is Proposed</label>
+                                                                </td>
+                                                                <td class="col-lg-8 px-2">
+                                                                    @Html.DropDownListFor(model => model.evaluationStageDetail.isMeasureToRechargeProposed, new SelectList(ViewBag.Comman, "Value", "Text"), "- -Select- - ", htmlAttributes: new { @class = "form-select" })
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="col-lg-4 px-2">
+                                                                    <label for="PMeasuresRechargeShallowProposed" class="form-label fw-bold">Measures to Recharge shallow and /or Deeper Aquifers is Proposed Remarks</label>
+                                                                </td>
+                                                                <td class="col-lg-8 px-2">
+                                                                    @Html.EditorFor(model => model.evaluationStageDetail.MeasureToRechargeProposedRemarks, new { htmlAttributes = new { @class = "w-100 form-control" } })
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                    @if (Model.m_EvaluationStageValidate.Is_isExploitationOfAquifersRecommended != null)
+                                                    {
+                                                        @if (Model.m_EvaluationStageValidate.Is_isExploitationOfAquifersRecommended == true)
+                                                        {
+                                                            <tr>
+                                                                <td class="col-lg-4 px-2">
+                                                                    <label for="PExploitationOfDeeperAquifers" class="form-label fw-bold">Exploitation Of Deeper Aquifers is Recommended</label>
+                                                                </td>
+                                                                <td class="col-lg-8 px-2">
+                                                                    @Html.DropDownListFor(model => model.evaluationStageDetail.isExploitationOfAquifersRecommended, new SelectList(ViewBag.Comman, "Value", "Text"), "- -Select- - ", htmlAttributes: new { @class = "form-select" })
+                                                                </td>
+
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="col-lg-4 px-2">
+                                                                    <label for="PExploitationOfDeeperAquifers" class="form-label fw-bold">Exploitation Of Deeper Aquifers is Recommended Remarks</label>
+                                                                </td>
+                                                                <td class="col-lg-8 px-2">
+                                                                    @Html.EditorFor(model => model.evaluationStageDetail.ExploitationOfAquifersRecommendedRemarks, new { htmlAttributes = new { @class = "w-100 form-control" } })
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+
+                                                    @if (Model.m_EvaluationStageValidate.Is_isProposedAbstractionHasNegativeImpact != null)
+                                                    {
+                                                        @if (Model.m_EvaluationStageValidate.Is_isProposedAbstractionHasNegativeImpact == true)
+                                                        {
+                                                            <tr>
+                                                                <td class="col-lg-4 px-2">
+                                                                    <label for="PProposedAbstractionNegativeImpact" class="form-label fw-bold">Whether The Proposed Abstraction Will Have Negative Impact On The Ambient Ground Water Regime In Terms Of quality In The Area</label>
+                                                                </td>
+                                                                <td class="col-lg-8 px-2">
+                                                                    @Html.DropDownListFor(model => model.evaluationStageDetail.isProposedAbstractionHasNegativeImpact, new SelectList(ViewBag.Comman, "Value", "Text"), "- -Select- - ", htmlAttributes: new { @class = "form-select" })
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="col-lg-4 px-2">
+                                                                    <label for="PProposedAbstractionNegativeImpact" class="form-label fw-bold">Whether The Proposed Abstraction Remarks</label>
+                                                                </td>
+                                                                <td class="col-lg-8 px-2">
+                                                                    @Html.EditorFor(model => model.evaluationStageDetail.ProposedAbstractionHasNegativeImpactRemarks, new { htmlAttributes = new { @class = "w-100 form-control" } })
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                    @if (Model.ApplicationPurposeCode == 1 && Model.OtherCGWA_NOC == true)
+                                                    {
+
+                                                        <tr>
+                                                            <td colspan="2" class="p-0">
+                                                                <table class="table table-bordered table-design2">
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td colspan="4" class="bg-primary text-center">
+                                                                                <span>
+                                                                                    <label class="form-label fw-bold text-white">Double Taxation Status</label>
+                                                                                </span>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr id="trActionComment1">
+                                                                            <td><label for="PActionComment" class="text-uppercase">Other Department Name</label></td>
+                                                                            <td colspan="3">
+                                                                                <span id="SPEACStatus" class="inputFields">@Model.OtherCGWADepartmentName</span>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><label for="PEACStatus" class="text-uppercase">Amout Paid From Date</label></td>
+                                                                            <td>
+                                                                                <span id="SPEACStatus" class="inputFields">@Model.OtherCGWAFromDate?.ToString("dd/MM/yyyy")</span>
+                                                                            </td>
+                                                                            <td><label for="PEACStatus" class="text-uppercase">Amout Paid Upto Date</label></td>
+                                                                            <td>
+                                                                                <span id="SPEACStatus" class="inputFields">@(Model.OtherCGWAToDate?.ToString("dd/MM/yyyy"))</span>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr id="trActionComment3">
+                                                                            <td><label for="PActionComment" class="text-uppercase">Total Amount paid (Rs)</label></td>
+                                                                            <td colspan="3">
+                                                                                <span id="SPEACStatus" class="inputFields">@Model.OtherCGWATotalAmount</span>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr id="trActionComment2">
+                                                                            <td><label for="PActionComment" class="text-uppercase">Double Taxation Status <span class="text-danger">*</span></label></td>
+                                                                            <td colspan="3">
+                                                                                <span id="SPEACStatus" class="inputFields">@Model.DoubleTaxationDescription</span>
+                                                                            </td>
+                                                                        </tr>
+                                                                        @if (Model.OtherCGWATotalAmount_EO != null)
+                                                                        {
+                                                                            <tr id="trActionComment4">
+                                                                                <td><label for="PActionComment" class="text-uppercase">Verified Amount (Rs.) <span class="text-danger">*</span></label></td>
+                                                                                <td colspan="3">
+                                                                                    <span id="SPEACStatus" class="inputFields">@Model.OtherCGWATotalAmount_EO</span>
+                                                                                </td>
+                                                                            </tr>
+                                                                        }
+
+                                                                    </tbody>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                    }
+
+                                                    <tr>
+                                                        <td colspan="2" class="p-0">
+                                                            <table class="table table-bordered table-design2 accordion" id="tblAccRecommendationDetails">
+                                                                <tbody class="card accordion-item active">
+                                                                    <tr class="accordion-header" id="headingOne5">
+                                                                        <td colspan="4" type="button" class="accordion-button w-100" data-bs-toggle="collapse" data-bs-target="#accOne5" aria-expanded="true" aria-controls="accOne5">
+                                                                            <span>
+                                                                                <label class="fw-bold">
+                                                                                    Recommendation Details
+                                                                                </label>
+                                                                            </span>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr id="accOne5" class="accordion-collapse collapse show" data-bs-parent="#tblAccRecommendationDetails">
+                                                                        <td class="accordion-body d-block p-0 w-100" colspan="4">
+                                                                            <table class="table table-bordered">
+                                                                                <tbody>
+                                                                                    @* <div class="col-lg-12 mb-3">
+                                                                                <fieldset class="FieldSet_Legend mb-3">
+                                                                                <legend class="FieldSet_Legend">Recommendation Details</legend>
+                                                                                <div class="row">
+
+                                                                                <div class="table-responsive">
+
+                                                                                <div class="col-lg-12 mt-0">*@
+                                                                                    <table class="table table-bordered">
+                                                                                        <tbody>
+                                                                                            <tr>
+                                                                                                <td colspan="2" class="bg-primary text-center"><span><label class="form-label fw-bold text-white">Recommendation</label></span></td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td class="col-lg-4 px-2">
+                                                                                                    <label for="PActionStatus" class="form-label fw-bold">Action <span class="text-danger">*</span></label>
+                                                                                                </td>
+                                                                                                <td class="col-lg-8 px-2">
+                                                                                                    @Html.HiddenFor(model => model.iN_EvaluationOfficerActionDetails.IN_EvaluationOfficerActionDetails_ID)
+                                                                                                    @Html.HiddenFor(m => m.iN_EvaluationOfficerActionDetails.StageID)
+                                                                                                    @Html.DropDownListFor(model => model.iN_EvaluationOfficerActionDetails.ActionStatus, new SelectList(ViewBag.GetActionStatus, "ActionID", "ActionStatus"),
+                                                                                                             "--Select--", htmlAttributes: new { @class = "form-select ActionStatusForReject" })
+                                                                                                    @Html.ValidationMessageFor(model => model.iN_EvaluationOfficerActionDetails.ActionStatus, "", new { @class = "text-danger" })
+                                                                                                </td>
+
+                                                                                            </tr>
+                                                                                            <tr id="trNotingOfficer">
+                                                                                                <td class="col-lg-4 px-2">
+                                                                                                    <label for="NotingOfTheOfficer" id="notingLabel" class="form-label fw-bold">Noting of the Officer <span class="text-danger">*</span></label>
+                                                                                                </td>
+                                                                                                <td class="col-lg-8 px-2">
+                                                                                                    @Html.TextAreaFor(model => model.iN_EvaluationOfficerActionDetails.NotingOfficer, new { @class = "w-100 form-control" })
+                                                                                                    @Html.ValidationMessageFor(model => model.iN_EvaluationOfficerActionDetails.NotingOfficer, "", new { @class = "text-danger" })
+                                                                                                </td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td colspan="2" class="p-0 border-none">
+                                                                                                    <table class="table table-bordered table-design1">
+                                                                                                        <tbody>
+                                                                                                            <tr id="trFileUpload">
+                                                                                                                <td class="col-lg-4 px-2"><label for="PFileUpload" class="form-label fw-bold text-uppercase">File Upload</label></td>
+                                                                                                                <td class="col-lg-7">
+                                                                                                                    <input type="file" id="FileName" class="form-control" accept="application/pdf" name="FileName" />
+                                                                                                                    <p class="mb-0" id="FileNameCheckFileIsPdf"></p>
+                                                                                                                    <input type="hidden" id="hdnPdfFilePathBeforeSubmit" value="@Model.FullPath" />
+                                                                                                                    @Html.HiddenFor(model => model.StateCode)
+                                                                                                                </td>
+                                                                                                                <td class="col-lg-1">
+                                                                                                                    @if (Model.FullPath != null)
+                                                                                                                    {
+                                                                                                                        <a href="javascript:void(0)" id="hrfBeforeSubmit" onclick="OpenUrl('@Model.FullPath')" class=""><i class="bx bxs-file-pdf text-danger fs-2"></i> </a>
+                                                                                                                    }
+                                                                                                                    else
+                                                                                                                    {
+                                                                                                                        <a href="javascript:void(0)" id="hrfBeforeSubmit" onclick="OpenUrlWP()" class="d-none"><i class="bx bxs-file-pdf text-danger fs-2"></i> </a>
+                                                                                                                    }
+                                                                                                                    <a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl()" class="d-none"><i class="bx bx-trash text-danger fs-2"></i></a>
+
+                                                                                                                </td>
+                                                                                                            </tr>
+                                                                                                        </tbody>
+                                                                                                    </table>
+                                                                                                </td>
+                                                                                            </tr>
+                                                                                            <tr>
+                                                                                                <td class="col-lg-4 px-2">
+                                                                                                    <label for="PNameDesignationOfficer" class="form-label fw-bold">Name & Designation Officer</label>
+                                                                                                </td>
+                                                                                                <td class="col-lg-8 px-2">
+                                                                                                    <span id="PNameDesignationOfficer" class="inputFields"> @Accessor.HttpContext.Session.GetString("InternalUserName") ( @Accessor.HttpContext.Session.GetString("InternalUserDesignation"))   </span>
+                                                                                                </td>
+                                                                                            </tr>
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                    @*</div>
+                                                                                </div>
+                                                                                </div>
+                                                                                </fieldset>
+                                                                                </div> *@
+                                                                                </tbody>
+                                                                            </table>
+
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+
+                                                        </td>
+                                                    </tr>
+
+
+
+                                                    <tr>
+                                                        <td>
+                                                            @{
+                                                                if (Model.ActionId == 6 || Model.ActionId == 4 || Model.ActionId == 5 || Model.ActionId == 1)//Application Raise Query Already OR Reject EO Stage
+                                                                {
+                                                                    // if (Model.applicationMovementHistory.StageID == 4 && (Model.applicationMovementHistory.ActionID == 3))
+                                                                    // { }
+                                                                    // else
+                                                                    // {
+                                                                    if (!(Model.ApplicationStatus1 == 7 || Model.ApplicationStatus1 == 8))
+                                                                    {
+                                                                        <button class="btn btn-primary btn-sm" id="BtnSubmit" type="submit" onclick="handleSubmit()">
+                                                                            Submit
+                                                                        </button>
+                                                                    }
+                                                                    // }
+                                                                }
+                                                            }
+                                                        </td>
+                                                        <td class="text-end">
+                                                            <button type="button" class="btn bg-submitted text-white btn-sm" data-bs-toggle="modal" data-bs-target="#fullscreenModal">
+                                                                NOC Preview
+                                                            </button>
+                                                            <button type="button" class="btn bg-submitted text-white btn-sm" data-bs-toggle="modal" data-bs-target="#fullscreenModalChargePayment">
+                                                                Preview Pending Charge
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                }
+                            </table>
+                            <div id="ChargeCalculations3" style="display:none">
+                                <div>
+                                    <h1>Hello World</h1>
+                                    <p>This is a test PDF.</p>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 showR px-0 pb-3">
+                    @{
+                        var raiseQueryDetails = ViewBag.raisequerydetail as List<eNiwarn.Domain.Entities.Internal.EvaluationProcess.IN_EvaluationOfficerActionDetails>;
+
+
+                        <div class="accordion mt-3 mx-3" id="accordionExample">
+                            <div class="card accordion-item">
+                                @if (Model != null)
+                                {
+                                    <div class="row d-flex justify-content-between">
+                                        <div class="col-md-auto col-sm-4 col-6">
+                                            <label class="accordion-button collapsed accordion-none">Application Code : <span class="fw-600">@Model.ApplicationCode</span></label>
+                                        </div>
+                                        <div class="col-md-auto col-sm-4 col-6 text-end">
+                                            <label class="accordion-button collapsed accordion-none">Application Number : <span class="fw-600">@Model.ApplicationNumber</span></label>
+                                        </div>
+                                    </div>
+                                    @if (Model.RevivalRefAppCode != null && Model.RevivalRefAppCode > 0)
+                                    {
+                                        <div class="row d-flex justify-content-between">
+                                            <div class="col-md-auto col-sm-4 col-6 ms-3">
+                                                @Html.ActionLink("Previous Rejected Application", "EAC_View", "EACNEW", new { ApplicationCode = Model.RevivalRefAppCode }, new { target = "_blank", @class = "btn btn-warning mb-2" })
+                                            </div>
+                                            @if (Model.RevivalOrignalAppCode != null && Model.RevivalOrignalAppCode > 0 && Model.RevivalRefAppCode != Model.RevivalOrignalAppCode)
+                                            {
+                                                <div class="col-md-auto col-sm-4 col-6 text-end me-3">
+                                                    @Html.ActionLink("Original Rejected Application", "EAC_View", "EACNEW", new { ApplicationCode = Model.RevivalOrignalAppCode }, new { target = "_blank", @class = "btn btn-warning mb-2" })
+                                                </div>
+                                            }
+
+                                        </div>
+                                    }
+                                    @await Html.PartialAsync("~/Views/Shared/_DateDetails.cshtml", new eNiwarn.Models.CommonForPartial { ApplicationCode = Model.ApplicationCode })
+                                }
+                            </div>
+                            <div class="card accordion-item">
+                                <h2 class="accordion-header" id="headingOne">
+                                    <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionOne" aria-expanded="true" aria-controls="accordionOne">
+                                        Application Summary
+                                    </button>
+                                </h2>
+
+                                <div id="accordionOne" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                                    <div class="accordion-body p-0">
+                                        <div class="processingIndex" id="procesiingIndexDiv">
+                                            @await Html.PartialAsync("~/Areas/Internal/Views/Shared/ProcessingIndex.cshtml")
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card accordion-item">
+                                <h2 class="accordion-header">
+                                    <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionPdf" aria-expanded="true" aria-controls="accordionPdf">
+                                        Attachments
+                                    </button>
+                                </h2>
+
+                                <div id="accordionPdf" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                                    <div class="accordion-body p-0">
+                                        <div class="processingIndex" id="AttachmentsDiv">
+                                            @await Html.PartialAsync("~/Areas/Internal/Views/Shared/Attachments.cshtml")
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @if (PenalityApplied == "true" || ExcessWD == "true" || models == true || (!string.IsNullOrWhiteSpace(ModifiedOndata)))
+                            {
+                                <div class="card accordion-item outAccordian">
+                                    <h2 class="accordion-header" id="headingTwoSix">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwoSix" aria-expanded="false" aria-controls="accordionTwoSix">
+                                            Evaluation Form Details
+                                        </button>
+                                    </h2>
+                                    <div id="accordionTwoSix" class="accordion-collapse collapse" aria-labelledby="headingTwoSix" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_partialViewFormEvaluvationOfficerDetails.cshtml")
+                                        </div>
+                                    </div>
+                                </div>
+
+                            }
+                            <div class="card accordion-item">
+                                <h2 class="accordion-header" id="headingFour">
+                                    <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionFour" aria-expanded="false" aria-controls="accordionFour">
+                                        Application Movement History
+                                    </button>
+                                </h2>
+                                <div id="accordionFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#accordionFour">
+                                    <div class="accordion-body">
+                                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/ApplicationMovementHistory.cshtml")
+                                    </div>
+                                </div>
+                            </div>
+
+                            @if (raiseQueryDetails.Count > 0)
+                            {
+                                <div class="card accordion-item">
+                                    <h2 class="accordion-header" id="headingFive">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionFive" aria-expanded="false" aria-controls="accordionFive">
+                                            Raise Query Response
+                                        </button>
+                                    </h2>
+                                    <div id="accordionFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#accordionFour">
+                                        <div class="accordion-body">
+                                            @await Html.PartialAsync("~/Views/Shared/_RaiseQueryForReport.cshtml")
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            @if (ViewBag.EACDatasummaryListCount > 0)
+                            {
+                                <div class="card accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionThree" aria-expanded="false" aria-controls="accordionThree">
+                                            EAC Summary
+                                        </button>
+                                    </h2>
+                                    <div id="accordionThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionThree">
+                                        <div class="accordion-body">
+                                            <div class="ApplicationRateCalculated" id="ApplicationRateCalculated">
+                                                @await Html.PartialAsync("~/areas/internal/views/EACNEW/_EACSummary.cshtml")
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            @if (EAE.Count > 0)
+                            {
+                                <div class="card accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionThree" aria-expanded="false" aria-controls="accordionThree">
+                                            EAC Modification Log
+                                        </button>
+                                    </h2>
+                                    <div id="accordionThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionThree">
+                                        <div class="accordion-body">
+                                            <div class="ApplicationRateCalculated" id="ApplicationRateCalculated">
+                                                @await Html.PartialAsync("~/areas/internal/views/EACNEW/_EACLogDetails.cshtml", new eNiwarn.Models.CommonForPartial { ApplicationCode = Model.ApplicationCode })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            @if (Model.ApplicationPurposeCode == 2)
+                            {
+                                <div class="card accordion-item outerDiv">
+                                    <h2 class="accordion-header" id="headingEight">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionEight" aria-expanded="false" aria-controls="accordionEight">
+                                            Self Inspection
+                                        </button>
+                                    </h2>
+                                    <div id="accordionEight" class="accordion-collapse collapse" aria-labelledby="headingEight" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body p-0">
+                                            <div class="processingIndex" id="procesiingIndexDiv">
+                                                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_PartialViewSelfInspection.cshtml")
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card accordion-item outerDiv">
+                                    <h2 class="accordion-header" id="headingSIEOR">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionSIEoRemarks" aria-expanded="false" aria-controls="accordionSIEoRemarks">
+                                            Self Inspection EO Remarks
+                                        </button>
+                                    </h2>
+                                    <div id="accordionSIEoRemarks" class="accordion-collapse collapse" aria-labelledby="headingSIEOR" data-bs-parent="#accordionSIEoRemarks">
+                                        <div class="accordion-body p-0">
+                                            <div class="ptable2">
+                                                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_PartialSelfInspectionEORemarks.cshtml", new eNiwarn.Models.CommonForPartial { ApplicationCode = Model.ApplicationCode })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @if (Model.RefNOCNumber != "" && Model.RefNOCNumber != null)
+                                {
+                                    @if (@Model.IsAvailRebate == true)
+                                    {
+                                        <div class="card accordion-item outerDiv">
+                                            <h2 class="accordion-header" id="headingNineOne">
+                                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionNineOne" aria-expanded="false" aria-controls="accordionNineOne">
+                                                    Site Inspection
+                                                </button>
+                                            </h2>
+                                            <div id="accordionNineOne" class="accordion-collapse collapse" aria-labelledby="headingNineOne" data-bs-parent="#accordionExample">
+                                                <div class="accordion-body p-0">
+                                                    <div class="ptable2">
+                                                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_PartialViewSiteInspection.cshtml")
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                    <div class="card accordion-item outerDiv">
+                                        <h2 class="accordion-header" id="headingNineTwo">
+                                            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionNineTwo" aria-expanded="false" aria-controls="accordionNineTwo">
+                                                NOCAP Charge Verification
+                                            </button>
+                                        </h2>
+                                        <div id="accordionNineTwo" class="accordion-collapse collapse" aria-labelledby="headingNineTwo" data-bs-parent="#accordionExample">
+                                            <div class="accordion-body p-0">
+                                                <div class="ptable2">
+                                                    @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_PartialViewNOCAPPendingCharge.cshtml")
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    // @if (ViewBag.NOCAPChangeHistoryForOfficeChangeListCount != null && ViewBag.NOCAPChangeHistoryForOfficeChangeListCount != 0)
+                                    // {
+
+                                    //     <div class="card accordion-item outerDiv">
+                                    //         <h2 class="accordion-header" id="headingTwoNine">
+                                    //             <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwoNine" aria-expanded="false" aria-controls="accordionTwoNine">
+                                    //                 NOCAP Change Verification History For Office Change Details
+                                    //             </button>
+                                    //         </h2>
+                                    //         <div id="accordionTwoNine" class="accordion-collapse collapse" aria-labelledby="headingTwoNine" data-bs-parent="#accordionExample">
+                                    //             <div class="accordion-body p-0">
+                                    //                 <div class="ptable2">
+                                    //                     @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_partialViewNOCAPChangeVerificationHistory.cshtml")
+
+                                    //                 </div>
+                                    //             </div>
+                                    //         </div>
+                                    //     </div>
+                                    // }
+                                }
+                                @if (ViewBag.EO_illegal_Quantum != null)
+                                {
+                                    <div class="card accordion-item outerDiv">
+                                        <h2 class="accordion-header" id="headingTen">
+                                            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTen" aria-expanded="false" aria-controls="accordionTen">
+                                                EO - Impose EC / Arrear (as applicable) on Illegal Quantum
+                                            </button>
+                                        </h2>
+                                        <div id="accordionTen" class="accordion-collapse collapse" aria-labelledby="headingTen" data-bs-parent="#accordionExample">
+                                            <div class="accordion-body table-responsive">
+                                                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_Partial_EO_Illegal_Quantum.cshtml")
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+
+                            @if (ViewBag.NOCAP_NocapNOCFilePathID != null)
+                            {
+                                <div class="card accordion-item">
+                                    <h2 class="accordion-header" id="headingSeven1">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionSeven1" aria-expanded="false" aria-controls="accordionSeven1">
+                                            Old NOC Uploaded By PP
+                                        </button>
+                                    </h2>
+                                    <div id="accordionSeven1" class="accordion-collapse collapse" aria-labelledby="headingSeven1" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_OldNocPreview.cshtml")
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="card accordion-item">
+                                <h2 class="accordion-header" id="headingSix">
+                                    <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionSix" aria-expanded="false" aria-controls="accordionSix">
+                                        NOC Preview
+                                    </button>
+                                </h2>
+                                <div id="accordionSix" class="accordion-collapse collapse" aria-labelledby="headingSix" data-bs-parent="#accordionSix">
+                                    <div class="accordion-body table-responsive">
+                                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_Generate_NOCView.cshtml")
+                                    </div>
+                                </div>
+                            </div>
+                            @if (ViewBag.PaymentDetailsRecord != null && ViewBag.PaymentDetailsRecord.Count > 0)
+                            {
+                                <div class="card accordion-item outAccordian">
+                                    <h2 class="accordion-header">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#applicationReceiptsPdf" aria-expanded="false" aria-controls="applicationReceiptsPdf">
+                                            Application Invoice & Receipt Details
+                                        </button>
+                                    </h2>
+
+                                    <div id="applicationReceiptsPdf" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body p-0">
+                                            <div class="processingIndex" id="AttachmentsDiv">
+                                                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_Application_Receipt_Details.cshtml", new eNiwarn.Models.CommonForPartial { ApplicationCode = Model.ApplicationCode })
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @* @if (ViewBag.Nocapchargeverification != null)
+                            // {
+                            //     <div class="card accordion-item outAccordian">
+                            //         <h2 class="accordion-header" id="headingSev">
+                            //             <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionSev" aria-expanded="false" aria-controls="accordionSev">
+                            //                 NOCAP Charge Verification
+                            //             </button>
+                            //         </h2>
+                            //         <div id="accordionSev" class="accordion-collapse collapse" aria-labelledby="headingSev" data-bs-parent="#accordionExample">
+                            //             <div class="accordion-body" id="NOCAP_chargeVerification">
+                            //                 @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_NocapChargeVerification.cshtml")
+                            //             </div>
+                            //         </div>
+                            //     </div>
+                            // }*@
+                            @if (importAppRecipt > 0)
+                            {
+                                <div class="card accordion-item outAccordian">
+                                    <h2 class="accordion-header">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#applicationImport" aria-expanded="false" aria-controls="applicationImport">
+                                            Rejected Import Application Invoice & Receipt Details
+                                        </button>
+                                    </h2>
+
+                                    <div id="applicationImport" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body p-0">
+                                            <div class="processingIndex" id="ImportApplication">
+                                                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_Import_Application_Receipt_Details.cshtml", new eNiwarn.Models.CommonForPartial { ApplicationCode = Model.ApplicationCode })
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="fullscreenModal" tabindex="-1" aria-hidden="true" style="display: none;">
+    <div class="modal-dialog modal-fullscreen" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_Generate_NOC.cshtml")
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="fullscreenModalChargePayment" tabindex="-1" aria-hidden="true" style="display: none;">
+    <div class="modal-dialog modal-fullscreen" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_PartialViewChargePayment.cshtml")
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="fullscreenModalConfirmNOC" tabindex="-1" aria-hidden="true" style="display: none;" data-bs-keyboard="false" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl" role="dialog">
+        <div class="modal-content">
+            <div class="modal-body">
+                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_Generate_NOCView.cshtml")
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="handleSubmit1()" data-bs-dismiss="modal">Confirm & Generate NOC</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (countData != 0)
+{
+    <div class="card accordion-item outAccordian">
+        <h2 class="accordion-header">
+            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#additionalAttId" aria-expanded="false" aria-controls="applicationReceiptsPdf">
+                Additional Attachment
+            </button>
+        </h2>
+
+        <div id="additionalAttId" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+            <div class="accordion-body p-0">
+                <div class="processingIndex" id="AdditinalId">
+                    @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_Additional_Attachment.cshtml")
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+<style type="text/css">
+    textarea {
+        width: 100%;
+    }
+
+    .processingIndex .layout-page {
+        /* padding-left: 0 !important; */
+        margin-left: 0;
+    }
+</style>
+<style>
+
+
+    .btn btn-primary btn-sm {
+        background-color: lightgray;
+        opacity: .5;
+    }
+</style>
+
+<script src="~/lib/pdf/html2pdf.bundle.min.js"></script>
+<script src="~/lib/pdf/jspdf.umd.min.js"></script>
+<script src="~/lib/pdf/html2canvas.min.js"></script>
+<script src="~/js/pdfdownloadsections.js"></script>
+
+<script type="text/javascript">
+    let inputProcessing = $("#inputProcessing").val();
+    if (inputProcessing == 'indusProcessingField') {
+        $(".indusProcessingField").show();
+        $(".infraProcessingField, .minProcessingField").hide();
+    }
+    if (inputProcessing == 'infraProcessingField') {
+        $("indusProcessingField, .infraProcessingField").show();
+        $(".minProcessingField").hide();
+    }
+    if (inputProcessing == 'minProcessingField') {
+        $(".minProcessingField,.indusProcessingField").show();
+        $(".infraProcessingField").hide();
+    }
+    $(document).ready(function () {
+
+        var rData = '@Html.Raw(ViewData["JavaScriptFunction"])';
+        var ApplicationCode = $("#PApplicationCode").text();
+        if (rData != null && rData != "" && rData == "GenerateNOCAfterSuccess") {
+            var htmlContent = $("#ChargeCalculations2").html();
+            $("#ChargeCalculations3").html(htmlContent);
+            var RetInvoiceId = '@Html.Raw(ViewData["ReturnInvoiceId"])';
+            var ForwardUserName = '@Html.Raw(ViewData["ForwardUserName"])';
+            var StateCode = $("#StateCode").val();
+            //  GenerateInvoice(StateCode, RetInvoiceId, ForwardUserName);
+
+            // $.ajax({
+            //     type: 'POST',
+            //     url: '../../HOD_RD_Approval/ExportInvoice',
+            //     data: formData,
+            //     processData: false,
+            //     contentType: false,
+            //     success: function (response) {
+            const currentUrl = window.location.href;
+            const baseUrl = currentUrl.split('/Internal/')[0];
+            window.location.href = `${baseUrl}/Internal/HOD_RD_Approval/Generate_NOC?ApplicationCode=${ApplicationCode}&StateCode=${StateCode}`;
+            //  window.location.href = "/Internal/HOD_RD_Approval/Generate_NOC?ApplicationCode=" + response.applicationCode + "&StateCode=" + response.stateCode;
+
+            //     },
+            //     error: function (error) {
+            //         console.error(error);
+            //     }
+            // });
+        }
+
+        pdfShowHide();
+        $('.chk').change(function () {
+            if (this.checked)
+                showDetail(this.value);
+            else
+                just_hide(this.value);
+        });
+        // finalSubmit();
+        $("table.table").parent().addClass("table-responsive");
+
+        // var val_EO_IsQuantumChange = ('@Html.Raw(Model.IsEOQuantumChange)'.toLowerCase() === "true");
+        // if (val_EO_IsQuantumChange) {
+        //     $("#AcceptQuantumChange").prop('checked', true);
+        // } else {
+        //     $("#RejectQuantumChange").prop('checked', true);
+        // }
+    });
+    function pdfShowHide() {
+        if ($("#hdnPdfFilePathBeforeSubmit").val() !== '') {
+            $("#hrfBeforeSubmit").removeClass("d-none");
+        } else {
+            $("#hrfBeforeSubmit").addClass("d-none");
+        }
+    }
+    function SetActionDetail() {
+        var rowCount = $('#tbdyEOAttachment tr').length;
+
+        var IsValidate = 0;
+        for (var i = 0; i <= rowCount; i++) {
+            if ($("#applicationBasicDetails_EOAttachment_" + i + "__EO_IsRaisedQuery").is(":checked") == true) {
+                IsValidate = 1;
+            }
+            if (IsValidate == 1) {
+                $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val(5);
+                //$("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").prop("disabled", true);
+            }
+            else {
+                $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").prop("disabled", false);
+            }
+        }
+    }
+
+    $("#FileName:file").change(function () {
+        let originalFileURL = "";
+        let originalFile = this.files[0];
+        let reader = new FileReader();
+        reader.readAsDataURL(originalFile);
+        reader.onload = () => {
+            let json = JSON.stringify({ dataURL: reader.result });
+            // View the file
+            let fileURL = JSON.parse(json).dataURL;
+            originalFileURL = URL.createObjectURL(originalFile);
+
+            // Update the href attribute and show the link
+            $("#hrfBeforeSubmit").attr("href", "javascript:void(0)")
+                .attr("onclick", `OpenUrlWP()`)
+                .removeClass("d-none");
+        };
+
+        let files = $('#FileName').prop('files');
+        let FileNameCheck = '';
+
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedPDF", "HOD_RD_Approval")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'true') {
+
+                        $("#hdnPdfFilePathBeforeSubmit").val(originalFileURL);
+                        $("#hrfBeforeSubmit").attr("href", "javascript:void(0)")
+                            .attr("onclick", `OpenUrlWP()`)
+                            .removeClass("d-none");
+                        $("#hrfBeforeSubmit1").removeClass("d-none");
+                        $('#FileNameCheckFileIsPdf').html(response.mesg).css({ "color": "green", "margin-bottom": "0px", "font-size": "14px" });
+                    } else {
+                        $('#FileNameCheckFileIsPdf').html(response.mesg).css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $('#FileNameCheckFileIsPdf').html("Something went wrong: " + status).css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            });
+        } else {
+            $('#FileNameCheckFileIsPdf').html("Please attach a PDF only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+        }
+    });
+
+    // Function to delete the file
+    function DeleteUrl() {
+        // Clear the file input
+        $("#FileName").val('');
+        // Clear the hidden input and hide the view file link
+        $("#hdnPdfFilePathBeforeSubmit").val('');
+        $("#hrfBeforeSubmit").addClass("d-none").attr("href", "javascript:void(0)");
+        $("#hrfBeforeSubmit1").addClass("d-none");
+        // Clear any messages
+        $('#FileNameCheckFileIsPdf').html('');
+    }
+
+    function OpenUrlWP() {
+        window.open($("#hdnPdfFilePathBeforeSubmit").val());
+    }
+
+    function OpenUrl(fullPath) {
+        var url = "@Url.Action("ViewFile", "HOD_RD_Approval")?fileName=" + encodeURIComponent(fullPath);
+        window.open(url, '_blank');
+    }
+
+    function handleSubmit() {
+        var status = $("#iN_EvaluationOfficerActionDetails_ActionStatus").val();
+        event.preventDefault();
+        if (status == '') {
+            swal({
+                title: 'Are you sure, you want to submit the data?',
+                text: 'Once submitted, the data cannot be modified.',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Yes, submit it!',
+                cancelButtonText: 'No, cancel',
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    var validator = $("#formProcessingInfra").validate();
+                    if (validator.form() == true) {
+                        showLoader();
+                        document.getElementById("formProcessingInfra").submit();
+                    }
+                    else {
+                        return false;
+                    }
+                }
+                else {
+                    hideLoader();
+                }
+            });
+        }
+
+        if (status == 2) {
+            swal({
+                title: 'Are you sure to return this application?',
+                html: '',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Yes, I am sure!',
+                cancelButtonText: "No, cancel it!",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    var validator = $("#formProcessingInfra").validate();
+                    if (validator.form() == true) {
+                        showLoader();
+                        document.getElementById("formProcessingInfra").submit();
+                    }
+                    else {
+                        return false;
+                    }
+                }
+                else {
+                    event.preventDefault();
+                    hideLoader();
+                    return false; // Prevent default form submission
+                }
+            }).catch(function (reason) {
+                return false;
+            });
+        }
+
+        if (status == 3) {
+            var validator = $("#formProcessingInfra").validate();
+            if (validator.form() == true) {
+                $('#fullscreenModalConfirmNOC').modal('show');
+            }
+            else {
+                return false;
+            }
+
+        }
+        if (status == 4) {
+            swal({
+                title: 'Are you sure you want to reject this application?',
+                html: '',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Yes, I am sure!',
+                cancelButtonText: "No, cancel it!",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    var validator = $("#formProcessingInfra").validate();
+                    if (validator.form() == true) {
+                        showLoader();
+                        document.getElementById("formProcessingInfra").submit();
+                    }
+                    else {
+                        return false;
+                    }
+                }
+                else {
+                    event.preventDefault();
+                    hideLoader();
+                    return false; // Prevent default form submission
+                }
+            }).catch(function (reason) {
+                return false;
+            });
+        }
+
+        if (status == 8) {
+            swal({
+                title: 'Are you sure you want to return this Application for EAC Correction ?',
+                html: '',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Yes, I am sure!',
+                cancelButtonText: "No, cancel it!",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    var validator = $("#formProcessingInfra").validate();
+                    if (validator.form() == true) {
+                        showLoader();
+                        document.getElementById("formProcessingInfra").submit();
+                    }
+                    else {
+                        return false;
+                    }
+                }
+                else {
+                    event.preventDefault();
+                    hideLoader();
+                    return false; // Prevent default form submission
+                }
+            }).catch(function (reason) {
+                return false;
+            });
+        }
+    }
+
+    function handleSubmit1() {
+        var htmlContent = $("#ChargeCalculations2").html();
+        $("#ChargeCalculations3").html(htmlContent);
+        swal({
+            title: 'Are you sure you want to approve it now?',
+            html: 'Once approved, this form will be finalized, and no further changes can be made.',
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Yes, I am sure!',
+            cancelButtonText: "No, cancel it!",
+        }).then(function (isConfirm) {
+            if (isConfirm.value === true) {
+                var validator = $("#formProcessingInfra").validate();
+                if (validator.form() == true) {
+                    showLoader();
+                    // Submit the form after GenerateInvoice is complete
+                    document.getElementById("formProcessingInfra").submit();
+
+                } else {
+                    return false;
+                }
+            } else {
+                event.preventDefault();
+                hideLoader();
+                return false; // Prevent default form submission
+            }
+        }).catch(function (reason) {
+            return false;
+        });
+    }
+
+    function GenerateInvoice(StateCode, InvoiceId, ForwardUser) {
+
+        var ApplicationCode = $("#PApplicationCode").text();
+        document.getElementById("ChargeCalculations3").style.display = 'block';
+        var element = document.getElementById("ChargeCalculations3");
+        $("#ChargeCalculations3").addClass("fontPdff1");
+        html2pdf()
+            .from(element)
+            .set({
+                pagebreak: {
+                    mode: ['avoid-all', 'css', 'legacy'], // Ensure page breaks don't cut content
+                    before: '.page' // Break before elements with the class "page"
+                },
+                margin: [0.2, 0.052, 0.2, 0.052],
+                filename: 'generatedPdf.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    scrollX: 0, // Reset scroll position
+                    scrollY: 0  // Reset scroll position
+                },
+                jsPDF: { unit: 'in', format: 'A4', orientation: 'portrait' }
+            })
+            .toPdf()
+            .get('pdf')
+            .then((pdf) => {
+                //Add watermark to each page
+                const totalPages = pdf.internal.getNumberOfPages();
+                const watermarkText = "Central Ground Water Authority, Delhi";
+                const opacity = .15;
+                const widthPage = pdf.internal.pageSize.width / 2;
+                const heightPage = pdf.internal.pageSize.height / 2;
+                pdf.setPage(1);
+                pdf.setFont('Public Sans', 'bold');
+                pdf.setFontSize(20);
+                pdf.setTextColor(0, 0, 0);
+                pdf.setGState(new pdf.GState({ opacity: opacity }));
+                pdf.text(watermarkText, widthPage + 1, heightPage - 1, {
+                    align: 'center',
+                    angle: 45
+                });
+                pdf.save('generatedPdf.pdf');
+                $("#ChargeCalculations3").removeClass("fontPdff1");
+                document.getElementById("ChargeCalculations3").style.display = 'none';
+                var pdfData = pdf.output('blob');
+                var formData = new FormData();
+                formData.append('pdf', pdfData, 'generatedPdf.pdf'); // Append the generated PDF
+                formData.append('ApplicationCode', ApplicationCode); // Uncomment if needed
+                formData.append('StateCode', StateCode); // Uncomment if needed
+                formData.append('InvoiceId', InvoiceId);
+                formData.append('ForwardUser', ForwardUser);
+                $.ajax({
+                    type: 'POST',
+                    url: '../../HOD_RD_Approval/ExportInvoice',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        showLoader();
+                        const currentUrl = window.location.href;
+                        const baseUrl = currentUrl.split('/Internal/')[0];
+                        window.location.href = `${baseUrl}/Internal/HOD_RD_Approval/Generate_NOC?ApplicationCode=${response.applicationCode}&StateCode=${response.stateCode}`;
+                        //  window.location.href = "/Internal/HOD_RD_Approval/Generate_NOC?ApplicationCode=" + response.applicationCode + "&StateCode=" + response.stateCode;
+
+                    },
+                    error: function (error) {
+                        console.error(error);
+                    }
+                });
+            }).catch(err => {
+                console.error(err);
+            }).finally(() => {
+                $("#ChargeCalculations3").removeClass("fontPdff1");
+                document.getElementById("ChargeCalculations3").style.display = 'none';
+            });
+    }
+    function OpenPdf(filePath, attachmentID) {
+        var baseUrl = '@Url.Action("ViewFile", "AllFile")';
+        var url = baseUrl + "?fileName=" + encodeURIComponent(filePath);
+        document.getElementById(attachmentID).href = url;
+    }
+
+    $('#iN_EvaluationOfficerActionDetails_ActionStatus').change(function () {
+        var selectedText = $("#iN_EvaluationOfficerActionDetails_ActionStatus option:selected").text().toLowerCase();
+
+        if (selectedText === "reject") {
+            $('#notingLabel').html('Reason for Rejection (for PP) <span class="text-danger">*</span>');
+        } else {
+            $('#notingLabel').html('Noting of the Officer <span class="text-danger">*</span>');
+        }
+    });
+
+</script>

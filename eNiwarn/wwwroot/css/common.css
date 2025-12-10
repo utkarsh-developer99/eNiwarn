@@ -1,0 +1,478 @@
+﻿html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+}
+
+.bgf9 {
+    background-color: #f9f9f9;
+}
+
+.btn-industry {
+    background-color: #ff8000 !important;
+}
+
+.btn-infra {
+    background-color: #cc0066 !important;
+}
+
+.btn-mining {
+    background-color: #6600cc !important;
+}
+
+.btn-domestic {
+    background-color: #009999 !important;
+}
+
+#layout-menu ul.menu-inner.py-1.ps li a {
+    color: #000;
+}
+
+.acard {
+    padding: 35px 5px;
+    display: block;
+    font-size: 24px;
+}
+
+    .acard:active {
+        box-shadow: 2px 4px 8px rgb(0 0 0 / 10%) !important;
+        border: none;
+    }
+
+.internalCards .acard {
+    background-image: url(../images/circle.png);
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: right;
+    box-shadow: 2px 4px 8px rgb(0 0 0 / 40%);
+    padding-left: 20px;
+    text-align: left;
+    line-height: 1.35;
+    border-radius: 9px;
+    display: flex;
+}
+
+.internalCards .card:hover {
+    opacity: .95;
+    box-shadow: 2px 4px 10px rgb(0 0 0 / 20%);
+}
+
+.bg-1 {
+    background-color: rgb(247 105 21 / 100%) !important;
+    border: 2px solid rgb(247 105 21 / 80%) !important;
+}
+
+.bg-2 {
+    background-color: rgb(155 89 182 / 100%) !important;
+    border: 2px solid rgb(155 89 182 / 80%) !important;
+}
+
+.bg-3 {
+    background-color: rgb(41 128 185 / 100%) !important;
+    border: 2px solid rgb(41 128 185 / 80%) !important;
+}
+
+.bg-4 {
+    background-color: rgb(34 153 84 / 100%) !important;
+    border: 2px solid rgb(34 153 84 / 80%) !important;
+}
+
+.bg-5 {
+    background-color: rgb(6 179 196 / 100%) !important;
+    border: 2px solid rgb(6 179 196 / 80%) !important;
+}
+
+.bg-6 {
+    background-color: rgb(22 160 133 / 100%) !important;
+    border: 2px solid rgb(22 160 133 / 80%) !important;
+}
+
+.bg-7 {
+    background-color: rgb(153 84 138 / 100%) !important;
+    border: 2px solid rgb(153 84 138 / 80%) !important;
+}
+
+.bg-8 {
+    background-color: rgb(195 153 91 / 100%) !important;
+    border: 2px solid rgb(195 153 91 / 80%) !important;
+}
+
+.tgFull nav.container-xxl, .tgFull .content-wrapper .container-xxl:first-child, div#FinalSubmissionDiv1 {
+    max-width: 100% !important;
+}
+
+.tgFull .layout-page {
+    padding: 0 20px;
+}
+
+.tgFull aside {
+    margin-left: 0;
+    max-width: 0;
+}
+
+    .tgFull aside span#tt {
+        opacity: 1;
+    }
+
+    .tgFull aside > div, .tgFull aside > ul {
+        opacity: 0;
+    }
+
+.tgFull .layout-page {
+    margin-left: 0;
+}
+
+.bg-eac2 {
+    background-color: #5848e3 !important;
+}
+
+.bg-scheduled {
+    background-color: #0054CE !important;
+}
+
+.bg-decision {
+    background-color: #319FB5 !important
+}
+
+.bg-reschedule {
+    background-color: #D81387 !important;
+}
+
+.bg-revise-report {
+    background-color: #f73434 !important;
+}
+
+.headingH2 {
+    border-bottom: 2px solid rgb(13, 82, 139);
+    border-radius: 130px 50px / 4px 2px;
+    padding: 10px;
+    width: max-content;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 20px;
+    font-size: 1.75rem;
+    color: #000000;
+}
+
+.inputFields {
+    display: block;
+    width: 100%;
+    font-size: 14px;
+    padding: 4px 6px;
+    font-weight: 500;
+    color: #000000;
+    background-color: rgba(13, 82, 139, 0.09) !important;
+    background-clip: padding-box;
+    border: 1px solid rgba(13, 82, 139, 0.26);
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border-radius: 0.375rem;
+    min-height: 31px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.font-400 {
+    font-weight: 400;
+}
+
+.text-3f {
+    color: #3f3f3f;
+}
+
+.font-600 {
+    font-weight: 600;
+}
+
+.ptable2 p {
+    color: #233446;
+    margin-bottom: 0;
+}
+
+.footerNew {
+    border-top: 1px solid #000;
+    padding-top: 5px;
+}
+
+    .footerNew p {
+        line-height: 1.5;
+        margin-bottom: 5px;
+        font-size: 12px;
+    }
+
+.sn {
+    /*width: 40px;*/
+    margin-right: 10px;
+}
+
+#ade table {
+    margin-bottom: 0px !important;
+    padding-bottom: 0px !important;
+}
+
+.btn-domestic-consumer {
+    background-color: #B75D2A !important;
+}
+
+.btn-agriculture {
+    background-color: #548c5c !important;
+}
+
+@media print {
+    .page-break {
+        page-break-after: always;
+    }
+}
+
+@media (min-width:768px) and (max-width:1300px) {
+    .ptable2 p, .ptable2 table td, .ptable2 table th {
+        font-size: 11.8px;
+        padding: 2px 5px;
+    }
+}
+
+#resultImageNOC {
+    display: none;
+    /*padding: 5px;*/
+}
+
+div#ade {
+    /*border: 1px solid;*/
+    z-index: 1;
+    position: relative;
+    overflow: hidden;
+}
+/*div#ade:after {
+    background-image: url("../images/cgwb.png");
+    background-repeat: repeat;
+    background-size: contain;
+    background-clip: border-box;
+    z-index: 99;
+    position:absolute;
+    width: 200px;
+    height: 200px; 
+}*/
+div#watermark {
+    /*display:none;*/
+    position: absolute;
+    color: gray;
+    top: 18%;
+    transform: rotate(-45deg);
+    opacity: 0.15;
+    z-index: 9;
+}
+
+.list-decimal {
+    list-style-type: decimal;
+    color: #000;
+    margin-bottom: 0;
+    /* padding: 0 20px; */
+}
+
+span#tt {
+    position: absolute;
+    padding: 6px;
+    color: #333;
+    border-radius: 2px;
+    text-align: center;
+    cursor: pointer;
+    background-color: rgb(0 0 0 / 10%);
+}
+
+@media (max-width: 1199px) {
+    span#tt {
+        display: none;
+    }
+}
+
+.extLogo .logoBhu {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+@media (min-width:1200px) and (max-width: 1348px) {
+    .extLogo .logoBhu {
+        height: 46px;
+    }
+}
+
+@media (min-width:1349px) and (max-width: 1450px) {
+    .extLogo .logoBhu {
+        height: 52px;
+    }
+}
+
+@media (min-width:1451px) and (max-width: 1600px) {
+    .extLogo .logoBhu {
+        height: 55px;
+    }
+}
+
+@media (min-width:1601px) and (max-width: 1800px) {
+    .extLogo .logoBhu {
+        height: 60px;
+    }
+}
+
+@media (min-width:1801px) and (max-width: 1919px) {
+    .extLogo .logoBhu {
+        height: 65px;
+    }
+}
+
+@media (max-width:1199px) {
+    a.layout-menu-toggle {
+        position: absolute;
+        top: 25px;
+        left: 4px;
+    }
+
+    .extLogo .logoBhu {
+        height: 55px;
+    }
+}
+
+@media (min-width:1920px) {
+    .extLogo .logoBhu {
+        height: 75px;
+    }
+}
+
+fieldset, legend {
+    all: revert;
+}
+
+select option[disabled] {
+    background-color: rgb(128 128 128 / 10%) !important;
+}
+
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.1); /* Transparent background */
+    z-index: 999; /* Ensure the overlay is above other content */
+    display: none; /* Initially hidden */
+}
+
+ul.menu-sub .menu-link i.menu-icon {
+    margin-right: 10px;
+}
+
+.bg-menu-theme .menu-sub > .menu-item > .menu-link:before {
+    display: none;
+}
+
+.menu-vertical .menu-sub .menu-link {
+    padding-left: 2rem;
+}
+
+.footer {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    position: fixed;
+    width: calc(82% - 48px);
+    bottom: 0;
+    margin-left: 24px;
+    margin-right: 24px;
+    z-index: 999;
+}
+
+.layout-container.tgFull .footer {
+    width: calc(98% - 48px) !important;
+}
+
+.font-icon > i {
+    font-size: 28px;
+}
+
+#contentIndia {
+    white-space: normal;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+#Attachments_TableData tr td:nth-child(1), #Attachments_TableData tr td:nth-child(2) {
+    width: 46%;
+}
+
+#accordionExample ~ .outAccordian {
+    margin: 12px 17px;
+}
+
+.dlPdf .bxs-file-pdf {
+    color: red;
+    font-size: 2rem;
+}
+
+.brx-0 {
+    border-top-left-radius: 0px !important;
+    border-top-right-radius: 0px !important;
+}
+
+.v-none {
+    visibility: hidden;
+}
+
+.select-filter {
+    color: #0d528b;
+    background-color: #fff;
+    border: 1px solid;
+    border-radius: 4px;
+    padding: 4px 7px;
+}
+
+.btn-view {
+    background-color: #2596be;
+    border: 1px solid #2596be;
+    color: white;
+}
+
+    .btn-view:hover {
+        color: white;
+        box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.31);
+        position: relative;
+        top: -1px;
+    }
+
+
+
+
+@keyframes changeBackgroundColor {
+    0% {
+        background-color: #001F3F;
+    }
+
+    25% {
+        background-color: #43cea2;
+    }
+
+    50% {
+        background-color: #FF4136;
+    }
+
+    70% {
+        background-color: #ffb347;
+    }
+
+    100% {
+        background-color: #001F3F;
+    }
+}

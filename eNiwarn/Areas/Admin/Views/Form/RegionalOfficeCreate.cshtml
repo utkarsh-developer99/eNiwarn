@@ -1,0 +1,429 @@
+﻿@model eNiwarn.Domain.Entities.Common.RegionalOffice
+@{
+    ViewData["Title"] = "RegionalOfficeCreate";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+
+}
+
+<style type="text/css">
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-12">
+
+            <!-- Button trigger modal -->
+            <button type="button" class="btn btn-primary Create" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                Add  Regional Office
+            </button>
+        </div>
+
+    </div>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card p-4">
+                <div class="header-elements">
+                    <h1>
+                        Regional Office
+                    </h1>
+                </div>
+                <div>
+                    <table id="tdRegionalOffice" class="table table-bordered table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Regional Office Name</th>
+                                <th>Regional Office ShortName</th>
+                                <th>Authorised Officer</th>
+                                <th>Address Line</th>
+                                <th>State Name</th>
+                                <th>District Name</th>
+                                <th>Pin Code</th>
+                                <th>Email-ID</th>
+                                <th>Mobile Number</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        @* <tbody id="tdRegionalOffice">
+                        </tbody>*@
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staticBackdropLabel">Regional Office</h5>
+                        @*<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>*@
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <form id="trRegionalOffice">
+                                    <input type="hidden" value="" name="RegionalOffCode" id="RegionalOffCode" />
+
+                                    <div class="form-group mt-3">
+                                        <label for="lblAreaTypeDesc">Regional Office Name</label>
+                                        <input type="text" class="form-control" name="RegionalOffName" id="RegionalOffName" oninput="Validationhide();" required />
+                                        <span id="errorMsg" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="lblRegionalOffName">Regional Office Short Name</label>
+                                        <input type="text" class="form-control" name="RegionalOffShortName" id="RegionalOffShortName" oninput="Validationhide();" required />
+                                        <span id="errorMsg1" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="lblRegionalOffName">Authorised Officer</label>
+                                        <input type="text" class="form-control" name="AuthorisedOfficer" id="AuthorisedOfficer" oninput="Validationhide();" required />
+                                        <span id="errorMsg2" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="lblRegionalOffShortName">Address Line</label>
+                                        <input type="text" class="form-control" name="AddressLine" id="AddressLine" oninput="Validationhide();" required />
+                                        <span id="errorMsg3" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="lblAddressStateCode">State </label>
+                                        <select class="form-control" id="AddressStateCode" name="AddressStateCode" oninput="Validationhide();" required>
+                                            <option value="0">--Select--</option>
+                                        </select>
+                                        <span id="errorMsg4" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="lblAddressDistrictCode">District</label>
+                                        <select class="form-control" id="AddressDistrictCode" name="AddressDistrictCode" oninput="Validationhide();" required>
+                                            <option value="0">--Select--</option>
+                                        </select>
+                                        <span id="errorMsg5" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="lblPinCode">Pin Code</label>
+                                        <input type="text" class="form-control" name="PinCode" id="PinCode" oninput="Validationhide();" required />
+                                        <span id="errorMsg6" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="lblEmailID">Email-id</label>
+                                        <input type="email" class="form-control" name="EmailID" id="EmailID" oninput="Validationhide();" required />
+                                        <span id="errorMsg7" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="lblMobileNumber">Mobile Number</label>
+                                        <input type="text" class="form-control" name="MobileNumber" id="MobileNumber" oninput="Validationhide();" required />
+                                        <span id="errorMsg8" style="color:red"></span>
+                                    </div>
+
+                                    <div class="row gy-3 mt-2">
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-primary" id="btnsave" onclick="myFunctionApplication();">Create</button>
+                                            <button type="button" class="btn btn-secondary" id="btnclose" data-bs-dismiss="modal">Close</button>
+                                        </div>
+
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        statebind();
+        GetAllRegionalOfficeList();
+
+    })
+
+    $("#btnclose").click(function () {
+        $('#btnsave').html('Create');
+        $('#RegionalOffCode').val("");
+        $('#RegionalOffName').val("");
+        $('#RegionalOffShortName').val("");
+        $('#AuthorisedOfficer').val("");
+        $('#AddressLine').val("");
+        $('#AddressStateCode').val("");
+        $('#AddressDistrictCode').val("");
+        $('#PinCode').val("");
+        $('#EmailID').val("");
+        $('#MobileNumber').val("");
+        $("#errorMsg").text('');
+    });
+
+    $("#AddressStateCode").change(function () {
+        var AddressStateCode = $("#AddressStateCode").val();
+        var DistrictCode = $("#DistrictCode").val();
+        BindDistrict(AddressStateCode, DistrictCode);
+    });
+
+    function GetAllRegionalOfficeList() {
+        $.ajax({
+            url: '../../Form/GetRegionalOfficeList',
+            type: "POST",
+            //data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {
+                if (data != null) {
+                    console.log(data);
+
+                    if ($.fn.DataTable.isDataTable('#tdRegionalOffice')) {
+                        $('#tdRegionalOffice').DataTable().destroy();
+                    }
+
+                    $('#tdRegionalOffice').DataTable({
+                        data: data,
+                        columns: [
+                            { 'data': 'regionalOffCode' },
+                            { 'data': 'regionalOffName' },
+                            { 'data': 'regionalOffShortName' },
+                            { 'data': 'authorisedOfficer' },
+                            { 'data': 'addressLine' },
+                            { 'data': 'stateName' },
+                            { 'data': 'districtName' },
+                            { 'data': 'pinCode' },
+                            { 'data': 'emailID' },
+                            { 'data': 'mobileNumber' },
+                            {
+                                'data': 'regionalOffCode',
+                                'searchable': false,
+                                'sortable': false,
+                                'render': function (regionalOffCode) {
+                                    return '<a class="btn btn-primary text-white" onclick="btnEdit(' + regionalOffCode + ')"><i class="bx bx-edit-alt"></i></a> | <a class="btn btn-danger text-white" onclick="btnDelete(' + regionalOffCode + ')"><i class="bx bx-trash-alt" ></i></a>'
+                                }
+
+
+                            }
+
+                        ]
+                    });
+
+
+                }
+            },
+
+        });
+    }
+
+    function btnEdit(AppCode) {
+        
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/GetRegionalOfficeList',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: {
+                AppCode: AppCode
+            },
+            //data: ApplicantTypeCode,
+            success: function (result) {
+
+                $('#btnsave').html('Update');
+                $('.Create').click();
+                $('#RegionalOffCode').val(result.regionalOffCode)
+                $('#RegionalOffName').val(result.regionalOffName)
+                $('#RegionalOffShortName').val(result.regionalOffShortName)
+                $('#AuthorisedOfficer').val(result.authorisedOfficer)
+                $('#AddressLine').val(result.addressLine)
+                $('#AddressStateCode').val(result.addressStateCode);
+                BindDistrict(result.addressStateCode, result.addressDistrictCode);
+                $('#PinCode').val(result.pinCode)
+                $('#EmailID').val(result.emailID)
+                $('#MobileNumber').val(result.mobileNumber)
+
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+                console.log('Failed ');
+            }
+        });
+
+        //alert(AppCode);
+    }
+
+    function btnDelete(AppCode) {
+        if (confirm("Do you want to delete this Record?")) {
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/DeletRegionalOfficeByID',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: {
+                    AppCode: AppCode
+                },
+                //data: ApplicantTypeCode,
+                success: function (result) {
+                    alert("Record Delete Successfully");
+                    GetAllRegionalOfficeList();
+                },
+                error: function () {
+                    GetAllRegionalOfficeList();
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+    }
+
+    function myFunctionApplication() {
+
+        let RegionalOffName = $("#RegionalOffName").val();
+        let RegionalOffShortName = $("#RegionalOffShortName").val();
+        let AuthorisedOfficer = $("#AuthorisedOfficer").val();
+        let AddressLine = $("#AddressLine").val();
+        let AddressStateCode = $("#AddressStateCode").val();
+        let AddressDistrictCode = $("#AddressDistrictCode").val();
+        let PinCode = $("#PinCode").val();
+        let EmailID = $("#EmailID").val();
+        let MobileNumber = $("#MobileNumber").val();
+
+        let isVaild = true;
+
+        if (RegionalOffName == "" || RegionalOffName == null) {
+            $("#errorMsg").text('Enter the Regional Office Name !')
+            isVaild = false;
+        }
+        if (RegionalOffShortName == "" || RegionalOffShortName == null) {
+            $("#errorMsg1").text('Enter the Regional Office Short Name !')
+            isVaild = false;
+        }
+        if (AuthorisedOfficer == "" || AuthorisedOfficer == null) {
+            $("#errorMsg2").text('Enter the AuthorisedOfficer !')
+            isVaild = false;
+        }
+
+        if (AddressLine == "" || AddressLine == null) {
+            $("#errorMsg3").text('Enter the Adresss Line !')
+            isVaild = false;
+        }
+        if (AddressStateCode == "" || AddressStateCode == null) {
+            $("#errorMsg4").text('Pls Select State')
+            isVaild = false;
+        }
+        if (AddressDistrictCode == "" || AddressDistrictCode == null) {
+            $("#errorMsg5").text('Pls Select District')
+            isVaild = false;
+        }
+        if (PinCode == "" || PinCode == null) {
+            $("#errorMsg6").text('Enter the Pincode !')
+            isVaild = false;
+        }
+        if (EmailID == "" || EmailID == null) {
+            $("#errorMsg7").text('Enter the Email !')
+            isVaild = false;
+        }
+        if (MobileNumber == "" || MobileNumber == null) {
+            $("#errorMsg8").text('Enter the Mobile !')
+            isVaild = false;
+        }
+
+        if (isVaild) {
+            let forms = $('#trRegionalOffice').serialize();
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/RegionalOfficeCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: forms,
+                success: function (result) {
+                    GetAllRegionalOfficeList();
+                    $('#btnsave').html('Create');
+                    $('#btnclose').click();
+
+                },
+                error: function () {
+                    GetAllRegionalOfficeList();
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+    }
+
+    function Validationhide() {
+        $("#errorMsg").text('');
+        $("#errorMsg1").text('');
+        $("#errorMsg2").text('');
+        $("#errorMsg3").text('');
+        $("#errorMsg4").text('');
+        $("#errorMsg5").text('');
+        $("#errorMsg6").text('');
+        $("#errorMsg7").text('');
+        $("#errorMsg8").text('');
+
+    }
+
+
+    function statebind() {
+        let Query = "All";
+        $.ajax({
+            url: '../../Common/GetAllState',
+            dataType: "json",
+            type: "POST",
+            data: { Query: Query },
+           
+            success: function (response) {
+                let result = response;
+
+                BindDistrict();
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#AddressStateCode').append('<option value="' + state.stateCode + '">' + state.stateName + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+
+    function BindDistrict(stateCode, districtCode) {
+        let Query = "All";
+        $('select#AddressDistrictCode').empty()
+            .append('<option  value="">-- Select District --</option>')
+        $.ajax({
+            //  url: '../../Common/GetAllDistrict',
+            url: '@Url.Action("GetAllDistrict", "Common")',
+            type: 'POST',
+            dataType: 'json',
+            data: { stateCode: stateCode, Query: Query }
+            success: function (response) {
+                var data = response;
+                if (data != null) {
+                    $.each(data, function (i, district) {
+                        $('#AddressDistrictCode').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                    });
+                }
+                $('#AddressDistrictCode').val(districtCode);
+            },
+            error: function () {
+                alert('Error!');
+            }
+        });
+    }
+
+</script>
+

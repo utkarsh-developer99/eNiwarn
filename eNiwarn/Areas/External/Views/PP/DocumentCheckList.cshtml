@@ -1,0 +1,521 @@
+﻿@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+<style type="text/css">
+    .tbl-pawan tr td:nth-child(2) {
+        width: 70%;
+    }
+
+    .tbl-pawan tr td:first-child {
+        width: 30%;
+    }
+
+    nav#layout-navbar {
+        background-color: transparent !important;
+        box-shadow: none;
+    }
+</style>
+<div class="content-wrapper">
+    <div class="ppFormHeadingMainOne">
+        <h2 class="">Document Check List</h2>
+    </div>
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <div class="card p-4">
+                    <div class="">
+                        <form id="formDchecklist">
+                            <table class="table table-striped table-bordered">
+                                <tr>
+                                    <td> <label for="ApplicationType" class="form-label">Application Type<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select class="form-select w-100" id="AppTypeCode" name="AppTypeCode" oninput="validationhide();" required>
+                                            <option value="">-- Select --</option>
+                                        </select>
+                                        <span id="errorMsg" style="color:red"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td> <label for="ApplicationPurpose" class="form-label">Application Purpose<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select id="AppPurposeCode" name="AppPurposeCode" class="select2 form-select" oninput="validationhide();" required>
+                                            <option value="">-- Select --</option>
+                                        </select>
+                                        <span id="errorMsg1" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="WHETHERGROUNDWATERUTILIZATIONFOR" class="form-label">WHETHER GROUND WATER UTILIZATION FOR<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select id="GWUtilizationPurposeCode" name="GWUtilizationPurposeCode" class="select2 form-select" oninput="validationhide();" required>
+                                            <option value="">-- Select --</option>
+                                        </select>
+                                        <span id="errorMsg2" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="lblQuantamKLD" class="form-label">Quantam (KLD)<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <input type="text" name="QuantamKLD" id="QuantamKLD" onkeydown="ValidateIntegerValue(event);" oninput="validationhide();" required />
+                                        <span id="errorMsg3" style="color:red"></span>
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="WhetherMSME" class="form-label">Whether Industry is MSME</label></td>
+                                    <td>
+                                        <select class="form-select w-100" id="isMSME" name="isMSME" aria-label="WhetherMSME" oninput="validationhide();" disabled="disabled" required>
+                                            <option value="">--Select--</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                        <span id="errorMsg4" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="StateCode" class="form-label">State</label></td>
+                                    <td>
+
+                                        <select id="StateCode" name="StateCode" class="form-select select2" oninput="validationhide();" required>
+                                            <option value="0"> --Select state --</option>
+                                        </select>
+                                        <span id="errorMsg5" style="color:red"></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td> <label for="DistrictCode" class="form-label">District</label></td>
+                                    <td>
+
+                                        <select id="DistrictCode" name="DistrictCode" class="form-select select2" oninput="validationhide();" required>
+                                            <option value="0"> --Select District --</option>
+                                        </select>
+                                        <span id="errorMsg6" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="SubDistrict" class="form-label">Assessment Unit(BLOCK/TEHSIL)</label></td>
+                                    <td>
+
+                                        <select id="SubDistrict" name="SubDistrict" class="form-select select2" oninput="validationhide();" required>
+                                            <option value="0"> --Select Block --</option>
+                                        </select>
+                                        <span id="errorMsg7" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="lblWhetherUtilizationforDewatering" class="form-label">Whether Utilization for Dewatering<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select class="form-select w-100" id="WhetherUtilizationforDewatering" name="WhetherUtilizationforDewatering" aria-label="WhetherUtilizationforDewatering" disabled="disabled" oninput="validationhide();" required>
+                                            <option value="">--Select--</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                        <span id="errorMsg8" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="lblPeripheryofWetlandArea" class="form-label">Whether Project Fall Within 500m in the Periphery of Wetland Area</label></td>
+                                    <td>
+                                        <select id="PeripheryofWetlandArea" name="PeripheryofWetlandArea" class="form-select select2" oninput="validationhide();" required>
+                                            <option value="">--Select--</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                        <span id="errorMsg9" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td><label class="form-label" for="WaterQualityTypeCode">Water Quality Type<span class="text-danger">*</span></label></td>
+                                    <td>
+                                        <select id="WaterQualityTypeCode" name="WaterQualityTypeCode" class="select2 form-select" oninput="validationhide();" required>
+                                            <option value="">-- Select --</option>
+                                        </select>
+                                        <span id="errorMsg10" style="color:red"></span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td>
+                                        <button type="button" onclick="myFunctionApplication();" class="btn btn-primary">Submit</button>
+                                    </td>
+                                </tr>
+                            </table>
+                        </form>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered table-hover" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>SNo</th>
+                                    <th>Attachment Name</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tdAreaTypeCategory">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        appTypeNameFun();
+        appPurposeNameFun();
+        GroundWaterUtilizationFun();
+        StateFun();
+        WaterQualityTypeFun();
+
+        $("#AppTypeCode").change(function () {
+            let ApplicationTypeCode = $("#AppTypeCode").val();
+
+            if (ApplicationTypeCode == 3) {
+
+                $("#WhetherUtilizationforDewatering").removeAttr("disabled");
+            }
+            else {
+                $("#WhetherUtilizationforDewatering").attr("disabled", "disabled").val("");
+            }
+
+            if (ApplicationTypeCode == 2) {
+
+                $("#isMSME").removeAttr("disabled");
+            }
+            else {
+                $("#isMSME").attr("disabled", "disabled").val("");
+            }
+
+        });
+
+        $("#StateCode").change(function () {
+            $('#DistrictCode').empty()
+                .append('<option  value="">-- Select District --</option>')
+            $('#SubDistrict').empty()
+                .append('<option  value="">-- Select Sub District --</option>')
+            let stateCode = $("#StateCode").val();
+            var Query = "GWRE";
+            $.ajax({
+                // url: '../Common/GetAllDistrict',
+                url: '@Url.Action("GetAllDistrict", "Common")',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, Query: Query },
+                success: function (response) {
+                    var data = response;
+                    if (data != null) {
+                        $.each(data, function (i, district) {
+                            $('#DistrictCode').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Error!');
+                }
+            });
+        });
+
+        $("#DistrictCode").change(function () {
+            $('#SubDistrict').empty()
+                .append('<option  value="">-- Select Sub District --</option>')
+            let stateCode = $("#StateCode").val();
+            let districtCode = $("#DistrictCode").val();
+            $.ajax({
+                url: '../Common/GetAllSubDistrictBlocks',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, districtCode: districtCode },
+                success: function (response) {
+                    var data = response;
+                    if (data != null) {
+                        $.each(data, function (i, district) {
+                            $('#SubDistrict').append('<option value="' + district.blockCode + '">' + district.blockName + '</option>');
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Error!');
+                }
+            });
+        });
+    });
+
+
+    function appTypeNameFun() {
+        $.ajax({
+            url: '../../Common/GetAllAppTypeName',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                $('#AppTypeCode').empty();
+                $('#AppTypeCode').append('<option value="">-- Select --</option>');
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#AppTypeCode').append('<option value="' + state.appTypeCode + '">' + state.appTypeDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function appPurposeNameFun() {
+        $.ajax({
+            url: '../../Common/GetAllAppPurposeName',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                //  alert(response);
+                //  console.table(result);
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#AppPurposeCode').append('<option value="' + state.appPurposeCode + '">' + state.appPurposeDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function GroundWaterUtilizationFun() {
+        $.ajax({
+            url: '../../Common/GetAllGroundWaterUtilization',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                //  alert(response);
+                //console.table(result);
+                $('#GWUtilizationPurposeCode').empty();
+                $('#GWUtilizationPurposeCode').append('<option value="">-- Select --</option>');
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#GWUtilizationPurposeCode').append('<option value="' + state.weatherGWUtilizationCode + '">' + state.weatherGWUtilizationDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function StateFun() {
+        var Query = "GWRE";
+        $.ajax({
+            // url: '../../Common/GetAllState',
+            url: '@Url.Action("GetAllState", "Common")',
+            dataType: "json",
+            type: "POST",
+            data: { Query: Query },
+
+            success: function (response) {
+                var result = response
+                //  alert(response);
+                //  console.table(result);
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#StateCode').append('<option value="' + state.stateCode + '">' + state.stateName + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function myFunctionApplication() {
+
+        let AppTypeCode = $("#AppTypeCode").val();
+        let AppPurposeCode = $("#AppPurposeCode").val();
+        let GWUtilizationPurposeCode = $("#GWUtilizationPurposeCode").val();
+        let QuantamKLD = $("#QuantamKLD").val();
+        let isMSME = $("#isMSME").val();
+        let StateCode = $("#StateCode").val();
+        let DistrictCode = $("#DistrictCode").val();
+        let SubDistrict = $("#SubDistrict").val();
+        let WhetherUtilizationforDewatering = $("#WhetherUtilizationforDewatering").val();
+        let PeripheryofWetlandArea = $("#PeripheryofWetlandArea").val();
+        let WaterQualityTypeCode = $("#WaterQualityTypeCode").val();
+
+
+        let isVaild = true;
+
+
+        if (AppTypeCode == "" || AppTypeCode == null) {
+            $("#errorMsg").text('select the App Type Code!');
+            isVaild = false;
+        }
+
+        if (AppPurposeCode == "" || AppPurposeCode == null) {
+            $("#errorMsg1").text('select the App Purpose Code!');
+            isVaild = false;
+        }
+        if (GWUtilizationPurposeCode == "" || GWUtilizationPurposeCode == null) {
+            $("#errorMsg2").text('select the WHETHER GROUND WATER UTILIZATION FOR!');
+            isVaild = false;
+        }
+
+        if (QuantamKLD == "" || QuantamKLD == null) {
+            $("#errorMsg3").text('Enter the QuantamKLD!');
+            isVaild = false;
+        }
+        //if (isMSME == "" || isMSME == null) {
+        //    $("#errorMsg4").text('select the isMSME!');
+        //    isVaild = false;
+        //}
+        $("#AppTypeCode").change(function () {
+            let valAppTypeCode = $(this).val();
+            if (valAppTypeCode == 2) {
+                if (isMSME == "" || isMSME == null) {
+                    $("#errorMsg4").text('select the DateofCommencement!');
+                    isVaild = false;
+
+                } else {
+                    $("#errorMsg4").text("");
+                }
+            }
+        });
+        if (StateCode == "" || StateCode == null || StateCode == 0) {
+            $("#errorMsg5").text('select the StateCode!');
+            isVaild = false;
+        }
+        if (DistrictCode == "" || DistrictCode == null || DistrictCode == 0) {
+            $("#errorMsg6").text('select the DistrictCode!');
+            isVaild = false;
+        }
+        if (SubDistrict == "" || SubDistrict == null || SubDistrict == 0) {
+            $("#errorMsg7").text('select the SubDistrict!');
+            isVaild = false;
+        }
+        //if (WhetherUtilizationforDewatering == "" || WhetherUtilizationforDewatering == null) {
+        //    $("#errorMsg8").text('Enter the WHETHER UTILIZATION FOR DEWATERING!');
+        //    isVaild = false;
+        //}
+        $("#AppTypeCode").change(function () {
+            let valAppTypeCode = $(this).val();
+            if (valAppTypeCode == 3) {
+                if (WhetherUtilizationforDewatering == "" || WhetherUtilizationforDewatering == null) {
+                    $("#errorMsg8").text('select the WHETHER UTILIZATION FOR DEWATERING!!');
+                    isVaild = false;
+
+                } else {
+                    $("#errorMsg8").text("");
+                }
+            }
+        });
+
+        if (PeripheryofWetlandArea == "" || PeripheryofWetlandArea == null) {
+            $("#errorMsg9").text('select the WHETHER PROJECT FALL WITHIN 500M IN THE PERIPHERY OF WETLAND AREA!');
+            isVaild = false;
+        }
+        if (WaterQualityTypeCode == "" || WaterQualityTypeCode == null) {
+            $("#errorMsg10").text('select the WaterQualityType!');
+            isVaild = false;
+        }
+        if (isVaild) {
+            let formdchecklist = $('#formDchecklist').serialize();
+
+            $.ajax({
+                url: '../../PP/AppDocumentCheckList',
+                type: "POST",
+                data: formdchecklist,
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    if (data != null) {
+                        console.log("KJ1 : ", data);
+
+                        let simpleTable = $('#tdAreaTypeCategory');
+
+                        simpleTable.empty();
+
+                        $.each(data, function (index, item) {
+                            let row = '<tr>' +
+                                '<td>' + item.sNo + '</td>' +
+                                '<td>' + item.attachmentName + '</td>' +
+                                '</tr>';
+
+                            simpleTable.append(row);
+                        });
+                    }
+
+
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert('error' + errorThrown);
+                }
+            });
+
+        }
+
+    }
+
+    function WaterQualityTypeFun() {
+        $.ajax({
+            //  url: '../../Common/GetAllWaterQuality',
+            url: '@Url.Action("GetAllWaterQuality", "Common")',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                //  alert(response);
+                //  console.table(result);
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#WaterQualityTypeCode').append('<option value="' + state.waterQualityCode + '">' + state.waterQualityDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function validationhide() {
+        $("#errorMsg").text('');
+        $("#errorMsg1").text('');
+        $("#errorMsg2").text('');
+        $("#errorMsg3").text('');
+        $("#errorMsg4").text('');
+        $("#errorMsg5").text('');
+        $("#errorMsg6").text('');
+        $("#errorMsg7").text('');
+        $("#errorMsg8").text('');
+        $("#errorMsg9").text('');
+        $("#errorMsg10").text('');
+    }
+</script>

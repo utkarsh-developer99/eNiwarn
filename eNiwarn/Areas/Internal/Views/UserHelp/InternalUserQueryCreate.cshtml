@@ -1,0 +1,220 @@
+﻿@using eNiwarn.Domain.Entities.PP
+@using eNiwarn.Domain.Entities.Common
+@model eNiwarn.Domain.Entities.PP.UserHelpDesk
+
+@{
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var appData = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+}
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4"> 
+                        @using (Html.BeginForm("InternalUserQueryCreate", "UserHelp", FormMethod.Post, new { id = "Id_FormPost_ApplicationBDetail", enctype = "multipart/form-data" }))
+                        {
+                            <div class="container">
+                                <h2 class="headingH2">Issue Reporting Details</h2>
+                                <div id="appTopInfoContainer" class="details">
+                                    @if (appData != null)
+                                    {
+                                        @await Html.PartialAsync("~/Areas/External/Views/AppBasicDetails/_ProjectDetails.cshtml", new { area = "Internal" })
+                                    }
+                                </div>
+
+                                <fieldset class="FieldSet_Legend">
+                                    <legend class="FieldSet_Legend">Issue Form</legend>
+                                    <div class="row">
+                                        <div class="col-lg-3 mb-3">
+                                            <label for="ApplicationCode" class="form-label">Application Code</label>
+                                            @Html.DropDownList("ApplicationCode", new SelectList(ViewBag.IssueList, "ApplicationCode", "AppCode"), "-- Select --", new { @class = "form-select", id = "ApplicationCode" })
+                                        </div>
+                                        <div class="col-lg-3 mb-3">
+                                            <label for="CategoryId" class="form-label">Issue Category <span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.CategoryId, new SelectList(ViewBag.AllIssueCategoryType, "CategoryId", "IssueName"), "-- Select --", new { @class = "form-select", id = "CategoryId" })
+                                            <input type="hidden" id="UserTypeID" name="UserTypeID" />
+                                            <input type="hidden" id="EmailID" name="EmailID" />
+                                            <input type="hidden" id="HelpDeskId" name="HelpDeskId" />
+                                        </div>
+                                        <div class="col-lg-3 mb-3">
+                                            <label for="IssueLink" class="form-label">Page URL</label>
+                                            @Html.EditorFor(model => model.IssueLink, new { htmlAttributes = new { @class = "form-control", type = "url", id = "IssueLink", placeholder = "Enter a valid URL" } })
+                                           
+                                        </div>
+
+                                        <div class="col-lg-3 mb-3">
+                                            <label for="IssueFilePdf" class="form-label"> File Upload</label>
+                                            <div class="input-group">
+                                                @Html.TextBoxFor(model => model.Attachment, "", new { @class = "form-control", type = "file", id = "IssueFilePdf", onchange = "return OnPdfFileUpload(this); " })
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="Remark" class="form-label">Issue Detail <span class="text-danger">*</span></label>
+                                            <textarea id="Remark" name="Remark" class="form-control" rows="4" required style="padding: 10px;"></textarea>
+                                            @Html.ValidationMessageFor(model => model.Remark, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="text-end my-3">
+                                            <button type="button" class="btnNext btn-next" id="btnSaveDetails" onclick="validateAndSubmit()">Submit</button>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+    var categoryData = [];
+
+    $(document).ready(function () {
+        $('#ApplicationCode').on('change', function () {
+            var selectedAppCode = $(this).val();
+            if (selectedAppCode) {
+                $.ajax({
+                    url: '@Url.Action("InternalUserQueryCreate", "UserHelp", new { area = "Internal" })',
+                    type: 'GET',
+                    data: { appCode: selectedAppCode },
+                    success: function (response) {
+                        var appTopInfo = $(response).find('#appTopInfoContainer').html();
+                        $('#appTopInfoContainer').html(appTopInfo);
+                    },
+                    error: function (xhr, status, error) {
+                        swal('Error!', 'Failed to load application details: ' + error, 'error');
+                    }
+                });
+            } else {
+                $('#appTopInfoContainer').html('');
+            }
+        });
+
+        $('#CategoryId').on('change', function () {
+            const selectedId = $(this).val();
+            const selectedItem = categoryData.find(x => x.categoryId == selectedId);
+            $('#UserTypeID').val(selectedItem?.userTypeID || '');
+            $('#EmailID').val(selectedItem?.emailID || '');
+        });
+    });
+    function OnPdfFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedPDFJPEG", "UserHelp", new { area = "Internal" })',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.mesg, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', response.mesg, 'error');
+            return false;
+        }
+    };
+
+    function validateAndSubmit() {
+         const category = $('#CategoryId').val();
+        const appCode = $('#ApplicationCode').val();
+        const remark = $('#Remark').val().trim();
+        const file = document.getElementById("IssueFilePdf").value;
+        if (!appCode) {
+            swal("Validation Error", "Please select an Application Code.", "error");
+            return;
+        }
+        if (!category) {
+            swal("Validation Error", "Please select an Issue Category.", "error");
+            return;
+        }
+       
+        // if (!file) {
+        //     swal("Validation Error", "Please Upload File", "error");
+        //     return;
+        // }
+
+        if (!remark) {
+            swal("Validation Error", "Please enter Issue Detail.", "error");
+            return;
+        }
+        let Msg1 = "Are you sure, you want to save issue details?";
+        swal({
+            text: Msg1,
+            imageUrl: '../../images/question.png',
+            imageWidth: 100,
+            imageHeight: 100,
+            imageAlt: Msg1,
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Ok!',
+            cancelButtonText: "Cancel!",
+        }).then(function (isConfirm) {
+            if (isConfirm.value === true) {
+                showLoader();
+                $("#Id_FormPost_ApplicationBDetail").submit();
+                return true;
+            } else {
+                return false;
+            }
+        }).catch(function (reason) {
+            return false;
+        });
+
+    }
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

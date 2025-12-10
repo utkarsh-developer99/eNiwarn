@@ -1,0 +1,133 @@
+﻿@model List<eNiwarn.Domain.Entities.Grievance.GrievanceAction>
+
+<div class="card card-success mb-0">
+    <h4 class="text-uppercase text-center">Pending Grievances</h4>
+
+    <div class="row">
+
+        <table id="tblGrievance" class="table table-bordered display dataTable" style="width:100%">
+            <thead>
+                <tr class="bg-primary">
+                    <th class="text-white" style="width:min-content;">Sr No.</th>
+                    <th class="text-white">Grievance Ref Number</th>
+                    <th class="text-white">Grievance Details</th>
+                    <th class="text-white search_ALL">Category</th>
+                    <th class="text-white">Sub Category</th>
+                    <th class="text-white"></th>
+                    <th class="text-white">Last Action Details</th>
+                    <th class="text-white">Track</th>
+                    <th class="text-white">Detail Movement Histroy</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    int Counter = 0;
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <input type="hidden" name="ActionHistoryID" value="@item.ActionHistoryID" />
+
+                            <td>@(++Counter)</td>
+                            <td>
+
+
+                                <a href="javascript:void(0);"
+                                   class="btn btn-sm btn-primary view-grievance"
+                                   data-griev="@item.GrievanceRefNumber">
+                                    @item.GrievanceRefNumber
+                                </a>
+                            </td>
+                            <td>@item.Grievance.GrievanceDetails</td>
+                            <td>@item.Grievance.GrievanceCatName</td>
+                            <td>@item.Grievance.GrievanceSubCatName</td>
+
+                            <td>
+
+                                @if (item.Grievance.Status != eNiwarn.Domain.Entities.Common.EnumComman.GrievanceStatus.Closed)
+                                {
+                                   
+                                    <a href="@Url.Action("AdminAddGrievanceResponse","GrievanceResponse", new { area = "Admin", GrievRefNumber = item.Grievance.GrievanceRefNumber,ActionHistoryID = item.ActionHistoryID })">    Process
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Action Taken</span>
+                                }
+                            </td>
+                            <td>
+                                @if (@item.ActionHistoryID > 1)
+                                {
+
+                                    int previousActionID = @item.ActionHistoryID - 1;
+                                    <a href="javascript:void(0);"
+                                       class="btn btn-sm btn-primary view-response"
+                                       data-griev="@item.GrievanceRefNumber"
+                                       data-action="@previousActionID">
+                                        View
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No Last Action Details</span>
+                                }
+                            </td>
+                            <td>
+
+                                <a href="javascript:void(0);"
+                                   class="btn btn-sm btn-primary view-track"
+                                   data-griev="@item.GrievanceRefNumber">
+                                    View
+                                </a>
+
+                            </td>
+                            <td>
+                                @if (@item.ActionHistoryID > 1)
+                                {
+
+                                    int previousActionID = @item.ActionHistoryID - 1;
+                                    <a href="javascript:void(0);"
+                                       class="btn btn-sm btn-primary view-history"
+                                       data-griev="@item.GrievanceRefNumber"
+                                       data-action="@previousActionID">
+                                        View
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No Last Action Details</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+
+                }
+
+            </tbody>
+        </table>
+
+    </div>
+    @if (Model.Count() > 0)
+    {
+        <div class="text-left col-md-12 mb-3" style="float:right">
+            <button type="submit" id="btnExportExcel" class="btn btn-primary" style="float:right">Export To Excel</button>
+        </div>
+    }
+</div>
+
+
+<div class="modal fade" id="responseModal" tabindex="-1" aria-hidden="true"
+     data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+
+            <div class="modal-body" id="responseModalBody">
+                <!-- Details will be loaded here -->
+                <div class="text-center">Loading...</div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+

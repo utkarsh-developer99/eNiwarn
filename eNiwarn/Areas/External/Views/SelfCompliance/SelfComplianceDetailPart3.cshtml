@@ -1,0 +1,180 @@
+﻿ @model eNiwarn.Domain.Entities.PP.SelfCompliance.SelfComplianceDetailPart3
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var SelfComDetails = ViewBag.SelfComplianceDetail as eNiwarn.Domain.Entities.PP.SelfCompliance.SelfComplianceDetail;
+}
+
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+                        @using (Html.BeginForm("UpsertSelfComplianceDetailPart3", "SelfCompliance", FormMethod.Post, new { id = "Id_FormPost_SCDetail", enctype = "multipart/form-data" }))
+                        {
+                            <div class="container">
+                                <h2 class="headingH2">Self Compliance for NOC Conditions Phase-3</h2>
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend"> Details</legend>
+                                    <div class="row">
+                                        @* <div class="col-lg-4 mb-3">
+                                    <label class="form-label" for="WaterAudit_isConducted">Water Audit Conducted<span class="text-danger">*</span></label>
+                                    @Html.DropDownListFor(model => model.WaterAudit_isConducted, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtWaterAudit_isConducted" })
+                                    @Html.ValidationMessageFor(model => model.WaterAudit_isConducted, "", new { @class = "text-danger" })
+                                    </div> *@
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="QuantumTotalPerDay">Daily Ground Water Quantum (KLD)</label>
+                                            @Html.EditorFor(x => SelfComDetails.QuantumTotalPerDay, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="AnnualQuantum">Annual Ground Water Quantum (KLY)</label>
+                                            @Html.EditorFor(x => SelfComDetails.AnnualQuantum, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="GeoTaggedPhoto" class="form-label"> Attach Report  <span class="text-danger">*</span></label>
+                                            @Html.TextBoxFor(model => model.WaterAudit_ReportFilePath, "", new { @class = "form-control", type = "file", id = "WaterAudit_ReportFilePath", onchange = "return OnPdfFileUpload(this);" })
+                                            @Html.ValidationMessageFor(model => model.WaterAudit_ReportFilePath, "", new { @class = "text-danger" })
+
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="WaterAudit_KLD">Reduction Quantum KLD <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.WaterAudit_KLD, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtWaterAudit_KLD",onchange="CalculatePercentage();" } })
+                                            @Html.ValidationMessageFor(model => model.WaterAudit_KLD, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="WaterAudit_KLY">Reduction Quantum KLY <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.WaterAudit_KLY, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtWaterAudit_KLY", onchange="ValidateKLY();" } })
+                                            @Html.ValidationMessageFor(model => model.WaterAudit_KLY, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="WaterAudit_ReductionPercentage">Reduction Quantum In Percentage <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.WaterAudit_ReductionPercentage, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtWaterAudit_ReductionPercentage",disabled="disabled" } })
+                                            @Html.ValidationMessageFor(model => model.WaterAudit_ReductionPercentage, "", new { @class = "text-danger" })
+                                        </div>
+                                       
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="WaterAudit_Remarks_Part3"> Remarks </label>
+                                            @Html.EditorFor(model => model.WaterAudit_Remarks_Part3, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtWaterAudit_Remarks_Part3",  } })
+                                            @Html.ValidationMessageFor(model => model.WaterAudit_Remarks_Part3, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <div class="row">
+                                    <div class="col-lg-12 mb-3">
+                                        <p class="text-danger">
+                                            <span class="fw-bold">Disclaimer:</span>
+                                            <span>In case of violation of any conditions, the applicant shall be liable to pay the penalties as per EPA Section 1986, Section 15A & Table 16.1 & 16.2 of CGWA guidelines dated 24.09.2020 and subsequesnt ammendments thereto</span>
+                                        </p>
+                                    </div>
+                                    <div>
+                                        @if (Model.AppCode != 0)
+                                        {
+                                            @Html.HiddenFor(model => model.WaterAudit_ReductionPercentage, new { id = "hdnWaterAudit_ReductionPercentage" })
+                                          
+                                            @Html.HiddenFor(model => model.SelfComplianceID)
+                                            @Html.HiddenFor(model => model.AppCode)
+                                            @Html.HiddenFor(model => model.StateCode)
+                                            <div class="my-3 text-end">
+                                                <button type="submit" id="btnDraftSelfCmplianceDetails" class="btnNext btn-next" new { onclick="return confirm('Are you sure want to submit self compliance Detail Part 3?')" })>Submit</button>
+
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+    <!-- / Content -->
+</div>
+<script type="text/javascript">
+    // $("#txtWaterAudit_isConducted").on("change", function () {
+    //     if (this.value == "Y") {
+    //         $("#WaterAudit_ReportFilePath").removeAttr("disabled").removeClass("bggray");
+    //         $("#txtWaterAudit_ReductionPercentage").removeAttr("disabled").removeClass("bggray");
+    //         $("#txtWaterAudit_KLD").removeAttr("disabled").removeClass("bggray");
+    //         $("#txtWaterAudit_KLY").removeAttr("disabled").removeClass("bggray");
+    //         $("#txtWaterAudit_Remarks_Part3").attr("disabled", "disabled").addClass("bggray");
+    //     } else {
+    //         $("#WaterAudit_ReportFilePath").attr("disabled", "disabled").addClass("bggray");
+    //         $("#txtWaterAudit_ReductionPercentage").attr("disabled", "disabled").addClass("bggray");
+    //         $("#txtWaterAudit_KLD").attr("disabled", "disabled").addClass("bggray");
+    //         $("#txtWaterAudit_KLY").attr("disabled", "disabled").addClass("bggray");
+    //         $("#txtWaterAudit_Remarks_Part3").removeAttr("disabled").removeClass("bggray");
+    //     }
+    // });
+    $(document).ready(function () {
+        $("#txtWaterAudit_KLD").val('');
+        $("#txtWaterAudit_KLY").val('');
+        $("#txtWaterAudit_ReductionPercentage").val('');
+        $('#txtWaterAudit_Remarks_Part3').attr("data-val", "false");
+
+    });
+    function OnPdfFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedPDF", "SelfCompliance")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.messsageD, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+    function CalculatePercentage() {
+        var KLD_Q = parseFloat($("#txtWaterAudit_KLD").val());
+        var NOCKLD = parseFloat(@SelfComDetails.QuantumTotalPerDay);
+        if (NOCKLD > KLD_Q) {
+            var Percentage = parseFloat((KLD_Q / NOCKLD) * 100).toFixed(2);
+            $("#txtWaterAudit_ReductionPercentage").val(Percentage);
+            $("#hdnWaterAudit_ReductionPercentage").val(Percentage);
+        } else {
+            $("#txtWaterAudit_KLD").val('');
+            swal('Error!', "Reduction Quantum KLD should be less than Daily Ground Water Quantum (KLD).", 'error');
+        }
+    }
+    function ValidateKLY(){
+        var KLY_Q = parseFloat($("#txtWaterAudit_KLY").val());
+        var NOCKLY = parseFloat(@SelfComDetails.AnnualQuantum);
+        if (NOCKLY > KLY_Q) {
+        }else{
+            $("#txtWaterAudit_KLY").val('');
+            swal('Error!', "Reduction Quantum KLY should be than Annual Ground Water Quantum (KLY).", 'error');
+        }
+    }
+</script>

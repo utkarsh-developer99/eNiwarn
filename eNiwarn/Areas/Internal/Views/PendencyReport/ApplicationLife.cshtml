@@ -1,0 +1,119 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.Internal.ApplicationLife.ApplicationLife>
+
+@{
+	ViewData["Title"] = "Application Life";
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+
+<div class="container-xxl mx-100">
+	<div class="card my-3">
+		<div class="card-body">
+			<!-- Basic Layout & Basic with Icons -->
+			<h2 class="headingH2">Application Life</h2>
+			<form asp-action="ApplicationLife" asp-controller="Pendency" method="post" id="ApplicationLifeForm">
+				<div class="row">
+					<div class="col-sm-2">
+						<label class="control-label text-dark">Application Code/Number</label>
+						<input type="text" value="" name="ApplicationCode" id="ApplicationCode" class="form-control" />
+					</div>
+					<div class="col-sm-2">
+						<label class="control-label text-dark">From</label>
+						<input type="text" value="" class="form-control" name="FromDate" id="FromDate" readonly />
+					</div>
+					<div class="col-sm-2">
+						<label class="control-label text-dark">To</label>
+						<input type="text" value="" class="form-control" name="ToDate" id="ToDate" readonly />
+					</div>
+                    <div class="col-sm-2">
+						<label class="control-label text-dark">Processing Days</label>
+						<input type="text" value="" name="WorkingDaysCount" id="processingDays" class="form-control" />
+					</div>
+					<div class="col-sm-2">
+						<p></p>
+						<button class="btn btn-primary fr" type="submit" id="ApplicationLifetSearch">Search</button>
+					</div>
+				</div>
+
+			</form>
+			<div class="row mt-3">
+				@* <div class="row"> *@
+					<div class="col-md-12">
+						<table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+							<thead class="bg-primary">
+								<tr>
+									<th class="text-white">#</th>
+									<th class="text-white">Application Code , Number</th>
+									<th class="text-white">Submitted Date</th>
+									<th class="text-white">Total Days</th>
+									<th class="text-white">Holiday Count</th>
+									<th class="text-white">Pending for Query Response</th>
+									<th class="text-white">Processing Days</th>
+								</tr>
+							</thead>
+							<tbody>
+								@{
+									if (Model != null)
+									{
+										int Counter = 1;
+										foreach (var item in Model)
+										{
+
+											<tr>
+												<td>@(Counter++)</td>
+												<td>@item.ApplicationCode  &nbsp; , &nbsp;   @item.ApplicationNumber</td>
+												<td>@item.StartDate.ToString("dd-MM-yyyy")</td>
+												<td>@item.TotalDaysCount </td>
+												<td>@item.HolidayCount </td>
+												<td>@item.RaiseQueryDaysCount </td>
+												<td>@item.WorkingDaysCount </td>
+											</tr>
+										}
+									}
+								}
+							</tbody>
+						</table>
+					</div>
+				</div>
+		</div>
+	</div>
+	<!-- / Content -->
+</div>
+
+<script type="text/javascript">
+	$(document).ready(function () {
+		 const table = $('#example').dataTable({
+			"bProcessing": true,
+			"sAutoWidth": false,
+			"bDestroy": true,
+			"sPaginationType": "bootstrap", // full_numbers
+			"iDisplayStart ": 10,
+			"iDisplayLength": 10,
+			"bPaginate": false, //hide pagination
+			"bFilter": false, //hide Search bar
+			"bInfo": false,// hide showing entries
+			"targets": 'no-sort',
+			"bSort": false,
+			"order": []
+			//"order": [[4, "desc"]]
+		});
+
+		$("#ApplicationLifetSearch").click(function (e) {
+				e.preventDefault();
+			$("#ApplicationLifeForm").submit();
+		});
+	});
+
+	$(function () {
+		$("#FromDate").datepicker({
+			dateFormat: 'dd/mm/yy',
+			changeMonth: true,
+			changeYear: true,
+		});
+		$("#ToDate").datepicker({
+			dateFormat: 'dd/mm/yy',
+			changeMonth: true,
+			changeYear: true,
+		});
+	});
+</script>
+

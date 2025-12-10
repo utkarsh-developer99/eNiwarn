@@ -1,0 +1,137 @@
+﻿@*@using System.Globalization;
+*@
+@using eNiwarn.Domain.Entities.Internal
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+
+@{
+    var cityDataJson = Newtonsoft.Json.JsonConvert.SerializeObject(ViewData["CityData"]);
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<link href="~/duallist/css/jquery.transfer.css" rel="stylesheet" />
+<link href="~/duallist/icon_font/css/icon_font.css" rel="stylesheet" />
+
+<style>
+    .transfer-demo {
+        width: 640px;
+        height: 400px;
+        margin: 0 auto;
+    }
+</style>
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <h2 class="headingH2">Dual List</h2>
+                <div class="card py-5">
+                    <div>
+                        <div id="transfer1" class="transfer-demo"></div>
+                        @* <div id="transfer3" class="transfer-demo"></div> *@
+                    </div>
+               </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/duallist/js/jquery.transfer.js"></script>
+<script type="text/javascript">
+    // var dataArray1 = [
+    //     {
+    //         "city": "Beijing",
+    //         "value": 132
+    //     },
+    //     {
+    //         "city": "Shanghai",
+    //         "value": 422
+    //     },
+    //     {
+    //         "city": "Chengdu",
+    //         "value": 232
+    //     },
+    //     {
+    //         "city": "Wuhan",
+    //         "value": 765
+    //     },
+    //     {
+    //         "city": "Tianjin",
+    //         "value": 876
+    //     },
+    //     {
+    //         "city": "Guangzhou",
+    //         "value": 453
+    //     },
+    //     {
+    //         "city": "Hongkong",
+    //         "value": 125
+    //     }
+    // ];
+    var dataArray1 = @Html.Raw(@cityDataJson);
+    var settings1 = {
+        "dataArray": dataArray1,
+        "itemName": "city",
+        "valueName": "value",
+        "callable": function (items) {
+            console.dir(items)
+        }
+    };
+
+    $("#transfer1").transfer(settings1);
+</script>
+@* <script>
+    var groupDataArray1 = [
+        {
+            "groupName": "China",
+            "groupData": [
+                {
+                    "city": "Beijing",
+                    "value": 122
+                },
+                {
+                    "city": "Shanghai",
+                    "value": 643
+                },
+                {
+                    "city": "Qingdao",
+                    "value": 422
+                },
+                {
+                    "city": "Tianjin",
+                    "value": 622
+                }
+            ]
+        },
+        {
+            "groupName": "Japan",
+            "groupData": [
+                {
+                    "city": "Tokyo",
+                    "value": 132
+                },
+                {
+                    "city": "Osaka",
+                    "value": 112
+                },
+                {
+                    "city": "Yokohama",
+                    "value": 191
+                }
+            ]
+        }
+    ];
+
+    var settings3 = {
+        "groupDataArray": groupDataArray1,
+        "groupItemName": "groupName",
+        "groupArrayName": "groupData",
+        "itemName": "city",
+        "valueName": "value",
+        "callable": function (items) {
+            console.dir(items)
+        }
+    };
+
+    $("#transfer3").transfer(settings3);
+</script> *@

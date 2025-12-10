@@ -1,0 +1,177 @@
+﻿@*
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>*@
+
+<style>
+    .gradient-custom {
+        /* fallback for old browsers */
+        background-color: #6edbff;
+        /* Chrome 10-25, Safari 5.1-6 */
+       
+    }
+</style>
+@if (TempData["message"] != null)
+{
+    string alertType = "alert alert-" + TempData["alertType"];
+    <div class="@alertType">
+        <strong>Alert!</strong> @TempData["message"]
+    </div>
+}
+
+@*<!-- Button trigger modal -->
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop" hidden>
+    Launch static backdrop modal
+</button>*@
+
+<!-- Modal -->
+<div class="modal" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticBackdropLabel">Modal title</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary">Understood</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<section class="vh-100 gradient-custom">
+    <div class="container py-5 h-100">
+        <div class="row d-flex justify-content-center align-items-center h-100">
+            <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+                <div class="card bg-light text-black" style="border-radius: 1rem;">
+                    <div class="card-body p-5 text-center">
+
+                        <div class="mb-md-5 mt-md-4 pb-5">
+
+                            <h2 class="fw-bold mb-2 text-uppercase">Login</h2>
+                            <p class="text-black-50 fw-bold mb-5">Please enter your Mobile Number and Email Id!</p>
+                            @* <form role="form" asp-action="Index" asp-controller="Login" method="post">*@
+                            <form role="form" id="LoginData">                                
+                                <div class="form-outline form-white mb-4">
+                                    <label class="form-label" for="typeMobile">Mobile</label>
+                                    <input type="number" name="Mobile" id="Mobile" pattern="^(?:(?:\+|0{0,2})91(\s*[\-]\s*)?|[0]?)?[789]\d{9}$"  placeholder="Enter Number ex.9811111111" class="form-control form-control-lg" required />
+                                    <span class="error" id="invalid_mobile" style="color:red;">
+                                        Enter your Mobile Number here ex.9811111111
+                                    </span>
+                                    <br />
+                                    <input type="text" name="OtpMobile" id="OtpMobile" maxlength="6" placeholder="Enter OTP Number" class="form-control form-control-lg" required />
+                                    <span class="error" id="send_Otp_mobile" style="color:#0e8733;">
+                                        Please Enter the Mobile Number OTP..
+                                    </span>
+                                </div>
+                                <div class="form-outline form-white mb-4">
+                                    <label class="form-label" for="typeEmailX">Email</label>
+                                    <input type="email" name="Email" id="Email" class="form-control form-control-lg" required />                                  
+                                    <span class="error"
+                                          id="invalid_email" style="color:red;">
+                                        Enter your email-id here
+                                    </span>
+                                    <br />
+                                    <input type="text" name="OtpEmail" id="OtpEmail" maxlength="6" placeholder="Enter OTP Number" class="form-control form-control-lg" required />
+                                    <span class="error" id="send_Otp_email" style="color:#0e8733;">
+                                        Please Enter the Email Number OTP..
+                                    </span>
+                                </div>
+                                <button class="btn btn-outline-dark btn-lg px-5" id="btnVerify" type="submit" onclick="btnVerigy();">Verify</button>
+                                <button class="btn btn-outline-dark btn-lg px-5" id="btnSubmit" type="button">Submit</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.error').hide();
+            $("#btnSubmit").hide();
+            $('#OtpMobile').hide();
+            $('#OtpEmail').hide();
+           
+
+        });
+
+        //function IsEmail(email) {
+        //    var regex = /^([a-zA-Z0-9_\.\-\+])+\@@(([a - zA - Z0 - 9\-]) +\.)+([a-zA-Z0-9]{2,4})+$/;
+        //    if (!regex.test(email)) {
+        //        return false;
+        //    }
+        //    else {
+        //        return true;
+        //    }
+        //}
+
+
+        function btnVerigy() {
+            // var data = $("#LoginData").serialize();
+            let b_email = false;
+            let b_mobile = false;
+            let mobile = $("#Mobile").val();
+            let email = $("#Email").val();
+            if (email != "") {
+                $('#invalid_email').hide();
+                b_email = true;
+            }
+            else {
+                $('#invalid_email').show();
+            }            
+            var validateMobNum = /^\d*(?:\.\d{1,2})?$/;
+            if (validateMobNum.test(mobile) && mobile.length == 10) {               
+                $('#invalid_mobile').hide();
+                b_mobile = true;
+            }
+            else {
+                $('#invalid_mobile').show();
+            }
+
+            if (b_email == true && b_mobile == true) {
+                $.ajax({
+                    type: 'POST',
+                    url: '../../Login/Index',
+                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8', // when we use .serialize() this generates the data in query string format. this needs the default contentType (default content type is: contentType: 'application/x-www-form-urlencoded; charset=UTF-8') so it is optional, you can remove it
+                    data: { Email: email, Mobile: mobile },
+                    success: function (result) {
+                       // alert('the Data');
+                        //$(".modal").modal('show');
+                        $('#send_Otp_email').show();
+                        $('#send_Otp_mobile').show();
+
+                        $("#Mobile").prop("disabled", true);
+                        $("#Email").prop("disabled", true);
+                        $('#OtpMobile').show();
+                        $('#OtpEmail').show();
+                        $('#btnVerify').hide();
+                        $("#btnSubmit").show();
+
+                    },
+                    error: function () {
+                        alert('Failed to receive the Data');
+                        
+                    }
+                })
+            }
+            else {
+                if (b_email == false) {
+                    $('#invalid_email').show();
+                }
+                else if (b_mobile == false) {
+                    ('#invalid_mobile').show();
+                }
+            }
+            
+        }
+
+    </script>
+}

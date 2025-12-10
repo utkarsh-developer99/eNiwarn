@@ -1,0 +1,1178 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Common
+@using eNiwarn.Domain.Entities.Internal;
+@using eNiwarn.Domain.Entities.PP.Renew
+@model eNiwarn.Domain.Entities.Payment.NOCAP_Charge_Verification
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Pending Charge Verification View";
+    Layout = (ViewBag.RoleIdToCheeck == 2 ? "~/Views/Shared/_AdminProfile.cshtml" : "~/Views/Shared/_Internal_Dashboard.cshtml");// 2 Is Admin
+    eNiwarn.Domain.Entities.PP.ApplicationBasicDetails AppBasicDetail = new eNiwarn.Domain.Entities.PP.ApplicationBasicDetails();
+    AppBasicDetail = ViewBag.ApplicationBasicDetail;
+    // List<ApplicationType> applicationType = new List<ApplicationType>();
+    // applicationType = ViewBag.AllAppTypeName;
+    // List<ApplicationSubType> applicationSubTypes = new List<ApplicationSubType>();
+    // applicationSubTypes = ViewBag.AllApplicationSubType;
+
+    NocapAllData NOCNumber = null;
+    NOCNumber = ViewData["NOCNumberAllData"] as NocapAllData;
+
+    RenewNocapForApplication renewNocapFor = null;
+    renewNocapFor = ViewData["RenewNocapForApplication"] as RenewNocapForApplication;
+}
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+</style>
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl mt-3">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <h2 class="headingH2">Applications for NOCAP Charges Verification</h2>
+                <div class="header-elements mb-3 topFilter">
+                    <div class="card p-4">
+                        <div class="form-group">
+                            @{
+                                @if (@ViewData["ReturnValue"] != null)
+                                {
+                                    int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                    @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 0)
+                                    {
+                                        <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                    }
+                                }
+                            }
+                        </div>
+                        @if (AppBasicDetail != null)
+                        {
+                            @* <table class="table table-bordered tbl-pawan bg-white">
+                        <tr>
+                        <td colspan="2" class="table-responsive p-0"> *@
+                            <table class="table table-bordered table-design2 mb-3">
+                                <tbody>
+                                    <tr>
+                                        <td colspan="4" class="bg-primary text-center"><span><label class="form-label fw-bold text-white">Application Basic Details</label></span></td>
+                                    </tr>
+                                    <tr>
+
+                                        <td><strong> <label for="PState" class="form-label fw-bold">Application Code</label></strong></td>
+                                        <td>
+                                            @if (AppBasicDetail.ApplicationCode != null)
+                                            {
+                                                <span id="PApplicationCodecvccv" class="inputFields">@AppBasicDetail.ApplicationCode</span>
+                                                <input type="hidden" value="@AppBasicDetail.ApplicationCode" id="ApplicationCode" />
+                                            }
+                                        </td>
+                                        <td><strong><label for="PDApplicationNumber" class="form-label fw-bold">Application Number</label></strong></td>
+                                        <td>
+                                            @if (AppBasicDetail.ApplicationNumber != null)
+                                            {
+                                                <span id="ApplicationNumber" class="inputFields">@AppBasicDetail.ApplicationNumber</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong> <label for="PSProjectName" class="form-label fw-bold">Project Name</label></strong></td>
+                                        <td>
+                                            @if (AppBasicDetail.ProjectName != null)
+                                            {
+                                                <span id="ProjectName" class="inputFields">@AppBasicDetail.ProjectName</span>
+                                            }
+                                        </td>
+                                        <td><strong> <label for="PSAppPurposeDesc" class="form-label fw-bold">NOC NUMBER</label></strong></td>
+                                        <td>
+                                            @if (AppBasicDetail.AppPurposeDesc != null)
+                                            {
+                                                <span id="AppPurposeDesc" class="inputFields">@AppBasicDetail.RefNOCNumber</span>
+                                            }
+                                        </td>
+
+
+                                    </tr>
+                                    <tr>
+
+                                        <td><strong> <label for="PState" class="form-label fw-bold">NOC Valid FROM</label></strong></td>
+                                        <td>
+
+                                            <span id="PApplicationCodecvccv" class="inputFields">@AppBasicDetail.SubmittedDate_NOCValidFrom?.ToString("dd/MM/yyyy")</span>
+
+
+                                        </td>
+                                        <td><strong><label for="PDApplicationNumber" class="form-label fw-bold">NOC Up To</label></strong></td>
+                                        <td>
+                                            <span id="ApplicationNumber" class="inputFields">@AppBasicDetail.NOC_ValidUpto?.ToString("dd/MM/yyyy")</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong> <label for="PState" class="form-label fw-bold">Application Type</label></strong></td>
+                                        <td>
+                                            <input class="inputFields" value="@AppBasicDetail.AppTypeDesc" />
+
+                                        </td>
+                                        <td><strong><label for="PDAppSubTypeName" class="form-label fw-bold">Application Sub Type</label></strong></td>
+                                        <td>
+                                            <input class="inputFields" value="@AppBasicDetail.AppSubTypeName" />
+
+                                        </td>
+
+
+                                    </tr>
+
+                                    <tr>
+                                        <td><strong> <label for="PSAppTypeCatDesc" class="form-label fw-bold">Project Type</label></strong></td>
+                                        <td>
+                                            @if (AppBasicDetail.AppTypeCatDesc != null)
+                                            {
+                                                <span id="AppTypeCatDesc" class="inputFields">@AppBasicDetail.AppTypeCatDesc</span>
+                                            }
+                                        </td>
+                                        <td><strong> <label for="PSAppTypeCatDesc" class="form-label fw-bold">GW Usage Only For Drinking Domestic</label></strong></td>
+                                        <td class="form-check">
+                                            @if (@AppBasicDetail.DrinkingDomesticUse)
+                                            {
+                                                <span class="inputFields">Yes</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="inputFields">No</span>
+                                            }
+
+
+                                            @* <label class="form-check-label" for="defaultCheck1"> Unchecked </label> *@
+                                        </td>
+
+                                    </tr>
+                                    <tr>
+                                        <td><strong><label for="PWetQUANTUMKLD" class="form-label fw-bold">QUANTUM KLD</label></strong></td>
+                                        <td>
+                                            @if (AppBasicDetail.QuantumKLD != null)
+                                            {
+                                                <span id="QuantumKLD" class="inputFields">@AppBasicDetail.QuantumKLD</span>
+                                            }
+                                        </td>
+                                        <td><strong><label for="PWetQUANTUMKLY" class="form-label fw-bold">QUANTUM KLY</label></strong></td>
+                                        <td>
+                                            @if (AppBasicDetail.QuantumKLD != null)
+                                            {
+                                                <span id="QuantumKLY" class="inputFields">@AppBasicDetail.QuantumKLY</span>
+                                            }
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td><strong><label for="PWStateName" class="form-label fw-bold">State</label></strong></td>
+                                        <td>
+                                            @if (AppBasicDetail.StateName != null)
+                                            {
+                                                <span id="StateName" class="inputFields">@AppBasicDetail.StateName</span>
+                                            }
+                                        </td>
+                                        <td><strong><label for="PWDistrictName" class="form-label fw-bold">District</label></strong></td>
+                                        <td>
+                                            @if (AppBasicDetail.DistrictName != null)
+                                            {
+                                                <span id="DistrictName" class="inputFields">@AppBasicDetail.DistrictName</span>
+                                            }
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td><strong><label for="PWBlockCode" class="form-label fw-bold">Block Name</label></strong></td>
+                                        <td>
+                                            @if (AppBasicDetail.BlockCode != null)
+                                            {
+                                                <span id="BlockName" class="inputFields">@AppBasicDetail.BlockName</span>
+                                            }
+                                        </td>
+                                        <td><strong><label for="PWBlockCode" class="form-label fw-bold">Nocap Application Number</label></strong></td>
+                                        <td>
+                                            @if (AppBasicDetail.NocapApplicationNumber != null)
+                                            {
+                                                <span class="inputFields">@AppBasicDetail.NocapApplicationNumber</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong><label for="PWBlockCode" class="form-label fw-bold">Project Address</label></strong></td>
+                                        <td>
+                                            <span id="Address" class="inputFields">@(@NOCNumber.Address)</span>
+                                        </td>
+                                        <td><strong><label for="PWBlockCode" class="form-label fw-bold">Communication Address</label></strong></td>
+                                        <td>
+                                            <span class="inputFields">@NOCNumber.PostalAddress </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong><label for="AreaTypeCatDesc" class="form-label fw-bold">Area Type Category</label></strong></td>
+                                        <td>
+                                            <span id="AreaTypeCatDesc" class="inputFields">
+                                                @NOCNumber.AreaTypeCatDesc  &nbsp; (<label for="ApplicationCode" class="">GWRE -  </label>
+                                                <span class="">@NOCNumber.GWREYears</span>)
+                                            </span>
+
+                                        </td>
+                                        <td><strong><label for="PWBlockCode" class="form-label fw-bold">Water Quality Type</label></strong></td>
+                                        <td>
+
+                                            <span class="inputFields">@NOCNumber.WaterQualityDesc</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong><label for="AreaTypeCatDesc" class="form-label fw-bold">ORIG NOC Number</label></strong></td>
+                                        <td>
+                                            <span id="AreaTypeCatDesc" class="inputFields">
+                                                @NOCNumber.OrigNOCNumber
+                                            </span>
+
+                                        </td>
+                                        <td><strong><label for="PWBlockCode" class="form-label fw-bold">ORIG NOC Start Date</label></strong></td>
+                                        <td>
+
+                                            <span class="inputFields">@NOCNumber.OrigNOCStartDate.ToString("dd/MM/yyyy")</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4">
+                                            <div class="row" id="appBasicDetailsFields">
+                                                <div class="accordion mt-3" id="accordionExample">
+                                                    <div class="card accordion-item active">
+                                                        <h3 class="accordion-header" id="headingOne">
+                                                            <button type="button" class="accordion-button" style="background-color: #cfcfcf;" data-bs-toggle="collapse" data-bs-target="#accordionOne" aria-expanded="true" aria-controls="accordionOne">
+                                                                NOC DATA IMPORTED FROM NOCAP
+                                                            </button>
+                                                        </h3>
+                                                        <br />
+                                                        <div id="accordionOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample" style="">
+                                                            <div class="accordion-body">
+                                                                <div class="table-responsive">
+                                                                    <div class="tablePrint1 adE" id="ade">
+                                                                        <div class="ptable2">
+
+
+
+                                                                            <table class="table table-bordered tbl2">
+
+                                                                                <tbody>
+
+                                                                                    <tr class="bg-primary">
+                                                                                        <td class="text-white"></td>
+                                                                                        <td colspan="3" class="text-white">Ground Water Abstraction Permitted </td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td colspan="4" class="p-0" style="border:none;">
+                                                                                            <table class="table table-bordered tbl2">
+                                                                                                @{
+                                                                                                    var totalQuantumKLD = (@NOCNumber.QuantumKLD_abstraction + @NOCNumber.QuantumKLD_dewatering);
+                                                                                                    var totalQuantumKLY = (@NOCNumber.QuantumKLY_abstraction + @NOCNumber.QuantumKLY_dewatering);
+                                                                                                }
+                                                                                                <tbody class="text-center">
+                                                                                                    <tr class="bg-primary">
+                                                                                                        @* <td class="text-white">Fresh Water</td> *@
+                                                                                                        <td colspan="2" class="text-white text-center">GW Abstraction</td>
+                                                                                                        <td colspan="2" class="text-white text-center">Dewatering</td>
+                                                                                                        <td colspan="2" class="text-white text-center">Total</td>
+                                                                                                    </tr>
+                                                                                                    <tr class="bg-primary">
+                                                                                                        <td class="text-white">m³/day</td>
+                                                                                                        <td class="text-white">m³/year</td>
+                                                                                                        <td class="text-white">m³/day</td>
+                                                                                                        <td class="text-white">m³/year</td>
+                                                                                                        <td class="text-white">m³/day</td>
+                                                                                                        <td class="text-white">m³/year</td>
+
+                                                                                                    </tr>
+                                                                                                    <tr>
+
+                                                                                                        <td>@NOCNumber.QuantumKLD_abstraction</td>
+                                                                                                        <td>@NOCNumber.QuantumKLY_abstraction</td>
+                                                                                                        <td>@NOCNumber.QuantumKLD_dewatering</td>
+                                                                                                        <td>@NOCNumber.QuantumKLY_dewatering</td>
+
+                                                                                                        <td>@totalQuantumKLD</td>
+                                                                                                        <td>@totalQuantumKLY</td>
+
+
+                                                                                                    </tr>
+                                                                                                </tbody>
+                                                                                            </table>
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                    <tr class="bg-primary">
+                                                                                        <td class="text-white"></td>
+                                                                                        <td class="text-white" colspan="3">Details of Ground Water Abstraction / Dewatering Structures </td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td colspan="4">
+                                                                                            <table class="table table-bordered tbl2">
+                                                                                                @{
+                                                                                                    var TotalNoOfGWAbstractionStructures = @NOCNumber.NoOfExistingGWAbstractionStructures + @NOCNumber.NoOfProposedGWAbstractionStructures;
+                                                                                                    var Existing_DWCountT = @NOCNumber.Existing_DWCount + @NOCNumber.Proposed_DWCount;
+                                                                                                    var Existing_DCBCountT = @NOCNumber.Existing_DCBCount + @NOCNumber.Proposed_DCBCount;
+                                                                                                    var Existing_BWCountT = @NOCNumber.Existing_BWCount + @NOCNumber.Proposed_BWCount;
+                                                                                                    var Existing_TWCountT = @NOCNumber.Existing_TWCount + @NOCNumber.Proposed_TWCount;
+                                                                                                    var Existing_MPCountT = @NOCNumber.Existing_MPCount + @NOCNumber.Proposed_MPCount;
+                                                                                                    var Existing_MPuCountT = @NOCNumber.Existing_MPuCount + @NOCNumber.Proposed_MPuCount;
+                                                                                                }
+                                                                                                <tbody class="text-center">
+                                                                                                    <tr>
+                                                                                                        <td colspan="6" class="text-center">
+                                                                                                            <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Existing</label>
+                                                                                                            <span id="PApplicationCode" class="ms-2 font-600 text-dark">@NOCNumber.NoOfExistingGWAbstractionStructures</span>
+                                                                                                        </td>
+                                                                                                        <td colspan="6" class="text-center">
+                                                                                                            <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Proposed</label>
+                                                                                                            <span id="PApplicationCode" class="ms-2 font-600 text-dark">@NOCNumber.NoOfProposedGWAbstractionStructures</span>
+                                                                                                        </td>
+                                                                                                        <td colspan="6" class="text-center">
+                                                                                                            <label for="ApplicationCode" class="text-uppercase font-400 text-3f">Total</label>
+                                                                                                            <span id="PApplicationCode" class="ms-2 font-600 text-dark">@TotalNoOfGWAbstractionStructures</span>
+                                                                                                        </td>
+                                                                                                    </tr>
+                                                                                                    <tr>
+                                                                                                        @* <td></td> *@
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">DW</label> </td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">DCB </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">BW </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">TW </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">MP </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">MPu </label></td>
+
+                                                                                                        @* <td></td> *@
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">DW </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">DCB </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">BW </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">TW </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">MP</label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">MPu</label></td>
+
+                                                                                                        @* <td></td> *@
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">DW </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">DCB </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">BW </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">TW </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">MP</label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">MPu</label></td>
+
+                                                                                                    </tr>
+                                                                                                    <tr>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.Existing_DWCount </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.Existing_DCBCount </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.Existing_BWCount</label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.Existing_TWCount</label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.Existing_MPCount </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.Existing_MPuCount </label></td>
+
+
+                                                                                                        @* <td></td> *@
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.Proposed_DWCount</label> </td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.Proposed_DCBCount </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.Proposed_BWCount </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.Proposed_TWCount </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.Proposed_MPCount</label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.Proposed_MPuCount</label></td>
+
+                                                                                                        @* <td></td> *@
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Existing_DWCountT</label> </td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Existing_DCBCountT </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Existing_BWCountT </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Existing_TWCountT </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Existing_MPCountT</label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@Existing_MPuCountT</label></td>
+
+                                                                                                    </tr>
+
+
+
+                                                                                                </tbody>
+                                                                                            </table>
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                    @if (@NOCNumber.ApplicationTypeCode == 4)
+                                                                                    {
+                                                                                        <tr class="bg-primary">
+                                                                                            <td class="text-white"></td>
+                                                                                            <td class="text-white" colspan="3">No. Of Mine Pits </td>
+                                                                                        </tr>
+                                                                                        <tr>
+                                                                                            <td colspan="4">
+                                                                                                <table class="table table-bordered tbl2">
+                                                                                                    @{
+                                                                                                        var TotalNoOfMinePits = @NOCNumber.NoOfMinePitsExisting + @NOCNumber.NoOfMinePitsProposed;
+                                                                                                    }
+                                                                                                    <tbody>
+                                                                                                        <tr>
+                                                                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">Existing</label></td>
+                                                                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">Proposed</label></td>
+                                                                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">Total</label></td>
+                                                                                                        </tr>
+                                                                                                        <tr>
+                                                                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.NoOfMinePitsExisting</label> </td>
+                                                                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.NoOfMinePitsProposed</label> </td>
+                                                                                                            <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@TotalNoOfMinePits</label></td>
+                                                                                                        </tr>
+                                                                                                    </tbody>
+                                                                                                </table>
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                    }
+                                                                                    <tr class="bg-primary">
+                                                                                        <td class="text-white"></td>
+                                                                                        <td class="text-white" colspan="3">Details of Ground Water Piezometer </td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td colspan="4">
+                                                                                            <table class="table table-bordered tbl2">
+
+                                                                                                <tbody class="text-center">
+
+                                                                                                    <tr>
+                                                                                                        @* <td></td> *@
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">PZ</label> </td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">DWLR </label></td>
+
+                                                                                                    </tr>
+                                                                                                    <tr>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.NumberOfPZ </label></td>
+                                                                                                        <td><label for="ApplicationCode" class="text-uppercase font-400 text-3f">@NOCNumber.NumberOfDWLR </label></td>
+
+
+                                                                                                    </tr>
+                                                                                                </tbody>
+                                                                                            </table>
+                                                                                        </td>
+                                                                                    </tr>
+
+
+                                                                                </tbody>
+
+
+                                                                            </table>
+                                                                            <br />
+                                                                            <hr />
+                                                                            <br />
+                                                                            <fieldset class="FieldSet_Legend mb-3">
+                                                                                <legend class="FieldSet_Legend">NOC Details verified by PP</legend>
+                                                                                <div class="row" id="companyDetailsBinding">
+                                                                                    <input type="hidden" name="ApplicationCode" id="ApplicationCode" value="@NOCNumber.ApplicationCode" />
+                                                                                    <input type="hidden" name="NocapStateCode" id="NocapStateCode" value="@NOCNumber.StateCode" />
+                                                                                    <input type="hidden" name="NOCNumber" id="NOCNumber" value="@NOCNumber.NOCNumber" />
+
+
+                                                                                    <div>
+                                                                                        <table class="table table-bordered">
+                                                                                            <thead>
+                                                                                                <tr class="bg-primary">
+                                                                                                    <td class="text-uppercase form-label text-white">Quantum</td>
+                                                                                                    <td class="text-uppercase form-label text-white">Quantum (KLD)</td>
+                                                                                                    <td class="text-uppercase form-label text-white">Quantum (KLY)</td>
+                                                                                                </tr>
+                                                                                            </thead>
+                                                                                            <tbody>
+                                                                                                <tr>
+                                                                                                    <td>
+                                                                                                        <div class="col-md">
+                                                                                                            <label class="form-label" for="TotalKLD_Abstraction">Ground Water Abstraction:</label>
+                                                                                                        </div>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <div class="col-md">
+                                                                                                            <input type="number" class="form-control bggray" value="@renewNocapFor.TotalKLD_Abstraction" readonly />
+                                                                                                        </div>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <div class="col-md">
+                                                                                                            <input type="number" class="form-control bggray" value="@renewNocapFor.TotalKLY_Abstraction" readonly />
+
+                                                                                                        </div>
+                                                                                                    </td>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td>
+                                                                                                        <label class="form-label" for="TotalKLD_Dewatering">De-Watering:</label>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <div class="col-md">
+                                                                                                            <input type="number" class="form-control bggray" value="@renewNocapFor.TotalKLD_Dewatering" readonly />
+
+                                                                                                        </div>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <div class="col-md">
+                                                                                                            <input type="number" class="form-control bggray" value="@renewNocapFor.TotalKLY_Dewatering" readonly />
+                                                                                                        </div>
+                                                                                                    </td>
+                                                                                                </tr>
+                                                                                                <tr>
+                                                                                                    <td>
+                                                                                                        <div class="col-md">
+                                                                                                            <label class="form-label" for="TotalQuantumKLD">Total:</label>
+                                                                                                        </div>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <div class="col-md">
+                                                                                                            <input type="number" class="form-control bggray" value="@(@renewNocapFor.TotalKLD_Abstraction + @renewNocapFor.TotalKLD_Dewatering)" readonly />
+                                                                                                        </div>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <div class="col-md">
+                                                                                                            <input type="number" class="form-control bggray" value="@(@renewNocapFor.TotalKLY_Abstraction + @renewNocapFor.TotalKLY_Dewatering)" readonly />
+                                                                                                        </div>
+                                                                                                    </td>
+                                                                                                </tr>
+                                                                                            </tbody>
+                                                                                        </table>
+
+                                                                                    </div>
+
+                                                                                    <br />
+
+
+
+                                                                                    <div class="mb-3 col-md-4">
+                                                                                        <label for="TotalStructure" class="form-label">Total No of Structures</label><span class="text-danger">*</span>
+                                                                                        <input type="number" class="form-control bggray" value="@renewNocapFor.TotalStructure" readonly />
+                                                                                    </div>
+
+                                                                                    <div class="mb-3 col-md-4">
+                                                                                        <label for="TotalNumberOfPZ" class="form-label">Number Of PZ</label><span class="text-danger">*</span>
+                                                                                        <input type="number" class="form-control bggray" value="@renewNocapFor.TotalNumberOfPZ" readonly />
+
+                                                                                    </div>
+
+                                                                                    <div class="mb-3 col-md-4">
+                                                                                        <label for="TotalNumberOfDWLR" class="form-label">Number Of DWLR</label><span class="text-danger">*</span>
+                                                                                        <input type="number" class="form-control bggray" value="@renewNocapFor.TotalNumberOfDWLR" readonly />
+                                                                                    </div>
+
+                                                                                    <div class="mb-3 col-md-4">
+                                                                                        <label for="NocapNOCFilePath" class="form-label">OLD NOC PDF</label><span class="text-danger">*</span>
+                                                                                        <div class="d-flex">
+                                                                                            <div class="divImgas_NocapNOCFilePath">
+                                                                                                @*  <a href="javascript:void(0)" target="_blank" id="FullNocapNOCFilePath"
+                                                                                            onclick="OpenPdf('@renewNocapFor.FullNocapNOCFilePath','FullNocapNOCFilePath')">
+                                                                                            <i class="bx bxs-file-pdf compliance-pdf"></i>
+                                                                                            </a><span class="d-block text-dark"></span> *@
+                                                                                                <a href="javascript:void(0)" class="cursor-pointer" id="FullNocapNOCFilePath" onclick="OpenPdf('@renewNocapFor.FullNocapNOCFilePath')">
+                                                                                                    <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                                                                                </a>
+                                                                                            </div>
+
+                                                                                        </div>
+
+                                                                                    </div>
+
+
+                                                                                    <div class="mb-3 col-md-4">
+                                                                                        <label for="SelfComplianceSubmitted" class="form-label">Whether Self Compliance Submitted on NOCAP portal</label><span class="text-danger">*</span>
+                                                                                        <input type="text" class="form-control bggray" value="@(renewNocapFor.SelfComplianceSubmitted == "N"? "NO" :"YES" )" readonly />
+                                                                                    </div>
+
+                                                                                    @if (renewNocapFor.SelfComplianceSubmitted == "Y")
+                                                                                    {
+                                                                                        <div class="mb-3 col-md-4">
+                                                                                            <label for="SelfComplianceFilePath" class="form-label">Self Compliance PDF</label><span class="text-danger">*</span>
+                                                                                            <br />
+                                                                                            <span>Download the PDF of Self Compliance from NOCAP portal.</span>
+                                                                                            <div class="d-flex">
+                                                                                                <div class="divImgas_SelfComplianceFilePath">
+                                                                                                    @*  <a href="javascript:void(0)" target="_blank" id="FullSelfComplianceFilePath"
+                                                                                            onclick="OpenPdf('@renewNocapFor.FullSelfComplianceFilePath','FullSelfComplianceFilePath')">
+                                                                                            <i class="bx bxs-file-pdf compliance-pdf"></i>
+                                                                                            </a><span class="d-block text-dark"></span> *@
+                                                                                                    <a href="javascript:void(0)" class="cursor-pointer" id="FullSelfComplianceFilePath" onclick="OpenPdf('@renewNocapFor.FullSelfComplianceFilePath')">
+                                                                                                        <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                                                                                    </a>
+                                                                                                </div>
+
+                                                                                            </div>
+
+                                                                                        </div>
+                                                                                    }
+                                                                                    @if (renewNocapFor.IsDoubleTaxationApplicable == true)
+                                                                                    {
+                                                                                        <div class="my-2 col-md-4">
+                                                                                            <label for="SelfComplianceSubmitted" class="form-label">Double Taxation Applicable</label><span class="text-danger">*</span>
+                                                                                            <input type="text" class="form-control bggray" value="@(renewNocapFor.IsDoubleTaxationApplicable == false? "NO" :"YES" )" readonly />
+                                                                                        </div>
+                                                                                    }
+
+                                                                                </div>
+                                                                                <br />
+                                                                                <div>
+                                                                                    <fieldset class="FieldSet_Legend mb-3">
+                                                                                        <legend class="FieldSet_Legend">Rebate Details</legend>
+
+                                                                                        <div class="row">
+                                                                                            <div class="mb-3 col-md-4">
+                                                                                                <label for="Rebate" class="form-label">Whether rebate availed in last NOC</label><span class="text-danger">*</span>
+                                                                                                <input type="text" class="form-control bggray" value="@(renewNocapFor.Rebate == "Y"? "YES" :"NO" )" readonly />
+
+                                                                                            </div>
+                                                                                            @if (@renewNocapFor.Rebate == "Y")
+                                                                                            {
+
+                                                                                                <div class="mb-3 col-md-4 RebateFormAndToDate">
+                                                                                                    <label for="RebateFromDate" class="form-label">From Date</label><span class="text-danger">*</span>
+                                                                                                    <input type="text" class="form-control bggray" value="@renewNocapFor.RebateFromDate?.ToString("dd/MM/yyyy")" readonly />
+
+                                                                                                </div>
+                                                                                                <div class="mb-3 col-md-4 RebateFormAndToDate">
+                                                                                                    <label for="RebateToDate" class="form-label">To Date</label><span class="text-danger">*</span>
+                                                                                                    <input type="text" class="form-control bggray" value="@renewNocapFor.RebateToDate?.ToString("dd/MM/yyyy")" readonly />
+
+                                                                                                </div>
+                                                                                            }
+
+                                                                                        </div>
+
+
+                                                                                    </fieldset>
+                                                                                </div>
+                                                                                @if (AppBasicDetail.NOC_ValidUpto?.Date < AppBasicDetail.CreatedOn.Date)
+                                                                                {
+                                                                                    <fieldset class="FieldSet_Legend my-3">
+                                                                                        <legend class="FieldSet_Legend">Renewal application in which late submission charges are imposed</legend>
+                                                                                        <div class="row">
+                                                                                            <div class="mb-3 col-md-12">
+                                                                                                <label for="WaveOffRequestForPenality" class="form-label">Do you want to impose Panelty for Late Submission charges?  </label>
+                                                                                                <select class="form-select bggray" readonly>
+                                                                                                    @if (renewNocapFor.PenaltiesWaveOffRequest)
+                                                                                                    {
+                                                                                                        <option value="Y" selected>YES</option>
+                                                                                                    }
+                                                                                                    else
+                                                                                                    {
+                                                                                                        <option value="N" selected>NO</option>
+                                                                                                    }
+                                                                                                </select>
+                                                                                            </div>
+                                                                                            @if (renewNocapFor.PenaltiesWaveOffRequest == false)
+                                                                                            {
+                                                                                            <div>
+                                                                                                <div class="mb-3 col-md-12">
+                                                                                                    <label for="ReasonForPenaltiesWaveOffRequest" class="form-label">Please State reason for delay and justification</label><span class="text-danger">*</span>
+                                                                                                    <input class="form-control " type="text" readonly value="@renewNocapFor.ReasonForPenaltiesWaveOffRequest">
+
+                                                                                                </div>
+                                                                                                <div class="mb-3 col-md-12 ">
+                                                                                                    <label for="PenaltiesWaveOffRequestFilePath" class="form-label">Attachment</label><span class="text-danger">*</span>
+                                                                                                    <div class="d-flex">
+                                                                                                        <div class="divImgas_WaveOffFilePath">
+                                                                                                            <a href="javascript:void(0)" class="cursor-pointer" id="FullNocapWaveOffFilePath" onclick="OpenPdf('@renewNocapFor.FullPenaltiesWaveOffRequestFilePath')">
+                                                                                                                <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                                                                                            </a>
+                                                                                                        </div>
+
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            }
+                                                                                        </div>
+                                                                                    </fieldset>
+                                                                                }
+                                                                            </fieldset>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            @*   </td>
+                        </tr>
+                        </table> *@
+                        }
+
+
+                        <fieldset class="mb-3">
+                            <legend>NOCAP Total Quantum & Structure Verification As per EO</legend>
+                            <div class="row" id="companyDetailsBinding">
+
+
+                                <div>
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr class="bg-primary">
+                                                <td class="text-uppercase form-label text-white">Quantum</td>
+                                                <td class="text-uppercase form-label text-white">Quantum (KLD)</td>
+                                                <td class="text-uppercase form-label text-white">Quantum (KLY)</td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <div class="col-md">
+                                                        <label class="form-label" for="TotalKLD_Abstraction">Ground Water Abstraction:</label>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="col-md">
+                                                        <input type="number" class="form-control bggray" value="@AppBasicDetail.FinalTotalKLD_Abstraction" readonly />
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="col-md">
+                                                        <input type="number" class="form-control bggray" value="@AppBasicDetail.FinalTotalKLY_Abstraction" readonly />
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <label class="form-label" for="TotalKLD_Dewatering">De-Watering:</label>
+                                                </td>
+                                                <td>
+                                                    <div class="col-md">
+                                                        <input type="number" class="form-control bggray" value="@AppBasicDetail.FinalTotalKLD_Dewatering" readonly />
+
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="col-md">
+                                                        <input type="number" class="form-control bggray" value="@AppBasicDetail.FinalTotalKLY_Dewatering" readonly />
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <div class="col-md">
+                                                        <label class="form-label" for="TotalQuantumKLD">Total:</label>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="col-md">
+                                                        <input type="number" class="form-control bggray" value="@(@AppBasicDetail.FinalTotalKLD_Abstraction + @AppBasicDetail.FinalTotalKLD_Dewatering)" readonly />
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="col-md">
+                                                        <input type="number" class="form-control bggray" value="@(@AppBasicDetail.FinalTotalKLY_Abstraction + @AppBasicDetail.FinalTotalKLY_Dewatering)" readonly />
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+                                </div>
+
+                                <br />
+
+
+
+                                <div class="my-3 col-md-3">
+                                    <label for="TotalStructure" class="form-label">Total No of Structures</label><span class="text-danger">*</span>
+                                    <input type="number" class="form-control bggray" value="@AppBasicDetail.NocapFinalTotalStructure" readonly />
+                                </div>
+
+                                <div class="my-3 col-md-3">
+                                    <label for="TotalNumberOfPZ" class="form-label">Number Of PZ</label><span class="text-danger">*</span>
+                                    <input type="number" class="form-control bggray" value="@AppBasicDetail.FinalTotalNumberOfPZ" readonly />
+
+                                </div>
+
+                                <div class="my-3 col-md-3">
+                                    <label for="TotalNumberOfDWLR" class="form-label">Number Of DWLR</label><span class="text-danger">*</span>
+                                    <input type="number" class="form-control bggray" value="@AppBasicDetail.FinalTotalNumberOfDWLR" readonly />
+                                </div>
+                                <div class="my-3 col-md-3">
+                                    <label for="GeologyName" class="form-label"> Geology Name</label><span class="text-danger">*</span>
+                                    <input type="text" class="form-control bggray" value="@renewNocapFor.GeologyName" readonly />
+                                </div>
+                                <div class="my-3 col-md-3">
+                                    <label for="IsRebateByEOVerified" class="form-label"> Whether Rebate Availed in last NOC </label><span class="text-danger">*</span>
+                                    <input type="text" class="form-control bggray" value="@(renewNocapFor.IsWhetherEligibleForRebate == "Y" ? "YES" : "NO")" readonly />
+                                </div>
+
+                                <div class="my-3 col-md-3">
+                                    <label for="IsRebateByEOVerifiedNextRenewal" class="form-label"> Whether Eligible For Rebate in Next Renewal</label><span class="text-danger">*</span>
+                                    <input type="text" class="form-control bggray" value="@(renewNocapFor.IsRebateByEOVerifiedNextRenewal == "Y" ? "YES" : "NO")" readonly />
+                                </div>
+
+                                <div class="my-3 col-md-3">
+                                    <label for="Remarks" class="form-label d-block"> Additional Attachment</label>
+                                    @if (AppBasicDetail.FullPath != null && AppBasicDetail.FullPath != "")
+                                    {
+                                   <a href="javascript:void(0)" class="cursor-pointer" id="hrfBeforeSubmit"
+                                       onclick="OpenPdf1('@AppBasicDetail.FullPath')">
+                                        <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                    </a>
+                                    }
+                                </div>
+                                <div class="my-3 col-md-3">
+                                    <label for="IsRebateByEOVerifiedNextRenewal" class="form-label"> Self Compliance Verified</label><span class="text-danger">*</span>
+                                    <input type="text" class="form-control bggray" value="@(renewNocapFor.IsSelfComplinesVerified == "True" ? "YES" : "NO")" readonly />
+                                </div>
+                                 @if (renewNocapFor.IsDoubleTaxationApplicable == true)
+                                    {
+                                        <div class="my-3 col-md-3">
+                                        <label for="SelfComplianceSubmitted" class="form-label">Double Taxation Applicable Verify</label><span class="text-danger">*</span>
+                                            <input type="text" class="form-control bggray" value="@(renewNocapFor.IsDoubleTaxationApplicableVerify == false? "NO" :"YES" )" readonly />
+                                        </div>
+                                    }
+                            </div>
+                            @if (AppBasicDetail.NOC_ValidUpto?.Date < AppBasicDetail.CreatedOn.Date)
+                            {
+                                <div class="col-md-12">
+                                    <fieldset class="FieldSet_Legend my-3">
+                                        <legend class="FieldSet_Legend">Renewal application in which late submission charges are imposed</legend>
+                                        <div class="row">
+                                            <div class="mb-3 col-md-12">
+                                                <label for="WaveOffRequestForPenality" class="form-label">Do you want to impose Panelty for Late Submission charges?  </label>
+                                                <select class="form-select bggray" readonly>
+                                                    @if (renewNocapFor.PenaltiesWaveOffRequest_EO == true)
+                                                    {
+                                                        <option value="Y" selected>YES</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="N" selected>NO</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            @if (renewNocapFor.PenaltiesWaveOffRequest_EO == false)
+                                            {
+                                                <div>
+                                                    <div class="mb-3 col-md-12">
+                                                        <label for="ReasonForPenaltiesWaveOffRequest" class="form-label">Please State reason for delay and justification</label><span class="text-danger">*</span>
+                                                        <input class="form-control " type="text" readonly value="@renewNocapFor.ReasonForPenaltiesWaveOffRequest_EO">
+
+                                                    </div>
+
+                                                </div>
+                                            }
+                                        </div>
+                                    </fieldset>
+                                </div>
+                            }
+                        </fieldset>
+                        <fieldset>
+                            <legend>NOCAP Charges Verification</legend>
+                            <div>
+                                <input type="hidden" name="tb_ApplicationCode" id="tb_ApplicationCode" value="@Model.ApplicationCode" />
+                                <input type="hidden" name="tb_ApplicationTypeCode" id="tb_ApplicationTypeCode" value="@AppBasicDetail.ApplicationTypeCode" />
+                                <input type="hidden" name="tb_AppSubTypeCode" id="tb_AppSubTypeCode" value="@AppBasicDetail.AppSubTypeCode" />
+                                <input type="hidden" name="tb_DrinkingDomesticUse" id="tb_DrinkingDomesticUse" value="@AppBasicDetail.DrinkingDomesticUse.ToString().ToLower()" />
+
+
+                            </div>
+                            <table id="example1" class="dt-table1 table table-bordered display mb-3" style="width:100%">
+                                <thead>
+                                    <tr class="bg-primary">
+                                        <th class="text-white">Sr No.</th>
+                                        <th class="text-white">PaymentHead Name</th>
+                                        <th class="text-white">From Date </th>
+                                        <th class="text-white">To Date </th>
+                                        <th class="text-white">Quantum KLD </th>
+                                        <th class="text-white">Quantum KLY </th>
+                                        <th class="text-white">Rebate (%) </th>
+                                        <th class="text-white">Amount (₹) </th>
+                                        <th class="text-white">Payment Received</th>
+                                        <th class="text-white">Charge Calculation</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null)
+                                    {
+                                        int Counts = 1;
+                                        @foreach (var item in Model.NOCAP_Charge_Detailss)
+                                        {
+
+                                            <tr>
+                                                <td>@Counts</td>
+                                                <td><span class="d-none PaymentHeadCode">@item.PaymentHeadCode</span>@item.PaymentHeadName</td>
+                                                <td class="FromDate">@item.FromDate?.ToString("dd/MM/yyyy")</td>
+                                                <td class="ToDate">@item.ToDate?.ToString("dd/MM/yyyy")</td>
+                                                <td class="QuantumKLD">@item.QuantumKLD</td>
+                                                <td class="QuantumKLY">@item.QuantumKLY</td>
+                                                <td class="AppliedRebate">@item.AppliedRebate</td>
+                                                <td class="Amount">@item.Amount</td>
+                                                <td class="PaymentCharge">@item.PaymentCharge</td>
+                                                <td>
+                                                    <a id="ActionView_@Counts" type="button" class="text-primary ActionView ms-2 cursor-pointer" onclick="ActionCalculate(this)" data-cal="View" data-bs-toggle="modal" data-bs-target="#modalCenter"><i class='bx bx-calculator font-24'></i></a>
+                                                </td>
+                                                <td class="d-none">@item.PaymentHeadCode</td>
+
+                                            </tr>
+                                            Counts++;
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                            <br />
+                            <div class="row">
+                                <div class="col-lg-4">
+                                    <label for="Remarks" id="TotalCharge1" class="form-label d-block">Total Charge (Rs.)</label>
+                                    @* <label for="TotalCharge" id="TotalCharge" class="form-label">@Model.TotalCharge</label> *@
+                                    <span id="TotalCharge" class="inputFields">@Model.TotalCharge.ToString("#,##0.00", new CultureInfo("hi-IN"))</span>
+                                </div>
+                                <div class="col-lg-4">
+                                    <label for="Remarks" class="form-label d-block">Total Payment (Rs.) </label>
+                                    <span class="inputFields">@Model.TotalPaymentCharge.ToString("#,##0.00", new CultureInfo("hi-IN"))</span>
+                                </div>
+
+
+                                <div class="col-lg-4">
+                                    <label for="Remarks" class="form-label d-block">Pending Charge (Rs.)</label>
+                                    <span for="TotalPendingCharge" name="TotalPendingCharge" id="TotalPendingCharge" class="inputFields">@Model.TotalPendingCharge.ToString("#,##0.00", new CultureInfo("hi-IN"))</span>
+                                </div>
+                                @if (@Model.ActionId == 3)
+                                {
+                                    <div class="col-lg-4">
+                                        <label for="PExploitationOfDeeperAquifers" class="form-label fw-bold">Action</label>
+
+                                        <span class="inputFields">Approved</span>
+
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <label for="Remarks" class="form-label fw-bold">Remarks</label>
+                                        <textarea class="inputFields">@Model.Remarks</textarea>
+
+
+                                    </div>
+                                }
+                                else if (@Model.ActionId == 1)
+                                {
+                                    <div class="col-lg-4">
+                                        <label for="PExploitationOfDeeperAquifers" class="form-label fw-bold">Status </label>
+                                        <span class="inputFields">Pending Approval</span>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <label for="Remarks" class="form-label fw-bold">Remarks</label>
+                                        <textarea class="inputFields">@Model.Remarks</textarea>
+
+
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="col-lg-4">
+                                        <label for="PExploitationOfDeeperAquifers" class="form-label fw-bold">Status </label>
+                                        <span class="inputFields">Returned to EO</span>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <label for="Remarks" class="form-label fw-bold">Remarks</label>
+                                        <textarea class="inputFields">@Model.Remarks</textarea>
+
+
+                                    </div>
+                                }
+
+
+
+                            </div>
+
+                            @*  @using (Html.BeginForm("UPSERTPendingChargeVerificationForApproval", "RenewableNOCAPPayment", FormMethod.Post, new { id = "PaymentHeadForm" }))
+                            {
+                            <div class="row mt-3">
+                            <div class="col-lg-2">
+                            <label for="PExploitationOfDeeperAquifers" class="form-label fw-bold">RD/HOD Approval</label>
+                            @Html.HiddenFor(mode => mode.NOCAP_CVID)
+                            @Html.HiddenFor(mode => mode.ApplicationCode)
+                            @Html.HiddenFor(mode => mode.TotalPendingCharge)
+                            @Html.DropDownListFor(model => model.ActionId, new SelectList(ViewBag.NOCAP_Charge_Action, "ActionId", "ActionName"), "- -Select- - ", htmlAttributes: new { @class = "form-select" })
+                            </div>
+
+                            <div class="col-lg-10">
+                            <label for="PExploitationOfDeeperAquifers" class="form-label fw-bold">Remarks</label>
+
+                            @Html.EditorFor(model => model.Remarks, new { htmlAttributes = new { @class = "w-100 form-control" } })
+                            </div>
+                            <div class="col-lg-12 mt-4 text-end">
+                            @if (Model.ActionId == 1)
+                            {
+                            <button class="btn btn-primary" id="btnSubmit" type="submit" onclick="handleSubmit();">Submit</button>
+                            }
+                            </div>
+                            </div>
+                            } *@
+
+                        </fieldset>
+                        <fieldset>
+                            <legend>NOCAP Charge Verification Movement History</legend>
+                            <div class="accordion-body" id="NOCAP_chargeVerification">
+                                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_NocapChargeVerification.cshtml", new eNiwarn.Models.CommonForPartial { ApplicationCode = AppBasicDetail.ApplicationCode })
+                            </div>
+                        </fieldset>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal -->
+<div class="modal fade" id="modalCenter" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-center text-primary" id="modalCenterTitle">NOCAP Charge Verification Details</h5>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered">
+                    <thead class="ViewDetailsEC">
+                        <tr>
+                            <td class="text-white bg-primary">From Date	</td>
+                            <td class="text-white bg-primary">To Date	</td>
+                            <td class="text-white bg-primary">Category (GWRE Year)</td>
+                            <td class="text-white bg-primary">EC Rate	</td>
+                            <td class="text-white bg-primary">EC Period Year</td>
+                            <td class="text-white bg-primary">Quantum (KLY)	</td>
+                            <td class="text-white bg-primary">Rebate</td>
+                            <td class="text-white bg-primary">Deterrence Factor	</td>
+                            <td class="text-white bg-primary">EC Charges</td>
+                        </tr>
+                    </thead>
+                    <thead class="ViewDetailsGwCharges">
+                        <tr>
+                            <td class="text-white bg-primary">From Date	</td>
+                            <td class="text-white bg-primary">To Date	</td>
+                            <td class="text-white bg-primary">Category (GWRE Year)	</td>
+                            <td class="text-white bg-primary">GW Abstraction Rate	</td>
+                            <td class="text-white bg-primary">Quantum (KLD)	</td>
+                            <td class="text-white bg-primary">Quantum (KLY)	</td>
+                            <td class="text-white bg-primary">Rebate</td>
+                            <td class="text-white bg-primary">Period in Days (in Years)	</td>
+                            <td class="text-white bg-primary">GW Charges </td>
+                        </tr>
+                    </thead>
+                    <tbody id="ViewDetailsGwCharges"></tbody>
+                    <tbody id="ViewDetailsEC">
+                        @{
+
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+
+
+    // Call the initializeButton function once the document is ready
+
+    function ActionCalculate(element) {
+        // $('.ActionCalculate').click(function () {
+
+        var row = $(element).closest('tr');
+        var formData = {
+            ApplicationCode: $('#tb_ApplicationCode').val(),
+            ApplicationTypeCode: $('#tb_ApplicationTypeCode').val(),
+            AppSubTypeCode: $('#tb_AppSubTypeCode').val(),
+            IsDrinkingDomesticUse: $("#tb_DrinkingDomesticUse").val(),
+            // PaymentHeadName: row.find('td:eq(1)').text(), // PaymentHeadName
+            // Amount: row.find('td:eq(2)').text(), // Amount
+            FromDate: row.find('.FromDate').text(), // FromDate
+            ToDate: row.find('.ToDate').text(), // ToDate
+            //PaymentCharge: row.find('td:eq(5)').text(), // PaymentCharge
+            // Remarks: row.find('td:eq(6)').text(), // Remarks
+            AppliedRebate: row.find('.AppliedRebate').text(), // hidden column
+            PaymentHeadCode: row.find('.PaymentHeadCode').text(), // hidden column
+            QuantumKLD: row.find('.QuantumKLD').text(), // hidden column
+            QuantumKLY: row.find('.QuantumKLY').text() // hidden column
+        };
+        //  console.log(formData);
+
+        var PaymentDetail = JSON.stringify(formData);
+        //  console.log(PaymentDetail);
+        $.ajax({
+            type: 'POST',
+            url: '@Url.Action("PaymentHeadCalculate", "Common")',
+            // url: '/RenewableNOCAPPayment/PaymentHeadCalculate', // URL of your controller action
+            data: { formData: PaymentDetail },        // Convert formData to JSON
+            dataType: 'json',
+            success: function (response) {
+                let details = response.item4;
+                if (details != null) {
+                    $(".ViewDetailsEC,.ViewDetailsGwCharges").hide();
+                    $("#ViewDetailsEC").html('');
+                    $("#ViewDetailsGwCharges").html('');
+                    for (let item of details) {
+                        //console.log(item);
+                        if (item.ec != null && item.ec != "") {
+                            $(".ViewDetailsEC").show();
+                            let fDate = item.fromDate.split(" ")[0];
+                            let tDate = item.toDate.split(" ")[0];
+                            let html = ` <tr>
+                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${fDate}	</span></label></td>
+                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${tDate}	</span></label></td>
+                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.category}	</span></label></td>
+                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.ecRate}	</span></label></td>
+                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.ecPeriod_Years}	</span></label></td>
+                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.quantumKLY}	</span></label></td>
+                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.appliedRebate}</span></label></td>
+                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.deterrenceFactor}	</span></label></td>
+                                                                                            <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.ec}</span></label></td>
+                                                                                        </tr>`;
+                            $("#ViewDetailsEC").append(html);
+                        }
+                        if (item.gwCharges != null && item.gwCharges != "") {
+                            $(".ViewDetailsGwCharges").show();
+                            let fDate = item.fromDate.split(" ")[0];
+                            let tDate = item.toDate.split(" ")[0];
+                            let html = ` <tr>
+                                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${fDate}	</span></label></td>
+                                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${tDate}	</span></label></td>
+                                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.category}	</span></label></td>
+                                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.gwAbstractionRate}	</span></label></td>
+                                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.quantumKLD}	</span></label></td>
+                                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.quantumKLY}	</span></label></td>
+                                                                                                    <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.appliedRebate}	</span></label></td>
+                                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.period_Days_Years}	</span></label></td>
+                                                                                                <td><label class="form-label text-dark"><span class="fw-600 d-block">${item.gwCharges}</span></label></td>
+                                                                                            </tr>`;
+                            $("#ViewDetailsGwCharges").append(html);
+                        }
+
+                    }
+                }
+
+            },
+            error: function (xhr, status, error) {
+                console.error(error);
+            }
+        });
+
+    }
+
+
+    function OpenPdf(fullPath, attachmentID) {
+        var url = "../Common/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        // document.getElementById(attachmentID).href = url;
+        window.open(url);
+    }
+
+    function OpenPdf1(encryptedPath) {
+        if (!encryptedPath) {
+            alert("No PDF available.");
+            return;
+        }
+        var pdfUrl = '../Common/GetAttachment?path=' + encodeURIComponent(encryptedPath);
+        window.open(pdfUrl, '_blank'); // Opens in a new tab
+    }
+
+
+
+</script>

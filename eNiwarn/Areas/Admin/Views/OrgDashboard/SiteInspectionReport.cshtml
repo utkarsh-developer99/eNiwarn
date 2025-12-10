@@ -1,0 +1,117 @@
+﻿  @using eNiwarn.Domain.Entities.Internal;
+ @model IEnumerable<eNiwarn.Domain.Entities.Internal.PendancyReport>
+@{
+    ViewData["Title"] = "Site Inspection Report";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <h2 class="headingH2">Site Inspection Report</h2>
+            @using (Html.BeginForm("SiteInspectionReport", "OrgDashboard", FormMethod.Post))
+            {
+                <div class="row mb-3 border pt-3 pb-2 mb-3 rounded" style="background-color: rgb(9 73 126 / 05%);">
+                    <div class="col-lg-2 mb-2">
+                        <label class="form-label" for="FromDateOrgDashboard">From Date</label><span class="text-danger">*</span>
+                        <input class="form-control datepicker" id="FromDateOrgDashboard" name="FromDateOrgDashboard" placeholder="dd/mm/yyyy" required="required" type="text">
+                    </div>
+                    <div class="col-lg-2 mb-2">
+                        <label class="form-label" for="ToDateOrgDashboard">To Date</label><span class="text-danger">*</span>
+                        <input class="form-control datepicker" id="ToDateOrgDashboard" name="ToDateOrgDashboard" placeholder="dd/mm/yyyy" required="required" type="text">
+                    </div>
+                    <div class="col-lg-2 mb-2 pt-4">
+                        <button class="btn btn-primary fr" asp-action="SiteInspectionReport" asp-controller="OrgDashboard" type="submit">Search</button>
+                    </div>
+                </div>
+            }
+            <div class="row">
+                <div class="col-md-12">
+                    <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Sr No.</th>
+                                <th>Office</th>
+                                <th>Opening Balance</th>
+                                <th>Received</th>
+                                <th>Completed</th>
+                                <th>Pending</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.RowNo</td>
+                                        <td>
+                                            <a href="@Url.Action("GetOfficerDetails", "Form", new {OfficeId = item.OfficeId,User=item.UserID})">
+                                                @item.OfficeName
+                                            </a>                                            
+                                        </td>
+                                        <td>
+                                            @item.OpeningBalance
+                                        </td>
+                                        <td>
+                                            @item.Received
+                                        </td>
+                                        <td>
+                                            @item.Completed
+                                        </td>
+                                        <td>
+                                            @item.Pending
+                                        </td>
+
+                                    </tr>
+                                }
+                                <tr>
+                                    <td></td>
+                                    <td>TOTAL</td>
+                                    <td>@(Model.Sum(x => x.OpeningBalance))</td>
+                                    <td>@(Model.Sum(x => x.Received))</td>
+                                    <td>@(Model.Sum(x => x.Completed))</td>
+                                    <td>@(Model.Sum(x => x.Pending))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $("#FromDateOrgDashboard").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            maxDate: 0,
+        });
+
+        $("#ToDateOrgDashboard").datepicker({
+            maxDate: 0,
+            dateFormat: 'dd/mm/yy',//check change
+        });
+        var FDate = '@Html.Raw(@ViewBag.FromDateData)';
+        var TDate = '@Html.Raw(@ViewBag.ToDateData)';
+        $('#FromDateOrgDashboard').val(FDate);
+        $('#ToDateOrgDashboard').val(TDate);
+
+        $('#example').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap",
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false,
+            "bFilter": false,
+            "bInfo": false,
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+        });
+    });
+</script>

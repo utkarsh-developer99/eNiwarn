@@ -1,0 +1,160 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@inject IHttpContextAccessor Accessor
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "EAC Count Modification";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var AplicationD = ViewBag.AllAppTypeName as List<eNiwarn.Domain.Entities.Common.ApplicationType>;
+}
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <div class="card p-4">
+                    <h2 class="headingH2">Modify EAC Count</h2>
+                    <div class="table-responsive">
+                        <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <th class="text-white">Sr No.</th>
+                                    <th class="text-white">App Code <br />App Number</th>
+                                    <th class="text-white">Project Name </th>
+                                    <th class="text-white">Received From<br />Received On</th>
+                                    <th class="text-white">Process</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    @if (Model != null)
+                                    {
+                                        int J = 1;
+                                        @foreach (var item in Model)
+                                        {
+                                            <tr class="odd">
+                                                <td> @J</td> @{
+                                                    J++;
+                                                }
+                                                <td class="sorting_1">
+                                                    <i class="bx bxs-square-rounded draft"></i>
+                                                    @Html.DisplayFor(modelItem => item.ApplicationCode) <br />@Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                                </td>
+                                                <td> @Html.DisplayFor(modelItem => item.ProjectName) </td>
+                                                <td> @Html.DisplayFor(modelItem => item.InternalTOUserName) <br />@item.CreatedOn.ToString("dd-MM-yyyy")</td>
+                                                <td>
+                                                    <form asp-action="EAC_Count_Modification_Details" method="get" class="d-inline">
+                                                        <input type="hidden" name="ApplicationCode" value="@item.ApplicationCode" />
+                                                        <button type="submit" class="btn btn-success text-white btn-sm my-1 p-1">Process</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (ViewBag.ShowModal != null && ViewBag.ShowModal == true)
+    {
+        <script>
+            $(document).ready(function () {
+                $('#myModal').modal('show');
+            });
+        </script>
+    }
+}
+
+<!-- Modal -->
+@if (ViewBag.ShowModal != null && ViewBag.ShowModal == true)
+{
+    var eac = (eNiwarn.Domain.Entities.PP.ApplicationBasicDetails)ViewBag.EAC_CountDetails;
+    <div class="modal fade" id="myModal" tabindex="-1" aria-labelledby="eacModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-xl">
+            <!-- Use modal-xl for more space -->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="eacModalLabel">Modify EAC Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <form id="eacModifyForm" asp-controller="EACModification" asp-action="EAC_Count_Modification_Details" method="post" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="container-fluid">
+                            <div class="row g-4">
+                                <!-- g-4 for spacing between fields -->
+                                <!-- Current EAC -->
+                                <div class="col-md-6">
+                                    <label for="Meeting_Mode" class="form-label">Meeting Type Mode</label>
+                                    <input type="text" class="form-control bggray bg-light" readonly value="@eac.EAC_Schedule.EAC_MeetingModeTypeName">
+                                    <input type="hidden" name="ApplicationCode" value="@eac.ApplicationCode">
+                                    <input type="hidden" name="EAC_Schedule.EAC_MeetingModeTypeCode" value="@eac.EAC_Schedule.EAC_MeetingModeTypeCode" />
+                                </div>
+
+                                <!-- Reason for Modification -->
+                                <div class="col-md-12">
+                                    <label class="form-label">Reason for Modifying EAC Type</label>
+                                    <textarea class="form-control bggray bg-light" rows="3" readonly>@eac.ApplicationRemarks</textarea>
+                                </div>
+
+                                <!-- File Upload with PDF Viewer Icon -->
+                                <div class="col-md-12">
+                                    <label class="form-label">Uploaded Document</label>
+                                    <div>
+                                        @if (eac.FilePath != null)
+                                        {
+                                            <a href="javascript:void(0)" onclick="openEncryptedFile('@eac.FilePath')">
+                                                <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No document uploaded.</span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <!-- Officer Input Section -->
+                                <div class="col-md-6">
+                                    <label class="form-label">Status <span class="text-danger">*</span></label>
+                                    <select id="ApplicationStatus" name="ApplicationStatus1" class="form-select" required>
+                                        <option value="">Select</option>
+                                        <option value="1">Approved</option>
+                                        <option value="0">Rejected</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Approving Officer Remarks</label>
+                                    <textarea name="ApplicationRemarks" class="form-control" rows="3" placeholder="Enter remarks here..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" id="submitBtn" form="eacModifyForm" class="btn btn-primary">Save</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+<script src="~/js/sweetalert2.js"></script>
+<script src="~/js/Modify_EAC_Count.js"></script>

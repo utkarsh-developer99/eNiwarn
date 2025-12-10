@@ -1,0 +1,426 @@
+﻿@using eNiwarn.Domain.Entities.PP;
+
+
+<div class="container-xxl" id="DeWateringExistingDiv">
+    
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-primary mb-0">
+               
+                <div class="card-body">
+
+                    <div class="" id="DeWateringExistingDivToggle">
+                      
+                        <!-- Basic Layout -->
+                        <div class="row bg-f9">
+                            <div class="col-xl">
+                                <div class="mb-4 pb45">
+                                 
+                                    <div class="container">
+                                        <h2 class="text-dark deWaterHeading2">InfraStructure Unit De-Watering Requirement and Existing Structure Detail </h2>
+                                        <form id="ApplicationDeWateringExistingDetailsFormSerialize">
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label" for="DeWateringGWIntersected">De-watering Required, Whether the Groundwater Table will be Intersected:</label>
+                                                    <select id="DeWateringGWIntersected" name="DeWateringGWIntersected" class="select2 form-select" required>
+                                                        <option value="">-- Select --</option>
+                                                        <option value="1">YES</option>
+                                                        <option value="0">NO</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3 col-md-6">
+                                                    <label for="DepthToWaterLevel" class="form-label">Depth to Water level(m bgl):</label>
+                                                    <input class="form-control" type="number" id="DepthToWaterLevel" name="DepthToWaterLevel" placeholder="Enter Depth to Water level " autofocus required />
+                                                </div>
+                                                <div class="mb-3 col-md-6">
+                                                    <label for="DepthDewateringProposed" class="form-label">Depth Upto Which dewatering Proposed(m bgl):</label>
+                                                    <input class="form-control" type="number" id="DepthDewateringProposed" name="DepthDewateringProposed" placeholder="Enter Depth Upto Which dewatering Proposed " autofocus required />
+                                                </div>
+                                                <div class="mb-3 col-md-6">
+                                                    <label for="NoOfDaysForDewatering" class="form-label">No. Of Days for Dewatering:</label>
+                                                    <input class="form-control" type="number" id="NoOfDaysForDewatering" name="NoOfDaysForDewatering" placeholder="Enter No. Of Days for Dewatering " autofocus required />
+                                                </div>
+
+                                                <div class="mb-3 col-md-6">
+                                                    <label for="EstimatedQuantityDewaterdDays" class="form-label">Estimated Quantity of Ground Water to be Dewaterd</label>
+                                                    <input class="form-control" type="number" id="EstimatedQuantityDewaterdDays" name="EstimatedQuantityDewaterdDays" placeholder="Enter Estimated Quantity of Ground Water to be Dewaterd per day" autofocus required /><span class="text-black2">(m<sup>3</sup>/days)</span>
+                                                </div>
+                                                <div class="mb-3 col-md-6">
+                                                    <label></label>
+                                                    <input class="form-control" type="number" id="EstimatedQuantityDewaterdYear" name="EstimatedQuantityDewaterdYear" placeholder="Enter Estimated Quantity of Ground Water to be Dewaterd per Year" autofocus required /><span class="text-black2">(m<sup>3</sup>/year)</span>
+                                                </div>
+
+                                                <div class="mb-3 col-md-6">
+                                                    <label for="ProposedUtilizationDewateredWater" class="form-label">Proposed Utilization of Dewatered Water(S):</label>
+                                                    <input class="form-control" type="text" id="ProposedUtilizationDewateredWater" name="ProposedUtilizationDewateredWater" placeholder="Enter Proposed Utilization of Dewatered Water " autofocus required />
+                                                </div>
+                                                @*<div class="mb-3 col-md-6">
+                                                <label for="AnyOtherInformation" class="form-label">Any Other Information:</label>
+                                                <input class="form-control" type="number" id="AnyOtherInformation" name="AnyOtherInformation" placeholder="Enter No. Of Days for Dewatering " autofocus required />
+                                                </div>*@
+                                                <div style="display:none;" class="mb-3 col-md-6">
+                                                    <label for="DeWaterNoOfExistingStructures" class="form-label">No. Of Existing Structures:</label>
+                                                    <input class="form-control" type="number" id="DeWaterNoOfExistingStructures" name="DeWaterNoOfExistingStructures" placeholder="Enter No. Of Existing Structures " autofocus required />
+                                                </div>
+
+                                            </div>
+                                            <div class="col-md-12">
+                                                @*<button type="button" class="btn btn-primary my-4" id="DeWaterStructureExisting" onclick="addDeWaterStructureDetailsExisting();">Save And Update</button>*@
+                                                <p id="messageForErrorDeWaterStructureDetailsExisting" style="color:forestgreen"></p>
+                                            </div>
+                                            <input id="DeWaterAppDetailsExistingStructure_ID" name="DeWaterAppDetailsExistingStructure_ID" type="hidden" />
+                                        </form>
+                                        <div class="bgf9">
+                                            <div class="row">
+                                                <div class="col-md-12 mb-3">
+                                                    <h3 class="dewateringHeading">Number Of Existing Structures:</h3>
+                                                </div>
+                                            </div>
+                                            
+                                            <form id="ApplocationDeWateringExistingFormSerialize">
+
+                                                <div class="row" id="contentId">
+
+                                                    <div class="col-md-6 mb-3">
+                                                        <label class="form-label" for="DeWaterTypeOfStructure">Type Of Structure:</label>
+                                                        <select id="DeWaterTypeOfStructure" name="DeWaterTypeOfStructure" class="select2 form-select" required>
+                                                            <option value="">-- Select --</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="mb-3 col-md-6">
+                                                        <label for="DeWaterYearOfConstruction" class="form-label">Year Of Construction:</label>
+                                                        <input class="form-control" type="number" id="DeWaterYearOfConstruction" name="DeWaterYearOfConstruction" maxlength="4" placeholder="Enter Year Of Construction " autofocus required />
+                                                    </div>
+                                                    <div class="mb-3 col-md-6">
+                                                        <label for="DeWaterDepth" class="form-label">Depth (Meter):</label>
+                                                        <input class="form-control" type="number" id="DeWaterDepth" name="DeWaterDepth" maxlength="6" placeholder="Enter Depth in meter" autofocus required />
+                                                    </div>
+                                                  
+                                                    <div class="col-md-12 mb-3">
+                                                        <button class="btn btn-primary" type="button" onclick="addDeWaterStructureExisting();">Add in List</button>
+                                                        <p id="messageForErrorDeWaterStructureExisting" style="color:forestgreen"></p>
+                                                    </div>
+                                                </div>
+
+                                                <input id="DeWaterAppExistingStructure_ID" name="DeWaterAppExistingStructure_ID" type="hidden" />
+                                               
+                                                <div class="my-3 text-end btn-pos-abs">
+                                                   
+                                                   
+                                                    <button type="button"  class="btnNext btn-prev">Prev</button>
+                                                    <button type="button" onclick="addDeWaterAppExistingStructureDraft();" class="btnNext btn-draft">Save Draft</button>
+                                                    <button type="button" onclick="addDeWaterAppExistingStructureNext();" class="btnNext btn-next">Next</button>
+                                                 
+                                                </div>
+                                            </form>
+
+                                            <p id="messageForErrorDeWaterStructureExistingAddToList" style="color:forestgreen"></p>
+                                            <div class="row mt-3">
+                                                <div class="col-md-12">
+
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-hover">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Sr No</th>
+                                                                    <th>TYPE OF STRUCTURE</th>
+                                                                    <th>YEAR OF CONSTRUCTION</th>
+                                                                    <th>DEPTH (METER)</th>
+                                                                    <th>ACTION</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="tBody_DeWaterStructureExisting">
+                                                            </tbody>
+                                                        </table>
+                                                        <p id="messageForErrorDeWaterStructureExistingDeleteByIDList" style="color:darkred"></p>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                           
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        GetDeWaterStructureDetailsExisting();
+        GetListForDeWateringExit();      
+    });
+    const AppCode = $("#ApplicationCode").val();
+
+    //#region Next and darf Buttom used fun
+    function addDeWaterAppExistingStructureDraft() {
+        addDeWaterStructureDetailsExisting();
+        $('#xyzdraft').val(1);
+    }
+
+    function addDeWaterAppExistingStructureNext(id) {
+        if ($('#xyzdraft').val() == 1) {
+            // console.log("draft");
+            $('#xyz').val(1);
+        } else {
+            addDeWaterStructureDetailsExisting();
+            //  console.log("xyz");
+            if ($('#xyz').val() == 0) {
+                $('#xyz').val(1);
+            }
+        }
+    }
+  
+    //#endregion
+   
+    //#region De-water existing Form Data
+
+    function addDeWaterStructureDetailsExisting() {
+        let FormSerialize = $("#ApplicationDeWateringExistingDetailsFormSerialize").serialize();
+       
+        let applicationGroundAbstractionStructureExisting = {
+            ApplicationCode: $("#ApplicationCode").val(),          
+            DeWateringGWIntersected: $("#DeWateringGWIntersected").val(),
+            DepthToWaterLevelMBGL: $("#DepthToWaterLevel").val(),
+            DepthDewateringProposedMBGL: $("#DepthDewateringProposed").val(),
+            NoDaysForDewatering: $("#NoOfDaysForDewatering").val(),
+            EstimatedGWQtyDewateredPerDay: $("#EstimatedQuantityDewaterdDays").val(),
+            EstimatedGWQtyDewateredPerYear: $("#EstimatedQuantityDewaterdYear").val(),
+            ProposedUtilizationOfDewatering: $("#ProposedUtilizationDewateredWater").val(),          
+        }
+
+
+        if ($('#DeWateringGWIntersected').val() != "" || $('#DeWateringGWIntersected').val() != "0") {
+            var Error = "";
+            if ($('#DepthToWaterLevel').val() == "" || $('#DepthToWaterLevel').val() == "-1" || $('#DepthToWaterLevel').val() == null) {
+                Error = "Please Select Type of Structure <br/>";
+            }
+            if ($('#DepthDewateringProposed').val() == "") {
+                Error = Error + 'Please Enter Depth Dewatering Proposed.<br/>';
+            }
+            if ($('#NoOfDaysForDewatering').val() == "") {
+                Error = Error + 'Please Enter No Of Days For Dewatering<br/>';
+            }
+
+            if (Error != "") {
+                alert(Error);
+                return false;
+            }
+            else {
+                $.ajax({
+                    url: '../../PP/AddDeWaterStructureDetailsExisting',
+                    type: "POST",
+                    data: applicationGroundAbstractionStructureExisting,
+                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                    success: function (data) {                      
+                        if (data != null) {
+                            GetListForDeWateringExit();
+                            GetDeWaterStructureDetailsExisting();
+                           // alert(data.errorMessage);
+                            BlankAllRecord();
+                            $("#messageForErrorDeWaterStructureDetailsExisting").html(data.errorMessage);
+                            $("#DeWaterAppDetailsExistingStructure_ID").val(data.outputID);
+                        }
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert('error');
+                    }
+                });
+            }
+        }
+        else {
+            alert("Please Enter Number empty fields");
+        }
+    }
+
+    function BlankAllRecord() {
+       
+        $("#DeWaterTypeOfStructure").val("");
+        $("#DeWaterYearOfConstruction").val("");
+        $("#DeWaterDepth").val("");
+
+        //$("#DeWateringGWIntersected").val("--Select--");
+        //$("#DepthToWaterLevel").val("");
+
+        //$("#NoOfDaysForDewatering").val("");
+        //$("#DepthDewateringProposed").val("");
+
+        //$("#EstimatedQuantityDewaterdDays").val("");
+        //$("#EstimatedQuantityDewaterdYear").val("");
+        //$("#ProposedUtilizationDewateredWater").val("");
+        //$("#DeWaterNoOfExistingStructures").val("");
+      
+
+    }
+
+    function GetDeWaterStructureDetailsExisting() {
+
+        $.ajax({
+            url: '../../PP/GetDeWaterStructureDetailsExisting',
+            type: "POST",
+            data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            success: function (data) {
+                if (data != null) {
+                    $("#DeWateringGWIntersected").val(data.deWateringGWIntersected);
+                    $("#DepthToWaterLevel").val(data.depthToWaterLevelMBGL);
+                    $("#NoOfDaysForDewatering").val(data.noDaysForDewatering);
+                    $("#DepthDewateringProposed").val(data.depthDewateringProposedMBGL);
+                    $("#EstimatedQuantityDewaterdDays").val(data.estimatedGWQtyDewateredPerDay);
+                    $("#EstimatedQuantityDewaterdYear").val(data.estimatedGWQtyDewateredPerYear);
+                    $("#ProposedUtilizationDewateredWater").val(data.proposedUtilizationOfDewatering);
+                    $("#DeWaterNoOfExistingStructures").val(data.noOfExistingDewateringStructures);
+                }
+            },
+            //error: function (XMLHttpRequest, textStatus, errorThrown) {
+            //    alert('error');
+            //}
+        });
+    }
+
+    //#endregion 
+
+    //#region Add To List De-watering Exsting
+
+    function addDeWaterStructureExisting() {
+        let FormSerialize = $("#ApplocationDeWateringExistingFormSerialize").serialize();
+       
+        let applicationGroundAbstractionStructureExisting = {
+            ApplicationCode: $("#ApplicationCode").val(),
+            TypeofStructure: $("#DeWaterTypeOfStructure").val(),
+            YearOfConstruction: $("#DeWaterYearOfConstruction").val(),
+            DepthMeter: $("#DeWaterDepth").val()
+
+        }
+
+        if ($('#DeWaterNoOfExistingStructures').val() != "" || $('#DeWaterNoOfExistingStructures').val() != "0") {
+            var Error1 = 2;
+            var Error2 = 2;
+            var Error3 = 2;
+           // var Error1 = 2;
+            if ($('#DeWaterTypeOfStructure').val() !== "") {
+              //  Error = "Please Select Type of Structure <br/>";
+              $('#DeWaterTypeOfStructure').css("border-color", "#d9dee3");
+                Error1 = 0;
+            } else {
+                 $('#DeWaterTypeOfStructure').css("border-color", "red");
+                Error1 =1;
+            }
+            if ($('#DeWaterYearOfConstruction').val() !== "") {
+               // Error = Error + 'Please Enter Year Of Construction.<br/>';
+                $('#DeWaterYearOfConstruction').css("border-color", "#d9dee3");
+                Error2 = 0;
+            } else {
+                $('#DeWaterYearOfConstruction').css("border-color", "red");
+                Error2 = 1;
+            }
+            if ($('#DeWaterDepth').val() !== "") {
+               // Error = Error + 'Please Enter Depth Meter<br/>';
+                $('#DeWaterDepth').css("border-color", "#d9dee3");
+                Error3 =0;
+                } else {
+                $('#DeWaterDepth').css("border-color", "red");
+                Error3 =  1;
+            }
+
+
+            if (Error1 == 0 && Error2 == 0 && Error3 == 0) {
+                $.ajax({
+                    url: '../../PP/AddDeWateringStructureExisting',
+                    type: "POST",
+                    data: applicationGroundAbstractionStructureExisting,
+                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                    success: function (data) {
+                        if (data != null) {
+                            GetListForDeWateringExit();
+                            BlankAllRecord();
+                            $("#messageForErrorDeWaterStructureExistingAddToList").html(data.errorMessage);
+                            $("#AppExistingGWStructure_ID").val(data.outputID);
+                        }
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert('error');
+                    }
+                });
+            }
+            else {
+                //   alert(Error);
+                return false;
+            }
+        }
+        else {
+            alert("Please Enter Number of Existing Structures");
+        }
+    }
+
+    function delete_DeWaterStructureExisting(id) {
+        var result = confirm("Want to delete?");
+        if (result) {
+            $('#DeWaterAppExistingStructure_ID').val(id);
+            let FormSerialize = $("#ApplocationDeWateringExistingFormSerialize").serialize();
+
+            $.ajax({
+                url: '../../PP/DeleteDeWaterAppExisting',
+                type: "POST",
+                data: { "id": id },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    GetListForDeWateringExit();
+                    if (data != null) {
+                        $("#messageForErrorDeWaterStructureExistingDeleteByIDList").html(data.errorMessage);
+                        $("#DeWaterAppExistingStructure_ID").val(data.outputID);
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert('error');
+                }
+            });
+        }
+    }
+
+    function GetListForDeWateringExit() {
+        $.ajax({
+            url: '../../PP/GetAllListDeWateringStructureExisting',
+            type: "POST",
+            data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            success: function (data) {
+                if (data != null) {
+                    let index = 1;
+                    $("#tBody_DeWaterStructureExisting").empty();
+                    for (const item of data) {
+
+                        $("#tBody_DeWaterStructureExisting").append(`
+                                                    <tr>
+                                                        <td>${index}</td>
+                                                                        <td>${item.typeOfAbstStructDesc}</td>
+                                                                        <td>${item.yearOfConstruction}</td>
+                                                                        <td>${item.depthMeter}</td>
+                                                                                         <td><button class="btn btn-danger" onclick="delete_DeWaterStructureExisting(${item.appExistingInfraDewateringStructure_ID})"><i class='bx bx-trash'></i></button> </td>
+                                                    </tr>
+
+                                                    `);
+                        index++;
+                    }
+
+                }
+            },
+            //error: function (XMLHttpRequest, textStatus, errorThrown) {
+            //    alert('error');
+            //}
+        });
+    }
+
+    //#endregion
+   
+
+</script>

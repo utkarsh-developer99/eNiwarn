@@ -1,0 +1,224 @@
+﻿@using System.Text
+@using eNiwarn.Domain.Entities.Admin.Form;
+@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+@using eNiwarn.Domain.Entities.User;
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@inject IHttpContextAccessor Accessor
+ @inject IConfiguration _configuration;
+@{
+    ViewData["Title"] = "EAC Revise Report";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    long ImageSize = Convert.ToInt64(_configuration.GetSection("AppSettings:ImageSize").Value);
+}
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" integrity="sha512-vKMx8UnXk60zUwyUnUPM3HbQo8QfmNx7+ltw8Pm5zLusl1XIfwcxo8DbWCqMGKaWeNxWA8yrx5v3SaVpMvR3CA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+
+                <div class="card p-4">
+                    <div class="form-group">
+                        @{
+                            @if (@ViewData["ReturnValue"] != null)
+                            {
+                                int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 1)
+                                {
+                                    <p style="color:green">@ViewData["ReturnMessage"]</p>
+                                }
+                                else
+                                {
+                                    <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                }
+                            }
+                        }
+                    </div>
+                    <h2 class="headingH2">Applications Pending for Submission of EAC Revised Report</h2>
+                    <div class="table-responsive">
+                        <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <th class="text-white">Sr No.</th>
+                                    <th class="text-white">App Code <br />App Number</th>
+                                    <th class="text-white">Project Name <br /> Proposal</th>
+                                    <th class="text-white">App Type <br />Quantam (KLD)</th>
+                                    <th class="text-white">Area Type Category <br />EAC Type</th>
+                                    <th class="text-white">Receipt Date</th>
+                                    <th class="text-white">Due Date to Submit Report <br />Status</th>
+                                    <th class="text-white">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int J = 1;
+                                }
+                                @foreach (var item in Model)
+                                {
+                                    <tr class="odd">
+                                        <td> @J</td> @{
+                                            J++;
+                                        }
+                                        <td class="sorting_1">
+                                            <i class="bx bxs-square-rounded draft"></i>
+                                            @Html.DisplayFor(modelItem => item.ApplicationCode)<br />
+                                            @Html.HiddenFor(modelItem => item.ApplicationCode)
+                                            @Html.HiddenFor(modelItem => item.EAC_ActionHistory.Remarks)
+                                            @Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                        </td>
+                                        <td> @Html.DisplayFor(modelItem => item.ProjectName) <br />@Html.DisplayFor(modelItem => item.applicationPurpose.AppPurposeDesc)</td>
+                                        <td> @Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc) <br />@Html.DisplayFor(modelItem => item.QuantumKLD) </td>
+                                        <td> @Html.DisplayFor(modelItem => item.AreaTypeCatDesc) <br />@Html.DisplayFor(modelItem => item.EAC_Types.EAC_Type)</td>
+                                        <td>@Convert.ToDateTime(item.EAC_ActionHistory.LastActionDate).ToString("dd-MM-yyyy")</td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.EAC_Details.RR_DateSubmittedAsString) <br />
+                                            @{
+                                                if (item.EAC_Details.Actions.ToUpper() == "Completed")
+                                                {
+                                                    <span class="badge bg-success"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                }
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.IsEAC == Convert.ToBoolean(1))
+                                            {
+                                                @Html.ActionLink("View", "ScheduleEAC_View", new { ApplicationCode = item.ApplicationCode })
+                                            }
+                                            else
+                                            {
+                                                if (item.EAC_Action != 7)
+                                                {
+                                                    @Html.ActionLink("Process", "External_EAC_Revise_Report_View", new { ApplicationCode = item.ApplicationCode })
+                                                }
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        var toastrStatus = '@TempData["ToastrStatus"]';
+        var toastrMessage = '@TempData["ToastrMessage"]';
+
+        if (toastrStatus && toastrMessage) {
+            toastr[toastrStatus](toastrMessage);
+        }
+    });
+
+    function btnUploadAffidavitFun(id, attachmentTypeCode, StateCode) {
+
+        let oldPathData = $("#OldPath" + id).val();
+        let SizeFile = $("#Size" + id).text();
+        let files = $("#" + id).prop('files');
+        const kb = 1024
+        const FileSizeAdd = files[0].size
+        //const checkSize = 52428800;
+        const checkSize = @Html.Raw(ImageSize);
+        if (FileSizeAdd <= checkSize) {
+            let FileNameCheck = '';
+
+            var attachment = new FormData();
+            for (var i = 0; i < files.length; i++) {
+                attachment.append("FileName", files[i]);
+                FileNameCheck = files[i];
+            }
+            var appCode = $('#ApplicationCode').val();
+            var OldPath = $("#item_FilePath").val();
+            var Remark = $('#RemarksID' + attachmentTypeCode).val();
+            attachment.append('ApplicationCode', appCode);
+            attachment.append('AttachmentID', id);
+            attachment.append('AttachmentTypeCode', attachmentTypeCode);
+            attachment.append('StateCode', StateCode);
+            attachment.append('Remark', Remark);
+            attachment.append('OldPath', OldPath);
+
+            if (FileNameCheck != '') {
+                var X = files[0]['name'].split('.').pop();
+                let Y = X.toUpperCase();
+                if (Y === 'PDF') {
+                    $(".divImgas" + id).empty();
+                    uploadImageNewBy(attachment, "../../RaisedQuery/AppAttachment", "POST", id);
+                    $(".p" + id).empty();
+                }
+                else {
+                    $(".p" + id).html("Please Attached PDF Files Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            }
+            else {
+                $(".p" + id).html("Please Attached PDF file to upload file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+            }
+        }
+        else {
+            $(".p" + id).html("Please Attached PDF and Files LessThen Size 5Mb Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+        }
+    }
+
+    function uploadImageNewBy(attachment, newUrl, methodType, id) {
+        $.ajax({
+            url: newUrl,
+            type: methodType,
+            data: attachment,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                let oldpath = 'OldPath' + id;
+                var imageUrl = '../../External/RaisedQuery/ViewFile?fileName=' + encodeURIComponent(response);
+                $("#OldPath" + id).val(response);
+                var UpperCase = response.split('.').pop();
+                let extension = UpperCase.toUpperCase();
+                $(".divImgas" + id).empty();
+                if (imageUrl !== '') {
+                    $("#newPdfLinks").attr("href", imageUrl);
+                    $(".divImgas" + id).html(' <p><a target="_blank" href="' + imageUrl + '"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span></p>');
+                    $(".p" + id).html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                } else if (extension === '' || extension === '') {
+                    $(".p" + id).html("Please attached pdf file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                } else {
+                    $(".p" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            },
+            error: function (xhr, status, error) {
+                $(".p" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+            }
+        });
+    }
+
+    function ImgFunc(ir) {
+        let url = ir;
+        $('.modalbtn').click();
+        $('#modelImageShow').attr('src', url);
+    }
+
+    function openEncryptedFile(encryptedFilePath, AttachmentID) {
+        var url = "../../RaisedQuery/ViewFile?fileName=" + encodeURIComponent(encryptedFilePath);
+        document.getElementById("Pdf" + AttachmentID).href = url;
+    }
+</script>

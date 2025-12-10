@@ -1,0 +1,238 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@using System.Globalization;
+
+@{
+	ViewData["Title"] = "Create";
+	Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+
+
+<style>
+	.card .table thead th {
+		white-space: normal;
+	}
+</style>
+<!-- Basic Layout & Basic with Icons -->
+<div class="row">
+	<div class="col-12">
+		<div class="card-body">
+			<div class="" id="DeWateringProposedDivToggle">
+
+				<!-- Basic Layout -->
+				<div class="row bg-f9">
+					<div class="col-xl">
+						<div class="mb-4">
+
+							<div class="container">
+								<div class="card bgf9 p-4">
+									<div class="form-group">
+										@if (@TempData["msg"] != null)
+										{
+											<p style="color:green">@TempData["msg"]</p>
+										}
+									</div>
+									<div class="row mb-4">
+										<div class="col-md-12">
+											<div class="table-responsive">
+												<h2 class="headingH2">Application  Details</h2>
+												<table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+													<thead>
+														<tr>
+															<th>Sr No.</th>
+															<th>App Code <br /> Application Number</th>
+															<th>Project Name</th>
+															<th>App Type<br />App Purpose</th>
+															<th>Submit Date</th>
+															<th>Raise Query</th>
+															<th>EAC</th>
+															<th>Status</th>
+													</thead>
+													<tbody>
+														@{
+															if (Model != null)
+															{
+																int Counter = 1;
+																foreach (var item in Model)
+																{
+																	var result = @item.Submitted == 0 ? "No" : "Yes";
+																	<tr>
+																		<td>@(Counter++)</td>
+																		<td>
+																			<span> @item.ApplicationCode </span> <br />
+																			<span>@item.ApplicationNumber</span>
+																		</td>
+																		<td>@item.ProjectName</td>
+
+																		@{
+																			if (@item.applicationType.AppTypeCode == 2)
+																			{
+																				<td class="text-white btn-industry">
+																					@item.applicationType.AppTypeDesc
+																					<br />
+																					@item.applicationPurpose.AppPurposeDesc
+																					(@item.WeatherGWUtilizationDesc)
+																				</td>
+																			}
+																			else if (@item.applicationType.AppTypeCode == 3)
+																			{
+																				<td class="text-white btn-infra">
+																					@item.applicationType.AppTypeDesc<br />
+																					@item.applicationPurpose.AppPurposeDesc
+																					(@item.WeatherGWUtilizationDesc)
+																				</td>
+																			}
+																			else if (@item.applicationType.AppTypeCode == 4)
+																			{
+																				<td class="text-white btn-mining">
+																					@item.applicationType.AppTypeDesc<br />
+																					@item.applicationPurpose.AppPurposeDesc
+																					(@item.WeatherGWUtilizationDesc)
+																				</td>
+																			}
+																			else if (@item.applicationType.AppTypeCode == 1)
+																			{
+																				<td class="text-white btn-domestic">
+																					@item.applicationType.AppTypeDesc<br />
+																					@item.applicationPurpose.AppPurposeDesc
+																					(@item.WeatherGWUtilizationDesc)
+																				</td>
+																			}
+																			else if (@item.applicationType.AppTypeCode == 5)
+																			{
+																				<td class="text-white btn-domestic-consumer">
+																					@item.applicationType.AppTypeDesc<br />
+																					@item.applicationPurpose.AppPurposeDesc
+																					(@item.WeatherGWUtilizationDesc)
+																				</td>
+																			}
+																			else if (@item.applicationType.AppTypeCode == 6)
+																			{
+																				<td class="text-white btn-agriculture">
+																					@item.applicationType.AppTypeDesc<br />
+																					@item.applicationPurpose.AppPurposeDesc
+																					(@item.WeatherGWUtilizationDesc)
+																				</td>
+																			}
+																			else
+																			{
+																				<td>&nbsp;</td>
+																			}
+																		}
+																		<td class="dateShort">@item.CreatedOn.ToString("dd-MM-yyyy")</td>
+																		<td>
+																			
+																			@if (@item.IsRaisedQuery == true)
+																			{
+																				<a href="@Url.Action("RaiseQueryReport", "ExRaisedQuery", new { ApplicationCode = item.DecodeId })" class="btn btn-small btn-primary mt-1">View</a>
+																			}
+																		</td>
+																		<td>
+																			@if (item.EAC_Details.IsEAC_Schedule == true)
+																			{
+																				<a href="@Url.Action("EACSummary", "ProfileDashboard", new {Area="", ApplicationCode = item.DecodeId })" class="btn btn-small btn-primary mt-1">View</a>
+																			}
+																		</td>
+																		<td>
+																			@{
+																				if (@item.Submitted == null || @item.Submitted == 0)
+																				{
+
+																				}
+																				else
+																				{
+																					if (item.ActionId == 0)
+																					{
+																						if (item.ApplicationStage == "Exempted")
+																						{
+																							<span class="badge bg-submitted text-white">@(item.ApplicationStage)</span>
+																						}
+																						else
+																						{
+																							<span class="badge bg-info">@(item.ApplicationStage)</span>
+																						}
+
+																					}
+																					else if (item.ActionId == 1)
+																					{
+																						<span class="badge bg-info">@(item.ApplicationStage)</span>
+																					}
+																					else if (item.ActionId == 2)
+																					{
+																						<span class="badge bg-info">@(item.ApplicationStage)</span>
+																					}
+																					else if (item.ActionId == 3)
+																					{
+																						if (item.ActionStageId == 4 && item.ActionId == 3)
+																						{
+																							<span class="badge bg-submitted text-white">@(item.ApplicationStage)</span>
+																						}
+																						else
+																						{
+																							<span class="badge bg-info">@(item.ApplicationStage)</span>
+																						}
+
+																					}
+																					else if (item.ActionId == 4)
+																					{
+																						<span class="badge bg-pending" title="@(item.RejectMovement)">
+																							@(item.ApplicationStage) <i class='bx bx-message-rounded-dots me-2'></i>
+																						</span>
+																					}
+																					else if (item.ActionId == 5)
+																					{
+																						<span class="badge bg-info">@(item.ApplicationStage)</span>
+																					}
+																					else if (item.ActionId == 6)
+																					{
+																						<span class="badge bg-warning">@(item.ApplicationStage)</span>
+																					}
+																					else if (item.ActionId == 7)
+																					{
+																						<span class="badge bg-info">@(item.ApplicationStage)</span>
+																					}
+																					else
+																					{
+																						<span class="badge bg-danger">@(item.ApplicationStage)</span>
+																					}
+																					if (@item.IsPaymentStatus == 0)
+																					{
+																						<span class="badge bg-danger">Payment Pending</span>
+																					}
+																				}
+																			}
+																		</td>
+																	</tr>
+																}
+															}
+														}
+
+													</tbody>
+
+												</table>
+											</div>
+
+										</div>
+									</div>
+								</div>
+
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+	function OpenPdf4(fullPath, attachmentId) {
+		var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+		document.getElementById("Pdf" + attachmentId).href = url;
+	}
+	function OpenPdf5(fullPath, attachmentId) {
+		var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+		document.getElementById("NewPdf" + attachmentId).href = url;
+	}
+</script>
+

@@ -1,0 +1,59 @@
+﻿@model eNiwarn.Models.CommonForPartial;
+@using eNiwarn.Domain.Entities.Common.SelfCompliance
+@inject eNiwarn.Infrastructure.Interface.Internal.IUnitOfinternal _internal;
+@{
+	List<SelfInspectionHead> listSEEOR = new List<SelfInspectionHead>();
+	var SIEoRemaks = await _internal.evaluationStageDetailNew.GetSelfInspectionEoRemarks(Model.ApplicationCode);
+	listSEEOR = SIEoRemaks.Item1;
+}
+<div class="col-md-12 my-3 text-end printicon">
+	<a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+</div>
+<div class="col-md-12 reportFormData tablePrint PdfDivSection" id="tblFinalSubmission">
+	<div class="mt-2 table-responsive p-3">
+		<table id="tblSIEORemarks" class="dt-table table table-bordered table-striped display" style="width:100%">
+			<thead>
+				<tr class="bg-primary">
+					<td class="text-white">Sr No.</td>
+					<td class="text-white">Self Inspection Section</td>
+					<td class="text-white">Eo Remark</td>
+					<td class="text-white">Date</td>
+				</tr>
+			</thead>
+			<tbody>
+				@{
+					int Counter = 1;
+					foreach (var item in listSEEOR.Where(x => x.IsRaisedQuery == false))
+					{
+						<tr>
+							<td>@(Counter++)</td>
+							<td>@item.SelfInspectionHeadDesc</td>
+							<td>@item.EoRemarks</td>
+							<td>@item.CreatedOn.ToString("dd/MM/yyyy")</td>
+						</tr>
+						//Counter++;
+					}
+				}
+			</tbody>
+		</table>
+	</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#tblSIEORemarks').dataTable({
+		"bProcessing": true,
+		"sAutoWidth": false,
+		"bDestroy": true,
+		"sPaginationType": "bootstrap", // full_numbers
+		"iDisplayStart ": 10,
+		"iDisplayLength": 10,
+		"bPaginate": false, //hide pagination
+		"bFilter": false, //hide Search bar
+		"bInfo": false,// hide showing entries
+		"targets": 'no-sort',
+		"bSort": false,
+		"order": []
+		//"order": [[4, "desc"]]
+		});
+	});
+</script>

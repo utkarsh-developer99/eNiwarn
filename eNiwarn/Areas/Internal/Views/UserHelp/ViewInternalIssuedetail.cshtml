@@ -1,0 +1,118 @@
+﻿@using System.Web
+@model eNiwarn.Domain.Entities.PP.UserHelpDesk;
+
+@{
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<style>
+	
+	.MutilneHeight {
+		height: 100%;
+	}
+
+	.card .table thead th {
+		max-width: none;
+	}
+</style>
+<div class="container-xxl mx-100">
+	<div class="card my-3">
+		<div class="card-body">
+			<div class="row bg-f9">
+				<div class="col-xl">
+					<div class="mb-4">
+						<div class="container">
+							<h2 class="headingH2">View Issue Details</h2>
+							<fieldset class="FieldSet_Legend">
+								<legend class="FieldSet_Legend">Issue Details</legend>
+								<div class="row">
+									<div class="col-lg-4 mb-3">
+										<label class="form-label" for="AppCode">Application Code </label>
+										@Html.EditorFor(model => model.ApplicationCode, new { htmlAttributes = new { @class = "form-control bggray DisableOnNo", type = "text", disabled = "disabled" } })
+									</div>
+									<div class="col-lg-4 mb-3">
+										<label class="form-label" for="Ticket">Ticket </label>
+										@Html.EditorFor(model => model.IssueTicketId, new { htmlAttributes = new { @class = "form-control bggray DisableOnNo", type = "text", disabled = "disabled" } })
+									</div>
+									<div class="col-lg-4 mb-3">
+										<label class="form-label" for="Issue Name">Issue name </label>
+										@Html.EditorFor(model => model.IssueName, new { htmlAttributes = new { @class = "form-control bggray DisableOnNo", type = "text", disabled = "disabled" } })
+									</div>
+								</div>
+
+
+								<div class="row mt-3 table-responsive">
+									<table id="example" class="dt-table table table-bordered display w-100">
+										<thead>
+											<tr class="bg-primary text-white">
+												<th class="text-white" style="width: 5%;">Sr No.</th>
+												<th class="text-white" style="width: 10%;">From User</th>
+												<th class="text-white" style="width: 10%;">To User</th>
+												<th class="text-white" style="width: 50%;">Remark</th>
+												<th class="text-white" style="width: 8%;">Query Date</th>
+												<th class="text-white" style="width: 12%;">Status</th>
+												<th class="text-white" style="width: 5%;">Attachment</th>
+											</tr>
+										</thead>
+										<tbody>
+											@{
+												int J = 1;
+											}
+											@foreach (var item in Model.UserHelpDeskDetails)
+											{
+												<tr>
+													<td>@J</td>
+													@{
+														J++;
+													}
+													<td>@Html.DisplayFor(m => item.FromUserName)</td>
+													<td>@Html.DisplayFor(m => item.ToUserName)</td>
+
+													<td>@Html.TextAreaFor(model => item.Remark, new { @class = "form-control  bggray DisableOnNo MutilneHeight", rows = "6", disabled = "disabled", required = "required" })</td>
+													<td>@Convert.ToDateTime(item.ResponseDate).ToString("dd-MM-yyyy")</td>
+													<td>@Html.DisplayFor(m => item.Status)</td>
+													<td>
+														@{
+															var filePath = item.FilePath;
+														}
+
+														@if (!string.IsNullOrEmpty(filePath))
+														{
+															<a id="@item.Id" target="_blank" href="javascript:void(0)" onclick="OpenPdf('@filePath', '@item.Id')">
+																<i class="bx bxs-file-pdf" style="font-size: 46px; color: red"></i>
+															</a>
+														}
+
+													</td>
+												</tr>
+											}
+										</tbody>
+									</table>
+								</div>
+							</fieldset>
+							<div class="row">
+								@if (Model.UserType == "" && Model.UserType == null)
+								{
+									<div class="text-end my-3">
+
+										<a href="@Url.Action("GetUserHelpInternal", "UserHelp")" class="btn btn-sm btn-primary me-2">
+											Back
+										</a>
+									</div>
+								}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+
+	function OpenPdf(filePath, Id) {
+		var baseUrl = '@Url.Action("ViewFile", "AllFile")';
+		var url = baseUrl + "?fileName=" + encodeURIComponent(filePath);
+		document.getElementById(Id).href = url;
+	}
+
+</script>

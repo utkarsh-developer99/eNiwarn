@@ -1,0 +1,135 @@
+﻿@model List<eNiwarn.Domain.Entities.Grievance.GrievanceAction>
+@{
+}
+<style type="text/css" id="mediacss">
+    .compliance-image {
+        font-size: 30px;
+        color: #0d528b;
+    }
+
+    .compliance-pdf {
+        font-size: 30px;
+        color: red;
+    }
+
+    .page-break {
+        page-break-before: always;
+    }
+
+
+
+    @@media print {
+        .printicon {
+            display: none !important;
+        }
+    }
+
+</style>
+<div class="container-xxl mt-3">
+    <div class="modal-header">
+        <h4 class="text-dark text-center headingH2"> <span>Grievance Details Movement History (@Model.FirstOrDefault()?.GrievanceRefNumber)</span></h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="row">
+        <div class="col-12">
+          
+            <div class="col-md-12 text-end">
+                <p class="printicon">
+                    <a href="#" onclick='handlePrint(event)' class="cursor-pointer"><i class='bx bx-printer'></i></a>
+                </p>
+            </div>
+            <div id="printThis" class="container-xxl mt-3">
+                <div class="col-sm-12 reportFormData tablePrint">
+
+                    <table id="tblGrievance" class="table table-bordered display dataTable" style="width:100%">
+                        <thead>
+                            <tr class="bg-primary">
+                                <th class="text-white" style="width:min-content;">Sr No.</th>
+                                <th class="text-white">From User</th>
+                                <th class="text-white search_ALL">To User</th>
+                                <th class="text-white">Forwarded User</th>
+                                <th class="text-white">Remarks</th>
+                                <th class="text-white">Action On</th>
+
+                                <th class="text-white">Attachment</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                int Counter = 0;
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+
+                                        <td>@(++Counter)</td>
+                                        <td>@item.FromUserName</td>
+                                        <td>@item.ToUserName</td>
+                                        <td>@item.ForwardUserName</td>
+                                        <td>@item.Remarks</td>
+                                        <td>
+                                            @Convert.ToDateTime(@item.ModifiedOn).ToString("dd-MM-yyyy")
+                                        </td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.EncryptedFilePath))
+                                            {
+                                                <a target="_blank" href="javascript:void(0)" id="GrieFile"
+                                                   onclick="OpenPdf('@item.EncryptedFilePath','@item.ExternalFileName')">
+
+
+                                                    <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                                </a>
+                                             
+                                            }
+                                          
+                                        </td>
+                                    </tr>
+                                }
+
+                            }
+
+                        </tbody>
+                    </table>
+
+
+                </div>
+            </div>
+          
+        </div>
+    </div>
+</div>
+
+<script>
+            
+    function handlePrint(event) {
+        if (event) event.preventDefault(); // <-- Prevent anchor navigation
+
+        var content = document.getElementById("printThis").innerHTML;
+        var printWindow = window.open('', '_blank', 'width=800,height=600');
+
+        printWindow.document.write('<html><head><title>Grievance Details Movement History</title>');
+        printWindow.document.write('<link rel="stylesheet" href="/css/bootstrap.min.css">');
+        printWindow.document.write('<style>@@media print {.printicon { display: none !important; }}</style>');
+        printWindow.document.write('</head><body>');
+        printWindow.document.write(content);
+        printWindow.document.write('</body></html>');
+
+        printWindow.document.close();
+        printWindow.focus();
+
+        printWindow.onload = function () {
+            printWindow.print();
+            printWindow.close();
+        };
+    }
+
+    function OpenPdf(fullPath,externalFileName) {
+
+
+          var url = "ViewFile?fileName=" + encodeURIComponent(fullPath)+"&externalFileName="+externalFileName;
+          document.getElementById('GrieFile').href = url;
+           // window.location.href = url;
+      }
+
+</script>

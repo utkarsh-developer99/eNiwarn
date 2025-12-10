@@ -1,0 +1,67 @@
+﻿@using System.Globalization;
+@model eNiwarn.Domain.Entities.Internal.CountApplicationMovementHistory
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+</style>
+<div class="container-xxl" id="DeWateringProposedDiv">
+
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-primary mb-0">
+
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-sm-6 col-md-4 my-2">
+                            <div class="card bg-success text-white mb-3">
+                                <div class="text-center">
+                                    <a asp-area="Internal" asp-action="Index" asp-route-ActionId="0" asp-controller="HOD_RD_Approval" class="menu-link text-white acard">
+                                        <div data-i18n="EvaluationStage">Forwarded From Recommendation Stage (@Model.Received)</div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 my-2">
+                            <div class="card bg-warning text-white mb-3">
+                                <div class="text-center">
+                                    <a asp-area="Internal" asp-action="Index" asp-route-ActionId="5" asp-controller="HOD_RD_Approval" class="menu-link text-white acard">
+                                        <div data-i18n="EvaluationStage">Returned From Recommendation Stage (@Model.RaiseQuery)</div>
+                                    </a>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 col-md-4 my-2">
+                            <div class="card bg-danger text-white mb-3">
+                                <div class="text-center">
+                                    <a asp-area="Internal" asp-action="Index" asp-route-ActionId="2" asp-controller="HOD_RD_Approval" class="menu-link text-white acard">
+                                        <div data-i18n="EvaluationStage">Rejected at Recommendation Stage (@Model.Return)</div>
+                                    </a>
+
+                                </div>
+                            </div>
+                        </div> 
+                    </div> 
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

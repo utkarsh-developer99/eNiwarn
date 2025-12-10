@@ -1,0 +1,53 @@
+﻿@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+<section>
+    <div class="container-xxl">
+    
+        @await Html.PartialAsync("~/Areas/External/Views/PP/_partionViewTest.cshtml")
+
+
+       
+  <div id="TestPartialView">
+
+  </div>
+
+  <button class="btn btn-primary" onclick="NextFun();">Next</button>
+
+    </div>
+</section>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+       // $('#TestPartialView').load("/PP/TestAppBasicDetails");
+    });
+      //('~/TestAppBasicDetails');
+
+    function  NextFun(){
+        //$.ajax({
+        //    url: '/PP/TestAppBasicDetails',
+        //    type:'Get',
+        //    success: function(Response){
+        //        alert(Response);
+        //        $("#TestPartialView").html(Response);
+        //    }
+        //});
+        $.ajax({
+            type: "Get",
+            url: '../../PP/TestAppBasicDetails',
+            //data: { "customerId": customerId },
+            success: function (response) {
+                alert('hii');
+                $("#TestPartialView").html(response);
+              
+            },
+            failure: function (response) {
+                alert(response.responseText);
+            },
+            error: function (response) {
+                alert(response.responseText);
+            }
+        });
+    }
+</script>

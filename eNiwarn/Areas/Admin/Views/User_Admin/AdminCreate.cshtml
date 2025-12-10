@@ -1,0 +1,163 @@
+﻿@model eNiwarn.Domain.Entities.Internal.UsersAndRole.Users_Internal
+
+@{
+    ViewData["Title"] = "Create";
+    // Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+
+@* <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.0/jquery.min.js"></script> *@
+<script src="../../Scripts/jquery.sumoselect.js" type="text/javascript"></script>
+<link href="../../Css/dropdownliststyle.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function () {
+        window.asd = $('.ddlMultiSlectBox).SumoSelect({ csvDispCount: 4 });
+             });
+</script>
+<style type="text/css">
+    select#RoleID {
+        min-height: 108px;
+    }
+
+    .db {
+        background-color: #018556;
+        padding: 40px 10px 70px 10px;
+        border-top-left-radius: 5px;
+        border-top-right-radius: 5px;
+    }
+
+        .db > h2 {
+            color: #fff !important;
+        }
+
+    .formBox form {
+        background-color: rgb(255 255 255 / 90%);
+        padding: 10px;
+        border-radius: 5px;
+        position: relative;
+        top: -57px;
+        width: 60%;
+        margin-left: 20%;
+        box-shadow: 2px 4px 16px rgb(0 0 0 / 18%);
+    }
+
+    .fr ~ a {
+        float: right;
+        margin-top: 10px;
+    }
+</style>
+<div class="container-xxl" id="DeWateringExistingDiv">
+
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-primary mt-3 mb-0">
+
+                <div class="card-body px-0 py-0">
+
+                    <div class="" id="DeWateringExistingDivToggle">
+                        <!-- Basic Layout -->
+                        <div class="row bg-f9">
+                            <div class="col-xl">
+                                <div class="mb-4 pb45">
+                                    <div class="db">
+                                        <h2 class="text-dark deWaterHeading2">Internal User </h2>
+                                    </div>
+                                    <div class="container formBox">
+                                        @using (Html.BeginForm("AdminCreate", "User_Admin", FormMethod.Post))
+                                        {
+                                            <div class="row">
+                                                <div class="mb-3 col-md-6">
+                                                    @Html.LabelFor(model => model.RoleID, htmlAttributes: new { @class = "control-label text-dark" })
+                                                    @Html.ListBoxFor(model => model.RoleID, new MultiSelectList(ViewBag.UserRoleDataForDropDown, "RoleID", "Role"), htmlAttributes: new { @class = "form-control ddlMultiSlectBox", @multiple = "multiple" })
+                                                    @Html.ValidationMessageFor(model => model.RoleID, "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="mb-3 col-md-6">
+
+                                                    @Html.HiddenFor(model => model.UserID, new { htmlAttributes = new { @class = "form-control" } })
+                                                    @Html.HiddenFor(model => model.Action, new { htmlAttributes = new { @class = "form-control" } })
+                                                    @Html.LabelFor(model => model.OfficeID, htmlAttributes: new { @class = "control-label text-dark" })
+                                                    @Html.DropDownListFor(model => model.OfficeID, new SelectList(ViewBag.OfficeDataForDropDown, "OfficeID", "OfficeName"), "- -Select- - ", htmlAttributes: new { @class = "form-select" })
+                                                    @Html.ValidationMessageFor(model => model.OfficeID, "", new { @class = "text-danger" })
+                                                </div>
+                                                <div class="mb-3 col-md-6">
+                                                    @Html.LabelFor(model => model.UserName, htmlAttributes: new { @class = "control-label text-dark" })
+                                                    @Html.EditorFor(model => model.UserName, new { htmlAttributes = new { @class = "form-control" } })
+                                                    @Html.ValidationMessageFor(model => model.UserName, "", new { @class = "text-danger" })
+
+
+                                                </div>
+                                                <div class="mb-3 col-md-6">
+                                                    @Html.LabelFor(model => model.Designation, htmlAttributes: new { @class = "control-label text-dark" })
+                                                    @Html.EditorFor(model => model.Designation, new { htmlAttributes = new { @class = "form-control" } })
+                                                    @Html.ValidationMessageFor(model => model.Designation, "", new { @class = "text-danger" })
+
+                                                </div>
+
+                                                <div class="mb-3 col-md-6">
+                                                    @Html.LabelFor(model => model.Email, htmlAttributes: new { @class = "control-label text-dark" })
+                                                    @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+                                                    @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                                                </div>
+                                                @if (Model == null || Model.Action == "Create")
+                                                {
+                                                    <div class="mb-3 col-md-6">
+                                                        @Html.LabelFor(model => model.PasswordHash, htmlAttributes: new { @class = "control-label text-dark" })
+                                                        @Html.EditorFor(model => model.PasswordHash, new { htmlAttributes = new { @class = "form-control" } })
+                                                        @Html.ValidationMessageFor(model => model.PasswordHash, "", new { @class = "text-danger" })
+                                                    </div>
+                                                    <div class="mb-3 col-md-6">
+                                                        @Html.LabelFor(model => model.ConfirmPassword, htmlAttributes: new { @class = "control-label text-dark" })
+                                                        @Html.EditorFor(model => model.ConfirmPassword, new { htmlAttributes = new { @class = "form-control" } })
+                                                        @Html.ValidationMessageFor(model => model.ConfirmPassword, "", new { @class = "text-danger" })
+                                                    </div>
+                                                }
+
+                                                <div class="mb-3 col-md-6">
+                                                    @Html.LabelFor(model => model.Mobile, htmlAttributes: new { @class = "control-label text-dark" })
+                                                    @Html.EditorFor(model => model.Mobile, new { htmlAttributes = new { @class = "form-control" } })
+                                                    @Html.ValidationMessageFor(model => model.Mobile, "", new { @class = "text-danger" })
+                                                </div>
+
+                                            </div>
+                                            <div class="form-group">
+                                                @if (@TempData["msg"] != null)
+                                                {
+                                                    <p style="color:red">@TempData["msg"]</p>
+                                                }
+                                            </div>
+                                            <div class="form-group">
+
+                                                @if (Model != null)
+                                                {
+                                                    @if (Model.Action != "Details")
+                                                    {
+                                                        <input type="submit" value="@Model.Action" class="btn btn-primary fr" formmethod="post" />
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <input type="submit" value="Create" class="btn btn-primary fr" formmethod="post" />
+                                                }
+                                                @Html.ActionLink("Back to List ", "GetAllUserAdmin", null, null, new { @class = "a" })
+                                            </div>
+
+                                        }
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+

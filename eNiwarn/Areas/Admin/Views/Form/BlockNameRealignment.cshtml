@@ -1,0 +1,300 @@
+﻿@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+@using eNiwarn.Domain.Entities.Common
+@using eNiwarn.Domain.Entities.User;
+
+@{
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+    var modelUser = ViewData["UserData"] as Users;
+}
+
+<style type="text/css">
+    .font-24 {
+        font-size: 24px;
+    }
+
+    @@media (min-width: 768px) {
+        button#btnAddRow {
+            position: absolute;
+            width: max-content;
+            right: 50px;
+            margin-top: 33px;
+        }
+    }
+
+    .accordion-button:not(.collapsed)::after, .accordion-button.collapsed::after {
+        background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink'%3E%3Cdefs%3E%3Cpath id='a' d='m1.532 12 6.182-6-6.182-6L0 1.487 4.65 6 0 10.513z'/%3E%3C/defs%3E%3Cg transform='translate%282.571%29' fill='none' fill-rule='evenodd'%3E%3Cuse fill='%23FFFFFF' xlink:href='%23a'/%3E%3Cuse fill-opacity='.1' fill='%23566a7f' xlink:href='%23a'/%3E%3C/g%3E%3C/svg%3E%0A") !important;
+    }
+
+    .modal-custom-size {
+        max-width: 77vw;
+        max-height: 77vh;
+    }
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="content-wrapper">
+    <div class="container-xxl mt-3">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <h2 class="headingH2">District Block Re-alignment</h2>
+            </div>
+
+            <div class="col-lg-12">
+                <div class="card p-4">
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <td colspan="4" class="p-0">
+                        <tbody class="card accordion-item active" style="box-shadow:none;">
+                            <tr class="accordion-header" id="headingOne11">
+                                <td colspan="4" type="button" class="accordion-button bg-primary w-100 rounded-0" data-bs-toggle="collapse" data-bs-target="#accOne11" aria-expanded="true" aria-controls="accOne11">
+                                    <span class="text-white">Application Basic Details</span>
+                                </td>
+                            </tr>
+                            <tr id="accOne11" class="accordion-collapse collapse show" data-bs-parent="#tblAccAppBasicDetail">
+                                <td class="accordion-body d-block p-0 w-100" colspan="4">
+                                 @using (Html.BeginForm("BlockNameRealignment", "Form", FormMethod.Post, new { id = "fmNocapQuantumModify" }))
+                                  {
+                                        <table class="table table-bordered">
+                                            <tbody>
+                                                <tr>
+                                                    <td><strong><label for="PState" class="form-label fw-bold">Application Code</label></strong></td>
+                                                    <td>
+                                                     @if (Model.ApplicationCode != null)
+                                                     {
+                                                      <span id="PApplicationCodecvccv" class="inputFields">@Model.ApplicationCode</span>
+                                                      <input type="hidden" value="@Model.ApplicationCode" id="ApplicationCode" name="ApplicationCode" />
+                                                      <input type="hidden" value="@Model.CreatedBy" id="CreatedBy" name="CreatedBy" />
+                                                      <input type="hidden" value="@Model.OfficeId" id="OfficeId" name="OfficeId" />
+                                                      <input type="hidden" value="@modelUser.UserID" id="UserId" name="UserId"/>
+                                                      }
+                                                    </td>
+                                                    <td><strong><label for="PDApplicationNumber" class="form-label fw-bold">Application Number</label></strong></td>
+                                                    <td>
+                                                       @if (Model.ApplicationNumber != null)
+                                                         {
+                                                            <span id="ApplicationNumber" class="inputFields">@Model.ApplicationNumber</span>
+                                                         }
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong><label for="PSProjectName" class="form-label fw-bold">Project Name</label></strong></td>
+                                                    <td>
+                                                      @if (Model.ProjectName != null)
+                                                        {
+                                                            <span id="ProjectName" class="inputFields">@Model.ProjectName</span>
+                                                         }
+                                                    </td>
+                                                    <td><strong><label for="PSAppPurposeDesc" class="form-label fw-bold">NOC NUMBER</label></strong></td>
+                                                    <td>
+                                                       @if (Model.AppPurposeDesc != null)
+                                                        {
+                                                            <span id="AppPurposeDesc" class="inputFields">@Model.RefNOCNumber</span>
+                                                         }
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong><label for="PState" class="form-label fw-bold">NOC Valid From</label></strong></td>
+                                                    <td>
+                                                        <span id="PApplicationCodecvccv" class="inputFields">@Model.SubmittedDate_NOCValidFrom?.ToString("dd/MM/yyyy")</span>
+                                                    </td>
+                                                    <td><strong><label for="PDApplicationNumber" class="form-label fw-bold">NOC Up TO</label></strong></td>
+                                                    <td>
+                                                        <span id="ApplicationNumber" class="inputFields">@Model.NOC_ValidUpto?.ToString("dd/MM/yyyy")</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong><label for="PSAppTypeCatDesc" class="form-label fw-bold">Project Type</label></strong></td>
+                                                    <td>
+                                                     @if (Model.AppTypeCatDesc != null)
+                                                     {
+                                                      <span id="AppTypeCatDesc" class="inputFields">@Model.AppTypeCatDesc</span>
+                                                     }
+                                                    </td>
+                                                    <td><strong><label for="PWStateName" class="form-label fw-bold">State</label></strong></td>
+                                                    <td>
+                                                     @if (Model.StateName != null)
+                                                     {
+                                                      <span id="StateName" class="inputFields">@Model.StateName</span>
+                                                      <input type="hidden" id="StateCode" name="StateCode" value="@Model.StateCode" />
+                                                     }
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong><label for="PWDistrictName" class="form-label fw-bold">District</label></strong></td>
+                                                    <td>
+                                                        <select id="DistrictId" name="DistrictCode" class="form-control">
+                                                            <option value="">-- Select District --</option>
+                                                             @if (ViewBag.Districts != null)
+                                                              {
+                                                              foreach (var block in ViewBag.Districts)
+                                                              {
+                                                              <option value="@block.DistrictCode" @(block.DistrictCode == Model.DistrictCode ? "selected" : "")>@block.DistrictName</option>
+                                                              }
+                                                             }
+                                                        </select>
+                                                    </td>
+                                                    <td><strong><label for="PWBlockCode" class="form-label fw-bold">Block Name</label></strong></td>
+                                                    <td>
+                                                        <select id="SubDistrict" name="BlockCode" class="form-control">
+                                                            <option value="">-- Select Sub District --</option>
+                                                            @if (ViewBag.Blocks != null)
+                                                             {
+                                                                foreach (var block in ViewBag.Blocks)
+                                                                {
+                                                                 <option value="@block.BlockCode" @(block.BlockCode == Model.BlockCode ? "selected" : "")>@block.BlockName</option>
+                                                                }
+                                                             }
+                                                        </select>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <div class="row">
+                                            <div class="col-lg-12 text-end mt-3">
+                                                  @if (ViewBag.IsSubmitted != true)
+                                                  {
+                                                    <button class="btn btn-primary" type="button" onclick="handleSubmit(1);">Submit</button>
+                                                  }
+                                            </div>
+                                        </div>
+                                                }
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        DisticstBind();
+        BlockBind();  
+    });
+    $('#DistrictId').on('change', function () {
+        BlockBind();
+    });
+
+    function DisticstBind() {
+        var stateCode = @Html.Raw(Json.Serialize(Model.StateCode));
+        let Query = "GWRE";
+        if (stateCode != 0) {
+            $('#DistrictId').empty()
+                .append('<option value="">-- Select District --</option>');
+            $.ajax({
+                url: '@Url.Action("GetAllDistrict", "Common")',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, Query: Query },
+                success: function (response) {
+                    if (response != null && response.length > 0) {
+                        response.forEach(state => {
+                            let isSelected = (state.districtCode == @Html.Raw(Json.Serialize(Model.DistrictCode))) ? 'selected' : '';
+                            $('#DistrictId').append(
+                                `<option value="${state.districtCode}" ${isSelected}>${state.districtName}</option>`
+                            );
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Error loading districts!');
+                }
+            });
+        }
+    }
+
+    function BlockBind() {
+        var stateCode = $("#StateCode").val();
+        var modelDistrict = @Html.Raw(Json.Serialize(Model.DistrictCode)); 
+        var selectedDistrict = $("#DistrictId").val(); 
+
+        var districtCode;
+        if (selectedDistrict && selectedDistrict != modelDistrict) {
+            districtCode = selectedDistrict;
+        } else {
+            districtCode = modelDistrict;
+        }
+
+        if (districtCode != 0 && districtCode != "") {
+            $('#SubDistrict').empty()
+                .append('<option value="">-- Select Sub District --</option>');
+
+            $.ajax({
+                url: '../Common/GetAllSubDistrictBlocks',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, districtCode: districtCode },
+                success: function (response) {
+                    if (response != null && response.length > 0) {
+                        response.forEach(district => {
+                            let isSelected = (district.blockCode == @Html.Raw(Json.Serialize(Model.BlockCode))) ? 'selected' : '';
+                            $('#SubDistrict').append(
+                                `<option value="${district.blockCode}" ${isSelected}>${district.blockName}</option>`
+                            );
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Error loading blocks!');
+                }
+            });
+        } else {
+            $('#SubDistrict').empty()
+                .append('<option value="">-- Select Sub District --</option>');
+        }
+    }
+  
+    function handleSubmit(isSubmitted) {
+        event.preventDefault();
+
+        $("#AppSubTypeCode1").val($("#AppSubTypeCode").val() || '');
+        $("#WaterQualityCode1").val($("#WaterQualityCode").val() || '');
+        $("#isSubmitted").val(isSubmitted == 1);
+
+        let countValue = 1; 
+
+        if (countValue > 0) {
+            Swal.fire({
+                text: 'Are you sure you want to ' + (isSubmitted ? 'submit' : 'save as draft') + ' data?',
+                imageUrl: '../../images/question.png',
+                imageWidth: 100,
+                imageHeight: 100,
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Ok',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    var form = $('#fmNocapQuantumModify');
+                    if (form.valid()) {
+                        showLoader();
+                        $('#FinalModeType').val(isSubmitted == 0 ? "SaveDrafts" : "Submit");
+                        form.submit();
+                    } else {
+                        Swal.fire('Error!', 'Please fill out all required fields correctly.', 'error');
+                        hideLoader();
+                    }
+                } else {
+                    hideLoader();
+                }
+            });
+        } else {
+            Swal.fire('', 'Please add at least one row in pending charge verification area', 'warning');
+        }
+    }
+  
+</script>
+
+
+
+
+
+

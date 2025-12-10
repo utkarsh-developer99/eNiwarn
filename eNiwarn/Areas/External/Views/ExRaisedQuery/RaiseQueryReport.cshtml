@@ -1,0 +1,33 @@
+﻿﻿@using eNiwarn.Domain.Entities.User;
+@inject eNiwarn.Infrastructure.Interface.Internal.IUnitOfinternal _internal;
+@inject eNiwarn.Infrastructure.Interface.Admin.Form.IFormApplicationBasicDetails _formApplicationBasicDetails;
+
+@{
+	var data = ViewData["UserData"] as Users;
+	ViewBag.Title = "Home";
+	Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var ApplicationCode = ViewBag.ApplicationCode_ForPartial;
+    var results = await _formApplicationBasicDetails.ApplicationDetailsBYAppCode(ApplicationCode);
+    ViewData["DetailsByAppCode"] = results.Item1;
+}
+<div class="content-wrapper">
+	<!-- Content -->
+
+	<div class="container-xxl flex-grow-1 container-p-y">
+		<div class="row btn-cards internalCards header-elements topFilter ">
+			<div class="row">
+				<div class="col-lg-12 mb-4 order-0">
+					<div class="card p-4">
+						<h2 class="headingH2">Raise Query Report</h2>
+                        @await Html.PartialAsync("~/Areas/External/Views/AppBasicDetails/_PartialDetailsByAppCode.cshtml")
+                        @await Html.PartialAsync("~/Views/Shared/_RaiseQueryForReport.cshtml")
+
+					</div>
+				</div>
+			</div>
+
+
+		</div>
+	</div>
+</div>
+

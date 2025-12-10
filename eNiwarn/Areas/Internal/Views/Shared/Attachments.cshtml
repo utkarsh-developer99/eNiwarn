@@ -1,0 +1,87 @@
+﻿@using eNiwarn.Domain.Entities.Common
+@using eNiwarn.Domain.Entities.PP;
+@using eNiwarn.Domain.Entities.User
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+@{
+    // Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+
+    var finalSubmissionViewModelList = ViewData["FinalSubmissionViewModelList"] as ApplicationBasicDetails;
+
+
+}
+<style>
+	#Attachments_TableData tr td:nth-child(1){
+		width: auto;
+	}
+</style>
+
+<div class="pt-2">
+    <div class="form-group">
+         &nbsp;
+    </div>
+
+    <div class="col-md-12 my-3 text-end printicon">
+        <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+    </div>
+    <div class="col-sm-12 reportFormData tablePrint PdfDivSection" id="tblFinalSubmission">
+        <h5 class="text-dark text-center">
+            <span>
+                Attachments
+            </span>
+        </h5>
+		<div class="row mx-3"> 
+				<table class="table table-bordered display" style="width:100%">
+					<thead>
+						<tr class="bg-primary">
+							<th class="text-white" width="2%">Sr No.</th>
+							<th class="text-white">NAME</th>
+							<th class="text-white">Remark</th>
+							<th class="text-white">File</th>
+							<th class="text-white">EO Remarks</th>  
+						</tr>
+					</thead>
+				@if (finalSubmissionViewModelList != null)
+				{
+					<tbody id="Attachments_TableData">
+						@{
+							int Counter = 0;
+							foreach (var item in finalSubmissionViewModelList.EOAttachment)
+							{
+								var fullPath = @item.FilePath;
+								var attachmentID = @item.AttachmentID;
+								Counter = Counter + 1;
+								<tr>
+									<td class="text-dark">@Counter</td>
+									<td class="text-dark">@item.AttachmentName</td>
+									<td class="text-dark">@item.Remark</td>
+									<td>
+										@if (!string.IsNullOrEmpty(item.FilePath))
+										{
+											<a id="@item.AttachmentID" href="javascript:void(0);" onclick="OpenPdfLinkAtt(' @fullPath ',' @attachmentID ')">
+												<i class="bx bxs-file-pdf" style="font-size: 46px; color: red"></i>
+											</a>
+										}
+									</td>
+									<td class="text-dark">@item.EO_Remarks</td>
+								</tr>
+							}
+						}
+					</tbody>
+				}
+			</table>
+
+         
+		</div>
+
+    </div>
+</div>
+
+
+<script type="text/javascript">
+
+    function OpenPdfLinkAtt(fullPath) {
+        var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        window.open(url, '_blank');
+    }
+</script>

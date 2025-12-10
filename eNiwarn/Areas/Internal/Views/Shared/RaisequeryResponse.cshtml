@@ -1,0 +1,194 @@
+﻿@{
+    var raiseQueryDetails = ViewBag.raisequerydetail as List<eNiwarn.Domain.Entities.Internal.EvaluationProcess.IN_EvaluationOfficerActionDetails>;
+}
+<style>
+    .remark-cell {
+        max-width: 250px;
+        white-space: normal;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+</style>
+<div class="col-md-12 my-3 text-end printicon">
+    <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+</div>
+<div class="col-md-12 reportFormData tablePrint PdfDivSection" id="tblFinalSubmission">
+    <div class="table-responsive">
+        <table class="table table-bordered display" style="width:100%">
+            @if (raiseQueryDetails != null)
+            {
+
+                <tr class="indusProcessingField">
+                    <td class="p-0 border-0">
+                        <div class="table-responsive">
+
+
+
+                            <br /><br />
+
+                            <table class="table table-bordered tbl-pawan mt-3">
+
+                                @{
+                                    if (raiseQueryDetails != null)
+                                    {
+                                        int index1 = 1;
+
+                                        <tr class="indusProcessingField">
+                                            <td class="p-0 border-0">
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered">
+                                                        <thead>
+                                                            <tr class="bg-primary">
+                                                                <td class="text-uppercase form-label text-white">Sr No.</td>
+                                                                <td class="text-uppercase form-label text-white">Query type</td>
+
+                                                                <td class="text-uppercase form-label text-white">Query Raise Date</td>
+                                                                <td class="text-uppercase form-label text-white">Old File Path</td>
+                                                                <td class="text-uppercase form-label text-white">Attachment Name</td>
+
+                                                                <td class="text-uppercase form-label text-white">Query Remarks</td>
+                                                                <td class="text-uppercase form-label text-white">Response Date</td>
+                                                                <td class="text-uppercase form-label text-white">New File Link</td>
+
+                                                                <td class="text-uppercase form-label text-white">Query Response</td>
+                                                                <td class="text-uppercase form-label text-white">EO Action</td>
+                                                                <td class="text-uppercase form-label text-white">EO Remark</td>
+
+
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="GroundwaterAbstractionStructureProposed_TableData">
+                                                            @{
+                                                                int x = 1;
+                                                                int y = 1;
+                                                            }
+                                                            @foreach (var item in raiseQueryDetails)
+                                                            {
+                                                                <tr>
+                                                                    <td style="width:10%">@index1</td>
+                                                                    <td style="width:15%">
+                                                                        @if (@item.QueryType != null)
+                                                                        {
+                                                                            <span class="inputFields">@item.QueryType</span>
+                                                                        }
+                                                                    </td>
+
+                                                                    <td style="width:10%">
+
+                                                                        <span class="inputFields">@Convert.ToDateTime(@item.QueryRaiseDate).ToString("dd-MM-yyyy")</span>
+
+                                                                    </td>
+                                                                    <td>
+                                                                        @{
+                                                                            var HistoryPdf = "Pdf" + @index1;
+                                                                        }
+                                                                        @if (@item.FilePath != null && @item.FilePath != "")
+                                                                        {
+                                                                            <ul class="ulBasic" id="PMandatoryDocumnets">
+                                                                                <li>
+
+                                                                                    <a class="text-danger pdfFileLink" id="@HistoryPdf" href="javascript:void(0)" target="_blank" onclick="OpenPdf4('@item.FilePath',@y)"><i class="bx bxs-file-pdf text-danger fs-2"></i> </a>
+                                                                                </li>
+                                                                            </ul>
+
+                                                                        }
+                                                                    </td>
+                                                                    <td style="min-width:270px;" class="remark-cell">
+                                                                        @if (@item.AttachmentName != null && @item.AttachmentName != "")
+                                                                        {
+                                                                            @Html.TextAreaFor(model => item.AttachmentName, new { @class = "form-control bggray DisableOnNo", disabled = "disabled" })
+                                                                            // <span class="inputFields">@item.AttachmentName</span>
+                                                                        }
+                                                                    </td>
+
+                                                                    <td style="width:15%">
+                                                                        @if (@item.QueryRemarks != null && @item.QueryRemarks != "")
+                                                                        {
+                                                                            <span class="inputFields">@item.QueryRemarks</span>
+                                                                        }
+                                                                    </td>
+                                                                    <td style="width:10%">
+
+                                                                        @if (item.ResponseDate.Year == 0001)
+                                                                        {
+
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                        <span class="inputFields">@Convert.ToDateTime(@item.ResponseDate).ToString("dd-MM-yyyy")</span>
+                                                                        }
+                                                                       
+
+                                                                    </td>
+                                                                    <td>
+                                                                        @{
+                                                                            var NewFileHistoryPdf = "NewPdf" + @y;
+                                                                        }
+                                                                        @if (@item.NewFilePath != null && @item.NewFilePath != "" && @item.NewFilePath != "RdifI6kUDtqkVK2apRBo8g==")
+                                                                        {
+                                                                            <ul class="ulBasic" id="PMandatoryNewDocumnets">
+                                                                                <li>
+
+                                                                                    <a class="text-danger pdfFileLink" id="@NewFileHistoryPdf" href="javascript:void(0)" target="_blank" onclick="OpenPdf5('@item.NewFilePath',@y)"><i class="bx bxs-file-pdf text-danger fs-2"></i> </a>
+                                                                                </li>
+                                                                            </ul>
+
+                                                                        }
+
+                                                                    </td>
+
+                                                                    <td style="width:15%" class="remark-cell">
+                                                                        @if (@item.QueryResponse != null)
+                                                                        {
+                                                                            @Html.TextAreaFor(model => item.QueryResponse, new { @class = "form-control bggray DisableOnNo", disabled = "disabled" })
+                                                                            // <span class="inputFields">@item.QueryResponse</span>
+                                                                        }
+                                                                    </td>
+                                                                    <td style="width:15%">
+                                                                        @if (@item.ActionName != null)
+                                                                        {
+                                                                            <span class="inputFields">@item.ActionName</span>
+                                                                        }
+                                                                    </td>
+                                                                    <td style="width:15%" class="remark-cell">
+                                                                        @if (@item.Eo_Remarks != null && @item.Eo_Remarks != "")
+                                                                        {
+                                                                            @Html.TextAreaFor(model => item.Eo_Remarks, new { @class = "form-control bggray DisableOnNo", disabled = "disabled" })
+
+                                                                        }
+                                                                    </td>
+
+                                                                </tr>
+                                                                index1++;
+                                                                x++;
+                                                                y++;
+                                                            }
+
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                    }
+                                }
+                            </table>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </table>
+    </div>
+</div>
+<script>
+
+    function OpenPdf4(fullPath, attachmentId) {
+        var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById("Pdf" + attachmentId).href = url;
+    }
+    function OpenPdf5(fullPath, attachmentId) {
+        var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById("NewPdf" + attachmentId).href = url;
+    }
+</script>

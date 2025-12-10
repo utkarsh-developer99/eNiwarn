@@ -1,0 +1,207 @@
+﻿@using eNiwarn.Domain.Entities.PP
+@model IEnumerable<eNiwarn.Domain.Entities.PP.InvoiceJournal>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "PassbookByApplicationCode";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var appData = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+
+
+}
+<style type="text/css" id="mediacss">
+
+</style>
+<style>
+    .table-dotted thead td, .table-dotted thead th {
+        border: 2px solid #b5b5b5;
+        padding: 4px 10px;
+    }
+
+    .table-dotted tbody td, .table-dotted tbody th {
+        border: 2px solid #b5b5b5;
+        border-style: dashed;
+        padding: 4px 10px;
+    }
+
+</style>
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl mt-3">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <h2 class="headingH2">Invoice Journal</h2>
+                <div class="header-elements mb-3 topFilter">
+                    <div class="card p-4">
+                        <div class="form-group">
+                            @{
+                                @if (@ViewData["ReturnValue"] != null)
+                                {
+                                    int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                    @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 0)
+                                    {
+                                        <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                    }
+                                }
+                            }
+                        </div>
+                        <div class="container">
+                            @using (Html.BeginForm("PassbookByApplicationCode", "Reports", FormMethod.Post, new { id = "PassbookForm" }))
+                            {
+                                <div class="row mb-3 border pt-3 pb-2 mb-3 rounded h-print" style="background-color: rgb(9 73 126 / 05%);">
+                                    <div class="offset-lg-3 col-lg-3 mb-3">
+                                        <label class="form-label">Application Number</label>
+                                        @Html.DropDownList("ApplicationCode", new SelectList(ViewBag.PPUserByAppCode, "ApplicationCode", "ApplicationNumber"), "- -Select- - ", new { @class = "form-select" })
+                                    </div>
+                                    <div class="col-lg-3 mb-3 pt-4">
+                                        @* <button class="btn btn-primary fr" type="submit">Search</button> *@
+                                        <input type="submit" id="submit" class="btn btn-primary" formmethod="post" value="Click For Invoice" />
+                                    </div>
+
+                                </div>
+                                @if (@appData.ProjectName != null)
+                                {
+                                    <div class="row" id="divPassbook">
+                                        <div class="col-md-12 h-print">
+                                            <p class="printicon text-end">
+                                                <a onclick='handlePrint()'><i class='bx bx-printer'></i></a>
+                                            </p>
+                                        </div>
+                                        <div class="col-md-12 text-center">
+                                            <label class="form-label text-dark">Project Name: <span class="fw-600">@appData.ProjectName</span></label>
+                                            @*  <br />
+                                    <label class="form-label text-dark">Application Type: <span class="fw-600">@appData.applicationType.AppTypeDesc</span></label><br />
+                                    <label class="form-label text-dark">State: <span class="fw-600">@appData.StateName</span></label> *@
+
+
+                                        </div>
+                                        <div class="col-md-12 text-center">
+
+                                            <div class="table-responsive">
+
+                                                @*  <div class="col-md-4 text-left">
+
+                                        </div> *@
+
+                                                <table class="table-dotted me-auto ms-auto">
+                                                    <thead class="bg-white">
+                                                        <tr>
+                                                            <td><strong class="text-dark">Sr No.</strong></td>
+                                                            <td><strong class="text-dark">Application Number<br />(Application Code)</strong></td>
+                                                            <td><strong class="text-dark">Invoice No</strong></td>
+                                                            <td><strong class="text-dark">Date</strong></td>
+                                                            <td><strong class="text-dark">Receipt No</strong></td>
+                                                            <td><strong class="text-dark">Debit Amount</strong></td>
+                                                            <td><strong class="text-dark">Credit Amount</strong></td>
+                                                            <td><strong class="text-dark">Balance</strong></td>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="table-dotted">
+                                                        @{
+                                                            int J = 1;
+                                                        }
+                                                        @foreach (var item in Model)
+                                                        {
+                                                            <tr class="odd">
+                                                                <td> @J</td> @{
+                                                                    J++;
+                                                                }
+                                                                <td class="sorting_1">
+                                                                    @Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                                                    (@Html.DisplayFor(modelItem => item.ApplicationCode))
+                                                                </td>
+                                                                <td>
+                                                                    @Html.DisplayFor(modelItem => item.InvoiceId)
+
+                                                                    @* <a href="@Url.Action("PaymentReceipts", "AppBasicDetails", new { ApplicationCode = item.ApplicationCode, ReceiptId=item.ReceiptNo,StateCode=item.StateCode})">@Html.DisplayFor(modelItem => item.InvoiceId)</a> *@
+                                                                </td>
+                                                                <td>  @Convert.ToDateTime(item.TransactionDate).ToString("dd-MM-yyyy")</td>
+                                                                @if (@item.ReceiptNo == 0)
+                                                                {
+                                                                    <td></td>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <td>@Html.DisplayFor(modelItem => item.ReceiptNo)</td>
+
+                                                                }
+                                                                @if (@item.DebitAmount == 0)
+                                                                {
+                                                                    <td></td>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <td>@Html.DisplayFor(modelItem => item.DebitAmount)</td>
+                                                                }
+                                                                @if (@item.CreditAmount == 0)
+                                                                {
+                                                                    <td></td>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <td>@Html.DisplayFor(modelItem => item.CreditAmount)</td>
+                                                                }
+
+                                                                <td>@Html.DisplayFor(modelItem => item.Balance)</td>
+
+
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+
+
+
+    let mediacss = `@@media print {
+                    .printicon, .footer,aside#layout-menu,nav#layout-navbar {
+            visibility: hidden;
+        }
+            .header-elements.topFilter > .card {
+            padding: 0 !important;
+        }
+        .ppFormHeadingMainOne, #progressbarId, #progressbar,
+            .btn-prev, .final-submit,.h-print {
+            visibility: hidden;
+        }
+            #divPassbook {
+            visibility: visible;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        td,th,p,h5,span {
+            font-size: 12px !important;
+        }
+        #divPassbook,#divPassbook .row > .col-md-12{
+            padding:0;
+        }
+        table td, table th {
+        padding: 1px 3px;
+          }
+        }  `;
+
+
+
+    function handlePrint(event) {
+        $("#mediacss").html(mediacss);
+        window.print();
+    }
+
+</script>
+

@@ -1,0 +1,653 @@
+﻿@using eNiwarn.Domain.Entities.PP
+@model eNiwarn.Domain.Helpers.RequestForEmailMobileUpdate
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Help Request For Email And Mobile Update";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+
+<style type="text/css" id="mediacss">
+</style>
+<style>
+    .table-dotted thead td, .table-dotted thead th {
+        border: 2px solid #b5b5b5;
+        padding: 4px 10px;
+    }
+
+    .table-dotted tbody td, .table-dotted tbody th {
+        border: 2px solid #b5b5b5;
+        border-style: dashed;
+        padding: 4px 10px;
+    }
+</style>
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl mt-3">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <h2 class="headingH2">Request For Email/Mobile Update</h2>
+                <div class="header-elements mb-3 topFilter">
+                    <div class="card p-4">
+                        <div class="container">
+                            @using (Html.BeginForm("RequestForEmailMobileUpdate", "Help", FormMethod.Get, new { id = "FormId_RequestForEmailMobileUpdate" }))
+                            {
+                                <div class="row mb-3 border pt-3 pb-2 mb-3 rounded h-print" style="background-color: rgb(9 73 126 / 05%);">
+                                    <div class="col-lg-2 mb-3">
+                                        <label class="form-label">Select</label>
+                                    </div>
+                                    <div class="col-lg-3 mb-3">
+                                        <select class="form-select" id="Id_UpdateFrom" name="Id_UpdateFrom" aria-label="Default select example" required>
+                                            <option value="">--Select--</option>
+                                            <option value="1">Update Email</option>
+                                            <option value="2">Update Mobile</option>
+                                        </select>
+                                    </div>
+
+                                    @if (TempData["MaskedEmail"] != null || TempData["MaskedMobileNumber"] != null)
+                                    {
+                                        <div class="row" id="VerifyDataForEnter">
+                                            @if (TempData["MaskedEmail"] != null)
+                                            {
+                                                <div class="row d-none" id="div_MaskedEmail">
+                                                    <div class="mb-4 col-md-2">
+                                                        <label for="RefEmail" class="form-label">Email</label>
+                                                    </div>
+                                                    <div class="col-lg-3">
+                                                        <input type="text" readonly="" style="color:green" class="form-control-plaintext bggray" id="ReadOnlyInputEmail" value="@TempData["MaskedEmail"]" />
+                                                    </div>
+                                                    <div class="col-lg-3">
+                                                        <input type="email" name="RefEmail" id="RefEmail" class="form-control form-control-lg" placeholder="Enter Email ID" required />
+                                                    </div>
+                                                </div>
+                                            }
+                                            @if (@TempData["MaskedMobileNumber"] != null)
+                                            {
+                                                <div class="row d-none" id="div_MaskedMobileNumber">
+                                                    <div class="mb-4 col-md-2">
+                                                        <label for="RefMobile" class="form-label">Mobile</label>
+                                                    </div>
+                                                    <div class="col-lg-3">
+                                                        <input type="text" readonly="" style="color:green" class="form-control-plaintext bggray" id="ReadOnlyInputMobile" value="@TempData["MaskedMobileNumber"]" />
+                                                    </div>
+                                                    <div class="col-lg-3">
+                                                        <input type="number" name="RefMobile" id="RefMobile" maxlength="10" class="form-control form-control-lg" placeholder="Enter Mobile Number" required
+                                                               oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);" />
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                    <div class="row">
+                                        @{
+                                            if (@TempData["Flag"] != null)
+                                            {
+                                                string flag = @TempData["Flag"].ToString();
+                                                string UserId = "";
+                                                if (@TempData["UserID"] != null)
+                                                {
+                                                    UserId = @TempData["UserID"].ToString();
+                                                }
+                                                <div class="card-body p-3 text-center">
+                                                    <div class="mt-md-2 pb-2">
+                                                        <div class="row">
+                                                            <div class="col-6 col-md-6">
+                                                                <h4 class="text-uppercase text-end">Verify OTP</h4>
+                                                            </div>
+                                                        </div>
+                                                        @if (@flag == "Email")
+                                                        {
+                                                            <div class="form-outline form-white row mb-2">
+                                                                <input id="DecodeID" name="DecodeID" type="hidden" value="@UserId" />
+                                                                <input id="flag" name="flag" type="hidden" value="@flag" />
+                                                            </div>
+                                                            <div class="form-outline form-white row mb-2">
+                                                                <input type="hidden" name="Email" id="Email" value="@TempData["email"]" />
+                                                                <!-- <div class="col-md-2 text-start mb-3">
+                                                                    <label class="text-dark">Email Id:</label>
+                                                                </div>
+                                                                <div class="col-md-3 text-start">
+                                                                    <label style="color: rgb(14, 135, 51);">@TempData["maskEmail"]</label>
+                                                                </div>--->
+                                                                <div class="row">
+                                                                    <div class="col-md-2 text-start">
+                                                                        <label class="text-dark">Email OTP:</label>
+                                                                    </div>
+                                                                    <div class="col-md-3">
+                                                                        <div class="input-group">
+                                                                            <input type="number" name="EmailOTP" id="EmailOTP" maxlength="6" placeholder="Enter Email OTP"
+                                                                                   class="form-control form-control-lg" required
+                                                                                   oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);" aria-describedby="reSendSMSAndEmailOTP" />
+                                                                            <button type="button" class="btn btn-outline-primary" id="reSendSMSAndEmailOTP">Resend</button>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-5">
+                                                                        <span id="timeCount_Otp_emailAndSMS"></span>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row" id="pnl_message_Otp_emailAndSMS">
+                                                                    <!--<div class="row">
+                                                                        <div class="col-md-5">
+                                                                            <span id="send_Otp_mobileAndEmail"></span>
+                                                                        </div>
+                                                                    </div>-->
+                                                                    <div class="row">
+                                                                        <div class="col-md-5">
+                                                                            <span id="timeCount_Otp_emailAndSMS"></span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="form-outline form-white row mb-2">
+                                                                <input id="DecodeID" name="DecodeID" type="hidden" value="@UserId" />
+                                                                <input id="flag" name="flag" type="hidden" value="@flag" />
+                                                            </div>
+                                                            <div class="form-outline form-white row mb-2">
+                                                                <input type="hidden" name="Mobile" id="Mobile" value="@TempData["mobile"]" />
+                                                                <!--<div class="col-md-2 text-start mb-3">
+                                                                    <label class="text-dark">Mobile:</label>
+                                                                </div>
+                                                                <div class="col-md-3 text-start">
+                                                                    <label style="color: rgb(14, 135, 51);">@TempData["maskMobile"]</label>
+                                                                </div>-->
+                                                                <div class="row">
+                                                                    <div class="col-md-2 text-start">
+                                                                        <label class="text-dark">Mobile OTP:</label>
+                                                                    </div>
+                                                                    <div class="col-md-3">
+                                                                        <div class="input-group">
+                                                                            <input type="number" name="SMSOTP" id="SMSOTP" maxlength="6" placeholder="Enter Mobile OTP"
+                                                                                   class="form-control form-control-lg" required
+                                                                                   oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);" aria-describedby="reSendSMSAndEmailOTP" />
+                                                                            <button type="button" class="btn btn-outline-primary" id="reSendSMSAndEmailOTP">Resend</button>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-5">
+                                                                        <span id="timeCount_Otp_emailAndSMS"></span>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row" id="pnl_message_Otp_emailAndSMS">
+                                                                    <!--<div class="row">
+                                                                            <div class="col-md-5">
+                                                                                <span id="send_Otp_mobileAndEmail"></span>
+                                                                            </div>
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col-md-5">
+                                                                            <span id="timeCount_Otp_emailAndSMS"></span>
+                                                                        </div>
+                                                                    </div>-->
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </div>
+                                                <div class="mb-4 col-md-4" id="pnl_OldEmailAndMobile">
+                                                    <button class="btn btn-outline-primary" type="button" id="VerifyOldEmailAndMobile">Verify</button>
+                                                    <button class="btn btn-online-danger" type="button" onclick="clearTempData();"> Reset</button>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="mb-4 col-md-4 div_btnSubmit">
+                                                    <button class="btn btn-outline-primary" type="submit" id="VerifySubmit">Verify</button>
+                                                    <button class="btn btn-outline-danger" type="button" value="Reset" onclick="clearTempData();"> Reset</button>
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="container" id="PostFormNewDiv">
+                            @using (Html.BeginForm("RequestForEmailMobileUpdate", "Help", FormMethod.Post, new { id = "PostFormId_RequestForEmailMobileUpdate" }))
+                            {
+                                <div class="row mb-3 border pt-3 pb-2 mb-3 rounded h-print" style="background-color: rgb(9 73 126 / 05%);">
+                                    <div class="row mb-4" id="divNewEmail">
+                                        <div class="col-md-2 text-start mb-3">
+                                            <label for="NewEmail" class="form-label">Update New Email</label>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input type="email" name="NewEmail" id="NewEmail" class="form-control form-control-lg" placeholder="Enter new Email ID" required />
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-4" id="divNewMobile">
+                                        <div class="col-md-2 text-start mb-3">
+                                            <label for="NewMobile" class="form-label">Update New Mobile</label>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input type="number" name="NewMobile" id="NewMobile" maxlength="10" class="form-control form-control-lg" placeholder="Enter Mobile Number" required
+                                                   oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);" />
+                                        </div>
+                                    </div>
+                                    <div id="divSendOPTbtn">
+                                        <div class="mb-4 col-md-4">
+                                            <button class="btn btn-outline-primary" type="button" id="VerifyNewEmailAndMobile">Send OTP</button>
+                                            <button class="btn btn-outline-danger" type="button" value="Reset" onclick="clearTempData();"> Reset</button>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-12 mb-3">
+                                        <div class="card-body p-3 text-center" id="divNewOTPBoth">
+                                            <div class="mt-md-2 pb-2">
+                                                <div class="row">
+                                                    <div class="col-6 col-md-6">
+                                                        <h4 class="text-uppercase text-end">Verify OTP</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="form-outline form-white row mb-2" id="NewOTPEmail">
+                                                    <div class="row">
+                                                        <div class="col-md-2 text-start">
+                                                            <label class="text-dark">Email OTP:</label>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <div class="input-group">
+                                                                <input type="number" name="EmailOTP" id="NewEmailOTP" maxlength="6" placeholder="Enter Email OTP" class="form-control form-control-lg" required
+                                                                       oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);" aria-describedby="new_reSendSMSAndEmailOTP" />
+                                                                <button type="button" class="btn btn-outline-primary" id="reSendSMSAndEmailOTP">Resend</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <span id="new_send_Otp_mobileAndEmail"></span>
+                                                    <span id="new_timeCount_Otp_emailAndSMS"></span>
+                                                </div>
+                                                <div class="form-outline form-white row mb-2" id="NewOTPMobile">
+                                                    <div class="row">
+                                                        <div class="col-md-2 text-start">
+                                                            <label class="text-dark">Mobile OTP:</label>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <div class="input-group">
+                                                                <input type="number" name="SMSOTP" id="NewSMSOTP" maxlength="6" placeholder="Enter Mobile OTP" class="form-control form-control-lg" required="" oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);">
+                                                                <button type="button" class="btn btn-outline-primary" id="new_reSendSMSAndEmailOTP">Resend</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <span id="new_send_Otp_mobileAndEmail"></span>
+                                                    <span id="new_timeCount_Otp_emailAndSMS"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mb-4 col-md-4" id="FinalSubmitBtn">
+                                            <button class="btn btn-outline-primary" type="submit" id="VerifyNewEmailAndMobileOTP">Verify</button>
+                                            <button class="btn btn-outline-danger" type="button" onclick="clearTempData();"> Reset</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+    $("#PostFormNewDiv").hide();
+    $("#FinalSubmitBtn").hide();
+    $(document).ready(function () {
+        $(".div_btnSubmit").hide();
+        let flag_msg_ = $("#flag").val();
+        let id_UpdateFrom = '@TempData["Id_UpdateFrom"]';
+        if (flag_msg_ == "Email") {
+            $("#div_MaskedEmail").removeClass("d-none");
+            $("#div_MaskedMobileNumber").addClass("d-none");
+            $('#RefEmail').val('@TempData["email"]');
+            $("#RefEmail").attr("readonly", true);
+            $("#RefEmail").removeClass("form-control form-control-lg");
+            $("#RefEmail").addClass("form-control-plaintext bggray");
+            $('#Id_UpdateFrom').val(id_UpdateFrom);
+            $('#send_Otp_mobileAndEmail').text('Please Enter the Email ID OTP Number..');
+            $('#send_Otp_mobileAndEmail').css('color', '#0e8733')
+        }
+        else if (flag_msg_ == "Mobile") {
+            $("#div_MaskedMobileNumber").removeClass("d-none");
+            $("#div_MaskedEmail").addClass("d-none");
+            $('#RefMobile').val('@TempData["mobile"]');
+            $("#RefMobile").attr("readonly", true);
+            $("#RefMobile").removeClass("form-control form-control-lg");
+            $("#RefMobile").addClass("form-control-plaintext bggray");
+            $('#Id_UpdateFrom').val(id_UpdateFrom);
+            $('#send_Otp_mobileAndEmail').text('Please Enter the Mobile OTP Number..');
+            $('#send_Otp_mobileAndEmail').css('color', '#0e8733')
+        }
+        else {
+            $("#div_MaskedMobileNumber").addClass("d-none");
+            $("#div_MaskedEmail").addClass("d-none");
+        }
+        timeCount();
+    });
+
+    $("#Id_UpdateFrom").on("change", function () {
+        $('#RefMobile').val('');
+        $('#RefEmail').val('');
+        $(".div_btnSubmit").hide();
+
+        if (this.value == '1') // email
+        {
+            $("#div_MaskedEmail").removeClass("d-none");
+            $("#div_MaskedMobileNumber").addClass("d-none");
+            $('#RefEmail').prop("required", true);
+            $('#RefMobile').prop("required", false);
+            $(".div_btnSubmit").show();
+        }
+        else if (this.value == '2') // mobile
+        {
+            $("#div_MaskedMobileNumber").removeClass("d-none");
+            $("#div_MaskedEmail").addClass("d-none");
+            $('#RefMobile').prop("required", true);
+            $('#RefEmail').prop("required", false);
+            $(".div_btnSubmit").show();
+        }
+        else {
+            // select Drop
+            $("#div_MaskedMobileNumber").addClass("d-none");
+            $("#div_MaskedEmail").addClass("d-none");
+        }
+    });
+
+    function clearTempData() {
+        $.ajax({
+            url: '@Url.Action("ClearTempData", "Help")',
+            type: 'POST',
+            success: function (data) {
+                window.location = "@Url.Action("RequestForEmailMobileUpdate", "Help")";
+            },
+            error: function (error) {
+                // Handle error, if needed
+            }
+        });
+    }
+
+    $('#reSendSMSAndEmailOTP').click(function () {
+        let userID = $("#UserID").val();
+        let flag = $("#flag").val();
+
+        if (flag == "Email") {
+            $.ajax({
+                url: "@(Url.Action("SenderForUserByEMAIL", "Help"))",
+                type: "POST",
+                data: {
+                    user_ID: userID,
+                    flags: flag
+                },
+                cache: false,
+                async: true,
+                success: function (data) {
+                    //alert(data +"SMS " );
+                    timeCount();
+                    $('#send_Otp_mobileAndEmail').text('Resend OTP you Eamil No Successfully..');
+                    $('#send_Otp_mobileAndEmail').css('color', '#0e8733');
+                }
+            });
+        }
+        else if (flag == "Mobile") {
+            $.ajax({
+                url: "@(Url.Action("SenderForUserBySMS", "Help"))",
+                type: "POST",
+                data: {
+                    user_ID: userID,
+                    flags: flag
+                },
+                cache: false,
+                async: true,
+                success: function (data) {
+                    //alert(data);
+                    timeCount();
+                    $('#send_Otp_mobileAndEmail').text('Resend OTP for your Mobile Successfully..');
+                    $('#send_Otp_mobileAndEmail').css('color', '#0e8733')
+                }
+            });
+        }
+    });
+
+    function timeCount() {
+        const MILLISECOND = 1;
+        const SECOND = 1000 * MILLISECOND;
+        const MINUTE = 60 * SECOND;
+        const finishAt = Date.now() + 3 * MINUTE;
+        const intervalID = setInterval(() => {
+            const now = Date.now();
+            if (now < finishAt) {
+                const msToGo = finishAt - now;
+                // Calculate remaining minutes and seconds
+                const minutes = Math.floor(msToGo / MINUTE);
+                const seconds = Math.floor((msToGo % MINUTE) / SECOND);
+                let flag_msg_ = $("#flag").val();
+                // Display remaining time
+                //document.getElementById("demo").innerHTML = minutes + "m " + seconds + "s";
+                $('#timeCount_Otp_emailAndSMS').empty();
+                $('#timeCount_Otp_emailAndSMS').text(`Please Resend the ${flag_msg_} OTP Number.. ${minutes} m ${seconds}`);
+                $('#timeCount_Otp_emailAndSMS').css('color', '#051dd9')
+                $("#reSendSMSAndEmailOTP").hide();
+                //console.log(minutes + "m " + seconds + "s");
+            } else {
+                clearInterval(intervalID);
+                $("#reSendSMSAndEmailOTP").show();
+                //	console.log("done");
+            }
+        }, 1000); // Update every second (1000 milliseconds)
+    }
+
+    $('#VerifyOldEmailAndMobile').click(function () {
+        // var users = $("#LoginData").serialize();
+        let flag = $("#flag").val();
+        let decodeID = $("#DecodeID").val();
+        let email = $("#Email").val();
+        let Otp_email = $("#EmailOTP").val();
+        let mobile = $("#Mobile").val();
+        let Otp_mobile = $("#SMSOTP").val();
+        if (decodeID != "" && (Otp_email != "" && email != "") || (Otp_mobile != "" && mobile != "")) {
+            $.ajax({
+                type: 'POST',
+                url: "@(Url.Action("OTP_Verify_External", "Help"))",
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8', // when we use .serialize() this generates the data in query string format. this needs the default contentType (default content type is: contentType: 'application/x-www-form-urlencoded; charset=UTF-8') so it is optional, you can remove it
+                data: { strDecodeID: decodeID, Email: email, Mobile: mobile, Otp_Email: Otp_email, Otp_Mobile: Otp_mobile },
+                success: function (result) {
+                    var response = result
+                    if (response.success == true) {
+                        swal({
+                            title: 'Success!',
+                            html: '<p style="color:green;">' + response.msg + '</p>',
+                            type: "success",
+                            confirmButtonColor: '#DD6B55',
+                            confirmButtonText: 'Okay',
+                        });
+                        $("#PostFormNewDiv").show();
+                        if (response.flagMsg == 'E') {
+                            $("#pnl_OldEmailAndMobile").addClass("d-none");
+                            $("#pnl_message_Otp_emailAndSMS").addClass("d-none");
+                            $("#divNewEmail").show();
+                            $("#divNewMobile").hide();
+                            $("#divNewOTPBoth").hide();
+                        }
+                        else if (response.flagMsg == 'M') {
+                            $("#pnl_OldEmailAndMobile").addClass("d-none");
+                            $("#pnl_message_Otp_emailAndSMS").addClass("d-none");
+                            $("#divNewMobile").show();
+                            $("#divNewEmail").hide();
+                            $("#divNewOTPBoth").hide();
+                        }
+                        else {
+                            $('#send_Otp_mobileAndEmail').text(response.msg);
+                            $('#send_Otp_mobileAndEmail').css('color', 'Red');
+                        }
+                    }
+                    else {
+                        $('#send_Otp_mobileAndEmail').text(response.msg);
+                        $('#send_Otp_mobileAndEmail').css('color', 'Red');
+                        swal({
+                            title: 'Error!',
+                            html: '<p style="color:green;">' + response.msg + '</p>',
+                            type: "error",
+                            confirmButtonColor: '#DD6B55',
+                            confirmButtonText: 'Okay',
+                        });
+                    }
+                },
+                error: function () {
+                    alert('Failed to receive the Data');
+                }
+            })
+        }
+    });
+
+    // New Number And Email Send OTP
+
+    $('#VerifyNewEmailAndMobile').click(function () {
+        // var users = $("#LoginData").serialize();
+        let flag = $("#flag").val();
+        let decodeID = $("#DecodeID").val();
+        let mobile = $("#NewMobile").val();
+        let email = $("#NewEmail").val();
+        if (decodeID != "" && (email != "" || mobile != "")) {
+            $.ajax({
+                type: 'POST',
+                url: "@(Url.Action("Check_Verify_External_EmailAndMobile", "Help"))",
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8', // when we use .serialize() this generates the data in query string format. this needs the default contentType (default content type is: contentType: 'application/x-www-form-urlencoded; charset=UTF-8') so it is optional, you can remove it
+                data: { strDecodeID: decodeID, Email: email, Mobile: mobile },
+                success: function (result) {
+                    var response = result
+                    if (response.success == true) {
+                        $("#divSendOPTbtn").hide();
+                        $("#divNewOTPBoth").show();
+                        if (response.flagMsg == 'E') {
+                            $("#FinalSubmitBtn").show();
+                            $("#NewOTPEmail").show();
+                            $("#NewOTPMobile").hide();
+                            swal({
+                                title: 'Success!',
+                                html: '<p style="color:green;">OTP Send On Email.</p>',
+                                type: "success",
+                                confirmButtonColor: '#DD6B55',
+                                confirmButtonText: 'Okay',
+                            });
+                        }
+                        else if (response.flagMsg == 'M') {
+                            $("#FinalSubmitBtn").show();
+                            $("#NewOTPEmail").hide();
+                            $("#NewOTPMobile").show();
+                            swal({
+                                title: 'Success!',
+                                html: '<p style="color:green;">OTP Send On Mobile.</p>',
+                                type: "success",
+                                confirmButtonColor: '#DD6B55',
+                                confirmButtonText: 'Okay',
+                            });
+                        }
+                        else {
+                            $('#new_send_Otp_mobileAndEmail').text(response.msg);
+                            $('#new_send_Otp_mobileAndEmail').css('color', 'Red');
+                        }
+                    }
+                    else {
+                        swal({
+                            title: 'Error!',
+                            html: '<p style="color:red;">' + response.msg + '</p>',
+                            type: "error",
+                            confirmButtonColor: '#DD6B55',
+                            confirmButtonText: 'Okay',
+                        });
+                        // $('#new_send_Otp_mobileAndEmail').text(response.msg);
+                        // $('#new_send_Otp_mobileAndEmail').css('color', 'Red');
+                    }
+                },
+                error: function () {
+                    alert('Failed to receive the Data');
+                }
+            })
+        }
+    });
+
+    $('#new_reSendSMSAndEmailOTP').click(function () {
+        let userID = $("#UserID").val();
+        let flag = $("#flag").val();
+        if (flag == "Email") {
+            $.ajax({
+                url: "@(Url.Action("SenderForUserByEMAIL", "Help"))",
+                type: "POST",
+                data: {
+                    user_ID: userID,
+                    flags: flag
+                },
+                cache: false,
+                async: true,
+                success: function (data) {
+                    //alert(data +"SMS " );
+                    timeCount();
+                    $('#send_Otp_mobileAndEmail').text('Resend OTP you Eamil No Successfully..');
+                    $('#send_Otp_mobileAndEmail').css('color', '#0e8733');
+                }
+            });
+        }
+        else if (flag == "Mobile") {
+            $.ajax({
+                url: "@(Url.Action("SenderForUserBySMS", "Help"))",
+                type: "POST",
+                data: {
+                    user_ID: userID,
+                    flags: flag
+                },
+                cache: false,
+                async: true,
+                success: function (data) {
+                    //alert(data);
+                    timeCount();
+                    $('#send_Otp_mobileAndEmail').text('Resend OTP for your Mobile Successfully..');
+                    $('#send_Otp_mobileAndEmail').css('color', '#0e8733')
+                }
+            });
+        }
+    });
+
+    $('#VerifyNewEmailAndMobileOTP').click(function () {
+        let flag = $("#flag").val();
+        let decodeID = $("#DecodeID").val();
+        let email = $("#NewEmail").val();
+        let Otp_email = $("#NewEmailOTP").val();
+        let mobile = $("#NewMobile").val();
+        let Otp_mobile = $("#NewSMSOTP").val();
+        if (decodeID != "" && (email != "" || mobile != "")) {
+            $.ajax({
+                type: 'POST',
+                url: "@(Url.Action("Check_Verify_External_EmailAndMobile_OTP", "Help"))",
+                data: { strDecodeID: decodeID, Email: email, Mobile: mobile, Otp_Email: Otp_email, Otp_Mobile: Otp_mobile },
+                success: function (data1) {
+                    var response = data1
+                    if (response.success) {
+                        if (response.success == true) {
+                            swal({
+                                title: 'Success!',
+                                html: '<p style="color:green;">' + response.msg + '</p>',
+                                type: "success",
+                                confirmButtonColor: '#DD6B55',
+                                confirmButtonText: 'Okay',
+                            }).then(function (isConfirm) {
+                                if (isConfirm.value === true) {
+                                    window.location.href = "@Url.Action("Website", "Home")";
+                                } else {
+                                    return false;
+                                }
+                            }).catch(function (reason) {
+                                return false;
+                            });
+                        }
+                        else {
+                        }
+                    }
+                },
+                error: function () {
+                    alert('Failed to receive the Data');
+                }
+            })
+        }
+    });
+
+
+
+</script>

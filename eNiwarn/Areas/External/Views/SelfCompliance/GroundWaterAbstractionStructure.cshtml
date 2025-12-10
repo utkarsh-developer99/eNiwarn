@@ -1,0 +1,294 @@
+﻿@model eNiwarn.Domain.Entities.PP.SelfCompliance.GWAbstractionStructDetail
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var GWAList_Data = ViewBag.ListOfGWSData as List<eNiwarn.Domain.Entities.PP.SelfCompliance.GWAbstractionStructDetail>;
+    var IsDisabled = (Model.Mode == "VIEW") ? "disabled" : "";
+    var FinalbtnDisabled = (Model.GWAbstractionStructuresNos == GWAList_Data.Count()) ? true : false;
+    var btnDisabled = (Model.GWAbstractionStructuresNos == GWAList_Data.Count()) ? "disabled" : "";
+    var IsDisabledCon = (Model.Mode == "VIEW") ? "disableInput" : "";
+    var WFMeterList = ViewBag.AllGetWorkFlowMeterDetails as List<eNiwarn.Domain.Entities.PP.SelfCompliance.WorkFlowMeterDetails>;
+    if (Model.GWAbstractionStructuresNos > WFMeterList.Count && Model.WFMOutletTypeCode == 1)
+    {
+        WFMeterList.Add(new eNiwarn.Domain.Entities.PP.SelfCompliance.WorkFlowMeterDetails
+                {
+                    WFMID = new Guid(),
+                    MeterID = "NOT_INSTALLED",
+                    SelfComplianceID = Model.SelfComplianceID,
+                    AppCode = Model.AppCode,
+                });
+    }
+}
+<style>
+    .disableInput {
+        pointer-events: none;
+    }
+
+    .thumbnailIcon {
+        font-size: 43.5px;
+        line-height: 0.68
+    }
+</style>
+
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+                        @using (Html.BeginForm("UpsertSelfGWAbstractionStructDetail", "SelfCompliance", FormMethod.Post, new { id = "Id_FormPost_SCDetail", enctype = "multipart/form-data" }))
+                        {
+                            <div class="container">
+
+                                <h2 class="headingH2">Ground Water Abstraction Structure</h2>
+                                <p>
+                                    <strong class="text-dark">Note:</strong> <span style="color:#673ab7"><a href="~/pdf/steps_geotagged_photos.pdf" target="_blank"> For information regarding GeoTag Photos please click here.</a></span>
+                                </p>
+                                <div class="row">
+
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="GWAbstractionStructuresNos">Number Of Structures </label>
+                                        @Html.EditorFor(model => model.GWAbstractionStructuresNos, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                        @Html.ValidationMessageFor(model => model.GWAbstractionStructuresNos, "", new { @class = "text-danger" })
+                                    </div>
+
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label" for="TypeOfAbstStructCode">Struture Type</label><span class="text-danger">*</span>
+                                        @Html.DropDownListFor(model => model.TypeOfAbstStructCode, new SelectList(ViewBag.AllTypeOfAbstractionStructure, "TypeOfAbstStructCode", "TypeOfAbstStructDesc"), "- -Select- - ", new { @class = "form-select " + IsDisabledCon + "", })
+                                        @Html.ValidationMessageFor(model => model.TypeOfAbstStructCode, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label" for="TypeOfAbstStructCode">Water Flow Meter</label><span class="text-danger">*</span>
+                                        @Html.DropDownListFor(model => model.WFMID, new SelectList(WFMeterList, "WFMID", "MeterID"), "- -Select- - ", new { @class = "form-select " + IsDisabledCon + "", id = "ddlWFMID" })
+                                        @Html.ValidationMessageFor(model => model.WFMID, "", new { @class = "text-danger" })
+                                    </div>
+
+                                    <div class="col-lg-4 mb-3">
+                                        <label for="FileName" class="form-label">GEOTAGGED PHOTO <span class="text-danger">*</span></label>
+                                        @Html.TextBoxFor(model => model.FileName, "", new { @class = "form-control", type = "file", id = "FileName", onchange = "return OnGeoTaggedFileUpload(this);" })
+                                        @Html.ValidationMessageFor(model => model.FileName, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="ConstructionDate">Date Of Construction<span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.ConstructionDate, new { htmlAttributes = new { @class = "form-control", type = "text", placeholder = "dd/MM/yyyy", id = "txtConstructionDate" } })
+                                        @Html.ValidationMessageFor(model => model.ConstructionDate, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <div class="my-3">
+                                            <button type="submit" class="btn btn-primary mt-2" name="SaveDraft" value="Submit" @IsDisabled @btnDisabled>Add To List</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            @Html.HiddenFor(model => model.GWAbstractionStructureID)
+                            @Html.HiddenFor(model => model.WFMOutletTypeCode)
+                            @Html.HiddenFor(model => model.WFMID)
+                            @Html.HiddenFor(model => model.SelfComplianceID)
+                            @Html.HiddenFor(model => model.AppCode)
+                            @Html.HiddenFor(model => model.StateCode)
+                        }
+                        <form>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Structure</th>
+                                                <th>Meter Id</th>
+                                                <th>Geo Tagged Image</th>
+                                                <th>Latitude</th>
+                                                <th>Longitude</th>
+                                                <th>Construction Date</th>
+                                                <th>Delete</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @{
+                                                if (GWAList_Data != null)
+                                                {
+                                                    int Counter = 1;
+                                                    foreach (var item in GWAList_Data)
+                                                    {
+                                                        <tr>
+                                                            <td>@Counter</td>
+                                                            <td>@item.TypeOfAbstStructDesc</td>
+                                                            <td>@item.MeterID</td>
+                                                            <td>
+                                                                @{
+                                                                    var groundWaterPhoto = "groundWaterPhoto" + Counter;
+                                                                }
+                                                                @if (item.PhotoPath != null && item.PhotoPath != "")
+                                                                {
+                                                                    <a id="@groundWaterPhoto" href="javascript:void(0)" target="_blank"
+                                                                       onclick="OpenPdf('@item.PhotoPath','@groundWaterPhoto')">
+                                                                        <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                                    </a>
+                                                                    <span class="d-block text-dark"></span>
+                                                                }
+                                                            </td>
+                                                            <td>@item.Latitute</td>
+                                                            <td>@item.Longitute</td>
+                                                            <td>@item.ConstructionDate.ToString("dd/MM/yyyy")</td>
+                                                            <td>
+                                                                <a href="@Url.Action("DeleteGroundWaterAbstractionStructure", "SelfCompliance" ,new { Area = "External" ,SCGWAbstractionID=item.GWAbstractionStructureID, AppCode = item.AppCode })" new { onclick="return confirm('Are you sure want to delete this data?')" } title="Delete record" class="btn btn-danger">
+                                                                    Delete
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+                                                        Counter++;
+                                                    }
+                                                }
+                                            }
+
+                                        </tbody>
+
+                                    </table>
+                                </div>
+                            </div>
+                        </form>
+                        <div class="row">
+                            <div>
+                                @if (Model.SelfComplianceID != new Guid())
+                                {
+                                    @using (Html.BeginForm("GoToNextPageFromGWS", "SelfCompliance", FormMethod.Post, new { id = "Id_FormPostSubmit" }))
+                                    {
+                                        @Html.HiddenFor(model => model.GWAbstractionStructureID)
+
+                                        @Html.HiddenFor(model => model.SelfComplianceID)
+                                        @Html.HiddenFor(model => model.AppCode)
+                                        @Html.HiddenFor(model => model.StateCode)
+                                        <div class="my-3 text-end">
+                                            <button type="submit" class="btnNext btn-prev" name="SaveDraft" value="Prev" id="btnPrevious">Prev</button>
+                                            @if (Model.TotalQuantum_Kld > 10)
+                                            {
+                                                <button type="submit" class="btnNext btn-draft" name="SaveDraft" value="Save">Save Draft</button>
+                                                <button type="submit" class="btnNext btn-next" name="SaveDraft" value="Next">Next</button>
+                                            }
+                                        </div>
+                                    }
+                                }
+                                @if (FinalbtnDisabled == true && Model.TotalQuantum_Kld <= 10)
+                                {
+
+                                    <form action="@Url.Action("UpsertTelemetryDetails", "SelfCompliance")">
+                                        @Html.HiddenFor(model => model.SelfComplianceID)
+                                        @Html.HiddenFor(model => model.AppCode)
+                                        <div class="my-3 text-end">
+                                            <button type="submit" class="btnNext btn-primary" name="SaveDraft" value="Final" new { onclick="return confirm('Are you sure want to submit final self compliance Phase-1?')" })>Final Submit Self Compliance Phase-1</button>
+
+                                        </div>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- / Content -->
+</div>
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#example').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap", // full_numbers
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false, //hide pagination
+            "bFilter": false, //hide Search bar
+            "bInfo": false,// hide showing entries
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+            //"order": [[4, "desc"]]
+        });
+        if ('@Html.Raw(Model.PhotoPath)' != "") {
+            $('#FileName').attr("data-val", "false");
+        }
+        if ('@Html.Raw(Model.Mode)' == '') {
+            $("#ddlWFMID").val('');
+            $("#txtConstructionDate").val('');
+        }
+
+        $("#txtConstructionDate").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            changeMonth: true,
+            changeYear: true,
+            maxDate: -1,
+        });
+
+
+    });
+
+
+    function OnGeoTaggedFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedGeoTaggedPhoto", "SelfCompliance")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.messsageD, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+    var IsButtonClick = false;
+    $('#btnPrevious').on('click', function (e) {
+        IsButtonClick = true;
+    });
+    $('#Id_FormPostSubmit').on('submit', function (e) {
+        if (!IsButtonClick) {
+            if ('@Html.Raw(FinalbtnDisabled)'.toLowerCase() === "false") {
+                swal('Error!', "Fill Details of all Structures.", 'error');
+                e.preventDefault();
+                return false;
+            } else {
+                return true;
+            }
+        }
+    });
+
+
+    function OpenPdf(fullPath, attachmentID) {
+        var url = "../../SelfCompliance/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(attachmentID).href = url;
+    }
+</script>

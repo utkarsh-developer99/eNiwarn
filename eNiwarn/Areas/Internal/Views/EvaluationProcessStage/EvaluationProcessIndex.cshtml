@@ -1,0 +1,173 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+</style>
+
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl mt-3">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <h2 class="headingH2">Applications for Evaluation Stage</h2>
+                <div class="header-elements mb-3 topFilter">
+                    <div class="basicBorderBox filterBox">
+                        <div>
+                            @await Html.PartialAsync("~/Areas/Internal/Views/Shared/PartialButtonFilterTop.cshtml")
+                        </div>
+                    </div>
+                    <div class="card p-4">
+                        <div class="filterBox2"> @await Html.PartialAsync("~/Areas/Internal/Views/Shared/PartialButtonFilter.cshtml")</div>
+                        <div class="form-group">
+                            @{
+                                @if (@ViewData["ReturnValue"] != null)
+                                {
+                                    int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                    @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 0)
+                                    {
+                                        <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                    }
+                                }
+                            }
+                        </div>
+
+                        <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <th class="text-white">Sr No.</th>
+                                    <th class="text-white">App Code<br />App Number</th>
+
+                                    <th class="text-white">Project Name</th>
+                                    <th class="text-white">App Type<br />App Purpose</th>
+                                    <th class="text-white">District<br />Block<br />Category</th>
+                                    <th class="text-white">Quantum (KLD)</th>
+                                    <th class="text-white">Received From<br />Received Date</th>
+                                    <th class="text-white">Action</th>
+                                </tr>
+                            </thead>
+
+
+                            <tbody>
+                                @{
+                                    int J = 1;
+                                }
+                                @foreach (var item in Model)
+                                {
+                                    <tr class="odd">
+                                        <td> @J</td> @{
+                                            J++;
+                                        }
+                                        <td class="sorting_1">
+                                            <i class="bx bxs-square-rounded draft"></i>
+                                            @Html.DisplayFor(modelItem => item.ApplicationCode)<br />@Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                        </td>
+
+                                        <td> @Html.DisplayFor(modelItem => item.ProjectName)</td>
+
+                                        @if (@item.AppTypeDesc == "Industry")
+                                        {
+                                            <td class="text-white btn-industry">
+                                                @Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)
+                                                @if (!string.IsNullOrEmpty(item.WeatherGWUtilizationDesc))
+                                                {
+                                                    @($"({item.WeatherGWUtilizationDesc})")
+                                                }
+                                            </td>
+                                        }
+                                        else if (@item.AppTypeDesc == "Infrastructure")
+                                        {
+                                            <td class="text-white btn-infra">
+                                                @Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)
+                                                @if (!string.IsNullOrEmpty(item.WeatherGWUtilizationDesc))
+                                                {
+                                                    @($"({item.WeatherGWUtilizationDesc})")
+                                                }
+                                            </td>
+                                        }
+                                        else if (@item.AppTypeDesc == "Mining")
+                                        {
+                                            <td class="text-white btn-mining">
+                                                @Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)
+                                                @if (!string.IsNullOrEmpty(item.WeatherGWUtilizationDesc))
+                                                {
+                                                    @($"({item.WeatherGWUtilizationDesc})")
+                                                }
+                                            </td>
+                                        }
+                                        else if (@item.AppTypeDesc == "Bulk Water Supply")
+                                        {
+                                            <td class="text-white btn-domestic">
+                                                @Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)
+                                                @if (!string.IsNullOrEmpty(item.WeatherGWUtilizationDesc))
+                                                {
+                                                    @($"({item.WeatherGWUtilizationDesc})")
+                                                }
+                                            </td>
+                                        }
+                                        else
+                                        {
+                                            <td>&nbsp;</td>
+                                        }
+                                        <td> @Html.DisplayFor(modelItem => item.DistrictName)<br /> @Html.DisplayFor(modelItem => item.BlockName)<br /> @Html.DisplayFor(modelItem => item.AreaTypeCatDesc) </td>
+
+                                        <td> @Html.DisplayFor(modelItem => item.QuantumKLD)</td>
+
+                                        <td>@Html.DisplayFor(modelItem => item.PPUserName)<br /> @Convert.ToDateTime(item.SubmittedDate).ToString("dd-MM-yyyy")</td>
+
+                                        <td>
+                                            @if ((item.Comman_ActionId == 0 || item.Comman_ActionId == 2) || item.Comman_ActionId == 3)
+                                            {
+                                                @Html.ActionLink("Process", "EvaluationProcess", new { ApplicationCode = item.ApplicationCode })
+                                            }
+
+                                            else
+                                            {
+                                                @Html.Label("Sent to HOD for Quantum Approval")
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script>
+        $(document).ready(function () {
+            var table1 = $('#example').DataTable();
+            $(".filterBox2 a").each(function () {
+                $(this).removeAttr("href");
+            });
+            $(".filterBox2 a").click(function () {
+                let appDesc = $(this).attr("data-id");
+                if (appDesc.toLowerCase() == 'total') {
+                    table1.column(3).search('').draw();
+                } else {
+                    table1.column(3).search(appDesc).draw();
+                }
+
+            });
+        });
+    </script>

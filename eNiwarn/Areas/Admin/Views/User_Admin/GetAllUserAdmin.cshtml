@@ -1,0 +1,187 @@
+﻿  @model IEnumerable<eNiwarn.Domain.Entities.Internal.UsersAndRole.Users_Internal>
+@* @model eNiwarn.Domain.Entities.Internal.UsersAndRole.FilterUsers
+ *@
+@{
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+}
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+</style>
+<div class="container-xxl" id="DeWateringProposedDiv">
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-primary mt-3 mb-0">
+                <div class="card-body">
+                    <div class="" id="DeWateringProposedDivToggle">
+                        <!-- Basic Layout -->
+                        <div class="row bg-f9">
+                            <div class="col-xl">
+                                <div class="mb-4">
+                                    <div class="container">
+                                        <h2 class="deWaterHeading2 text-dark">Internal User List </h2>
+                                        <form action="GetAllUserAdmin">
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <label class="form-label d-block" for="OfficeDropdown">Office</label>
+                                                    <div class="input-group ">
+
+                                                        <select class="form-control" name="OfficeID" id="OfficeID" aria-label="Recipient's username" aria-describedby="button-addon2" required>
+                                                        </select>
+                                                        <button class="btn btn-primary fr btn-sm" id="button-addon2" type="submit">Search</button>
+
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-8 text-end">
+                                                    @Html.ActionLink("Create", "AdminCreate", new { id = 0, Types = "Create" }, new { @class = "btn btn-primary mb-3 " })
+                                                </div>
+
+                                            </div>
+                                        </form>
+                                        <div class="card bgf9 p-4">
+                                            <div class="form-group">
+                                                @if (@TempData["msg"] != null)
+                                                {
+                                                    <p style="color:green">@TempData["msg"]</p>
+                                                }
+                                            </div>
+                                            @*  @using (Html.BeginForm("GetAllInternalUser", "User_Internals", FormMethod.Post, new { id = "RegionOffice" }))
+                                            {
+                                                <div class="row">
+                                                    <div class="col-md-4 mb-2">
+                                                        <label class="form-label" for="stateDropDown">State</label>
+
+                                                        @Html.DropDownListFor(model => model.StateCode, new SelectList(ViewBag.StateDataForDropDown, "StateCode", "StateName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "stateDropDown", onchange = "BindOffice()" })
+                                                    </div>
+
+                                                    <div class="col-md-4 mb-2">
+                                                        <label class="form-label" for="OfficeDropdown">Office</label>
+                                                        @Html.DropDownListFor(model => model.OfficeCode, ViewBag.OfficeDataForDropDown as List<SelectListItem>, "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "OfficeDropdown" })
+                                                    </div>
+
+                                                    <div class="col-md-4 mb-3" style="margin-top: 1.4rem;">
+                                                        <button class="btn btn-primary fr" type="submit">Search</button>
+                                                    </div>
+                                                </div>
+                                            } *@
+                                            <div class="row mb-4">
+                                                <div class="col-md-12">
+
+                                                    <div class="table-responsive">
+                                                        <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                                                            <thead class="bg-primary">
+                                                                <tr>
+                                                                    <th class="text-white">Sr No.</th>
+                                                                    <th class="text-white">OfficeName</th>
+                                                                    <th class="text-white">UserName</th>
+                                                                    <th class="text-white">Designation</th>
+                                                                    <th class="text-white">Email</th>
+                                                                    <th class="text-white">Mobile</th>
+                                                                    <th class="text-white">User Role</th>
+                                                                    <th class="text-white">User Status</th>
+                                                                    <th class="text-white">Action</th>
+                                                                </tr>
+                                                            </thead>
+                                                            @{
+                                                                int i = 1;
+                                                            }
+                                                            <tbody>
+                                                                @foreach (var item in Model)
+                                                                {
+                                                                    <tr>
+                                                                        <td>@i</td>
+                                                                        @{
+                                                                            i++;
+                                                                        }
+                                                                        <td>@Html.DisplayFor(modelItem => item.OfficeName)</td>
+                                                                        <td>@Html.DisplayFor(modelItem => item.UserName)</td>
+                                                                        <td>@Html.DisplayFor(modelItem => item.Designation)</td>
+                                                                        <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                                                                        <td>@Html.DisplayFor(modelItem => item.Mobile)</td>
+                                                                        <td>@Html.DisplayFor(modelItem => item.RoleShortName)</td>
+                                                                        <td>
+                                                                            @{
+                                                                                var statusBackgroundColor = @item.ActiveStatus == "DEACTIVE" ? "bg-warning" : "bg-info";
+                                                                            }
+                                                                            <span class="badge @statusBackgroundColor">@item.ActiveStatus</span>
+                                                                        </td>
+                                                                        <td>
+                                                                            @Html.ActionLink("Edit", "AdminCreate", new { id = item.UserID, Types = "Update" }, new { @class = "badge bg-submitted text-white" }) |
+                                                                            @Html.ActionLink("Details", "AdminCreate", new { id = item.UserID, Types = "Details" }, new { @class = "badge bg-primary text-white" }) |
+                                                                            @Html.ActionLink("Delete", "AdminCreate", new { id = item.UserID, Types = "Delete" }, new
+                                                                                {
+                                                                                    @class = "badge bg-danger text-white",
+                                                                                    onclick = "return confirm('Are you sure you wish to delete this article ? ');"
+                                                                                })
+                                                                        </td>
+
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+     let intOfficeID ='@Html.Raw(@ViewBag.OfficeID)';
+    $(document).ready(function () {
+        BindOffice();
+       // $("#PARTIAL_ApplicationCode,#PartialFromdate,#PartialTodate").hide();
+
+    });
+
+    function BindOffice() {
+        $("#OfficeID").empty(); // Clear existing options
+        $.ajax({
+            url: '@Url.Action("GetAllOffice", "Common")',
+            //url: '../../Common/GetAllOffice',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+                if (result != null) {
+                      $('#OfficeID').append('<option value="0">--Select--</option>');
+                    $.each(result, function (i, state) {
+                        $('#OfficeID').append('<option value="' + state.officeID + '">' + state.officeName + '</option>');
+                    });
+                }
+                 $("#OfficeID").val(intOfficeID);
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+            // type: 'POST',
+            // dataType: 'json',
+            // data: { StateCode: StateCode },
+            // success: function (response) {
+            //     if (response && response.length > 0) {
+            //         $.each(response, function (i, office) {
+            //             $('#OfficeID').append('<option value="' + office.officeID + '">' + office.officeName + '</option>');
+            //         });
+            //     }
+            // },
+            // error: function () {
+            //     alert('Error loading office data!');
+            // }
+        });
+    }
+
+</script>

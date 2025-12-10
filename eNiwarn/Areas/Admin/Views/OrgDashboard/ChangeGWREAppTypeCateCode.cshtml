@@ -1,0 +1,230 @@
+﻿@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+@using eNiwarn.Domain.Entities.User;
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+    var gwre = ViewData["ChangeGWRE"] as IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>;
+    if (gwre == null)
+    {
+        gwre = Enumerable.Empty<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>();
+    }
+    var districtname = gwre?.LastOrDefault()?.DistrictName ?? "";
+    var blockname = gwre?.LastOrDefault()?.BlockName ?? "";
+}
+<style>
+    .srNo {
+        width: 100 px;
+        margin-left: 60px
+    }
+
+    .card .table thead th {
+        max-width: 69px;
+        color: #fff !important;
+        white-space: break-spaces;
+    }
+</style>
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <div class="card p-4">
+                    <h2 class="headingH2">Change GWRE Category</h2>
+                    <form method="post">
+                        <input type="hidden" name="Query" value="GETAll_GWRE" />
+                        <div class="row">
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label" for="StateCode">State</label><span class="text-danger">*</span>
+                                @Html.DropDownListFor(model => model.StateCode, new SelectList(ViewBag.State, "StateCode", "StateName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "StateDropdown", onchange = "BindDistrict()" })
+                                @Html.ValidationMessageFor(model => model.StateCode, "", new { @class = "text-danger" })
+                                @Html.HiddenFor(model => model.StateCode)
+                            </div>
+
+                            <div class="col-md-3 mb-2">
+                                <label for="DistrictCode" class="form-label">District</label><span class="text-danger">*</span>
+                                @Html.DropDownListFor(model => model.DistrictCode, new SelectList((ViewBag.Disticts == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.Disticts, "DistrictCode", "DistrictName"), districtname, htmlAttributes: new { @class = "form-select", id = "DistictDropdown", onchange = "BindSubDistrict()" })
+                                @Html.ValidationMessageFor(model => model.DistrictCode, "", new { @class = "text-danger" })
+                                @Html.HiddenFor(model => model.DistrictCode)
+                            </div>
+
+                            <div class="col-md-3 mb-2">
+                                <label for="DistrictCode" class="form-label">Block</label><span class="text-danger">*</span>
+                                @Html.DropDownListFor(model => model.BlockCode, new SelectList((ViewBag.Blocks == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.Blocks, "BlockCode", "BlockName"), blockname, htmlAttributes: new { @class = "form-select", id = "BlockDropdown" })
+                                @Html.ValidationMessageFor(model => model.BlockCode, "", new { @class = "text-danger" })
+                                @Html.HiddenFor(model => model.BlockCode)
+                            </div>
+
+                            <div class="col-md-2 mb-2" style="margin-top: 1.4rem;">
+                                <button class="btn btn-primary fr" type="submit">Search</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped display" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th class="srNo">Sr No.</th>
+                                    <th>GWRE Years</th>
+                                    <th>Current GWRE</th>
+                                    <th>Update GWRE</th>
+                                    <th>Ticket Reference <span class="text-danger" style="font-size:25px; font-weight:bold;">*</span></th>
+                                    <th style="width: 20px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    if (gwre != null)
+                                    {
+
+                                        int Counter = 1;
+                                        foreach (var item in gwre)
+                                        {
+                                            <tr class="htmlRow">
+                                                <input type="hidden" class="stateCode" value="@item.StateCode" />
+                                                <input type="hidden" class="districtCode" value="@item.DistrictCode" />
+                                                <input type="hidden" class="blockCode" value="@item.BlockCode" />
+                                                <input type="hidden" class="areaTypeCatCode" value="@item.AreaTypeCatCode" />
+                                                <input type="hidden" class="areaTypeCode" value="@item.AreaTypeCode" />
+                                                <input type="hidden" class="gWREYears" value="@item.GWREYears" />
+                                                <td>@(Counter++)</td>
+                                                <td>@item.GWREYearDesc</td>
+                                                <td>@item.AreaTypeCatDesc</td>
+                                                <td>
+                                                    @Html.DropDownList("gwrequirement.NewAreaTypeCatCode", new SelectList(ViewBag.Category_GWRE, "AreaTypeCatCode", "AreaTypeCatDesc"),
+                                                         "- Select -", new { @class = "form-select newGWRE" })
+                                                </td>
+                                                <td>
+                                                    <textarea name="gwrequirement.TicketReference" class="form-control ticketRef" style="height:90%; padding:10px;">@item.gwrequirement.TicketReference</textarea>
+                                                </td>
+                                                <td>
+                                                    <button type="button" class="btn btn-primary btnSaveRow" onclick="validateAndSubmit(this)">
+                                                        Update
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+
+    // -------------------------
+    // Bind District
+    // -------------------------
+    function BindDistrict() {
+        var StateDropdown = $("#StateDropdown").val();
+        $('select#DistictDropdown').empty()
+            .append('<option  value="">-- Select Distict --</option>');
+        var stateCode = StateDropdown;
+        let Query = "GWRE";
+
+        $.ajax({
+            url: '@Url.Action("GetAllDistrict", "Form")',
+            type: 'POST',
+            dataType: 'json',
+            data: { stateCode: stateCode, Query: Query },
+            success: function (response) {
+                var data = response;
+                if (data != null) {
+                    $.each(data, function (i, district) {
+                        $('select#DistictDropdown').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                    });
+                }
+            },
+            error: function () {
+                swal('Error!', 'Error while Bind District', 'error');
+            }
+        });
+    }
+
+    // -------------------------
+    // Bind Sub District (Block)
+    // -------------------------
+    function BindSubDistrict() {
+        var DistictDropdown = $("#DistictDropdown").val();
+        $('select#BlockDropdown').empty()
+            .append('<option  value="">-- Select Sub-Distict --</option>');
+        var distictCode = DistictDropdown;
+        let Query = " ";
+
+        $.ajax({
+            url: '@Url.Action("GetBlOCKGWRE", "OrgDashboard")',
+            type: 'GET',
+            dataType: 'json',
+            data: { distictCode: distictCode, Query: Query },
+            success: function (response) {
+                var data = response;
+                if (data != null) {
+
+                    $.each(data, function (i, block) {
+                        $('select#BlockDropdown').append('<option value="' + block.blockCode + '">' + block.blockName + '</option>');
+                    });
+
+                }
+            },
+            error: function () {
+                swal('Error!', 'Error while Bind SubDistrict', 'error');
+            }
+        });
+    }
+
+
+    function validateAndSubmit(btn) {
+        var rowdata = $(btn).closest(".htmlRow");
+        var dataToSend = {
+            Query: "UPDATEGWRE",
+            StateCode: rowdata.find(".stateCode").val(),
+            DistrictCode: rowdata.find(".districtCode").val(),
+            BlockCode: rowdata.find(".blockCode").val(),
+            AreaTypeCatCode: rowdata.find(".areaTypeCatCode").val(),
+            AreaTypeCode: rowdata.find(".areaTypeCode").val(),
+            GWREYears: rowdata.find(".gWREYears").val(),
+            "gwrequirement.NewAreaTypeCatCode": rowdata.find(".newGWRE").val(),
+            "gwrequirement.TicketReference": rowdata.find(".ticketRef").val().trim()
+        };
+
+        if (!dataToSend["gwrequirement.TicketReference"]) {
+            swal("Validation Error", "Please enter Ticket Reference!", "error");
+            return;
+        }
+        let Msg1 = "Are you sure you want to update GWRE Type category?";
+        swal({
+            text: Msg1,
+            imageUrl: '../../images/question.png',
+            imageWidth: 100,
+            imageHeight: 100,
+            imageAlt: Msg1,
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Ok',
+            cancelButtonText: "Cancel",
+        }).then(function (isConfirm) {
+
+            if (isConfirm.value === true) {
+
+                $.ajax({
+                    url: '@Url.Action("ChangeGWREAppTypeCateCode", "OrgDashboard")',
+                    type: "POST",
+                    data: dataToSend,
+                    success: function () {
+                        swal("Success!", "GWRE updated successfully!", "success");
+                    },
+                    error: function () {
+                        swal("Error", "Update failed!", "error");
+                    }
+                });
+            }
+        });
+    }
+</script>

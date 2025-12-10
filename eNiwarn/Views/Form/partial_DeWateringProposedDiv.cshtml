@@ -1,0 +1,232 @@
+﻿
+
+
+
+<div class="container-xxl" id="DeWateringProposedDiv">
+ 
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-primary mb-0">
+               
+                <div class="card-body">
+
+                    <div class="" id="DeWateringProposedDivToggle">
+                     
+                        <!-- Basic Layout -->
+                        <div class="row bg-f9">
+                            <div class="col-xl">
+                                <div class="mb-4">
+                                  
+                                    <div class="container">
+                                        <h2 class="deWaterHeading2 text-dark">Infrastructure Unit De-Watering Proposed Structure Detail </h2>
+                                   
+                                        <div class="card bgf9 p-4">
+                                            <div class="row">
+                                                <div class="col-md-12 mb-3">
+                                                    <h3 class="dewateringHeading">Number Of Proposed Structures:</h3>
+                                                </div>
+                                            </div>
+                                            <form id="ApplocationDeWateringProposedFormSerialize">
+
+                                                <div class="card bgf9 p-4">
+
+                                                    <div class="row" id="contentId2">
+                                                        <div class="col-md-6 mb-3">
+                                                            <label class="form-label" for="DeWaterTypeOfStructureProposed">Type Of Structure:</label>
+                                                            <select id="DeWaterTypeOfStructureProposed" name="DeWaterTypeOfStructureProposed" class="select2 form-select" required>
+                                                                <option value="">-- Select --</option>
+                                                            
+                                                            </select>
+                                                        </div>
+
+                                                        <div class="col-md-12 mb-3">
+                                                            <button class="btn btn-primary" type="button" onclick="addDeWaterStructureProposed();">Add To List</button>
+                                                            <p id="messageForErrorDeWaterStructureProposed" style="color:forestgreen"></p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <input id="DeWaterAppProposedStructure_ID" name="DeWaterAppProposedStructure_ID" type="hidden" />
+                                                <div class="my-3 text-end btn-pos-abs">
+                                                    @*<button type="button" class="btnNext btn-back">back</button>*@
+                                                   
+                                                    <button type="button"  class="btnNext btn-prev">Prev</button>
+                                                    <button type="button" onclick="addDeWaterAppProposedStructureDraft();" class="btnNext btn-draft">Save Draft</button>
+                                                    <button type="button" onclick="addDeWaterAppProposedStructureNext();" class="btnNext btn-next">Next</button>
+                                                    @*<button type="button" class="btnNext btn-cancel">cancel</button>*@
+                                                </div>
+                                            </form>
+                                            <div class="row mb-4">
+                                                <div class="col-md-12">
+
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-hover">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Sr No</th>
+                                                                    <th>TYPE OF STRUCTURE</th>
+                                                                    @*<th>YEAR OF CONSTRUCTION</th>
+                                                                    <th>DEPTH (METER)</th>*@
+                                                                    <th>ACTION</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="tBody_DeWaterStructureProposed">
+                                                            </tbody>
+                                                        </table>
+
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        GetListForDeWateringProposed();
+    });
+    //#region Next and darf Buttom used fun
+    function addDeWaterAppProposedStructureDraft() {
+        if ($('#xyz').val() == 0) {
+            $('#xyz').val(1);
+        }
+    }
+    function addDeWaterAppProposedStructureNext(id) {
+        if ($('#xyzdraft').val() == 1) {
+            // console.log("draft");
+            $('#xyz').val(1);
+        } else {
+            //addDeWaterStructureDetailsExisting();
+            //  console.log("xyz");
+            if ($('#xyz').val() == 0) {
+                $('#xyz').val(1);
+            }
+        }
+    }
+    //#endregion  
+
+    //#region De-water Proposed Form Data fun
+    function addDeWaterStructureProposed() {
+        let FormSerialize = $("#ApplocationDeWateringProposedFormSerialize").serialize();
+
+        let applicationDeWaterStructureProposed = {
+            ApplicationCode: $("#ApplicationCode").val(),
+            TypeOfStructureProposed: $("#DeWaterTypeOfStructureProposed").val(),
+        }
+
+
+        if ($('#DeWaterTypeOfStructureProposed').val() != "" || $('#DeWaterTypeOfStructureProposed').val() != "0") {
+            var Error = 2;
+            if ($('#DeWaterTypeOfStructureProposed').val() !== "") {
+               // Error = "Please Select Type of Structure <br/>";
+             $('#DeWaterTypeOfStructureProposed').css("border-color", "#d9dee3");
+            Error = 0;
+        } else {
+            $('#DeWaterTypeOfStructureProposed').css("border-color", "red");
+            Error = 1;
+        }
+
+            if (Error == 0) {
+                
+                $.ajax({
+                    url: '../../PP/AddDeWateringStructureProposed',
+                    type: "POST",
+                    data: applicationDeWaterStructureProposed,
+                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                    success: function (data) {
+                        if (data != null) {
+                            GetListForDeWateringProposed();
+                            alert(data.errorMessage);
+                            $("#messageForErrorDeWaterStructureProposed").html(data.errorMessage);
+                            $("#DeWaterAppProposedStructure_ID").val(data.outputID);
+
+                        }
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert('error');
+                    }
+                });
+            }
+            else {
+              //  alert(Error);
+                return false;               
+            }
+        }
+        else {
+            alert("Please Enter Number of Existing Structures");
+        }
+    }
+
+    function GetListForDeWateringProposed() {
+        $.ajax({
+            url: '../../PP/GetAllListDeWateringStructureProposed',
+            type: "POST",
+            data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {               
+                if (data != null) {                   
+                    let index = 1;
+                    $("#tBody_DeWaterStructureProposed").empty();
+                    for (const item of data) {
+
+                        $("#tBody_DeWaterStructureProposed").append(`
+                                    <tr>
+                                        <td>${index}</td>
+                                                            <td>${item.typeOfAbstStructDesc}</td>
+
+                                                                                     <td><button class="btn btn-danger btn-sm" onclick="delete_DeWaterStructureProposed(${item.appProposedInfraDewateringStructureID})"><i class='bx bx-trash'></i></button> </td>
+
+                                    </tr>
+
+                                    `);
+                        index++;
+                    }
+
+
+
+                }
+            },
+            //error: function (XMLHttpRequest, textStatus, errorThrown) {
+            //    alert('error');
+            //}
+        });
+    }
+
+    function delete_DeWaterStructureProposed(id) {
+        var result = confirm("Want to delete?");
+        if (result) {
+            $('#DeWaterAppProposedStructure_ID').val(id);
+            let FormSerialize = $("#ApplocationDeWateringProposedFormSerialize").serialize();
+            $.ajax({
+                url: '../../PP/DeleteDeWaterAppProposed',
+                type: "POST",
+                data: { "id": id },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    GetListForDeWateringProposed();
+                    if (data != null) {
+
+                        $("#messageForErrorDeWaterStructureProposed").html(data.errorMessage);
+                        $("#DeWaterAppProposedStructure_ID").val(data.outputID);
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert('error');
+                }
+            });
+        }
+    }
+    //#endregion
+   
+</script>

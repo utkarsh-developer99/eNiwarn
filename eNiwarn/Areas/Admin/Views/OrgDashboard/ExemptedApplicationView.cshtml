@@ -1,0 +1,12 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+}
+<link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+ @await Html.PartialAsync("~/Areas/Internal/Views/Shared/ProcessingIndex.cshtml")  
+<script>
+    $(document).ready(function () {
+        $(".tbl-main").parents(".text-nowrap").addClass("table-responsive");
+    });
+</script>
+

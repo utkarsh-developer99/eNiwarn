@@ -1,0 +1,318 @@
+﻿<div class="container-xxl" id="BreakupofWaterRequirementDiv">
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-dissable mb-0">
+                <div class="card-body">
+
+                    <div class="" id="BreakupofWaterRequirement">
+
+
+                        <!-- Basic Layout -->
+                        <div class="row bg-f9">
+                            <div class="col-xl">
+                                <div class="mb-4">
+
+                                    <div class="container">
+                                        <h2 class="headingH2">Breakup of Water Requirement, Availability and Usage</h2>
+                                        <form class="row" id="FormBreakupofWaterRequirementSerialize">
+
+                                            <div class="table-responsive text-nowrap">
+                                                <input id="AppWaterRequirementUsageID" name="AppWaterRequirementUsageID" type="hidden" />
+                                                <table class="table table-bordered table-striped ntable">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Activity</th>
+                                                            <th>Exiting Quantum <br />(m<sup>3</sup> /Day)</th>
+                                                            <th>Proposed Quantum <br />(m<sup>3</sup> /Day)</th>
+                                                            <th>Total Quantum (KLD) <br />(m<sup>3</sup> /Day)</th>
+                                                            <th>No. of Operational <br />Days in a Year</th>
+                                                            <th>Annual Quantum (KLY) <br />(m<sup>3</sup> /Year)</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td colspan="6"><h5 class="text-primary mb-0 text-center">Ground Water Requirement Details</h5></td>
+                                                        </tr>
+                                                    </tbody>
+                                                    <tbody id="BreakupofWaterRequirementBody1">
+                                                    </tbody>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td colspan="6"><h5 class="text-primary mb-0 text-center">Availability</h5></td>
+                                                        </tr>
+                                                    </tbody>
+                                                    <tbody id="waterReqDetailsBody1">
+                                                    </tbody>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td colspan="6"><h5 class="text-primary mb-0 text-center">Usage</h5></td>
+                                                        </tr>
+                                                    </tbody>
+                                                    <tbody id="waterRequiredUsae1">
+                                                    </tbody>
+                                                </table>
+                                            </div>
+
+                                            <div class="col-lg-4 my-3">
+                                                <p id="messageForErrorWaterRequirement" style="color:forestgreen"></p>
+
+                                            </div>
+                                            <button type="button" onclick="addBreakupofWaterRequirement();" class="btnNext btn-next">Save</button>
+                                            <div class="my-3 text-end">
+                                                @*  <button type="button" onclick="addBreakupofWaterRequirementNext(this.getAttribute('id'));" class="btnNext btn-next">next</button>
+                                                <button type="button" class="btnNext btn-prev">prev</button>
+                                                <button type="button" onclick="addBreakupofWaterRequirementDraft(this.getAttribute('id'));" class="btnNext btn-draft">Save Draft</button> *@
+
+                                            </div>
+
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script type="text/javascript">
+
+    jQuery(document).ready(function ($) {
+        GetAppWaterRequirementDetails($("#ApplicationCode").val());
+    });
+    $(document).on('change', '.RequirementExitingQuantumPerDay', function () {
+        RequirementCalculated();
+    });
+    $(document).on('change', '.RequirementProposedQuantumPerDay', function () {
+        RequirementCalculated();
+    });
+    $(document).on('change', '.RequirementNoOfOperationalDays', function () {
+        RequirementCalculated();
+    });
+
+
+    $(document).on('change', '.WaterAvailabilityExitingQuantumPerDay', function () {
+        WaterAvailabilityCalculated();
+    });
+    $(document).on('change', '.WaterAvailabilityProposedQuantumPerDay', function () {
+        WaterAvailabilityCalculated();
+    });
+    $(document).on('change', '.WaterAvailabilityNoOfOperationalDays', function () {
+        WaterAvailabilityCalculated();
+    });
+
+    $(document).on('change', '.WaterRequiredUsaeExitingQuantumPerDay', function () {
+        WaterRequiredUsaeCalculated();
+    });
+    $(document).on('change', '.WaterRequiredUsaeProposedQuantumPerDay', function () {
+        WaterRequiredUsaeCalculated();
+    });
+    $(document).on('change', '.WaterRequiredUsaeNoOfOperationalDays', function () {
+        WaterRequiredUsaeCalculated();
+    });
+
+
+    function RequirementCalculated() {
+        for (i = 0; i < $(".RequirementExitingQuantumPerDay").length; i++) {
+            var TotalValue = 0;
+            var MainTotal = 0;
+            var ExitingQuantumPerDay = $(".RequirementExitingQuantumPerDay")[i].value;
+            var ProposedQuantumPerDay = $(".RequirementProposedQuantumPerDay")[i].value;
+            var RequirementNoOfOperationalDays = $(".RequirementNoOfOperationalDays")[i].value;
+            TotalValue = parseFloat(ExitingQuantumPerDay) + parseFloat(ProposedQuantumPerDay);
+            var RequirementQuantumTotalPerDay = TotalValue.toFixed(2);
+            $(".RequirementQuantumTotalPerDay")[i].value = TotalValue.toFixed(2);
+            MainTotal = parseFloat(TotalValue) * parseFloat(RequirementNoOfOperationalDays);
+            $(".RequirementAnnualQuantum")[i].value = MainTotal.toFixed(2);
+
+        }
+    };
+
+    function WaterAvailabilityCalculated() {
+        for (i = 0; i < $(".WaterAvailabilityExitingQuantumPerDay").length; i++) {
+            var TotalValue = 0;
+            var MainTotal = 0;
+            var ExitingQuantumPerDay = $(".WaterAvailabilityExitingQuantumPerDay")[i].value;
+            var ProposedQuantumPerDay = $(".WaterAvailabilityProposedQuantumPerDay")[i].value;
+            var RequirementNoOfOperationalDays = $(".WaterAvailabilityNoOfOperationalDays")[i].value;
+            TotalValue = parseFloat(ExitingQuantumPerDay) + parseFloat(ProposedQuantumPerDay);
+            var RequirementQuantumTotalPerDay = TotalValue.toFixed(2);
+            $(".WaterAvailabilityQuantumTotalPerDay")[i].value = TotalValue.toFixed(2);
+            MainTotal = parseFloat(TotalValue) * parseFloat(RequirementNoOfOperationalDays);
+            $(".WaterAvailabilityAnnualQuantum")[i].value = MainTotal.toFixed(2);
+
+        }
+    };
+
+    function WaterRequiredUsaeCalculated() {
+        for (i = 0; i < $(".WaterRequiredUsaeExitingQuantumPerDay").length; i++) {
+            var TotalValue = 0;
+            var MainTotal = 0;
+            var ExitingQuantumPerDay = $(".WaterRequiredUsaeExitingQuantumPerDay")[i].value;
+            var ProposedQuantumPerDay = $(".WaterRequiredUsaeProposedQuantumPerDay")[i].value;
+            var RequirementNoOfOperationalDays = $(".WaterRequiredUsaeNoOfOperationalDays")[i].value;
+            TotalValue = parseFloat(ExitingQuantumPerDay) + parseFloat(ProposedQuantumPerDay);
+            var RequirementQuantumTotalPerDay = TotalValue.toFixed(2);
+            $(".WaterRequiredUsaeQuantumTotalPerDay")[i].value = TotalValue.toFixed(2);
+            MainTotal = parseFloat(TotalValue) * parseFloat(RequirementNoOfOperationalDays);
+            $(".WaterRequiredUsaeAnnualQuantum")[i].value = MainTotal.toFixed(2);
+
+        }
+    };
+    function GetAppWaterRequirementDetails(appCode) {
+
+        if (appCode > 0) {
+            $.ajax({
+                url: '../../WaterRequirementDetails/GetAppWaterRequirementDetails',
+                type: 'POST',
+                dataType: "json",
+
+                data: { AppCode: appCode },
+                success: function (response) {
+                   
+               
+
+                    $("#BreakupofWaterRequirementBody1").empty();
+                    $("#waterReqDetailsBody1").empty();
+                    $("#waterRequiredUsae1").empty();
+                    for (const item of response.groundWaterRequirement) {
+                        $("#BreakupofWaterRequirementBody1").append(`
+                                        <tr class='BreakupofWaterRequirement'>
+                                                    <td><label class="col-sm-2 col-form-label" class="class="RequirementWaterRequirementActivityName"">${item.waterRequirementActivityName} </label>
+                                                <input type='hidden' value="${item.appWaterRequirementID}" class='hdnWaterRequirementActivity'/>
+                                                <input type='hidden' value="${item.waterRequirementActivityCode}"   class='hdnWaterRequirementActivityCode'/>
+                                                <input type='hidden' value="${item.waterRequirementCategoryCode}" class='hdnwaterRequirementCategoryCode'/>
+                                        </td>
+                                            <td><input type="number"  min="0"   class="form-control RequirementExitingQuantumPerDay"  value="${item.exitingQuantumPerDay}"></td>
+                                            <td><input type="number"  min="0"   class="form-control RequirementProposedQuantumPerDay"  value="${item.proposedQuantumPerDay}"></td>
+                                            <td><input type="number"  min="0" disabled=disabled  class="form-control RequirementQuantumTotalPerDay"   value="${item.quantumTotalPerDay}"></td>
+                                            <td><input type="number"  min="0"   class="form-control RequirementNoOfOperationalDays"   value="${item.noOfOperationalDays}"></td>
+                                                <td><input type="number"  min="0" disabled=disabled  class="form-control RequirementAnnualQuantum" placeholder="" value="${item.annualQuantum}"></td>
+                                    </tr>
+                                    `);
+                    }
+                    for (const item of response.waterAvailability) {
+                        $("#waterReqDetailsBody1").append(`
+                                                <tr class='WaterAvailability'>
+                                                    <td><label class="col-sm-2 col-form-label" class="WaterAvailabilityWaterRequirementActivityName">${item.waterRequirementActivityName} </label>
+                                                   <input type='hidden' value="${item.appWaterRequirementID}"  class='hdnWaterAvailabilityappWaterRequirementID'/>
+                                            <input type='hidden' value="${item.waterRequirementActivityCode}"   class='hdnWaterAvailabilityActivityCode'/>
+                                            <input type='hidden' value="${item.waterRequirementCategoryCode}" class='hdnWaterAvailabilityCategoryCode'/>
+                                            </td>
+                                                <td><input type="number"  min="0"   class="form-control WaterAvailabilityExitingQuantumPerDay"  value="${item.exitingQuantumPerDay}"></td>
+                                                    <td><input type="number"  min="0"   class="form-control WaterAvailabilityProposedQuantumPerDay"  value="${item.proposedQuantumPerDay}"></td>
+                                                    <td><input type="number"  min="0" disabled=disabled  class="form-control WaterAvailabilityQuantumTotalPerDay"   value="${item.quantumTotalPerDay}"></td>
+                                                <td><input type="number"  min="0"   class="form-control WaterAvailabilityNoOfOperationalDays"   value="${item.noOfOperationalDays}"></td>
+                                                        <td><input type="number"  min="0" disabled=disabled  class="form-control WaterAvailabilityAnnualQuantum" placeholder="" value="${item.annualQuantum}"></td>
+                                        </tr>
+                                        `);
+                    }
+                    for (const item of response.waterUsage) {
+                        $("#waterRequiredUsae1").append(`
+                            <tr class="WaterUsage">
+                                        <td><label class="col-sm-2 col-form-label" class="WaterRequiredUsaeWaterRequirementActivityName" >${item.WaterUsageActivityName} </label>
+                                    <input type='hidden' value="${item.appWaterRequirementID}" class='hdnWaterRequiredUsaeAppWaterRequirementID'/>
+                                <input type='hidden' value="${item.waterRequirementActivityCode}"   class='hdnWaterRequiredUsaeWaterRequirementActivityCode'/>
+                                <input type='hidden' value="${item.waterRequirementCategoryCode}" class='hdnWaterRequiredUsaeWaterRequirementCategoryCode'/>
+                                </td>
+                                <td><input type="number"  min="0" class="form-control WaterRequiredUsaeExitingQuantumPerDay"  value="${item.exitingQuantumPerDay}"></td>
+                                            <td><input type="number"  min="0"   class="form-control WaterRequiredUsaeProposedQuantumPerDay"  value="${item.proposedQuantumPerDay}"></td>
+                                            <td><input type="number"  min="0" disabled=disabled  class="form-control WaterRequiredUsaeQuantumTotalPerDay"   value="${item.quantumTotalPerDay}"></td>
+                                            <td><input type="number"  min="0"   class="form-control WaterRequiredUsaeNoOfOperationalDays"   value="${item.noOfOperationalDays}"></td>
+                                                <td><input type="number"  min="0" disabled=disabled  class="form-control WaterRequiredUsaeAnnualQuantum" placeholder="" value="${item.annualQuantum}"></td>
+                                </tr>
+                                `);
+                    }
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+    }
+    function addBreakupofWaterRequirement() {
+        var ApplicationCode = $("#ApplicationCode").val();
+        var ManApplicationWaterRequirement = {};
+        var GroundWaterRequirements = [];
+        var GroundWaterRequirementRows = $(".BreakupofWaterRequirement");
+        $.each(GroundWaterRequirementRows, function (key, value) {
+            var GroundWaterRequirement = {};
+            GroundWaterRequirement["AppWaterRequirementID"] = $(this).find(".hdnWaterRequirementActivity").val();
+            GroundWaterRequirement["ApplicationCode"] = ApplicationCode;
+            GroundWaterRequirement["WaterRequirementActivityName"] = "";// $(this).find(".RequirementWaterRequirementActivityName").val();
+            GroundWaterRequirement["WaterRequirementActivityCode"] = $(this).find(".hdnWaterRequirementActivityCode").val();
+            GroundWaterRequirement["WaterRequirementCategoryCode"] = $(this).find(".hdnwaterRequirementCategoryCode").val();
+            GroundWaterRequirement["ExitingQuantumPerDay"] = $(this).find(".RequirementExitingQuantumPerDay").val();
+            GroundWaterRequirement["ProposedQuantumPerDay"] = $(this).find(".RequirementProposedQuantumPerDay").val();
+            GroundWaterRequirement["QuantumTotalPerDay"] = $(this).find(".RequirementQuantumTotalPerDay").val();
+            GroundWaterRequirement["NoOfOperationalDays"] = $(this).find(".RequirementNoOfOperationalDays").val();
+            GroundWaterRequirement["AnnualQuantum"] = $(this).find(".RequirementAnnualQuantum").val();
+            GroundWaterRequirements.push(GroundWaterRequirement);
+            //}
+        });
+        ManApplicationWaterRequirement["GroundWaterRequirement"] = GroundWaterRequirements;
+        var WaterAvailabilitys = [];
+        var WaterAvailabilityRows = $(".WaterAvailability");
+        $.each(WaterAvailabilityRows, function (key, value) {
+            var WaterAvailability = {};
+            WaterAvailability["AppWaterRequirementID"] = $(this).find(".hdnWaterAvailabilityappWaterRequirementID").val();
+            WaterAvailability["ApplicationCode"] = ApplicationCode;
+            WaterAvailability["WaterRequirementActivityName"] = "";// $(this).find(".WaterAvailabilityWaterRequirementActivityName").val();
+            WaterAvailability["WaterRequirementActivityCode"] = $(this).find(".hdnWaterAvailabilityActivityCode").val();
+            WaterAvailability["WaterRequirementCategoryCode"] = $(this).find(".hdnWaterAvailabilityCategoryCode").val();
+            WaterAvailability["ExitingQuantumPerDay"] = $(this).find(".WaterAvailabilityExitingQuantumPerDay").val();
+            WaterAvailability["ProposedQuantumPerDay"] = $(this).find(".WaterAvailabilityProposedQuantumPerDay").val();
+            WaterAvailability["QuantumTotalPerDay"] = $(this).find(".WaterAvailabilityQuantumTotalPerDay").val();
+            WaterAvailability["NoOfOperationalDays"] = $(this).find(".WaterAvailabilityNoOfOperationalDays").val();
+            WaterAvailability["AnnualQuantum"] = $(this).find(".WaterAvailabilityAnnualQuantum").val();
+            WaterAvailabilitys.push(WaterAvailability);
+            //}
+        });
+        ManApplicationWaterRequirement["WaterAvailability"] = WaterAvailabilitys;
+
+        var WaterUsages = [];
+        var WaterUsageRows = $(".WaterUsage");
+        $.each(WaterUsageRows, function (key, value) {
+            var WaterUsage = {};
+            WaterUsage["AppWaterRequirementID"] = $(this).find(".hdnWaterRequiredUsaeAppWaterRequirementID").val();
+            WaterUsage["ApplicationCode"] = ApplicationCode;
+            WaterUsage["WaterRequirementActivityName"] = "";// $(this).find(".WaterRequiredUsaeWaterRequirementActivityName").val();
+            WaterUsage["WaterRequirementActivityCode"] = $(this).find(".hdnWaterRequiredUsaeWaterRequirementActivityCode").val();
+            WaterUsage["WaterRequirementCategoryCode"] = $(this).find(".hdnWaterRequiredUsaeWaterRequirementCategoryCode").val();
+            WaterUsage["ExitingQuantumPerDay"] = $(this).find(".WaterRequiredUsaeExitingQuantumPerDay").val();
+            WaterUsage["ProposedQuantumPerDay"] = $(this).find(".WaterRequiredUsaeProposedQuantumPerDay").val();
+            WaterUsage["QuantumTotalPerDay"] = $(this).find(".WaterRequiredUsaeQuantumTotalPerDay").val();
+            WaterUsage["NoOfOperationalDays"] = $(this).find(".WaterRequiredUsaeNoOfOperationalDays").val();
+            WaterUsage["AnnualQuantum"] = $(this).find(".WaterRequiredUsaeAnnualQuantum").val();
+            WaterUsages.push(WaterUsage);
+            //}
+        });
+        ManApplicationWaterRequirement["WaterUsage"] = WaterUsages;
+
+        $.ajax({
+            url: '../../WaterRequirementDetails/AddBreakupofWaterRequirement',
+            dataType: "json",
+            type: "POST",
+            data: { "ApplicationWaterRequirement": JSON.stringify(ManApplicationWaterRequirement) },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            success: function (response) {
+                GetAppWaterRequirementDetails(ApplicationCode)
+                alert("Data Save Successfully");
+                // $("#messageForErrorNBCNonDetail").html("Data Save Successfully");
+                return false;
+            },
+            error: function (err) {
+                //  $("#messageForErrorNBCNonDetail").html("Data Save Successfully");
+                GetAppWaterRequirementDetails(ApplicationCode)
+                alert("error on page");
+                return false;
+            }
+        });
+    }
+
+
+</script>

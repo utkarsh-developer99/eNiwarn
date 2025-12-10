@@ -1,0 +1,776 @@
+﻿@using eNiwarn.Domain.Entities.Common
+﻿@using eNiwarn.Domain.Entities.User;
+@using Microsoft.AspNetCore.Hosting;
+@using Newtonsoft.Json;
+@inject IHttpContextAccessor _contx;
+@inject IConfiguration _configuration;
+@inject IHostingEnvironment _HostingEnvironment;
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+@{
+    var modelData = ViewData["UserData"] as Users;
+    var Path = _HostingEnvironment.WebRootPath + "\\" + "MinistryJson\\ministry.json";
+    var ReadFile = File.ReadAllText(Path);
+    var itemdata = JsonConvert.DeserializeObject<List<Comman_HeaderDetail>>(ReadFile);
+    // var itemdata = MinistryJsonData.FirstOrDefault();
+
+}
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] BhuNeer APP</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="~/images/favicon.ico" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" asp-append-version="true" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
+          rel="stylesheet" asp-append-version="true" />
+
+    <!-- Icons. Uncomment required icon fonts -->
+
+    <link rel="stylesheet" href="~/userprofile/vendor/fonts/boxicons.css" />
+
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="~/userprofile/vendor/css/core.css" class="template-customizer-core-css" />
+
+    <link rel="stylesheet" href="~/userprofile/vendor/css/theme-default.css" class="template-customizer-theme-css" />
+    <link rel="stylesheet" href="~/userprofile/css/demo.css" asp-append-version="true" />
+
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href="~/userprofile/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+
+    <link rel="stylesheet" href="~/userprofile/vendor/libs/apex-charts/apex-charts.css" />
+    <link href="~/datatable/datatables.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/chosen/prism.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/chosen/chosen.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/jquery/jquery-ui.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Page CSS -->
+    <link href="~/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
+    <link href="~/css/common.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Helpers -->
+    <script src="~/userprofile/vendor/js/helpers.js"></script>
+
+    <script src="~/jquery/jquery.min.js" asp-append-version="true"></script>
+    <script src="~/jquery/jquery-ui.js" asp-append-version="true"></script>
+    <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
+    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
+    @*<script src="~/userprofile/js/config.js"></script>*@
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/Custom/inputFields.js" asp-append-version="true"></script>
+    <script src="~/js/apiLayout.js" asp-append-version="true"></script>
+    <script src="~/sweetalert2/sweetalert2.all.min.js"></script>
+    <style>
+        #elapsedTime {
+            font-size: 18px;
+            font-family: 'Arial', sans-serif;
+            /* text-align: center; */
+            /* background: #0d528b; */
+            padding: 0px 14px;
+            /* border: 1px solid; */
+            border-radius: 23px;
+            margin-right: 13px;
+        }
+
+            #elapsedTime .part {
+                display: inline;
+            }
+
+            #elapsedTime .hours {
+                color: red; /* or any color you like */
+            }
+
+            #elapsedTime .separator {
+                color: blue; /* color for the colon */
+            }
+
+            #elapsedTime .minutes {
+                color: green; /* color for minutes */
+            }
+    </style>
+    <script asp-append-version="true">
+        var tgItem = "";
+        window.onload = function () {
+            if (sessionStorage.getItem("tgShow") == "show") {
+                $(".layout-page").parents(".layout-container").addClass("tgFull");
+                //$(".layout-page").parents(".layout-container").addClass("tgFull");
+            } else {
+                //  $(".layout-page").parents(".layout-container").removeClass("tgFull");
+            }
+        }
+        $(function () {
+            $(".datepicker").datepicker({
+                changeMonth: true,
+                changeYear: true
+            });
+        });
+        $(document).ready(function () {
+            // timeCount();
+            $("span#tt").click(function () {
+                if (sessionStorage.getItem("tgShow") == null) {
+                    sessionStorage.setItem("tgShow", "show");
+                    $(".layout-page").parents(".layout-container").addClass("tgFull");
+                } else {
+                    $(".layout-page").parents(".layout-container").removeClass("tgFull");
+                    sessionStorage.removeItem("tgShow");
+                }
+            });
+        });
+        document.addEventListener('DOMContentLoaded', (event) => {
+
+            // Set the countdown duration in minutes
+            var countdownMinutes = 60;
+            var countdownMs = countdownMinutes * 60 * 1000; // Convert minutes to milliseconds
+
+            var endTime = new Date(new Date().getTime() + countdownMs);
+            var elapsedTimeElement = document.getElementById('elapsedTime');
+
+            function updateElapsedTime() {
+                var now = new Date();
+                var remainingTimeMs = endTime - now;
+
+                if (remainingTimeMs <= 0) {
+                    //   elapsedTimeElement.innerText = '00:00';
+                    elapsedTimeElement.innerHTML = `
+                                                                        <span>Session Out Time</span>
+                                                                        <span class="part hours">00</span>
+                                                                        <span class="part separator">:</span>
+                                                                        <span class="part minutes">00</span>
+                                                                    `;
+                    clearInterval(timerInterval);
+                    return;
+                }
+
+                var remainingMinutes = Math.floor(remainingTimeMs / (60 * 1000));
+                var remainingSeconds = Math.floor((remainingTimeMs % (60 * 1000)) / 1000);
+
+                // Format minutes and seconds to always show two digits
+                var formattedMinutes = remainingMinutes.toString().padStart(2, '0');
+                var formattedSeconds = remainingSeconds.toString().padStart(2, '0');
+
+                const formattedTime = `<span>Session Out Time</span>
+                                                                        <span class="part hours">${formattedMinutes}</span>
+                                                                        <span class="part separator">:</span>
+                                                                        <span class="part minutes">${formattedSeconds}</span>
+                                                            `;
+                elapsedTimeElement.innerHTML = formattedTime;
+
+                // elapsedTimeElement.innerText = `${formattedMinutes}:${formattedSeconds}`;
+            }
+
+            // Update the elapsed time every second
+            var timerInterval = setInterval(updateElapsedTime, 1000);
+
+
+        });
+
+        function showLoaderClicked(idLink) {
+            $(`${idLink}`).click(function () {
+                let attrHref = $(this).attr("href");
+                let attrTarget = $(this).attr("target");
+                if (attrHref != "" && attrHref != "javascript:void(0);" && attrHref != undefined && attrTarget != "_blank") {
+                    showLoader();
+                }
+            })
+        }
+    </script>
+
+
+
+</head>
+<body>
+    @await Html.PartialAsync("~/Views/Shared/PartialLoader.cshtml")
+    <div class="overlay" id="overlay"></div>
+    @*  <p class="loadingText"><span>Loading...</span></p> *@
+    <!-- Layout wrapper -->
+    <div class="content_wrapper">
+        <div class="layout-wrapper layout-content-navbar">
+            <div class="layout-container">
+                <!-- Menu -->
+                @*      <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme dashboardApi">
+                <div class="app-brand demo">
+                <a href="index.html" class="app-brand-link">
+                <span class="app-brand-logo left-logo-sidebar">
+                @await Html.PartialAsync("~/Views/Shared/PartialLogo.cshtml")
+
+
+                </span>
+
+                </a>
+
+                <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+                <i class="bx bx-chevron-left bx-sm align-middle"></i>
+                </a>
+                </div>
+
+                <div class="menu-inner-shadow"></div>
+
+                <ul class="menu-inner py-1">
+
+                <li class="menu-item" data-menu-item="Index">
+                <a asp-area="" asp-action="NSWSUser" asp-controller="ProfileDashboard" class="menu-link" id="ApiDash">
+                <i class="menu-icon tf-icons bx bx-home-circle"></i>
+                <div data-i18n="Analytics">Dashboard</div>
+                </a>
+                </li>
+
+                <hr />
+
+                @if (modelData.isActive)
+                {
+
+
+                <li class="menu-item" data-menu-item="Checkeligibility">
+                <a asp-area="External" asp-action="Checkeligibility" asp-controller="PP" class="menu-link">
+                <i class='bx bx-list-check menu-icon '></i>
+                <div data-i18n="ApplicationEligibility">Check Application Eligibility</div>
+                </a>
+                </li>
+                <li class="menu-item" data-menu-item="ChargeCalculation">
+                <a asp-area="External" asp-action="ChargeCalculation" asp-controller="AppBasicDetails" class="menu-link">
+                <i class='bx bx-list-check menu-icon '></i>
+                <div data-i18n="ChargeCalculation">Charge Calculator</div>
+                </a>
+                </li>
+                <li class="menu-item" data-menu-item="DocumentCheckList">
+                <a asp-area="External" asp-action="DocumentCheckList" asp-controller="AppBasicDetails" class="menu-link">
+                <i class='bx bx-list-check menu-icon '></i>
+                <div data-i18n="DocumentCheckList">Document Check List</div>
+                </a>
+                </li>
+
+
+                }
+                <li class="menu-item" data-menu-item="Log">
+                <a class="menu-link" data-bs-toggle="modal" data-bs-target="#modalToggle1">
+                <i class="bx bx-power-off me-2"></i>
+                <span class="align-middle">Log Out</span>
+                </a>
+                </li>
+
+
+                </ul>
+                <span id="tt"><i class='bx bx-menu'></i></span>
+                </aside> *@
+                <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme dashboardnorms">
+                    @* <div class="app-brand demo"> *@
+                    <div class="extLogo demo my-2">
+                        <a asp-area="" asp-action="Index" asp-controller="ProfileDashboard">
+                            <span class="app-brand-logo left-logo-sidebar">
+                                @await Html.PartialAsync("~/Views/Shared/PartialLogo.cshtml")
+                                @* <img src="@itemdata[0].Logo_Url" class="img-fluid logoBhu" alt="Bhu Nir App" /> *@
+                                @*<img class="img-logo img-fluid" src="~/images/eniwarn.png" />*@
+
+                            </span>
+                            @*<span class="app-brand-text demo menu-text ms-2 logotxt"><span class="etext">e</span>NIWARN</span>*@
+                        </a>
+
+                        <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+                            <i class="bx bx-chevron-left bx-sm align-middle"></i>
+                        </a>
+                    </div>
+
+                    <div class="menu-inner-shadow"></div>
+
+                    <ul class="menu-inner py-1">
+                        <!-- Dashboard -->
+                        <li class="menu-item" data-menu-item="Index">
+                            <a asp-area="" asp-action="Index" asp-controller="ProfileDashboard" class="menu-link">
+                                <i class="menu-icon tf-icons bx bx-home-circle"></i>
+                                <div data-i18n="Analytics">Dashboard</div>
+                            </a>
+                        </li>
+                        <li class="menu-item" data-menu-item="Account Setting">
+                            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                <i class="menu-icon bx bx-user-circle"></i>
+                                <div data-i18n="Account Settings">Account Settings</div>
+                            </a>
+                            <ul class="menu-sub">
+
+                                <li class="menu-item" data-menu-item="CompanyProfile">
+                                    <a asp-area="" asp-action="CompanyProfile" asp-controller="ProfileDashboard" class="menu-link">
+                                        <i class='bx bxs-user-account menu-icon '></i>
+                                        <div data-i18n="Account">Company Profile</div>
+                                    </a>
+                                </li>
+                                <li class="menu-item" data-menu-item="Quick_Start_Guide">
+                                        <a asp-action="RequestForEmailMobileUpdate" asp-controller="Help" class="menu-link">
+                                            <i class='menu-icon bx bxs-calculator'></i>
+                                            <div data-i18n="RequestForEmailMobileUpdate">Request For Email/Mobile Update</div>
+                                        </a>
+                                </li>
+                                @*  <li class="menu-item" data-menu-item="CreatePassword">
+                                <a asp-action="CreatePassword" asp-controller="Login" asp-route-id="@modelData.UserID" class="menu-link">
+                                <i class='bx bxs-grid menu-icon'></i>
+                                <div data-i18n="Notifications">Change Password</div>
+                                </a>
+                                </li> *@
+
+                            </ul>
+                        </li>
+
+                        <hr />
+
+                        @if (modelData.CompanyName != null)
+                        {
+                            <li class="menu-item" data-menu-item="ApplicationBasicDetails">
+                                <a asp-area="External" asp-action="AppBasicDetails" asp-controller="ApplicationBasicDetails" class="menu-link">
+                                    <i class='bx bx-news menu-icon '></i>
+                                    <div data-i18n="Account">Apply For Fresh Application</div>
+                                </a>
+                            </li>
+
+                            @*    <li class="menu-item" data-menu-item="ApplicationBasicRenewDetails">
+                        <a asp-area="External" asp-action="RenewNocapApplication" asp-controller="Renew" class="menu-link">
+                        <i class='bx bx-news menu-icon '></i>
+                        <div data-i18n="Account">Apply For Renew Application</div>
+                        </a>
+                        </li> *@
+                            <li class="menu-item" data-menu-item="SelfComplianceData">
+                                <a asp-area="External" asp-action="SelfCompliance" asp-controller="SelfCompliance" class="menu-link">
+                                    <i class='menu-icon bx bx-bar-chart-square'></i>
+                                    <div data-i18n="SelfCompliance">Self Compliance</div>
+                                </a>
+                            </li>
+
+
+                            @* <li class="menu-item" data-menu-item="Renew_Pending_Payment_Grid_Data">
+                        <a asp-area="External" asp-action="Renew_Pending_Payment_Grid" asp-controller="Renew" class="menu-link">
+                        <i class='bx bx-news menu-icon '></i>
+                        <div data-i18n="Account">Renew Pending Payment Details</div>
+                        </a>
+                        </li> *@
+
+                            <li class="menu-item" data-menu-item="SelfInspectionData">
+                                <a asp-area="External" asp-action="SelfInspectionIndex" asp-controller="SelfInspection" class="menu-link">
+                                    <i class='menu-icon bx bx-spreadsheet'></i>
+                                    <div data-i18n="SelfCompliance">Apply For Renewal Application</div>
+                                </a>
+                            </li>
+                            <li class="menu-item" data-menu-item="RaisedQueryEo">
+                                <a asp-area="External" asp-action="RaisedQueryEo" asp-controller="ExRaisedQuery" class="menu-link">
+                                    <i class='bx bx-message-square-edit menu-icon'></i>
+                                    <div data-i18n="appCode">Evaluation Officer Raised Query</div>
+                                </a>
+                            </li>
+
+                            <li class="menu-item" data-menu-item="EAC">
+                                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                    <i class="menu-icon tf-icons bx bx-cube-alt"></i>
+                                    <div data-i18n="EAC">EAC</div>
+                                </a>
+                                <ul class="menu-sub">
+                                    <li class="menu-item" data-menu-item="EACForPPView">
+                                        <a asp-area="External" asp-action="EACForPPView" asp-controller="InternalResponse" class="menu-link">
+                                            <i class='bx bx-time menu-icon'></i>
+                                            <div data-i18n="appCode">EAC Schedule Status</div>
+                                        </a>
+                                    </li>
+                                    <li class="menu-item" data-menu-item="External_EAC_Revise_Report">
+                                        <a asp-area="External" asp-action="External_EAC_Revise_Report" asp-controller="InternalResponse" class="menu-link">
+                                            <i class='bx bxs-report menu-icon'></i>
+                                            <div data-i18n="appCode">EAC Revise Report</div>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="menu-item" data-menu-item="PassbookByApplicationCode">
+                                <a asp-area="External" asp-action="PassbookByApplicationCode" asp-controller="Reports" class="menu-link">
+                                    <i class='menu-icon bx bx-file'></i>
+                                    <div data-i18n="appCode">Passbook</div>
+                                </a>
+                            </li>
+                            @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:IsUploadReceipt").Value) == true)
+                            {
+                                <li class="menu-item" data-menu-item="DirectPaymentUpload">
+                                    <a asp-area="External" asp-action="Index" asp-controller="DirectPayment" class="menu-link">
+                                        <i class='menu-icon bx bx-file'></i>
+                                        <div data-i18n="appCode">Payment Upload Receipt</div>
+                                    </a>
+                                </li>
+                            }
+                            <li class="menu-item" data-menu-item="IssueReporting">
+                                 <a asp-area="External" asp-action="GetAllApplication" asp-controller="Reports" class="menu-link">
+                                    <i class='menu-icon bx bxs-flag'></i>
+                                    <div data-i18n="PPQuery">Issue Reporting</div>
+                                </a>
+                            </li>
+                            <li class="menu-item" data-menu-item="PaymentDetails">
+                                <a asp-area="External" asp-action="GetInvoiceReceiptDetail" asp-controller="AppBasicDetails" class="menu-link">
+                                    <i class='bx bx-message-square-edit menu-icon'></i>
+                                    <div data-i18n="appcode">Payment Details</div>
+                                </a>
+                            </li>
+                            <li class="menu-item" data-menu-item="ChargeRevisionRequest">
+                                <a asp-area="External" asp-action="RequestedChargeRevision" asp-controller="ChargeRevision" class="menu-link">
+                                    <i class='bx bx-refresh-ccw menu-icon'></i>
+                                    <div data-i18n="appcode">Charge Revision Report</div>
+                                </a>
+                            </li>
+
+                            <li class="menu-item" data-menu-item="RaisedQueryEo">
+                                <a asp-area="External" asp-action="GetReportsListByUser" asp-controller="Reports" class="menu-link">
+                                    <i class='bx bxs-report menu-icon'></i>
+                                    <div data-i18n="appCode">Reports</div>
+                                </a>
+                            </li>
+                            @*   <li class="menu-item" data-menu-item="Application_Paid_List">
+                        <a asp-area="External" asp-action="Application_Paid_List" asp-controller="AppBasicDetails" class="menu-link">
+                        <i class='menu-icon bx bx-file'></i>
+                        <div data-i18n="appCode">Application Paid List</div>
+                        </a>
+                        </li> *@
+
+                            <li class="menu-item" data-menu-item="Utility">
+                                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                    <i class='menu-icon bx bx-cube'></i>
+                                    <div data-i18n="Utility">Utility</div>
+                                </a>
+                                <ul class="menu-sub">
+                                    <li class="menu-item" data-menu-item="Checkeligibility">
+                                        <a asp-area="External" asp-action="Checkeligibility" asp-controller="PP" class="menu-link">
+                                            <i class='bx bx-file menu-icon'></i>
+                                            <div data-i18n="ApplicationEligibility">Check Application Eligibility</div>
+                                        </a>
+                                    </li>
+                                    <li class="menu-item" data-menu-item="Charge Calculation">
+                                        <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                            <i class="menu-icon tf-icons bx bx-dock-top"></i>
+                                            <div data-i18n="ChargeCalculation">ChargeCalculation</div>
+                                        </a>
+                                        <ul class="menu-sub">
+                                            <li class="menu-item" data-menu-item="ChargeCalculation">
+                                                <a asp-area="External" asp-action="ChargeCalculation" asp-controller="AppBasicDetails" class="menu-link">
+                                                    <i class='bx bx-calculator menu-icon'></i>
+                                                    <div data-i18n="ChargeCalculation">New</div>
+                                                </a>
+                                            </li>
+                                            <li class="menu-item" data-menu-item="RenewChargeCalculation">
+                                                <a asp-area="External" asp-action="RenewChargeCalculation" asp-controller="AppBasicDetails" class="menu-link">
+                                                    <i class='menu-icon bx bxs-calculator'></i>
+                                                    <div data-i18n="RenewChargeCalculation">Renew</div>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </li>
+
+
+                                    <li class="menu-item" data-menu-item="DocumentCheckList">
+                                        <a asp-area="External" asp-action="DocumentCheckList" asp-controller="AppBasicDetails" class="menu-link">
+                                            <i class='bx bx-list-check menu-icon '></i>
+                                            <div data-i18n="DocumentCheckList">Document Check List</div>
+                                        </a>
+                                    </li>
+                                    @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:IsGrievance").Value) == true)
+                                    {
+                                        <li class="menu-item" data-menu-item="Grievance">
+                                            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                                <i class="menu-icon tf-icons bx bx-dock-top"></i>
+                                                <div data-i18n="Grievance">Grievance</div>
+                                            </a>
+                                            <ul class="menu-sub">
+                                                <li class="menu-item" data-menu-item="GrievanceDashboard">
+                                                    <a asp-area="External" asp-action="Dashboard" asp-controller="PPGrievance" class="menu-link">
+                                                        <i class='bx bx-home-circle '></i>
+                                                        <div data-i18n="GrievanceDashboard">Grievance Dashboard</div>
+                                                    </a>
+                                                </li>
+                                                <li class="menu-item" data-menu-item="FileGrievance">
+                                                    <a asp-area="External" asp-action="grievanceBasicDetails" asp-controller="PPGrievance" class="menu-link">
+                                                        <i class='bx bx-plus-circle '></i>
+                                                        <div data-i18n="FileGrievance">File New Grievance</div>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </li>
+                                    }
+                                </ul>
+                            </li>
+
+                            <li class="menu-item" data-menu-item="Help">
+                                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                    @* <a href="~/pdf/Quick Start Guide.pdf" target="_blank" class="menu-link"> *@
+                                    <i class='menu-icon bx bx-help-circle'></i>
+                                    <div data-i18n="appCode">Help</div>
+                                </a>
+                                <ul class="menu-sub">
+                                    @* <li class="menu-item" data-menu-item="Quick_Start_Guide">
+                                        <a asp-action="RequestForEmailMobileUpdate" asp-controller="Help" class="menu-link">
+                                            <i class='menu-icon bx bxs-calculator'></i>
+                                            <div data-i18n="RequestForEmailMobileUpdate">Request For Email/Mobile Update</div>
+                                        </a>
+                                    </li> *@
+                                    <li class="menu-item" data-menu-item="Quick_Start_Guide">
+                                        <a href="~/pdf/Quick Start Guide.pdf" target="_blank" class="menu-link">
+                                            <i class='bx bx-time menu-icon'></i>
+                                            <div data-i18n="appCode">Quick Start Guide</div>
+                                        </a>
+                                    </li>
+                                    <li class="menu-item" data-menu-item="Geo_Tagged_Photos">
+                                        <a href="~/pdf/steps_geotagged_photos.pdf" target="_blank" class="menu-link">
+                                            <i class='bx bxs-report menu-icon'></i>
+                                            <div data-i18n="appCode">GeoTag Photo Guide</div>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+
+                        <li class="menu-item" data-menu-item="Log">
+                            <a class="menu-link" data-bs-toggle="modal" data-bs-target="#modalToggle1">
+                                <i class="bx bx-power-off me-2 menu-icon"></i>
+                                <span class="align-middle">Log Out</span>
+                            </a>
+                        </li>
+
+
+                    </ul>
+                    <span id="tt"><i class='bx bx-menu'></i></span>
+                </aside>
+                <!-- / Menu -->
+                <!-- Layout container -->
+                <div class="layout-page">
+                    <!-- Navbar -->
+                    <nav class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center"
+                         id="layout-navbar">
+                        <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+                            <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
+                                <i class="bx bx-menu bx-sm"></i>
+                            </a>
+                        </div>
+
+                        <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
+                            <!-- Search -->
+                            <div class="navbar-nav align-items-center">
+                                <div class="nav-item d-flex align-items-center">
+                                    <p style=" padding-top: 15px;">
+
+                                        <span class="fw-semibold d-block text-dark">
+                                            <b>Welcome : &nbsp;</b>
+                                            @if (modelData.CompanyName != null)
+                                            {
+                                                <span> @modelData.FirstName @modelData.LastName</span>
+                                                <span> [@modelData.CompanyName]</span>
+                                            }
+                                        </span>
+                                    </p>
+                                </div>
+                                @*   <p>
+                                @_contx.HttpContext.Session.GetInt32("_UserID");
+                                </p>*@
+                            </div>
+
+                            @*<div class="navbar-nav align-items-center mx-auto">
+                            <div class="nav-item d-flex align-items-center">
+                            <h3 class="text-primary">Application Form</h3>
+                            </div>
+                            </div>*@
+                            <!-- /Search -->
+
+                            <ul class="navbar-nav flex-row align-items-center ms-auto">
+                                <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                                    <div class="navbar-nav align-items-center">
+                                        <div class="nav-item d-flex align-items-center">
+                                            @* <div class="text-dark">Session Out Time Remaining </div>  *@
+                                            <div id="elapsedTime"></div>
+                                            @* <p style=" padding-top: 15px;"><b>Last Login : </b></p>
+                                            @if (modelData.LastLogin != null)
+                                            {
+                                                <span>@modelData.LastLogin</span>
+                                            } *@
+                                        </div>
+                                        @*   <p>
+                                        @_contx.HttpContext.Session.GetInt32("_UserID");
+                                        </p>*@
+                                    </div>
+                                </li>
+                                <!-- User -->
+                                <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                                    <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                                        <div class="avatar avatar-online">
+                                            <img src="~/userprofile/img/avatars/1.png" alt class="w-px-40 h-auto rounded-circle" />
+                                        </div>
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            <a class="dropdown-item" href="#">
+                                                <div class="d-flex">
+                                                    <div class="flex-shrink-0 me-3">
+                                                        <div class="avatar avatar-online">
+                                                            <img src="~/userprofile/img/avatars/1.png" alt class="w-px-40 h-auto rounded-circle" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex-grow-1">
+                                                        @if (modelData.FirstName != null && modelData.LastName != null)
+                                                        {
+                                                            <span class="fw-semibold d-block">@modelData.FirstName </span>
+                                                        }
+                                                        @*<small class="text-muted">Admin</small>*@
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <div class="dropdown-divider"></div>
+                                        </li>
+                                        <li>
+                                            <a asp-area="" asp-action="UserProfile" asp-controller="ProfileDashboard" class="menu-link">
+                                                <i class="bx bx-user me-2"></i>
+                                                <span class="align-middle">My Profile</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <div class="dropdown-divider"></div>
+                                        </li>
+                                        <li>
+                                            <input id="linkByFP" name="linkByFP" type="hidden" value="@modelData.UserID" />
+                                            <input id="flag" name="flag" type="hidden" value="External" />
+                                            <input type="hidden" name="EmailorMobile" id="EmailorMobile" value="@modelData.Mobile" />
+
+                                            <a asp-action="SendExternalOTP"
+                                               asp-controller="ProfileDashboard"
+                                               asp-route-linkByFP="@modelData.UserID"
+                                               asp-route-flag="External"
+                                               asp-route-EmailorMobile="@modelData.Mobile"
+                                               class="menu-link">
+                                                <i class="bx bx-user me-2"></i>
+                                                <span class="align-middle">Change Password</span>
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <div class="dropdown-divider"></div>
+                                        </li>
+                                        <li>
+                                            <a class="menu-link cursor-pointer" data-bs-toggle="modal" data-bs-target="#modalToggle1">
+                                                <i class="bx bx-power-off me-2"></i>
+                                                <span class="align-middle">Log Out</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!--/ User -->
+                            </ul>
+                        </div>
+                    </nav>
+
+                    <!-- / Navbar -->
+                    <!-- Content wrapper -->
+                    <div class="content-wrapper">
+                        @if (itemdata[0].Marquee_Validate == 1)
+                        {
+                            <marquee direction="left" behavior="alternate" style="font-size: 25px;color: red;">
+                                @itemdata[0].Marquee_Message
+                            </marquee>
+                        }
+                        @if (itemdata[0].Marquee_IssueReporting == 1)
+                        {
+                            <marquee direction="left" behavior="alternate"  scrollamount="5" style="font-size: 15px;color: brown;">
+                               The Issue Reporting Module is now live. All users are requested to report their issues exclusively through the Issue Reporting Module. 
+                                <br/>
+                               Please note that issues submitted via WhatsApp, email, or any other channels will not be entertained.
+                                 <br/>
+                               Thank you for your cooperation.
+                            </marquee>
+                        }
+                        <marquee direction="left" behavior="alternate" style="font-size: 15px;color: red;">
+                            Kind Attention: Any document shared via mail will not be accepted for application processing. Kindly upload all the documents required or enquired by CGWA shall be uploaded in the BhuNeer APP portal only.
+                        </marquee>
+                        <partial name="NotificationAlert" />
+                        @RenderBody()
+
+                        <!-- Footer -->
+                        <footer class="content-footer footer bg-footer-theme">
+                            <div class="container-xxl d-flex flex-wrap justify-content-between py-2 flex-md-row flex-column">
+                                <div class="mb-2 mb-md-0">
+                                    ©
+                                    <script>
+                                        document.write(new Date().getFullYear());
+                                    </script>
+                                    , Design & Developed by <img class="img-fluid" src="~/images/nicLogo.png" />
+
+                                </div>
+                                <div>
+                                    @*<a href="" target="_blank" class="footer-link me-4">More Support</a>*@
+
+                                </div>
+                            </div>
+                        </footer>
+                        <!-- / Footer -->
+
+                        <div class="content-backdrop fade"></div>
+                    </div>
+                    <!-- Content wrapper -->
+                    @*Modal *@
+
+                    @*Modal *@
+                </div>
+
+                <!-- Modal 1-->
+                <div class="modal fade" id="modalToggle1" aria-labelledby="modalToggleLabel" tabindex="-1" style="display: none;" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                @*<h5 class="modal-title" id="modalToggleLabel">Modal 1</h5>*@
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body py-0"><h4 class="text-dark">Are you sure you want to logout?</h4></div>
+                            <div class="modal-footer">
+                                <a class="btn btn-primary logOutWeb" asp-area="" asp-action="Logout" asp-controller="Login">
+                                    Yes
+                                </a>
+                                <a class="btn btn-secondary text-white" data-bs-dismiss="modal">
+                                    No
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- / Layout page -->
+            </div>
+
+            <!-- Overlay -->
+            <div class="layout-overlay layout-menu-toggle"></div>
+        </div>
+    </div>
+    <!-- / Layout wrapper -->
+    <!-- Core JS -->
+    <!-- build:js assets/vendor/js/core.js -->
+    <!--<script src="~/userprofile/vendor/libs/jquery/jquery.js"></script>-->
+    <script src="~/userprofile/vendor/libs/popper/popper.js"></script>
+    <script src="~/datatable/datatables.min.js" asp-append-version="true"></script>
+    <script src="~/userprofile/vendor/js/bootstrap.js"></script>
+    <script src="~/userprofile/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+
+    <script src="~/userprofile/vendor/js/menu.js"></script>
+    <!-- endbuild -->
+    <!-- Vendors JS -->
+    <script src="~/userprofile/vendor/libs/apex-charts/apexcharts.js"></script>
+
+    <!-- Main JS -->
+    <script src="~/userprofile/js/main.js" asp-append-version="true"></script>
+    <script src="~/chosen/chosen.jquery.js" asp-append-version="true"></script>
+    <script src="~/chosen/prism.js" asp-append-version="true"></script>
+    <!-- Page JS -->
+    <script src="~/userprofile/js/dashboards-analytics.js"></script>
+    <script src="~/custom/ajaxhelper.js" asp-append-version="true"></script>
+    <!-- Place this tag in your head or just before your close body tag. -->
+    @* <script async defer src="https://buttons.github.io/buttons.js"></script>*@
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js" asp-append-version="true"></script>
+
+    <script type="text/javascript" asp-append-version="true">
+        new DataTable('.dt-table');
+    </script>
+    @*<script src="~/datatable/datatables.min.js" asp-append-version="true"></script>*@
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

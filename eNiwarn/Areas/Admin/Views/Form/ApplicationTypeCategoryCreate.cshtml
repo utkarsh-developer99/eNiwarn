@@ -1,0 +1,332 @@
+﻿@model eNiwarn.Domain.Entities.Common.ApplicationTypeCategory
+@{
+    ViewData["Title"] = "ApplicationTypeCategoryCreate";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+
+}
+
+<style type="text/css">
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Button trigger modal -->
+            <button type="button" class="btn btn-primary Create" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                Add Application Type Category
+            </button>
+        </div>
+    </div>
+    <hr />
+
+    <div class="row">
+        <div class="card p-4">
+            <div class="col-md-12">
+                <div class="header-elements">
+                    <h1>
+                        Application Type Category
+                    </h1>
+                </div>
+                <div>
+                    <table id="tdApplicationTypeCategory" class="table table-bordered table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Application Type Category Desc</th>
+                                <th>Application Type Description</th>
+                                <th>Water Based</th>
+                                <th>Exemption Allow</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        @*<tbody id="tdApplicationTypeCategory">
+                        </tbody>*@
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staticBackdropLabel">Application Type Category</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <form id="trApplicationTypeCategory">
+                                    <input type="hidden" value="" name="AppTypeCatCode" id="AppTypeCatCode" />
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtAppTypeDescCreate">Application Type Category Desc</label>
+                                        <input type="text" class="form-control" name="AppTypeCatDesc" id="AppTypeCatDesc" oninput="validationhide();" required />
+                                        <span id="errorMsg" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtAppTypeDescCreate">Application Type Code</label>
+                                        @*<input type="text" class="form-control" name="AppTypeCode" id="AppTypeCode" />*@
+                                        <select class="form-control" name="AppTypeCode" id="AppTypeCode" oninput="validationhide();" required>
+                                            <option value="0">--select--</option>
+                                        </select>
+                                        <span id="errorMsg1" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtWaterBasedCreate">Water Based</label>
+                                        <select class="form-control" name="WaterBased" id="WaterBased" oninput="validationhide();" required>
+                                            <option value="">--select--</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                        <span id="errorMsg2" style="color:red"></span>
+                                    </div>
+                                    <div class="form-group mt-3">
+                                        <label for="txtExemptionAllowCreate">Exemption Allow</label>
+                                        <select class="form-control" name="ExemptionAllow" id="ExemptionAllow" oninput="validationhide();" required>
+                                            <option value="">--select--</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                        <span id="errorMsg3" style="color:red"></span>
+                                    </div>
+                                    <div class="row gy-3">
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-primary" id="btnsave" onclick="myFunctionApplication();">Create</button>
+                                            <button type="button" class="btn btn-secondary" id="btnclose" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        GetAllApplicationTypeCategoryList();
+        appbind();
+    })
+
+
+    $("#btnclose").click(function () {
+        $('#btnsave').html('Create');
+        $('#AppTypeCatCode').val("");
+        $('#AppTypeCatDesc').val("");
+        $('#AppTypeCode').val("");
+        $('#WaterBased').val("");
+        $('#ExemptionAllow').val("");
+    });
+
+    function appbind() {
+        $.ajax({
+            url: '../../Form/GetApplicationTypeList',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        console.log(response)
+                        $('#AppTypeCode').append('<option value="' + state.appTypeCode + '">' + state.appTypeDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+    function GetAllApplicationTypeCategoryList() {
+        
+        $.ajax({
+            url: '../../Form/GetApplicationTypeCategoryList',
+            type: "POST",
+            //data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {
+                if (data != null) {
+                    console.log(data);
+
+                    if ($.fn.DataTable.isDataTable('#tdApplicationTypeCategory')) {
+                        $('#tdApplicationTypeCategory').DataTable().destroy();
+                    }
+
+                    $('#tdApplicationTypeCategory').DataTable({
+                        data: data,
+                        columns: [
+                            { 'data': 'appTypeCatCode' },
+                            { 'data': 'appTypeCatDesc' },
+                            { 'data': 'appTypeDesc' },
+                            { 'data': 'waterBased' },
+                            { 'data': 'exemptionAllow' },
+                            {
+                                'data': 'appTypeCatCode',
+                                'searchable': false,
+                                'sortable': false,
+                                'render': function (appTypeCatCode) {
+                                return '<button class="btn btn-primary" onclick="btnEdit(' + appTypeCatCode + ')"><i class="bx bx-edit-alt"></i></button> | <button class="btn btn-danger" onclick="btnDelete(' + appTypeCatCode + ')"><i class="bx bx-trash-alt" ></i></button>'
+                                }
+
+
+                            }
+
+                        ]
+                    });
+                    //let index = 1;
+                    //$("#tdApplicationTypeCategory").empty();
+                    //for (const item of data) {
+                    //    $("#tdApplicationTypeCategory").append(`
+                    //                <tr>
+                    //                    <td>${index}</td>
+                    //                            <td>${item.appTypeCatDesc}</td><td>${item.appTypeDesc}</td><td>${item.waterBased}</td><td>${item.exemptionAllow}</td>
+                    //                           <td><button class="btn btn-primary" onclick="btnEdit(${item.appTypeCatCode})"><i class='bx bx-edit-alt'></i></button> | <button class="btn btn-danger" onclick="btnDelete(${item.appTypeCatCode})"><i class='bx bx-trash-alt' ></i></button> </td>
+
+                    //                </tr>
+
+                    //                                                `);
+                    //    index++;
+                    //}
+                }
+            },
+            //error: function (XMLHttpRequest, textStatus, errorThrown) {
+            //    alert('error');
+            //}
+        });
+    }
+
+    function btnEdit(AppCode) {
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/GetApplicationTypeCategoryList',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: {
+                AppCode: AppCode
+            },
+            //data: ApplicantTypeCode,
+            success: function (result) {
+                $('#btnsave').html('Update');
+                $('.Create').click();
+                $('#AppTypeCatCode').val(result.appTypeCatCode)
+                $('#AppTypeCatDesc').val(result.appTypeCatDesc)
+                $('#AppTypeCode').val(result.appTypeCode)
+                $('#WaterBased').val(result.waterBased)
+                $('#ExemptionAllow').val(result.exemptionAllow)
+                GetAllApplicationTypeCategoryList();
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+                console.log('Failed ');
+            }
+        });
+
+        //alert(AppCode);
+    }
+
+    function btnDelete(AppCode) {
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/DeleteApplicationTypeCategoryByID',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: {
+                AppCode: AppCode
+            },
+            //data: ApplicantTypeCode,
+            success: function (result) {
+                //	alert("Delete Success");
+                GetAllApplicationTypeCategoryList();
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+                console.log('Failed ');
+            }
+        });
+
+
+    }
+
+    function myFunctionApplication() {
+        let AppTypeCatDesc = $("#AppTypeCatDesc").val();
+        let AppTypeCode = $("#AppTypeCode").val();
+        let WaterBased = $("#WaterBased").val();
+        let ExemptionAllow = $("#ExemptionAllow").val();
+
+        let isVaild = true;
+
+        if (AppTypeCatDesc == "" || AppTypeCatDesc == null) {
+            $("#errorMsg").text('Enter the Application Type Category Desc!');
+            isVaild = false;
+        }
+
+        if (AppTypeCode == "" || AppTypeCode == null) {
+            $("#errorMsg1").text('Enter the Application Type Code!');
+            isVaild = false;
+        }
+
+        if (WaterBased == "" || WaterBased == null) {
+            $("#errorMsg2").text('Enter the Water Based!');
+            isVaild = false;
+        }
+
+        if (ExemptionAllow == "" || ExemptionAllow == null) {
+            $("#errorMsg3").text('Enter theExemptionAllow!');
+            isVaild = false;
+        }
+        if (isVaild) {
+            let applicationTypeCategory = $('#trApplicationTypeCategory').serialize();
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/ApplicationTypeCategoryCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: applicationTypeCategory,
+                success: function (result) {
+                    GetAllApplicationTypeCategoryList();
+                    $('#btnsave').html('Create');
+                    $('#btnclose').click();
+
+                },
+                error: function () {
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+
+
+    }
+
+    function validationhide() {
+        $("#errorMsg").text('');
+        $("#errorMsg1").text('');
+        $("#errorMsg2").text('');
+        $("#errorMsg3").text('');
+
+    }
+
+
+
+
+
+
+
+
+</script>

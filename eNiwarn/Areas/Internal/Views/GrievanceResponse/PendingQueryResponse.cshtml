@@ -1,0 +1,84 @@
+﻿@model List<eNiwarn.Domain.Entities.Grievance.GrievanceQueryViewModel>
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <div class="row">
+            <div class="col-12">
+                <div class="card card-success mb-0">
+                    <div class="card-body">
+
+                        @*    <div class="row bg-f9"> *@
+
+                        <div class="card card-success mb-0">
+                            <h4 class="text-uppercase text-center">Pending Query Response</h4>
+
+                            <div class="row">
+
+                                <table id="tblGrievance" class="table table-bordered display dataTable" style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th>Round</th>
+                                            <th>Raised By</th>
+                                            @*          <th>Raised To</th> *@
+                                            <th>Query</th>
+                                            <th>Raised On</th>
+                                            <th>Responded By</th>
+                                            <th>Response</th>
+                                            <th>Response On</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var q in Model)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    @q.QueryRound<br /> <a href="@Url.Action("AddGrievanceResponse", "GrievanceResponse", new { GrievRefNumber = q.GrievanceRefNumber })">
+                                                        Process
+                                                    </a>
+                                                </td>
+                                                <td>@q.RaisedByUserName</td>
+
+                                                <td>@q.QueryRemarks</td>
+                                                <td>@q.RaisedOn.ToString("dd-MMM-yyyy HH:mm")</td>
+                                                <td>@q.RespondedByUserName</td>
+                                                <td>@(q.IsResponded? q.ResponseRemarks: "Pending")</td>
+                                                <td>@(q.ResponseOn.HasValue? q.ResponseOn.Value.ToString("dd-MMM-yyyy HH:mm") : "-")</td>
+                                            </tr>
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+
+
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+
+             $('#tblGrievance').DataTable({
+            paging: true,          // Enable pagination
+            searching: true,       // Enable search box
+            ordering: true,        // Enable column sorting
+            pageLength: 10,        // Number of records per page
+            lengthChange: true,    // Allow user to change the page size
+            info: true             // Display table information (e.g., "Showing 1 to 10 of 50 entries")
+        });
+         });
+
+
+
+
+    </script>
+}

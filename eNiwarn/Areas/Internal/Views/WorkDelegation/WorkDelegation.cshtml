@@ -1,0 +1,181 @@
+﻿@model eNiwarn.Domain.Entities.Internal.WorkDelegation.WorkDelegation
+@{
+    var ListOfData = ViewBag.WorkDelegationList as List<eNiwarn.Domain.Entities.Internal.WorkDelegation.WorkDelegation>;
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    Model.QueryType = "APPLY";
+
+}
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            <h2 class="headingH2">Apply For Work Delegation</h2>
+            @using (Html.BeginForm("UpsertWorkDelegation", "WorkDelegation", FormMethod.Post, new { id = "Id_FormPost_SCDetail", enctype = "multipart/form-data" }))
+            {
+
+                <div class="row">
+                    <div class="col-lg-3 mb-3">
+                        <label class="form-label" for="WFMInstallationDate">From Date <span class="text-danger">*</span></label>
+                        @Html.EditorFor(model => model.FromDate, new { htmlAttributes = new { @class = "form-control", type = "text", placeholder = "dd/mm/yyyy", id = "dtpFromDate", @readonly = "true", onchange = "CheckDate('start');" } })
+                        @Html.HiddenFor(model => model.FromDate, new { id = "dtpFromDate" })
+                        @Html.ValidationMessageFor(model => model.FromDate, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="col-lg-3 mb-3">
+                        <label class="form-label" for="WFMInstallationDate">To Date <span class="text-danger">*</span></label>
+                        @Html.EditorFor(model => model.ToDate, new { htmlAttributes = new { @class = "form-control", type = "text", placeholder = "dd/mm/yyyy", id = "dtpToDate", @readonly = "true", onchange = "CheckDate('end');" } })
+                        @Html.HiddenFor(model => model.ToDate, new { id = "dtpToDate" })
+                        @Html.ValidationMessageFor(model => model.ToDate, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label" for="ApprovalRemarks">Approval Authority</label>
+                        @Html.DropDownListFor(model => model.ApprovedBy, new SelectList((ViewBag.ApprovalUserList == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.ApprovalUserList, "UserID", "UserDetails"), "- -Select- - ", htmlAttributes: new { @class = "form-select" })
+                        @Html.ValidationMessageFor(model => model.ApprovedBy, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="col-md-9 mb-3">
+                        <label class="form-label" for="Remarks">Remarks</label><span class="text-danger">*</span>
+                        @Html.EditorFor(model => model.Remarks, new { htmlAttributes = new { @class = "form-control", type = "text", } })
+                        @Html.HiddenFor(model => model.QueryType, new { value = "APPLY" })
+                        @Html.ValidationMessageFor(model => model.Remarks, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button type="submit" class="btn btn-primary mt-4" name="SaveDraft" value="Submit"> Apply</button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                            <thead class="bg-primary">
+                                <tr>
+                                    <th class="text-white">#</th>
+                                    <th class="text-white">Applied Between</th> 
+                                    <th class="text-white">Remarks</th> 
+                                    <th class="text-white">Status</th>
+                                    <th class="text-white">Response</th>
+                                    <th class="text-white">Assign To</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    if (ListOfData != null)
+                                    {
+                                        int Counter = 1;
+                                        foreach (var item in ListOfData)
+                                        {
+
+                                            <tr>
+                                                <td>@(Counter++)</td>
+                                                <td>@item.FromDate.ToString("dd-MM-yyyy") - @item.ToDate.ToString("dd-MM-yyyy")<br />
+                                                    Applied On: <strong>@item.CreationOn.ToString("dd-MM-yyyy")</strong>
+                                                </td> 
+                                                <td>@item.Remarks </td> 
+                                                <td>
+                                                    @{
+                                                        if (item.IsApproved == null)
+                                                        {
+                                                            <span class="badge bg-warning text-white">Requested</span><br />
+                                                            <span>By : </span> <strong>@item.ApprovedByUserName</strong>
+
+                                                        }
+                                                        else if (item.IsApproved == true)
+                                                        {
+                                                            <span class="badge bg-success text-white">Accepted</span>
+                                                            <br />
+                                                            <span>By : </span> <strong>@item.ApprovedByUserName</strong>
+                                                            <br />
+                                                            @item.ToDate.ToString("dd-MM-yyyy")
+                                                        }
+                                                        else if (item.IsApproved == false)
+                                                        {
+                                                            <span class="badge bg-danger text-white">Rejected</span> 
+                                                            <br />
+                                                            <span>By : </span> <strong>@item.ApprovedByUserName</strong>
+                                                            <br />
+                                                            @item.ToDate.ToString("dd-MM-yyyy")
+                                                        }
+                                                    }
+                                                </td>
+                                                <td>@item.ApprovalRemarks</td>
+                                                <td>@item.AssignUserEmail<br />@item.AssignUserMobile</td>
+
+                                            </tr>
+                                        }
+                                    }
+                                }
+
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+
+            }
+
+
+        </div>
+    </div>
+    <!-- / Content -->
+</div>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $("#dtpFromDate").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            changeMonth: true,
+            changeYear: true,
+            minDate: 1,
+
+        });
+        $("#dtpToDate").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            changeMonth: true,
+            changeYear: true,
+            minDate: 2,
+        });
+        $('#example').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap", // full_numbers
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false, //hide pagination
+            "bFilter": false, //hide Search bar
+            "bInfo": false,// hide showing entries
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+            //"order": [[4, "desc"]]
+        });
+        $("#dtpFromDate").val('');
+        $("#dtpToDate").val('');
+
+    });
+
+    function CheckDate(str) {
+        var fromDate = $("#dtpFromDate").datepicker('getDate');
+        var toDate = $("#dtpToDate").datepicker('getDate');
+        if (str == "start") {
+            if ($("#dtpToDate").val() != null && $("#dtpToDate").val() != '') {
+                if (toDate < fromDate) {
+                    $("#dtpFromDate").val('');
+                    swal('Warning!', 'From Date should be less than To Date.', 'warning')
+                }
+            }
+        }
+        else {
+            if ($("#dtpFromDate").val() != null && $("#dtpFromDate").val() != '') {
+                if (toDate < fromDate) {
+                    $("#dtpToDate").val('');
+                    swal('Warning!', 'To Date should be greater than From Date.', 'warning')
+                }
+            }
+        }
+    }
+
+
+</script>
+

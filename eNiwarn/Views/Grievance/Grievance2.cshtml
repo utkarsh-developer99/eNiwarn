@@ -1,0 +1,226 @@
+﻿@{
+    Layout = "~/Views/Shared/_Website_Layout_Home.cshtml";
+    ViewData["Title"] = "Grievance";
+
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- DataTables CSS -->
+
+<link href="~/datatable/datatables.min.css" rel="stylesheet" />
+<!-- DataTables JavaScript -->
+
+<script src="~/datatable/datatables.min.js"></script>
+
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <div class="row">
+            <div class="col-12">
+                <div class="card card-success mb-0">
+                    <div class="card-body">
+                        <div class="" id="GrievanceDetails">
+                            <div class="row bg-f9">
+                                <div class="col-xl">
+                                    <div class="mb-12">
+                                        <div b-mj9lspvtoi="" class="navbar-nav align-items-center">
+                                            <div b-mj9lspvtoi="" class="nav-item d-flex align-items-center">
+                                                <p b-mj9lspvtoi="" style=" padding-top: 15px;">
+
+                                                    <span b-mj9lspvtoi="" class="fw-semibold d-block text-dark">
+                                                        <b b-mj9lspvtoi="">Welcome : &nbsp;</b>
+                                                        @if (Model != null)
+                                                        {
+
+                                                            foreach (var item in Model)
+                                                            {
+                                                                <span b-mj9lspvtoi="">  @item.ApplicantName </span>
+                                                                <input id="ApplicantName" name="ApplicantName" type="hidden" value="@item.ApplicantName" />
+                                                                break;
+                                                            }
+                                                        }
+
+                                                    </span>
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <h4 class="text-uppercase text-center">All Grievances</h4>
+
+                                        <div class="row" id="appBasicDetailsFields">
+
+
+                                            <input id="Mobile" name="Mobile" type="hidden" value="@TempData["Mobile"]" />
+                                            <table id="tblGrievance" class="table table-bordered display dataTable" style="width:100%">
+                                                <thead>
+                                                    <tr class="bg-primary">
+                                                        <th class="text-white" style="width:min-content;">Sr No.</th>
+                                                        <th class="text-white">Grievance Ref Number</th>
+                                                        <th class="text-white">Email</th>
+                                                        <th class="text-white">Address</th>
+                                                        <th class="text-white search_ALL">Category</th>
+                                                        <th class="text-white">State Name</th>
+                                                        <th class="text-white">Created On</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @if (Model != null)
+                                                    {
+                                                        int Counter = 0;
+                                                        foreach (var item in Model)
+                                                        {
+
+                                                            <tr>
+                                                                <td>@(++Counter)</td>
+
+                                                                <td>
+                                                                    @item.GrievanceRefNumber
+                                                                    <br />
+                                                                    <a href="@Url.Action("GetGrievanceDetail", "Grievance", new { GrievRefNumber = item.GrievanceRefNumber })">
+                                                                        View
+                                                                    </a>
+                                                                </td>
+                                                                <td>@item.Email</td>
+                                                                <td>@item.Address</td>
+                                                                <td>@item.GrievanceCatName</td>
+                                                                <td>@item.StateName</td>
+                                                                <td>  @Convert.ToDateTime(@item.CreatedOn).ToString("dd-MM-yyyy")</td>
+                                                            </tr>
+                                                        }
+                                                        @if (Counter == 0)
+                                                        {
+                                                            <tr>
+                                                                <td colspan="8" class="text-center">No records found</td>
+                                                                <td style="display:none"></td>
+                                                                <td style="display:none"></td>
+                                                                <td style="display:none"></td>
+                                                                <td style="display:none"></td>
+                                                                <td style="display:none"></td>
+                                                                <td style="display:none"></td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <tr>
+                                                            <td colspan="8" class="text-center">No records found</td>
+                                                            <td style="display:none"></td>
+                                                            <td style="display:none"></td>
+                                                            <td style="display:none"></td>
+                                                            <td style="display:none"></td>
+                                                            <td style="display:none"></td>
+                                                            <td style="display:none"></td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <button class="btn btn-success" id="Add-button">Add</button>
+                                        <div class="modal fade" id="grievance-modal" tabindex="-1" role="dialog">
+                                            <div class="modal-dialog" role="document">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Add Grievance</h5>
+                                                        <button type="button" class="close" data-dismiss="modal"
+                                                                onclick="closeModal()" aria-label="Close">
+                                                            <span aria-hidden="true">&times;</span>
+                                                        </button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div id="modal-placeholder">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+                                </div>
+
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+             $('#Add-button').click(function () {
+
+                    const applicantName = $('#ApplicantName').val();
+                    window.location.href = '@Url.Action("AddGrievance", "Grievance")'+ '?ApplicantName=' + applicantName;
+
+            });
+
+             $('#tblGrievance').DataTable({
+            paging: true,          // Enable pagination
+            searching: true,       // Enable search box
+            ordering: true,        // Enable column sorting
+            pageLength: 10,        // Number of records per page
+            lengthChange: true,    // Allow user to change the page size
+            info: true             // Display table information (e.g., "Showing 1 to 10 of 50 entries")
+        });
+
+
+
+            $(document).on('submit', '#grievance-form', function (e) {
+                e.preventDefault();
+                const form = $(this);
+                $.ajax({
+                    url: '/Grievance/SubmitGrievance',
+                    type: 'POST',
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#grievance-modal').modal('hide');
+                           // window.location.href = response.redirectUrl;
+
+                              swal({
+                                        text: response.message,
+                                        imageUrl: '../../images/success.png',
+                                        imageWidth: 100,
+                                        imageHeight: 100,
+                                        imageAlt: response.message,
+                                        showCancelButton: false,
+                                        confirmButtonColor: '#DD6B55',
+                                        confirmButtonText: 'Ok',})
+                               .then(function (isConfirm) {
+                                                            if (isConfirm.value === true) {location.reload();
+                                                           }
+                                  });
+
+                        } else {
+                              swal({
+                                    text: response.message,
+                                    imageUrl: '../../images/icon/Failed.png',
+                                    imageWidth: 100,
+                                    imageHeight: 100,
+                                    imageAlt: response.message,
+                                    showCancelButton: false,
+                                    confirmButtonColor: '#DD6B55',
+                                    cancelButtonText: "Cancel",})
+
+                        }
+                    },
+                    error: function () {
+                        alert('An error occurred while submitting the grievance.');
+                    }
+                });
+            });
+
+
+        });
+         function closeModal() {
+            $('#grievance-modal').modal('hide');
+        }
+    </script>
+}
+
+
+

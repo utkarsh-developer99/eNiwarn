@@ -1,0 +1,112 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+
+}
+
+<div class="content-wrapper">
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <div class="header-elements mb-3 topFilter">
+                    <a class="btn bg-draft text-white btn-sm mr-3" data-id="draft">Drafts <span class="quantityDom" id="DraftsApp">3</span></a>
+                    <a class="btn bg-submitted text-white btn-sm mx-3" data-id="submitted">Submitted <span class="quantityInd" id="SubmittedApp">25</span></a>
+                    <a class="btn btn-prev text-white btn-sm mx-3" data-id="">Pending For Response <span class="quantityInd" id="PendingForResponseApp">4</span></a>
+                    <a class="btn btn-next text-white btn-sm mx-3" data-id="">Completed <span class="quantityInd" id="CompletedApp">0</span></a>
+                </div>
+                <div class="card p-4">
+                    <div class="form-group">
+                        @{
+                            @if (@TempData["ReturnValue"] != null)
+                            {
+                                int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                {
+                                    <p style="color:green">@TempData["ReturnMessage"]</p>
+                                }
+                                else
+                                {
+                                    <p style="color:red">@TempData["ReturnMessage"]</p>
+                                }
+                            }
+                        }
+                    </div>
+                    <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>App Code</th>
+                                <th>Company(Project Name)</th>
+                                <th>App Type</th>
+                                <th>App Purpose</th>
+                                <th>Create Date</th>
+                                <th>Submit Date</th>
+                                <th>Action</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                            @foreach (var item in Model)
+                            {
+                                var result = @item.Submitted == 0 ? "No" : "Yes";
+                                <tr>
+                                    <td>
+                                        <i class="bx bxs-square-rounded submitted"></i>
+                                        @item.ApplicationNumber
+                                    </td>
+                                    <td>@item.companyProfile.CompanyName</td>
+                                    @{
+                                        if (@item.applicationType.AppTypeDesc == "Industry")
+                                        {
+                                            <td class="text-white btn-industry">@item.applicationType.AppTypeDesc</td>
+                                        }
+                                        else if (@item.applicationType.AppTypeDesc == "Infrastructure")
+                                        {
+                                            <td class="text-white btn-infra">@item.applicationType.AppTypeDesc</td>
+                                        }
+                                        else if (@item.applicationType.AppTypeDesc == "Mining")
+                                        {
+                                            <td class="text-white btn-mining">@item.applicationType.AppTypeDesc</td>
+                                        }
+                                        else if (@item.applicationType.AppTypeDesc == "Bulk Water Supply")
+                                        {
+                                            <td class="text-white btn-domestic">@item.applicationType.AppTypeDesc</td>
+                                        }
+                                    }
+                                    <td>@item.applicationPurpose.AppPurposeDesc</td>
+                                    <td>@item.CreatedOn.ToString("dd-MM-yyyy")</td>
+                                    <td>@item.SubmittedDate?.ToString("dd-MM-yyyy")</td>
+                                    <td> 
+                                        @Html.ActionLink("Payment", "ApplicationChargePayment", new { ApplicationCode = item.ApplicationCode })
+                                    </td>
+
+                                </tr>
+                            }
+                           
+
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12 col-md-8 col-lg-4 order-3 order-md-2">
+                <div class="row">
+                    <div class="col-md-6 col-lg-4 order-1 mb-4">
+                    </div>
+                    <div class="col-md-6 col-lg-4 order-2 mb-4">
+                        <div class="card h-100">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-backdrop fade"></div>
+        </div>
+    </div>
+</div>
+
+
+
+

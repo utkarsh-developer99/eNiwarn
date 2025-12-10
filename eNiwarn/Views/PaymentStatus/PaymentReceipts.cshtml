@@ -1,0 +1,427 @@
+﻿@using eNiwarn.Domain.Entities.Company
+@using eNiwarn.Domain.Entities.PP
+@using eNiwarn.Domain.Entities.User
+@using eNiwarn.Infrastructure.Data.DataAccess.Common
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var data = ViewData["UserData"] as Users;
+    var CompanyProfiles = ViewData["CompanyProfile"] as CompanyProfile;
+    var ActiveLinks = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+}
+<style type="text/css">
+    .tablePrint tr td, .tablePrint tr th {
+        color: #000;
+        text-transform: none;
+    }
+
+    .tablePrint .invoice-chargesBg tbody tr:nth-child(4), .tablePrint .invoice-chargesBg tbody tr:nth-child(8) {
+        background-color: #f7f7f7;
+    }
+
+    div#ade .card-body {
+        background-color: #fff !important;
+    }
+
+    /*    .tablePrint {
+                                max-width: 1000px;
+                                width: 100%;
+                                margin-left: auto;
+                                margin-right: auto;
+                            } */
+
+    .tablePrint tr td {
+        font-size: 14px;
+    }
+
+    .footerNew {
+        border-top: 1px solid #000;
+        padding-top: 5px;
+    }
+
+        .footerNew p {
+            line-height: 1.5;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+    .tablePrint tbody tr {
+        background-color: #fff;
+    }
+
+    @@media print {
+        @@page {
+            background-size: A4;
+            margin: 0;
+        }
+
+        body {
+            visibility: hidden;
+        }
+
+        .footerNew {
+            visibility: visible;
+            position: fixed;
+            bottom: 0px;
+        }
+
+        .tablePrint {
+            max-width: 2480px;
+            max-height: 3508px;
+            visibility: visible;
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-size: 12px;
+        }
+
+        .table tr td {
+            padding: 3px 2px !important;
+        }
+
+
+        #ade p {
+            visibility: visible;
+        }
+
+        #ade .table {
+            page-break-inside: avoid;
+            page-break-after: auto;
+        }
+
+        .invoice-chargesBg tbody tr:first-child {
+            margin-top: 20px;
+        }
+    }
+
+</style>
+<style type="text/css" id="mediacss">
+
+</style>
+
+<div class="container mt-3">
+    <div class="row">
+        <div class="col-lg-12">
+            <input type="hidden" id="ApplicationCode" value="" />
+        </div>
+    </div>
+    <div class="card" id="ade">
+        <div class="card-body">
+            <div class="tablePrint">
+                <table class="table table-bordered tbl-p-0">
+                    <thead class="bg-white">
+                    </thead>
+                    <tbody>
+                        @if (Model != null)
+                        {
+                            <tr class="d-none">
+                                <td>
+                                    <input type="hidden" value="@Model.offices.DistrictCode" id="districtCodeR" />
+                                    <input type="hidden" value="@Model.offices.StateCode" id="stateCodeR" />
+                                </td>
+                            </tr>
+                            <tr class="bg-primary">
+                                <td colspan="4" class="p-3">
+
+                                    <h3 class="text-center text-white mb-0">@Model.offices.OfficeName</h3>
+
+                                    <p class="text-white mb-0 text-center">@Model.offices.Address, (@Model.offices.StateName)<br />@Model.offices.PinCode</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" class="p-3">
+                                    <h3 class="text-center text-dark mb-0">Receipt Details</h3>
+                                    <p class="text-center txt-smaller text-dark m-0 p-0">
+                                        (As per the MoJS guidelines dated 24.09.2020 vide SO No. 3289(E) and amendments dated 29.09.2023 vide SO No. 1509(E))<br><a href="https://cgwa-noc.gov.in" target="_blank">https://cgwa-noc.gov.in</a>
+                                    </p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Receipt Number:
+                                </td>
+                                <td>
+                                    @Model.chargeCalculations[0].ReceiptSrNo
+                                </td>
+                                <td>
+                                    Receipt Date:
+                                </td>
+                                <td>
+                                    @Model.InvoiceDate?.ToString("dd/MM/yyyy")
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Application Number:
+                                </td>
+                                <td>
+                                    @Model.ApplicationNumber
+                                </td>
+                                <td>
+                                    Project Name:
+                                </td>
+                                <td>
+                                    @Model.ProjectName
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    App Type Category
+                                </td>
+                                <td>
+                                    @Model.AppTypeDesc
+                                </td>
+
+                                <td>
+                                    Application Type
+                                </td>
+                                <td>
+                                    @Model.AppPurposeDesc
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    PAN No. of Firm/Individual:
+                                </td>
+                                <td>
+                                    @if (CompanyProfiles != null)
+                                    {
+                                        if (@CompanyProfiles.CompanyPANCardNo != "")
+                                        {
+                                            <span>@CompanyProfiles.CompanyPANCardNo</span>
+                                        }
+
+                                    }
+
+
+                                </td>
+                                <td>
+                                    GSTIN No. of Firm/Individual:
+                                </td>
+                                <td>
+                                    @if (CompanyProfiles != null)
+                                    {
+                                        if (@CompanyProfiles.CompanyGSTNo != "")
+                                        {
+                                            <span>@CompanyProfiles.CompanyGSTNo</span>
+
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @*  <table class="table table-bordered tbl-striped tbl-p-0">
+                <tbody>
+                </tbody>
+                </table> *@
+                <table class="table table-bordered tbl-p-0 border">
+                    <thead class="invoice-chargesBg">
+                        <tr>
+                            <th class="text-white">S.N.</th>
+                            <th class="text-white">Description</th>
+                            <th class="text-white">Amount (Rs.)</th>
+                            <th class="text-white">Transaction Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        @if (Model != null)
+                        {
+                            decimal paidToatal = 0;
+                            decimal remainToatal = 0;
+                            decimal totalPay = 0;
+
+
+                            <tr>
+                                @{
+                                    var ListData = @Model.chargeCalculations.Where(x => x.IsPaymentComplete == true);
+
+                                    foreach (var item in ListData.ToList())
+                                    {
+                                        paidToatal = @item.Amount + paidToatal;
+
+
+                                        <td>@(ListData.ToList().IndexOf(item) + 1)</td>
+                                        <td>@item.PaymentHead</td>
+                                        <td>@item.Amount</td>
+                                        <td>
+                                            @item.TransactionDate
+                                        </td>
+
+
+                                    }
+                                }
+                            </tr>
+                            <tr>
+                                <td colspan="4">
+                                    <p class="fw-600 d-flex justify-content-between mb-0">
+                                        <span> Total Amount</span><span> <i class="bx bx-rupee"></i> @Math.Round(paidToatal)/.</span>
+                                    </p>
+                                </td>
+
+                            </tr>
+                            @* <tr>
+                        @{
+                        var PendingListData = @Model.chargeCalculations.Where(x => x.IsPaymentComplete == false);
+
+                        //var PendingNewList = Model.chargeCalculations.Where(x => PendingListData.Any(y => y.PaymentHeadId == x.C13));
+                        <td class="p-0" colspan="12">
+                        @if (PendingListData.Count() > 0)
+                        {
+                        <table class="table table-bordered border">
+                        <tbody>
+                        <tr class="bg-primary">
+                        <th class="text-white" colspan="12">
+                        Remaining Payement need to be Paid
+                        </th>
+                        </tr>
+                        @foreach (var item in PendingListData)
+                        {
+                        remainToatal = @item.Amount + remainToatal;
+                        <tr>
+
+                        <td>@(PendingListData.ToList().IndexOf(item) + 1)</td>
+                        <td>@item.PaymentHead</td>
+                        <td>@item.Amount</td>
+                        <td>
+                        @{
+                        if (item.TransactionDate != "1900-01-01 00:00:00.000" && item.TransactionDate != "")
+                        {
+                        DateTime TDate = Convert.ToDateTime(item.TransactionDate);
+                        <span>@(item.TransactionDate == "1900-01-01 00:00:00.000" ? "" : TDate.ToString("dd/MM/yyyy hh:mm tt"))</span>
+                        }
+                        }
+                        </td>
+                        </tr>
+                        }
+
+                        <tr>
+                        <td class="fw-600">Remaining Amount</td>
+                        <td colspan="11" class="text-end fw-600">
+                        @remainToatal/.
+                        </td>
+                        </tr>
+                        <tr>
+                        @if (@remainToatal == @totalPay)
+                        {
+                        <td colspan="11" class="text-center fw-600">
+                        You are paid all Payment
+                        </td>
+                        }
+                        else
+                        {
+                        <td colspan="11" class="text-center fw-600">
+                        Your  paid Amount Rs. <del>@Math.Round(paidToatal)</del>/. from Rs. @Math.Round(totalPay)/.
+                        </td>
+                        }
+
+                        </tr>
+                        </tbody>
+                        </table>
+                        }
+                        </td>
+                        }
+                        </tr>  *@
+                            <tr>
+                                <td class="text-center txt-smaller" colspan="11">
+                                    This is an system generated invoice, hence, does not require ink signed.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+                <table class="table tbl-striped footerNew" style="margin-top:10px">
+                    <tbody>
+                        <tr>
+                            <td>
+                                <p class="text-center text-dark" style="font-size:12px;line-height:1.2;"><strong>18/11, जामनगर हाउस, मानसिंह रोड, नई दिल्ली  110011 / 18/11, Jamnagar House, Mansingh Road, New Delhi-110011</strong></p>
+                                <p class="text-center text-dark" style="font-size:12px;line-height:1.2;"><strong>Phone: (011) 23383561 Fax: 23382051, 23386743</strong></p>
+                                <p class="text-center text-dark" style="font-size:12px;line-height:1.2;"><strong>Website: cgwa-noc.gov.in</strong></p>
+                                <p class="text-center text-dark" style="font-size:12px;line-height:1.2;color:red;"><strong>पानी बचाएं जीवन बचाएं <br>SAVE WATER - SAVE LIFE</strong></p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+
+    </div>
+</div>
+<a class="btn btn-primary btn-sm d-none" asp-area="external" asp-action="PaymentReceipts" asp-controller="AppBasicDetails">Submit</a>
+
+<script src="~/userprofile/vendor/libs/jquery/jquery.js"></script>
+<script src="~/lib/pdf/jspdf.umd.min.js"></script>
+<script src="~/lib/pdf/html2canvas.min.js"></script>
+<script src="~/lib/pdf/jspdf-html2canvas.min.js"></script>
+<script type="text/javascript">
+    let page = $('#ade');
+    $(document).ready(function () {
+        //  $("#mediacss").html(mediacss);
+        const queryString = window.location.search;
+        const urlParams = new URLSearchParams(queryString);
+        var applicationCode = urlParams.get('ApplicationCode');
+        var StateCode = urlParams.get('StateCode');
+        $(".btnNext,.btn-prev").click(function () {
+            $("#mediacss").html('');
+        });
+        $("#appCodeReport").html($("#ApplicationCode").val());
+        let btn = document.getElementById('btnExport');
+
+        html2PDF(page, {
+            jsPDF: {
+                format: 'a4',
+            },
+            imageType: 'image/jpeg'
+        }).then(function (pdf) {
+            // Convert PDF to data URL
+            var pdfData = pdf.output('blob');
+            var formData = new FormData();
+            formData.append('pdf', pdfData, 'generatedPdf.pdf'); // Append the generated PDF
+            formData.append('ApplicationCode', applicationCode); // Append ApplicationCode
+            formData.append('StateCode', StateCode); // Append StateCode
+            $.ajax({
+                type: 'POST',
+                url: '../../AppBasicDetails/ExportPaymentInvoice',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    // Handle the response if needed
+                    console.log(response);
+                },
+                error: function (error) {
+                    // Handle errors
+                    console.error(error);
+                }
+            });
+        }).catch(function (error) {
+            console.error("Error generating PDF:", error);
+        });
+    });
+
+    function PaymentReceipts(ApplicationCode) {
+        //var ApplicationCode = $("#ApplicationCode").val();
+        $.ajax({
+            url: '@Url.Action("PaymentReceipts", "AppBasicDetails")',
+            type: 'POST',
+            //  dataType: 'json',
+            //  async: true,
+            data: { ApplicationCode: ApplicationCode },
+            success: function (response) {
+                console.log("response", response);
+            },
+            error: function (error) {
+                console.log("error", error);
+            }
+        });
+
+    }
+</script>
+<script src="~/userprofile/vendor/js/bootstrap.js"></script>
+

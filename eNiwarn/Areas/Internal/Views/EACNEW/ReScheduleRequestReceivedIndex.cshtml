@@ -1,0 +1,217 @@
+﻿ @using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@inject IHttpContextAccessor Accessor
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+</style>
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/TopPartialButtonFilter.cshtml")
+
+                <div class="card p-4">
+                    <div class="basicBorderBox filterBox layoutUserHeader1 mb-3">
+                        <div class="topDivName">Filter Reschedule Requested </div>
+                    <div class="form-group">
+                        @{
+                            @if (@ViewData["ReturnValue"] != null)
+                            {
+                                int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 1)
+                                {
+                                    <p style="color:green">@ViewData["ReturnMessage"]</p>
+                                }
+                                else
+                                {
+                                    <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                }
+                            }
+                        }
+                    </div>
+                    <h3 class="text-dark">Applications Requested for EAC Reschedule by PP</h3>
+                    @* @await Html.PartialAsync("~/Areas/Internal/Views/Shared/PartialButtonFilter.cshtml") *@
+
+                    <div class="table-responsive">
+                        <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <th class="text-white">Sr No.</th>
+                                    <th class="text-white">App Code <br />App Number</th>
+
+                                    <th class="text-white">Project Name <br /> Proposal</th>
+                                    <th class="text-white">App Type <br />Quantam (KLD)</th>
+
+
+                                    <th class="text-white">Area Type Category <br />EAC Type</th>
+
+                                    <th class="text-white">Received Date </th>
+                                    <th class="text-white">Received From</th>
+
+
+                                    <th class="text-white">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    @if (Model != null)
+                                    {
+                                        int J = 1;
+                                        @foreach (var item in Model)
+                                        {
+                                            <tr class="odd">
+                                                <td> @J</td> @{
+                                                    J++;
+                                                }
+                                                <td class="sorting_1">
+                                                    <i class="bx bxs-square-rounded draft"></i>
+                                                    @Html.DisplayFor(modelItem => item.ApplicationCode) <br />@Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                                </td>
+
+                                                <td> @Html.DisplayFor(modelItem => item.ProjectName) <br /> @Html.DisplayFor(modelItem => item.applicationPurpose.AppPurposeDesc)</td>
+                                                <td> @Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc) <br /> @Html.DisplayFor(modelItem => item.QuantumKLD)</td>
+
+
+                                                <td> @Html.DisplayFor(modelItem => item.AreaTypeCatDesc) <br />@Html.DisplayFor(modelItem => item.EAC_Types.EAC_Type)</td>
+
+                                                <td>@Convert.ToDateTime(item.EAC_ActionHistory.LastActionDate).ToString("dd-MM-yyyy")</td>
+                                                <td>
+                                                    @{
+                                                            if (item.EAC_Action == 0)
+                                                            {
+                                                                <span class="bg-draft text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 1)//else if (item.EAC_Details.Actions.ToUpper() == "Scheduled".ToUpper())
+                                                            {
+                                                                <span class="bg-scheduled text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 2)//else if (item.EAC_Details.Actions.ToUpper() == "Scheduled".ToUpper())
+                                                            {
+                                                                <span class="bg-scheduled text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 3)//else if (item.EAC_Details.Actions.ToUpper() == "Rescheduled".ToUpper())
+                                                            {
+                                                                <span class="btn-prev text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 4) //else if (item.EAC_Details.Actions.ToUpper() == "Decision".ToUpper())
+                                                            {
+                                                                <span class="bg-decision text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 5)//else if (item.EAC_Details.Actions.ToUpper() == "ReviseReport".ToUpper())
+                                                            {
+                                                                <span class="bg-revise-report text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 6)// else if (item.EAC_Details.Actions.ToUpper() == "EAC Reject".ToUpper())
+                                                            {
+                                                                <span class="bg-danger text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 7)//else if (item.EAC_Details.Actions.ToUpper() == "EAC Approve".ToUpper())
+                                                            {
+                                                                <span class="bg-submitted text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 8)//else if (item.EAC_Details.Actions.ToUpper() == "EAC Rejected BY PP".ToUpper())
+                                                            {
+                                                                <span class="bg-submitted text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 9)//else if (item.EAC_Details.Actions.ToUpper() == "Request for Additional Doc".ToUpper())
+                                                            {
+                                                                <span class="bg-info text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 10)//else if (item.EAC_Details.Actions.ToUpper() == "Request for Additional Doc".ToUpper())
+                                                            {
+                                                                <span class="bg-info text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 11)//else if (item.EAC_Details.Actions.ToUpper() == "Request for Additional Doc".ToUpper())
+                                                            {
+                                                                <span class="bg-info text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 12)//else if (item.EAC_Details.Actions.ToUpper() == "Request for Additional Doc".ToUpper())
+                                                            {
+                                                                <span class="bg-info text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 13)//else if (item.EAC_Details.Actions.ToUpper() == "Request for Additional Doc".ToUpper())
+                                                            {
+                                                                <span class="bg-info text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Action == 14)//else if (item.EAC_Details.Actions.ToUpper() == "Request for Additional Doc".ToUpper())
+                                                            {
+                                                                <span class="bg-info text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                    }
+                                                </td>
+
+                                                <td>
+                                                    @if (Convert.ToString(item.InternalUserId) == @Accessor.HttpContext.Session.GetString("InternalUserId"))
+                                                    {
+                                                        // @if (Convert.ToInt32(item.EAC_Schedule.ButtionAction) == 3)
+                                                            @if (Convert.ToInt32(item.EAC_ActionHistory.EAC_ActionID) == 3)
+                                                        {
+                                                            @Html.ActionLink("ReSchedule", "ReScheduleRequestReceived", new { ApplicationCode = item.ApplicationCode }, new
+                                                                {
+                                                                    @class = "btn btn-primary text-white btn-sm my-1 p-1"
+                                                                })
+                                                        }
+                                                        else
+                                                        {
+                                                            @Html.ActionLink("View", "EAC_View", new { ApplicationCode = item.ApplicationCode }, new
+                                                                {
+                                                                    @class = "btn btn-primary text-white btn-sm my-1 p-1"
+                                                                })
+                                                        }
+                                                        @Html.ActionLink("View", "EAC_View", new { ApplicationCode = item.ApplicationCode }, new
+                                                                {
+                                                                    @class = "btn btn-primary text-white btn-sm my-1 p-1"
+                                                                })
+                                                    }
+                                                </td>
+
+
+
+
+
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+
+
+                        </table>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        var table = $('#example').DataTable();
+        $("#filterApptype").change(function () {
+            subCate1 = $(this).val();
+            table.column(4).search(subCate1).draw();
+        });
+        $(".layoutUserHeader1 a").click(function () {
+            subCate1 = $(this).attr("data-id");
+            table.column(4).search(subCate1).draw();
+        });
+    });
+</script>

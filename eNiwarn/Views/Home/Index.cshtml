@@ -1,0 +1,97 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.Company.CompanyCategory>
+@{
+    Layout = "_AdminProfile";
+    ViewData["Title"] = "Home Page";
+    var to =ViewData["ByteData"] as byte[];
+    var byteCode = ViewBag.byteCode as byte[];
+    var base64String = byteCode != null ? Convert.ToBase64String(byteCode) : null;
+}
+
+<div class="container-xxl stepesworking mt-2">
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-0">
+                <div class="card-body">
+
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-md-8"><h2 class="text-capilization text-primary">List of Companies</h2></div>
+                            <div class="col-md-4 text-end">
+                                <p><a asp-action="Create" class="btn btn-primary"> <i class="fa-solid fa-circle-plus"></i> Add New</a></p>
+                            </div>
+                          <div class="col-md-12">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>
+                                                @Html.DisplayNameFor(model => model.CompanyCategoryID)
+                                            </th>
+                                            <th>
+                                                @Html.DisplayNameFor(model => model.CompanyCategoryName)
+                                            </th>
+                                            <th>
+                                                @Html.DisplayNameFor(model => model.isActive)
+                                            </th>
+                                            <th>
+                                                @Html.DisplayNameFor(model => model.CreatedBy)
+                                            </th>
+                                            <th>
+                                                @Html.DisplayNameFor(model => model.CreatedOn)
+                                            </th>
+                                            <th>Action(s)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.CompanyCategoryID)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.CompanyCategoryName)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.isActive)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.CreatedBy)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.CreatedOn)
+                                                </td>
+                                                <td>
+                                                    <a href="@Url.Action("Details",new { id=item.DecodeId})" class="btn btn-sm btn-primary"><i class='bx bx-low-vision'></i></a>
+                                                    <a href="@Url.Action("Edit",new { id=item.DecodeId})" class="btn btn-sm btn-info"><i class='bx bx-edit'></i></a>
+                                                    <a href="@Url.Action("Delete",new { id=item.DecodeId})" class="btn btn-sm btn-danger"><i class='bx bxs-trash'></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                          </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h1>Your Data</h1>
+<!-- Render your data here -->
+
+<button id="downloadButton">Download Invoice</button>
+
+<script>
+    document.getElementById('downloadButton').addEventListener('click', function() {      
+            window.location.href = '@Url.Action("DownloadInvoiceOK")';    
+    });
+   
+    // Automatically trigger the download when the page loads
+    window.onload = function () {      
+       window.location.href = '@Url.Action("DownloadInvoiceOK")';
+    };
+</script>
+

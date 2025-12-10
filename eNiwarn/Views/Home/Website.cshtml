@@ -1,0 +1,83 @@
+﻿@model eNiwarn.Domain.Entities.Company.CompanyCategory
+@{
+    // Layout = "_Website_Layout_Home";
+    ViewData["Title"] = "Home Page";
+    TempData["_Page"] = "SignUp";
+    var Close_Modal = TempData["Close_Modal"];
+
+}
+
+<div>
+
+    @* @if (Close_Modal != null)
+    {
+        @await Html.PartialAsync("~/Views/Shared/PartialViewModalForTempDataWithoutRole.cshtml")
+    }
+    else
+    {
+        @await Html.PartialAsync("~/Views/Shared/PartialViewModalForTempData.cshtml")
+    } *@
+
+   
+
+    @await Html.PartialAsync("~/Views/Login/SignUp.cshtml")
+</div>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+
+        // clickme();
+        //$("#btnload").trigger("click");
+        $("#btnload").click();
+        // clickme();
+
+        $('#CaptureCode').on("copy", function (e) {
+            // alert("text copy not allowed");
+            e.preventDefault();
+        });
+        $('#capture').mousedown(function (e) {
+            if (e.button == 2) {
+                e.preventDefault();
+                //alert('right-click is disabled!');
+            }
+        });
+
+
+    });
+
+
+    //setCookie("ID", "Home");
+
+
+
+    function setCookie(key, value) {
+        var expires = new Date();
+        expires.setTime(expires.getTime() + (1 * 24 * 60 * 60 * 1000));
+        document.cookie = key + '=' + value + ';expires=' + expires.toUTCString();
+    }
+
+    // function clickme() {
+    //     $("#CaptureCode").html("");
+    //     $.ajax({
+
+    //         url: '@Url.Action("RandomNoGenrate", "Login")',
+    //         //url: 'eniwaran/Login/RandomNoGenrate',
+    //         dataType: "json",
+    //         type: "post",
+    //         contentType: "application/json; charset=utf-8",
+    //         async: true,
+    //         success: function (response) {
+    //             var result = response
+    //             $("#CaptureCode").html(result);
+               
+
+    //         },
+    //         error: function (errormessage) {
+    //             result = errormessage;
+    //         }
+    //     });
+    // }
+
+</script>
+

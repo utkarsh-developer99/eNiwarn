@@ -1,0 +1,250 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var aClass = ViewBag.TypeValue;
+}
+<div class="content-wrapper">
+    <!-- Content -->
+    <form method="post" id="myform">
+        <div class="container-xxl flex-grow-1 container-p-y">
+            <div class="row btn-cards internalCards header-elements topFilter ">
+                <div class="row">
+                    <h2 class="headingH2">Grievance Dashboard</h2>
+                </div>
+                <div class="col-lg-3">
+                    <div class="card bg-draft text-white mb-3">
+                        <div class="text-center">
+                            <a href="@Url.Action("Dashboard")?FilterType=Drafts" class="text-white acard cursor-pointer" data-id="Draft" id="Drafts">
+                                Drafts <i class="float-end countIcon" id="DraftsApp">@ViewBag.Drafts.ToString()</i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3">
+                    <div class="card bg-submitted text-white mb-3">
+                        <div class="text-center">
+                            <a href="@Url.Action("Dashboard")?FilterType=Submitted" class="text-white acard cursor-pointer" data-id="Submitted" id="Submitted">
+                                Submitted  <i class="float-end countIcon" id="SubmittedApp">@ViewBag.Submitted.ToString()</i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="row">
+
+                        <div class="col-lg-12 mb-4 order-0">
+
+                            <div class="card p-4">
+                                <div class="form-group">
+                                    @{
+                                        <h2 class="headingH2">Requests for Grievance(@ViewBag.TypeValue)</h2>
+                                    }
+                                </div>
+                                <div class="table-responsive">
+                                    <table id="tblgrievance" class="dt-table table table-bordered table-striped display" style="width:100%">
+                                        <thead>
+                                            <tr>
+                                                <th>Sr No.</th>
+                                                @if (@ViewBag.TypeValue == "Drafts")
+                                                {
+                                                    <th>Applicant Name</th>
+                                                    <th>Contact No</th>
+                                                    <th>Email ID</th>
+                                                    <th>Grievance Form</th>
+                                                }
+                                                else
+                                                {
+                                                    <th> Grievance ID </th>
+
+
+                                                    <th>Category</th>
+                                                    <th>Sub Category</th>
+                                                    <th>Status</th>
+                                                    <th>Submitted On</th>
+                                                    <th>Track</th>    
+                                                    <th>Response</th>
+    
+                                                }
+                                                @* <th>Appeald</th>  *@
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @{
+
+                                                int Counter = 1;
+                                                foreach (var item in ViewBag.GrievanceList)
+                                                {
+
+                                                    <tr>
+                                                        <td>@(Counter++)</td>
+                                                        @if (@ViewBag.TypeValue == "Drafts")
+                                                        {
+                                                            <td>@item.ApplicantName </td>
+                                                            <td>@item.Mobile </td>
+                                                            <td>@item.Email </td>
+                                                            <td>
+                                                                <a href="@Url.Action("grievanceBasicDetails", "PPGrievance", new { str_GrievanceRefNumber = @item.GrievanceRefNumber })">
+                                                                    Edit
+                                                                </a>
+
+                                                                <!-- <a class="btn btn-warning mt-1" asp-area="External" asp-action="grievanceBasicDetails" asp-controller="PPGrievance" asp-route-str_GrievanceRefNumber="@item.GrievanceRefNumber">Edit</a>
+                                                                 -->
+                                                            </td>
+
+                                                        }
+                                                        else
+                                                        {
+                                                            <td>
+                                                                <a href="@Url.Action("GrievanceDetail", "PPGrievance", new { GrievRefNumber = item.GrievanceRefNumber })">
+                                                                    @item.GrievanceRefNumber
+                                                                </a>
+                                                            </td>
+
+                                                            <td>@item.GrievanceCatName</td>
+                                                            <td>@item.GrievanceSubCatName</td>
+
+                                                            <td>@item.Status</td>
+                                                            <td>@Convert.ToDateTime(@item.CreatedOn).ToString("dd-MM-yyyy")</td>
+                                                            <!-- Make sure this property exists -->
+                                                            <td>
+                                                                
+                                                                <a href="javascript:void(0);"
+                                                                   class="btn btn-sm btn-primary view-Track"
+                                                                   data-griev="@item.GrievanceRefNumber">
+                                                                    Track
+                                                                </a>
+                                                            </td>
+                                                            <td>
+
+                                                                @if (@item.Status ==eNiwarn.Domain.Entities.Common.EnumComman.GrievanceStatus.Closed)
+                                                                {
+                                                                <a href="javascript:void(0);"
+                                                                   class="btn btn-sm btn-primary view-ResponseDetails"
+                                                                   data-griev="@item.GrievanceRefNumber">
+                                                                    View
+                                                                    </a>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span>There is no response</span>
+                                                                }
+                                                            </td>
+                                                        }
+
+
+
+                                                    </tr>
+                                                }
+
+                                            }
+
+                                        </tbody>
+
+                                    </table>
+                                    <div class="text-left col-md-3 mb-3" style="float:right">
+                                        <button type="submit" id="btnExportExcel" class="btn btn-primary" style="float:right">Export To Excel</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal fade" id="responseModal" tabindex="-1" aria-hidden="true"
+     data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+
+            <div class="modal-body" id="responseModalBody">
+
+                <div class="text-center">Loading...</div>
+            </div>
+
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#@aClass").addClass("active");
+
+            $('#tblgrievance').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap", // full_numbers
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false, //hide pagination
+            "bFilter": false, //hide Search bar
+            "bInfo": false,// hide showing entries
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+            //"order": [[4, "desc"]]
+        });
+
+        });
+        $("#btnExportExcel").click(function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const filterType = urlParams.get('FilterType');
+            window.open('@Url.Action("ExportToExcel", "PPGrievance", new { area = "External" })'+ '?FilterType=' + filterType, '_blank');
+        });
+
+
+        $(document).on('click', '.view-ResponseDetails', function () {
+            var grievRefNumber = $(this).data('griev');
+            // Show loading first
+            $('#responseModalBody').html('<div class="text-center">Loading...</div>');
+
+            // Open modal
+            $('#responseModal').modal('show');
+
+            // Load data via AJAX
+            $.get('@Url.Action("ResponseDetails", "PPGrievance")',
+                { GrievRefNumber: grievRefNumber },
+                function (data) {
+                    $('#responseModalBody').html(data);
+                });
+        });
+        $(document).on('click', '.view-ResponseDetails', function () {
+            var grievRefNumber = $(this).data('griev');
+            // Show loading first
+            $('#responseModalBody').html('<div class="text-center">Loading...</div>');
+
+            // Open modal
+            $('#responseModal').modal('show');
+
+            // Load data via AJAX
+            $.get('@Url.Action("ResponseDetails", "PPGrievance")',
+                { GrievRefNumber: grievRefNumber },
+                function (data) {
+                    $('#responseModalBody').html(data);
+                });
+        });
+        $(document).on('click', '.view-Track', function () {
+            var grievRefNumber = $(this).data('griev');
+            // Show loading first
+            $('#responseModalBody').html('<div class="text-center">Loading...</div>');
+
+            // Open modal
+            $('#responseModal').modal('show');
+
+            // Load data via AJAX
+            $.get('@Url.Action("Track", "PPGrievance")',
+                { GrievanceRefNumber: grievRefNumber },
+                function (data) {
+                    $('#responseModalBody').html(data);
+                });
+        });
+
+        
+    </script>
+}

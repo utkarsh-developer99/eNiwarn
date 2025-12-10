@@ -1,0 +1,434 @@
+﻿@model eNiwarn.Domain.Entities.ChargeRevision.CRCCommitteeDecision
+@inject eNiwarn.Infrastructure.Interface.Internal.IUnitOfinternal _internal
+@inject eNiwarn.Infrastructure.Interface.PP.IPpUnitOfWork _ppUnitOfWork;
+@{
+	ViewBag.Title = "Home";
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+	var result = await _internal.evaluationStageDetailNew.sp_IN_ApplicationFinalSubmissionDetailForm(Model.chargeRevisionRequest.ApplicationCode, 0, 0);
+	var AppBasicDetails = result.Item1;
+	Model.StateCode = AppBasicDetails.StateCode;
+	eNiwarn.Domain.Entities.PP.ChargeCalculation chargeCalculation = new eNiwarn.Domain.Entities.PP.ChargeCalculation();
+	chargeCalculation.ApplicationCode = Model.ApplicationCode;
+	var chargeCalculationData = await _ppUnitOfWork.ApplicationChargeCalculator.sp_CalculateCharges(chargeCalculation);
+	ViewBag.PFMS_HeadWiseFinalPayment = chargeCalculationData.Item2;
+	var Charges = chargeCalculationData.Item1;
+
+	var rData = await _ppUnitOfWork.chargeRevisionRequest.GetCRCScheduleByChargeRevisionId(Model.chargeRevisionRequest.ChargeRevisionId);
+	var CRCSchedule = rData.Item1;
+	Model.CRCScheduleId = CRCSchedule.CRCScheduleId;
+
+}
+<style>
+	.MutilneHeight {
+		height: auto;
+	}
+
+	.tableRateCalculatedData tr:first-child td {
+		font-weight: 600;
+		font-size: 16px;
+		background-color: #0d528b;
+		color: #fff;
+	}
+
+	.tableRateCalculatedData tr td {
+		color: #000;
+		font-size: 13px;
+	}
+
+	.tableRateCalculatedData tr.odd td:nth-child(2) {
+		border: none;
+	}
+
+	.tableRateCalculatedData tr td:last-child {
+		font-weight: bold;
+	}
+</style>
+<div class="container-xxl mx-100">
+	<div class="card my-3">
+		<h2 class="headingH2">Committee Decision</h2>
+		<div class="card-body">
+			<fieldset class="FieldSet_Legend mb-3">
+				<legend class="FieldSet_Legend">Application Details</legend>
+				<div class="row">
+					<div class="col-lg-3 mb-3">
+						<label class="form-label" for="AppCode">Application Code</label>
+						@Html.EditorFor(model => model.ApplicationCode, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-3 mb-3">
+						<label class="form-label" for="ApplicationNumber">Application Number</label>
+						@Html.EditorFor(model => AppBasicDetails.ApplicationNumber, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-3 mb-3">
+						<label class="form-label" for="AppTypeDesc">App Type</label>
+						@Html.EditorFor(model => AppBasicDetails.AppTypeDesc, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-3 mb-3">
+						<label class="form-label" for="WeatherGWUtilizationDesc"> App Purpose</label>
+						@Html.EditorFor(model => AppBasicDetails.WeatherGWUtilizationDesc, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-3 mb-3">
+						<label class="form-label" for="ProjectName"> Project Name</label>
+						@Html.EditorFor(model => AppBasicDetails.ProjectName, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-3 mb-3">
+						<label class="form-label" for="ProjectName"> Quantum</label>
+						@Html.EditorFor(model => AppBasicDetails.QuantumKLD, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-3 mb-3">
+						<label class="form-label" for="ApplicationNumber">GWRE Category</label>
+						@Html.EditorFor(model => AppBasicDetails.AreaTypeCatDesc, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-3 mb-3">
+						<label class="form-label" for="ApplicationNumber">Date of Submission</label>
+						@{
+							string DateSubmit = AppBasicDetails.SubmittedDate?.ToString("dd/MM/yyyy");
+						}
+						@Html.EditorFor(model => DateSubmit, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+				</div>
+			</fieldset>
+			<fieldset class="FieldSet_Legend mb-3">
+				<legend class="FieldSet_Legend">Charges Imposed</legend>
+				<div class="table-responsive">
+					<table class="tbl-blank-cell table table-bordered table-hover tableRateCalculatedData" style="width:100%">
+						<thead style="display:none">
+							<tr>
+								<th>S.No.</th>
+								<th colspan="9">Details of Charges</th>
+								<th>Amount (Rs)</th>
+							</tr>
+						</thead>
+						<tbody>
+						</tbody>
+						<tbody id="IsPaymentComplete">
+							@if (Charges != null)
+							{
+								@foreach (var item in Charges)
+								{
+									<tr class="odd">
+										<td>  @Html.DisplayFor(modelItem => item.C1) </td>
+										@if (item.C1 == "A" || item.C1 == "B" || item.C1 == "C" || item.C1 == "D" || item.C1 == "E" || item.C1 == "S.No." || item.C1 == "*" || item.C2 == "Total Charges (A+B+C+D+E)")
+										{
+											<td colspan="9">  @Html.DisplayFor(modelItem => item.C2) </td>
+											@if (item.C3 != "")
+											{
+												<td> @Html.DisplayFor(modelItem => item.C3)</td>
+											}
+											@if (item.C4 != "")
+											{
+												<td> @Html.DisplayFor(modelItem => item.C4)</td>
+											}
+											@if (item.C5 != "")
+											{
+												<td>@Html.DisplayFor(modelItem => item.C5)</td>
+											}
+											@if (item.C6 != "")
+											{
+												<td>@Html.DisplayFor(modelItem => item.C6)</td>
+											}
+											@if (item.C7 != "")
+											{
+												<td>@Html.DisplayFor(modelItem => item.C7)</td>
+											}
+											@if (item.C8 != "")
+											{
+												<td>@Html.DisplayFor(modelItem => item.C8)</td>
+											}
+											@if (item.C9 != "")
+											{
+												<td>@Html.DisplayFor(modelItem => item.C9)</td>
+											}
+											@if (item.C10 != "")
+											{
+												<td>@Html.DisplayFor(modelItem => item.C10)</td>
+											}
+											@if (item.C11 != "")
+											{
+												<td>@Html.DisplayFor(modelItem => item.C11)</td>
+											}
+										}
+										else
+										{
+											<td>  @Html.DisplayFor(modelItem => item.C2) </td>
+											<td>  @Html.DisplayFor(modelItem => item.C3) </td>
+											<td>  @Html.DisplayFor(modelItem => item.C4) </td>
+											<td>  @Html.DisplayFor(modelItem => item.C5) </td>
+											<td>  @Html.DisplayFor(modelItem => item.C6) </td>
+											<td>  @Html.DisplayFor(modelItem => item.C7) </td>
+											<td>  @Html.DisplayFor(modelItem => item.C8) </td>
+											<td>  @Html.DisplayFor(modelItem => item.C9) </td>
+											<td>  @Html.DisplayFor(modelItem => item.C10) </td>
+											<td>  @Html.DisplayFor(modelItem => item.C11) </td>
+										}
+									</tr>
+								}
+							}
+						</tbody>
+					</table>
+				</div>
+			</fieldset>
+			<fieldset class="FieldSet_Legend mb-3">
+				<legend class="FieldSet_Legend">Charge Revision Request</legend>
+				<div class="row">
+					<div class="col-lg-4 mb-3">
+						<label class="form-label" for="AppCode">Charge Revision Id</label>
+						@Html.EditorFor(model => model.chargeRevisionRequest.ChargeRevisionId, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-4 mb-3">
+						<label class="form-label" for="ApplicationNumber">Invoice Id</label>
+						@Html.EditorFor(model => model.chargeRevisionRequest.InvoiceId, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-4 mb-3">
+						<label class="form-label" for="ApplicationNumber">Request Date</label>
+						@Html.EditorFor(model => model.chargeRevisionRequest.RequestedDate, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-12 mb-3">
+						<label class="form-label" for="ApplicationNumber">Request Remarks</label>
+						<textarea type="text" class="form-control bggray MutilneHeight" disabled="">@Model.chargeRevisionRequest.RequestedRemarks</textarea>
+					</div>
+				</div>
+				<br />
+				<div class="row">
+					<div class="col-lg-12 mb-4 order-0">
+						<table id="tblCR" class="dt-table table table-bordered table-striped display" style="width:100%">
+							<thead>
+								<tr class="bg-primary">
+									<th class="text-white" width="2%">Sr No.</th>
+									<th class="text-white" width="10%">Payment Head</th>
+									<th class="text-white" width="40%">Remraks</th>
+									<th class="text-white" width="3%"></th>
+									<th class="text-white" width="45%">CRC Remarks</th>
+								</tr>
+							</thead>
+							<tbody id="tblBody">
+								@{
+									int Counter = 0;
+									foreach (var objd in Model.chargeRevisionRequest.ChargeRevisionDetails)
+									{
+										Counter = Counter + 1;
+										<tr>
+
+											<td>@Counter</td>
+											<td>@objd.PaymentHead</td>
+											<td>@objd.RequestedRemarks</td>
+											<td>
+												<a target='_blank' href='javascript:void(0)' onclick="OpenPdf('@objd.RequestedFilePath','RequestedFilePath_${@Counter}')" id='RequestedFilePath_${@Counter}'>
+													<i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+												</a>
+											</td>
+											<td>
+												@objd.CRCRemarks
+											</td>
+										</tr>
+									}
+								}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</fieldset>
+
+			<fieldset class="FieldSet_Legend mb-3">
+				<legend class="FieldSet_Legend">Charge Revision Schedule</legend>
+				<div class="row">
+					<div class="col-lg-3 mb-3">
+						<label class="form-label" for="ScheduleDate">Schedule Date</label>
+						@Html.EditorFor(model => CRCSchedule.ScheduleDate, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-3 mb-3">
+						<label class="form-label" for="ScheduleTime">Schedule Time</label>
+						@Html.EditorFor(model => CRCSchedule.ScheduleTime, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-3 mb-3">
+						<label class="form-label" for="ApplicationNumber">Meeting Id</label>
+						@Html.EditorFor(model => CRCSchedule.MeetingId, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-3 mb-3">
+						<label class="form-label" for="ApplicationNumber">Meeting Link</label>
+						@Html.EditorFor(model => CRCSchedule.MeetingLink, new { htmlAttributes = new { @class = "form-control bggray ", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-4 mb-3">
+						<label class="form-label" for="CCEmail">CC Mails</label>
+						@Html.EditorFor(model => CRCSchedule.CCMail, new { htmlAttributes = new { @class = "form-control bggray ", disabled = "disabled", type = "text" } })
+					</div>
+					<div class="col-lg-4 mb-3">
+						<label class="form-label" for="Remarks">Remarks</label>
+						@Html.EditorFor(model => CRCSchedule.Remarks, new { htmlAttributes = new { @class = "form-control bggray ", disabled = "disabled", type = "text" } })
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-lg-12 mb-4 order-0">
+						<table id="tblPopup" class="dt-table table table-bordered table-striped display" style="width:100%">
+							<thead>
+								<tr class="bg-primary">
+									<th class="text-white" width="5%">Sr No.</th>
+									<th class="text-white">Member</th>
+									<th class="text-white">Email</th>
+									<th class="text-white">Designation</th>
+								</tr>
+							</thead>
+							<tbody id="tblBody">
+								@{
+									int Couer = 0;
+									foreach (var objd in CRCSchedule.ListCRCCommittee)
+									{
+										Couer = Couer + 1;
+										<tr>
+
+											<td>@Couer</td>
+											<td>@objd.MemberName</td>
+											<td>@objd.Email</td>
+											<td> @objd.Designation </td>
+										</tr>
+									}
+								}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</fieldset>
+			@using (Html.BeginForm("UpsertCRCCommitteeDecision", "ChargeRevisionCommittee", FormMethod.Post, new { enctype = "multipart/form-data", id = "Id_FormPost_UORSS" }))
+			{
+				<fieldset class="FieldSet_Legend mb-3">
+					<legend class="FieldSet_Legend">Committee Decision </legend>
+					<div class="row">
+						<div class="col-lg-12 mb-3">
+							<label class="form-label" for="CommitteeDeliberations">Committee Deliberations</label>
+							<textarea type="text" class="form-control MutilneHeight" name="CommitteeDeliberations" id="CommitteeDeliberations" rows="3"></textarea>
+							@Html.ValidationMessageFor(model => model.CommitteeDeliberations, "", new { @class = "text-danger" })
+						</div>
+						<br />
+						<div class="col-lg-12 mb-3">
+							<label class="form-label" for="CommitteeFile">Attachment (Pdf)</label>
+							@Html.TextBoxFor(model => model.CommitteeFile, "", new { @class = "form-control", type = "file", id = "CommitteeFile", accept = "application/pdf", onchange = "return OnPdfFileUpload(this);" })
+							@Html.ValidationMessageFor(model => model.CommitteeFile, "", new { @class = "text-danger" })
+						</div>
+
+						<div class="col-lg-12 mb-3">
+							<label class="form-label" for="CommitteeRecommendation">Committee Recommendation</label>
+							<textarea type="text" class="form-control MutilneHeight" name="CommitteeRecommendation" id="CommitteeRecommendation" rows="3"></textarea>
+							@Html.ValidationMessageFor(model => model.CommitteeRecommendation, "", new { @class = "text-danger" })
+						</div>
+						<br />
+					</div>
+					<div class="my-3 text-end">
+						@Html.HiddenFor(model => model.ChargeRevisionId)
+						@Html.HiddenFor(model => model.ApplicationCode)
+						@Html.HiddenFor(model => model.CRCScheduleId)
+						@Html.HiddenFor(model => model.StateCode)
+						<button type="submit" class="btnNext btn-next" name="SaveDraft1"> Submit</button>
+					</div>
+				</fieldset>
+				<fieldset class="FieldSet_Legend mb-3">
+					<legend class="FieldSet_Legend">The Revised Charges as per Committee recommendations </legend>
+				</fieldset>
+			}
+		</div>
+	</div>
+
+</div>
+
+
+<script type="text/javascript">
+	 $(document).ready(function () {
+		 $('#tblPopup,#tblCR').dataTable({
+			"bProcessing": true,
+			"sAutoWidth": false,
+			"bDestroy": true,
+			"sPaginationType": "bootstrap", // full_numbers
+			"iDisplayStart ": 10,
+			"iDisplayLength": 10,
+			"bPaginate": false, //hide pagination
+			"bFilter": false, //hide Search bar
+			"bInfo": false,// hide showing entries
+			"targets": 'no-sort',
+			"bSort": false,
+			"order": []
+			//"order": [[4, "desc"]]
+		});
+
+	 });
+	function OpenPdf(fullPath, attachmentID) {
+			var url = "../Common/ViewFile?fileName=" + encodeURIComponent(fullPath);
+			document.getElementById(attachmentID).href = url;
+		}
+	 function OnPdfFileUpload(e) {
+		let files = $("#" + e.id).prop('files');
+		let FileNameCheck = '';
+		var attachment = new FormData();
+		for (var i = 0; i < files.length; i++) {
+			attachment.append("FileName", files[i]);
+			FileNameCheck = files[i];
+		}
+		if (FileNameCheck != '') {
+			$.ajax({
+				url: '@Url.Action("CheckedPDF", "SelfInspection")',
+				type: "POST",
+				data: attachment,
+				processData: false,
+				contentType: false,
+				success: function (response) {
+					if (response.result == 'false') {
+						$("#" + e.id).val('');
+						swal('Error!', response.messsageD, 'error');
+						return false;
+					} else {
+						//return true;
+						CheckFileSize(e);
+					}
+				},
+				error: function (xhr, status, error) {
+					$("#" + e.id).val('');
+					swal('Error!', "Something went wrong" + status, 'error');
+					return false;
+				}
+			});
+		}
+		else {
+			$("#" + e.id).val('');
+			swal('Error!', "File not found", 'error');
+			return false;
+		}
+	};
+
+	function CheckFileSize(e) {
+		let files = $("#" + e.id).prop('files');
+		let FileNameCheck = '';
+		var attachment = new FormData();
+		for (var i = 0; i < files.length; i++) {
+			attachment.append("FileName", files[i]);
+			attachment.append("SizeInMB", 5);
+			FileNameCheck = files[i];
+		}
+		if (FileNameCheck != '') {
+			$.ajax({
+				url: "../Common/CheckFileSize",//'@Url.Action("CheckFileSize", "Common")',
+				type: "POST",
+				data: attachment,
+				processData: false,
+				contentType: false,
+				success: function (response) {
+					if (response.result == 'false') {
+						$("#" + e.id).val('');
+						swal('Error!', response.messsageD, 'error');
+						return false;
+					} else {
+						return true;
+					}
+				},
+				error: function (xhr, status, error) {
+					$("#" + e.id).val('');
+					swal('Error!', "Something went wrong" + status, 'error');
+					return false;
+				}
+			});
+		}
+		else {
+			$("#" + e.id).val('');
+			swal('Error!', "File not found", 'error');
+			return false;
+		}
+	};
+
+
+</script>

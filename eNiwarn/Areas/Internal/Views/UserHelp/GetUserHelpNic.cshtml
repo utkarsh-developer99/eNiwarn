@@ -1,0 +1,149 @@
+﻿@using System.Web
+@model IEnumerable<eNiwarn.Domain.Entities.PP.UserHelpDesk>
+@{
+
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+	var listdata = TempData["ReturnValue"];
+
+}
+
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+		<div class="col-lg-12 mb-4 order-0">
+			<div class="card p-4">
+				<h2 class="headingH2">Issue Reporting</h2>
+				<div class="row mb-3">
+					<div class="col-md-6">
+						<a href="@Url.Action("GetUserHelpNic","UserHelp")"
+						   class="lg-box-app bg-primary text-white" data-id="IssuePending">
+							<span>Issue Pending</span>  <span class="quantityDom appCount">(@ViewData["IssuePending"])</span>
+						</a>
+
+						<a href="@Url.Action("GetUserHelpNic","UserHelp", new { status = "NICResolved" })"
+						   class="lg-box-app btn-domestic text-white" data-id="IssueResolved">
+							<span>Issue Resolved</span>  <span class="quantityDom appCount">(@ViewData["IssueResolved"])</span>
+						</a>
+
+					</div>
+				</div>
+				<div class="row mt-3 table-responsive">
+
+					<table id="example" class="dt-table table table-bordered display" style="width:100%">
+						<thead>
+							<tr class="bg-primary">
+								<th style="display:none;">ID</th> 
+								<th class="text-white">Sr No.</th>
+								<th class="text-white">Help DeskID</th>
+								<th class="text-white">Issue Name</th>											
+								<th class="text-white">Application Code</th>
+								<th class="text-white">Query Date</th>
+								<th class="text-white">Remark</th>
+								<th class="text-white">Attachment</th>
+								<th class="text-white">View</th>
+								<th class="text-white">Action</th>
+								<th class="text-white">Status</th>
+
+							</tr>
+						</thead>
+						<tbody>
+							@{
+								int J = 1;
+							}
+							@foreach (var item in Model)
+							{
+								<tr>
+									<td style="display:none;">@Html.HiddenFor(m => item.Id)</td> 
+									<td>@J</td>
+									@{
+										J++;
+									}
+									<td>@Html.DisplayFor(m => item.HelpDeskId)</td>
+									<td>@Html.DisplayFor(m => item.IssueName)</td>												
+									<td>@Html.DisplayFor(m => item.ApplicationCode)</td>
+									<td>@Convert.ToDateTime(item.QueryDate).ToString("dd-MM-yyyy")</td>
+									<td>
+										@{
+											string remarkText = item.Remark;
+											string shortRemark = remarkText.Length > 30 ? remarkText.Substring(0, 30) + "..." : remarkText;
+										}
+										<span title="@item.Remark">@shortRemark</span>
+										@if (remarkText.Length > 30)
+										{
+											<a href="javascript:void(0)" onclick="showFullRemark('@Html.Raw(HttpUtility.JavaScriptStringEncode(item.Remark))')">Read More</a>
+										}
+									</td>
+									<td>
+										@if (!string.IsNullOrEmpty(item.FilePath))
+										{
+											<a id="@item.Id" target="_blank" href="javascript:void(0)" onclick="OpenPdf('@item.FilePath','@item.Id')">
+												<i class="bx bxs-file-pdf" style="font-size: 46px; color: red"></i>
+											</a>
+										}
+										 
+									</td>
+									<td>
+										<a href="@Url.Action("ViewUserdetailNIC", "UserHelp", new { id = item.HelpDeskId })" class="btn btn-sm btn-primary me-2">View</a>
+									</td>
+									<td>
+
+										@if (item.ActionId == 2 || item.ActionId==7)
+										{
+											<div class="d-flex">
+												<a href="@Url.Action("ReplyNICTOPP", "UserHelp", new { id = item.HelpDeskId })" class="btn btn-sm btn-primary me-2">Process</a>
+
+
+											</div>
+										}
+									</td>
+									<td>@Html.DisplayFor(m=>item.Status)</td>
+
+												</tr>
+							}
+									</tbody>
+								</table>
+
+					
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<div>
+</div>
+<script type="text/javascript">
+
+	$(document).ready(function () {
+			  $('[title]').tooltip();
+		  });
+
+
+	function IssueDetailsDelete(event) {
+		event.preventDefault();
+
+		const Msg1 = "Are you sure you want to delete this issue detail?";
+		return swal({
+			text: Msg1,
+			imageUrl: '../../images/question.png',
+			imageWidth: 100,
+			imageHeight: 100,
+			showCancelButton: true,
+			confirmButtonColor: '#DD6B55',
+			confirmButtonText: 'Ok',
+			cancelButtonText: "Cancel",
+		}).then(function (result) {
+			if (result.value) {
+				event.target.closest('form').submit();
+			}
+			return false;
+		}).catch(function (reason) {
+			return false;
+		});
+	}
+
+	function OpenPdf(filePath,id) {
+		debugger;
+		var url = "../UserHelp/ViewFile?fileName=" + encodeURIComponent(filePath);
+		document.getElementById(id).href = url;
+	}
+
+</script>

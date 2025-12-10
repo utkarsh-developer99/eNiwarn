@@ -1,0 +1,189 @@
+﻿@using System.Web
+@model eNiwarn.Domain.Entities.PP.UserHelpDesk
+
+@{
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<style>
+	.large-textarea {
+		height: 200px;
+		resize: vertical;
+	}
+</style>
+<div class="card shadow-lg rounded-4 p-4">
+	<div class="card-body">
+		<div class="d-flex justify-content-center align-items-center">
+			<h2 class="headingH2 m-0 text-center">View Reported Issue</h2>
+		</div>
+		<b/>
+		<div class="row mb-3">
+			<div class="col-md-6">
+				<label class="fw-bold text-secondary">Issue Name</label>
+				<input type="text" class="form-control" readonly value="@Model.IssueName">
+			</div>
+			<div class="col-md-6">
+				<label class="fw-bold text-secondary">Module</label>
+				<input type="text" class="form-control" readonly value="@Model.Module">
+			</div>
+		</div>
+
+		<div class="row mb-3">
+			<div class="col-md-6">
+				<label class="fw-bold text-secondary">Application Code</label>
+				<input type="text" class="form-control" readonly value="@Model.ApplicationCode">
+			</div>
+			<div class="col-md-6">
+				<label class="fw-bold text-secondary">Issue Raise Date</label>
+				<input type="text" class="form-control" readonly value="@Model.QueryDate?.ToString("dd/MM/yyyy")">
+			</div>
+		</div>
+		@if (Model.UserHelpDeskDetails != null && Model.UserHelpDeskDetails.Any())
+		{
+				<div class="row mb-3">
+					<div class="col-md-12">
+						<label class="fw-bold text-secondary">Attachments</label>
+						<div class="d-flex flex-wrap gap-3 p-2 border rounded bg-light">
+						@foreach (var item in Model.UserHelpDeskDetails)
+						{
+							if (!string.IsNullOrEmpty(item.FilePath))
+							{
+											<a id="@item.Id" target="_blank" href="javascript:void(0)" onclick="OpenPdf('@item.FilePath', '@item.Id')">
+												<i class="bx bxs-file-pdf" style="font-size: 36px; color: red"></i>
+											</a>
+							}
+						}
+						</div>
+					</div>
+
+					<div class="col-md-6 mt-3">
+						<label class="fw-bold text-secondary">Remark</label>
+						<textarea class="form-control large-textarea" rows="5" readonly>@Model.UserHelpDeskDetails[0].Remark</textarea>
+					</div>
+				</div>
+		}
+		else
+		{
+				<div class="row mb-3">
+					<div class="col-md-12">
+						<label class="fw-bold text-secondary">Attachments</label>
+						<p class="text-muted">No Attachments Available</p>
+					</div>
+
+
+					<div class="col-md-6 mt-3">
+						<label class="fw-bold text-secondary">Issue Detail</label>
+						<textarea class="form-control large-textarea" rows="5" readonly>@Model.UserHelpDeskDetails[0].Remark</textarea>
+					</div>
+				</div>
+		}
+
+		<div class="row">
+			<div class="col-md-12 text-end">
+				<button type="button" class="btn btn-primary text-white"
+						onclick="window.location.replace('@Url.Action("GetUserHelpNic", "UserHelp")')">
+					Back
+				</button>
+			</div>
+		</div>
+		<div class="d-flex justify-content-center align-items-center">
+			<h2 class="headingH2 m-0 text-center">Movement History</h2>
+		</div>
+		<table id="example" class="table table-bordered" style="width:100%">
+			<thead>
+				<tr class="bg-primary">
+					<th class="text-white">Sr.No</th>					
+					<th class="text-white">From User</th>
+					<th class="text-white">To User</th>
+					<th class="text-white">ResponseDate</th>
+					<th class="text-white">Attachment</th>
+					<th class="text-white">Remark</th>
+				</tr>
+			</thead>
+			<tbody>
+				@{
+					int J = 1;
+				}
+				@foreach (var item in Model.UserHelpDeskDetails)
+				{
+					var btnfile = "ViewPdf" + J;
+						<tr>
+							<td>@J</td>
+						@{
+							J++;
+						}
+					
+							<td>@item.FromUserName</td>
+							<td>@item.ToUserName</td>
+							<td>
+							@if (item.ResponseDate == DateTime.MinValue)
+							{
+										<span class="text-muted"></span>
+							}
+							else
+							{
+								@item.ResponseDate.ToString("yyyy-MM-dd")
+							}
+							</td>
+							<td>
+							@if (!string.IsNullOrEmpty(item.FilePath))
+							{
+								<a target="_blank"  id="@btnfile" href="javascript:void(0)" onclick="ViewOpenPdf('@item.FilePath', '@btnfile')">
+											<i class="bx bxs-file-pdf" style="font-size: 46px; color: red"></i>
+										</a>
+							}
+							 
+							</td>
+							<td>
+							@{
+								string remarkText = item.Remark;
+								string shortRemark = remarkText.Length > 30 ? remarkText.Substring(0, 30) + "..." : remarkText;
+							}
+								<span title="@item.Remark">@shortRemark</span>
+							@if (remarkText.Length > 30)
+							{
+										<a href="javascript:void(0)" onclick="showFullRemark('@Html.Raw(HttpUtility.JavaScriptStringEncode(item.Remark))')">Read More</a>
+							}
+							</td>
+						</tr>
+				}
+			</tbody>
+		</table>
+
+
+		<div class="modal fade" id="remarkModal" tabindex="-1" aria-labelledby="remarkModalLabel" aria-hidden="true">
+			<div class="modal-dialog custom-modal-size">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="remarkModalLabel">Full Remark</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body">
+						<p id="remarkText"></p> <!-- Remark text will be inserted here -->
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+</div>
+
+<script type="text/javascript">
+		$(document).ready(function () {
+		  $('[title]').tooltip();
+	  });
+
+	 function showFullRemark(remark) {
+		document.getElementById('remarkText').innerText = remark;
+		var remarkModal = new bootstrap.Modal(document.getElementById('remarkModal'));
+		remarkModal.show();
+	}
+
+	function ViewOpenPdf(filePath, btnfile) {
+		var baseUrl = '@Url.Action("ViewFile", "AllFile")';
+		var url = baseUrl + "?fileName=" + encodeURIComponent(filePath);
+		document.getElementById(btnfile).href = url;
+	}
+</script>

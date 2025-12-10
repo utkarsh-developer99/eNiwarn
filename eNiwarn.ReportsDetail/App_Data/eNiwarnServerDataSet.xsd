@@ -1,0 +1,497 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="eNiwarnServerDataSet" targetNamespace="http://tempuri.org/eNiwarnServerDataSet.xsd" xmlns:mstns="http://tempuri.org/eNiwarnServerDataSet.xsd" xmlns="http://tempuri.org/eNiwarnServerDataSet.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="6" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+        <Connections>
+          <Connection AppSettingsObjectName="Web.config" AppSettingsPropertyName="eNiwarnServerConnectionString" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="eNiwarnServerConnectionString (Web.config)" ParameterPrefix="@" PropertyReference="AppConfig.System.Configuration.ConfigurationManager.0.ConnectionStrings.eNiwarnServerConnectionString.ConnectionString" Provider="System.Data.SqlClient" />
+          <Connection AppSettingsObjectName="Web.config" AppSettingsPropertyName="eNiwarnServerConnectionString1" IsAppSettingsProperty="true" Modifier="Assembly" Name="eNiwarnServerConnectionString1 (Web.config)" ParameterPrefix="@" PropertyReference="AppConfig.System.Configuration.ConfigurationManager.0.ConnectionStrings.eNiwarnServerConnectionString1.ConnectionString" Provider="System.Data.SqlClient" />
+          <Connection AppSettingsObjectName="Web.config" AppSettingsPropertyName="eNiwarnServerConnectionString2" IsAppSettingsProperty="true" Modifier="Assembly" Name="eNiwarnServerConnectionString2 (Web.config)" ParameterPrefix="@" PropertyReference="AppConfig.System.Configuration.ConfigurationManager.0.ConnectionStrings.eNiwarnServerConnectionString2.ConnectionString" Provider="System.Data.SqlClient" />
+          <Connection AppSettingsObjectName="Web.config" AppSettingsPropertyName="eNiwarnServer_10_10_2025ConnectionString" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="eNiwarnServer_10_10_2025ConnectionString (Web.config)" ParameterPrefix="@" PropertyReference="AppConfig.System.Configuration.ConfigurationManager.0.ConnectionStrings.eNiwarnServer_10_10_2025ConnectionString.ConnectionString" Provider="System.Data.SqlClient" />
+          <Connection AppSettingsObjectName="Web.config" AppSettingsPropertyName="eNiwarnServer_10_10_2025ConnectionString1" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="eNiwarnServer_10_10_2025ConnectionString1 (Web.config)" ParameterPrefix="@" PropertyReference="AppConfig.System.Configuration.ConfigurationManager.0.ConnectionStrings.eNiwarnServer_10_10_2025ConnectionString1.ConnectionString" Provider="System.Data.SqlClient" />
+          <Connection AppSettingsObjectName="Web.config" AppSettingsPropertyName="eNiwarnServer_10_10_2025ConnectionString2" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="eNiwarnServer_10_10_2025ConnectionString2 (Web.config)" ParameterPrefix="@" PropertyReference="AppConfig.System.Configuration.ConfigurationManager.0.ConnectionStrings.eNiwarnServer_10_10_2025ConnectionString2.ConnectionString" Provider="System.Data.SqlClient" />
+          <Connection AppSettingsObjectName="Web.config" AppSettingsPropertyName="eNiwarnServer_10_10_2025ConnectionString3" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="eNiwarnServer_10_10_2025ConnectionString3 (Web.config)" ParameterPrefix="@" PropertyReference="AppConfig.System.Configuration.ConfigurationManager.0.ConnectionStrings.eNiwarnServer_10_10_2025ConnectionString3.ConnectionString" Provider="System.Data.SqlClient" />
+        </Connections>
+        <Tables>
+          <TableAdapter BaseClass="System.ComponentModel.Component" DataAccessorModifier="AutoLayout, AnsiClass, Class, Public" DataAccessorName="Users_InternalTableAdapter" GeneratorDataComponentClassName="Users_InternalTableAdapter" Name="Users_Internal" UserDataComponentName="Users_InternalTableAdapter">
+            <MainSource>
+              <DbSource ConnectionRef="eNiwarnServerConnectionString (Web.config)" DbObjectName="eNiwarnServer.dbo.Users_Internal" DbObjectType="Table" FillMethodModifier="Public" FillMethodName="Fill" GenerateMethods="Both" GenerateShortCommands="true" GeneratorGetMethodName="GetData" GeneratorSourceName="Fill" GetMethodModifier="Public" GetMethodName="GetData" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="false" UserGetMethodName="GetData" UserSourceName="Fill">
+                <DeleteCommand>
+                  <DbCommand CommandType="Text" ModifiedByUser="false">
+                    <CommandText>DELETE FROM [dbo].[Users_Internal] WHERE (([UserID] = @Original_UserID))</CommandText>
+                    <Parameters>
+                      <Parameter AllowDbNull="false" AutogeneratedName="" DataSourceName="" DbType="Int32" Direction="Input" ParameterName="@Original_UserID" Precision="0" ProviderType="Int" Scale="0" Size="0" SourceColumn="UserID" SourceColumnNullMapping="false" SourceVersion="Original" />
+                    </Parameters>
+                  </DbCommand>
+                </DeleteCommand>
+                <InsertCommand>
+                  <DbCommand CommandType="Text" ModifiedByUser="false">
+                    <CommandText>INSERT INTO [dbo].[Users_Internal] ([OfficeID], [UserName], [Designation], [Email], [PasswordHash], [SystemIP], [LastLogin], [Mobile], [SMSOTP], [EmailOTP], [isActive], [isDeleted], [CreatedBy], [CreatedOn], [ModifiedBy], [ModifiedOn], [IsDelegated], [DelegationId], [DelegationFrom], [DelegationTo], [DelegationPassword]) VALUES (@OfficeID, @UserName, @Designation, @Email, @PasswordHash, @SystemIP, @LastLogin, @Mobile, @SMSOTP, @EmailOTP, @isActive, @isDeleted, @CreatedBy, @CreatedOn, @ModifiedBy, @ModifiedOn, @IsDelegated, @DelegationId, @DelegationFrom, @DelegationTo, @DelegationPassword)</CommandText>
+                    <Parameters>
+                      <Parameter AllowDbNull="false" AutogeneratedName="" DataSourceName="" DbType="Int32" Direction="Input" ParameterName="@OfficeID" Precision="0" ProviderType="Int" Scale="0" Size="0" SourceColumn="OfficeID" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="false" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@UserName" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="UserName" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="false" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@Designation" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="Designation" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="false" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@Email" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="Email" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@PasswordHash" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="PasswordHash" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@SystemIP" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="SystemIP" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="DateTime" Direction="Input" ParameterName="@LastLogin" Precision="0" ProviderType="DateTime" Scale="0" Size="0" SourceColumn="LastLogin" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="false" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@Mobile" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="Mobile" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@SMSOTP" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="SMSOTP" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@EmailOTP" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="EmailOTP" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="Boolean" Direction="Input" ParameterName="@isActive" Precision="0" ProviderType="Bit" Scale="0" Size="0" SourceColumn="isActive" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="Boolean" Direction="Input" ParameterName="@isDeleted" Precision="0" ProviderType="Bit" Scale="0" Size="0" SourceColumn="isDeleted" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="Int32" Direction="Input" ParameterName="@CreatedBy" Precision="0" ProviderType="Int" Scale="0" Size="0" SourceColumn="CreatedBy" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="DateTime" Direction="Input" ParameterName="@CreatedOn" Precision="0" ProviderType="DateTime" Scale="0" Size="0" SourceColumn="CreatedOn" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="Int32" Direction="Input" ParameterName="@ModifiedBy" Precision="0" ProviderType="Int" Scale="0" Size="0" SourceColumn="ModifiedBy" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="DateTime" Direction="Input" ParameterName="@ModifiedOn" Precision="0" ProviderType="DateTime" Scale="0" Size="0" SourceColumn="ModifiedOn" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="Boolean" Direction="Input" ParameterName="@IsDelegated" Precision="0" ProviderType="Bit" Scale="0" Size="0" SourceColumn="IsDelegated" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="Int64" Direction="Input" ParameterName="@DelegationId" Precision="0" ProviderType="BigInt" Scale="0" Size="0" SourceColumn="DelegationId" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="DateTime" Direction="Input" ParameterName="@DelegationFrom" Precision="0" ProviderType="DateTime" Scale="0" Size="0" SourceColumn="DelegationFrom" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="DateTime" Direction="Input" ParameterName="@DelegationTo" Precision="0" ProviderType="DateTime" Scale="0" Size="0" SourceColumn="DelegationTo" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@DelegationPassword" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="DelegationPassword" SourceColumnNullMapping="false" SourceVersion="Current" />
+                    </Parameters>
+                  </DbCommand>
+                </InsertCommand>
+                <SelectCommand>
+                  <DbCommand CommandType="Text" ModifiedByUser="false">
+                    <CommandText>SELECT UserID, OfficeID, UserName, Designation, Email, PasswordHash, SystemIP, LastLogin, Mobile, SMSOTP, EmailOTP, isActive, isDeleted, CreatedBy, CreatedOn, ModifiedBy, ModifiedOn, IsDelegated, DelegationId, DelegationFrom, DelegationTo, DelegationPassword FROM dbo.Users_Internal</CommandText>
+                    <Parameters />
+                  </DbCommand>
+                </SelectCommand>
+                <UpdateCommand>
+                  <DbCommand CommandType="Text" ModifiedByUser="false">
+                    <CommandText>UPDATE [dbo].[Users_Internal] SET [OfficeID] = @OfficeID, [UserName] = @UserName, [Designation] = @Designation, [Email] = @Email, [PasswordHash] = @PasswordHash, [SystemIP] = @SystemIP, [LastLogin] = @LastLogin, [Mobile] = @Mobile, [SMSOTP] = @SMSOTP, [EmailOTP] = @EmailOTP, [isActive] = @isActive, [isDeleted] = @isDeleted, [CreatedBy] = @CreatedBy, [CreatedOn] = @CreatedOn, [ModifiedBy] = @ModifiedBy, [ModifiedOn] = @ModifiedOn, [IsDelegated] = @IsDelegated, [DelegationId] = @DelegationId, [DelegationFrom] = @DelegationFrom, [DelegationTo] = @DelegationTo, [DelegationPassword] = @DelegationPassword WHERE (([UserID] = @Original_UserID))</CommandText>
+                    <Parameters>
+                      <Parameter AllowDbNull="false" AutogeneratedName="" DataSourceName="" DbType="Int32" Direction="Input" ParameterName="@OfficeID" Precision="0" ProviderType="Int" Scale="0" Size="0" SourceColumn="OfficeID" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="false" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@UserName" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="UserName" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="false" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@Designation" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="Designation" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="false" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@Email" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="Email" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@PasswordHash" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="PasswordHash" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@SystemIP" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="SystemIP" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="DateTime" Direction="Input" ParameterName="@LastLogin" Precision="0" ProviderType="DateTime" Scale="0" Size="0" SourceColumn="LastLogin" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="false" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@Mobile" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="Mobile" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@SMSOTP" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="SMSOTP" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@EmailOTP" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="EmailOTP" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="Boolean" Direction="Input" ParameterName="@isActive" Precision="0" ProviderType="Bit" Scale="0" Size="0" SourceColumn="isActive" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="Boolean" Direction="Input" ParameterName="@isDeleted" Precision="0" ProviderType="Bit" Scale="0" Size="0" SourceColumn="isDeleted" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="Int32" Direction="Input" ParameterName="@CreatedBy" Precision="0" ProviderType="Int" Scale="0" Size="0" SourceColumn="CreatedBy" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="DateTime" Direction="Input" ParameterName="@CreatedOn" Precision="0" ProviderType="DateTime" Scale="0" Size="0" SourceColumn="CreatedOn" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="Int32" Direction="Input" ParameterName="@ModifiedBy" Precision="0" ProviderType="Int" Scale="0" Size="0" SourceColumn="ModifiedBy" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="DateTime" Direction="Input" ParameterName="@ModifiedOn" Precision="0" ProviderType="DateTime" Scale="0" Size="0" SourceColumn="ModifiedOn" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="Boolean" Direction="Input" ParameterName="@IsDelegated" Precision="0" ProviderType="Bit" Scale="0" Size="0" SourceColumn="IsDelegated" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="Int64" Direction="Input" ParameterName="@DelegationId" Precision="0" ProviderType="BigInt" Scale="0" Size="0" SourceColumn="DelegationId" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="DateTime" Direction="Input" ParameterName="@DelegationFrom" Precision="0" ProviderType="DateTime" Scale="0" Size="0" SourceColumn="DelegationFrom" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="DateTime" Direction="Input" ParameterName="@DelegationTo" Precision="0" ProviderType="DateTime" Scale="0" Size="0" SourceColumn="DelegationTo" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DbType="String" Direction="Input" ParameterName="@DelegationPassword" Precision="0" ProviderType="NVarChar" Scale="0" Size="0" SourceColumn="DelegationPassword" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="false" AutogeneratedName="" DataSourceName="" DbType="Int32" Direction="Input" ParameterName="@Original_UserID" Precision="0" ProviderType="Int" Scale="0" Size="0" SourceColumn="UserID" SourceColumnNullMapping="false" SourceVersion="Original" />
+                    </Parameters>
+                  </DbCommand>
+                </UpdateCommand>
+              </DbSource>
+            </MainSource>
+            <Mappings>
+              <Mapping SourceColumn="UserID" DataSetColumn="UserID" />
+              <Mapping SourceColumn="OfficeID" DataSetColumn="OfficeID" />
+              <Mapping SourceColumn="UserName" DataSetColumn="UserName" />
+              <Mapping SourceColumn="Designation" DataSetColumn="Designation" />
+              <Mapping SourceColumn="Email" DataSetColumn="Email" />
+              <Mapping SourceColumn="PasswordHash" DataSetColumn="PasswordHash" />
+              <Mapping SourceColumn="SystemIP" DataSetColumn="SystemIP" />
+              <Mapping SourceColumn="LastLogin" DataSetColumn="LastLogin" />
+              <Mapping SourceColumn="Mobile" DataSetColumn="Mobile" />
+              <Mapping SourceColumn="SMSOTP" DataSetColumn="SMSOTP" />
+              <Mapping SourceColumn="EmailOTP" DataSetColumn="EmailOTP" />
+              <Mapping SourceColumn="isActive" DataSetColumn="isActive" />
+              <Mapping SourceColumn="isDeleted" DataSetColumn="isDeleted" />
+              <Mapping SourceColumn="CreatedBy" DataSetColumn="CreatedBy" />
+              <Mapping SourceColumn="CreatedOn" DataSetColumn="CreatedOn" />
+              <Mapping SourceColumn="ModifiedBy" DataSetColumn="ModifiedBy" />
+              <Mapping SourceColumn="ModifiedOn" DataSetColumn="ModifiedOn" />
+              <Mapping SourceColumn="IsDelegated" DataSetColumn="IsDelegated" />
+              <Mapping SourceColumn="DelegationId" DataSetColumn="DelegationId" />
+              <Mapping SourceColumn="DelegationFrom" DataSetColumn="DelegationFrom" />
+              <Mapping SourceColumn="DelegationTo" DataSetColumn="DelegationTo" />
+              <Mapping SourceColumn="DelegationPassword" DataSetColumn="DelegationPassword" />
+            </Mappings>
+            <Sources />
+          </TableAdapter>
+          <TableAdapter BaseClass="System.ComponentModel.Component" DataAccessorModifier="AutoLayout, AnsiClass, Class, Public" DataAccessorName="MasterReportViewTableAdapter" GeneratorDataComponentClassName="MasterReportViewTableAdapter" Name="MasterReportView" UserDataComponentName="MasterReportViewTableAdapter">
+            <MainSource>
+              <DbSource ConnectionRef="eNiwarnServerConnectionString1 (Web.config)" DbObjectName="eNiwarnServer.dbo.MasterReportView" DbObjectType="View" FillMethodModifier="Public" FillMethodName="Fill" GenerateMethods="Both" GenerateShortCommands="false" GeneratorGetMethodName="GetData" GeneratorSourceName="Fill" GetMethodModifier="Public" GetMethodName="GetData" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="false" UserGetMethodName="GetData" UserSourceName="Fill">
+                <SelectCommand>
+                  <DbCommand CommandType="Text" ModifiedByUser="false">
+                    <CommandText>SELECT ApplicationCode, ApplicationNumber, OfficeId, SubmittedDate, ApplicationTypeCode, AppTypeDesc, ApplicationPurposeCode, AppPurposeDesc, ProjectName, NOCNumber, QuantumKLD, QuantumKLY, AreaTypeCatCode, AreaTypeCatDesc, CurrentStageId, CurrentActionId, CurrentStatusDate, CurrentUserId, EoUserId, ApplicationStatus, Total_No_Of_DaysCount, RaiseQueryDays, HolidayCount, WorkingDaysCount FROM dbo.MasterReportView</CommandText>
+                    <Parameters />
+                  </DbCommand>
+                </SelectCommand>
+              </DbSource>
+            </MainSource>
+            <Mappings>
+              <Mapping SourceColumn="ApplicationCode" DataSetColumn="ApplicationCode" />
+              <Mapping SourceColumn="ApplicationNumber" DataSetColumn="ApplicationNumber" />
+              <Mapping SourceColumn="OfficeId" DataSetColumn="OfficeId" />
+              <Mapping SourceColumn="SubmittedDate" DataSetColumn="SubmittedDate" />
+              <Mapping SourceColumn="ApplicationTypeCode" DataSetColumn="ApplicationTypeCode" />
+              <Mapping SourceColumn="AppTypeDesc" DataSetColumn="AppTypeDesc" />
+              <Mapping SourceColumn="ApplicationPurposeCode" DataSetColumn="ApplicationPurposeCode" />
+              <Mapping SourceColumn="AppPurposeDesc" DataSetColumn="AppPurposeDesc" />
+              <Mapping SourceColumn="ProjectName" DataSetColumn="ProjectName" />
+              <Mapping SourceColumn="NOCNumber" DataSetColumn="NOCNumber" />
+              <Mapping SourceColumn="QuantumKLD" DataSetColumn="QuantumKLD" />
+              <Mapping SourceColumn="QuantumKLY" DataSetColumn="QuantumKLY" />
+              <Mapping SourceColumn="AreaTypeCatCode" DataSetColumn="AreaTypeCatCode" />
+              <Mapping SourceColumn="AreaTypeCatDesc" DataSetColumn="AreaTypeCatDesc" />
+              <Mapping SourceColumn="CurrentStageId" DataSetColumn="CurrentStageId" />
+              <Mapping SourceColumn="CurrentActionId" DataSetColumn="CurrentActionId" />
+              <Mapping SourceColumn="CurrentStatusDate" DataSetColumn="CurrentStatusDate" />
+              <Mapping SourceColumn="CurrentUserId" DataSetColumn="CurrentUserId" />
+              <Mapping SourceColumn="EoUserId" DataSetColumn="EoUserId" />
+              <Mapping SourceColumn="ApplicationStatus" DataSetColumn="ApplicationStatus" />
+              <Mapping SourceColumn="Total_No_Of_DaysCount" DataSetColumn="Total_No_Of_DaysCount" />
+              <Mapping SourceColumn="RaiseQueryDays" DataSetColumn="RaiseQueryDays" />
+              <Mapping SourceColumn="HolidayCount" DataSetColumn="HolidayCount" />
+              <Mapping SourceColumn="WorkingDaysCount" DataSetColumn="WorkingDaysCount" />
+            </Mappings>
+            <Sources />
+          </TableAdapter>
+          <TableAdapter BaseClass="System.ComponentModel.Component" DataAccessorModifier="AutoLayout, AnsiClass, Class, Public" DataAccessorName="usp_GetMasterReportView_FilteredTableAdapter" GeneratorDataComponentClassName="usp_GetMasterReportView_FilteredTableAdapter" Name="usp_GetMasterReportView_Filtered" UserDataComponentName="usp_GetMasterReportView_FilteredTableAdapter">
+            <MainSource>
+              <DbSource ConnectionRef="eNiwarnServerConnectionString2 (Web.config)" DbObjectName="eNiwarnServer.dbo.usp_GetMasterReportView_Filtered" DbObjectType="StoredProcedure" FillMethodModifier="Public" FillMethodName="Fill" GenerateMethods="Both" GenerateShortCommands="true" GeneratorGetMethodName="GetData" GeneratorSourceName="Fill" GetMethodModifier="Public" GetMethodName="GetData" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="true" UserGetMethodName="GetData" UserSourceName="Fill">
+                <SelectCommand>
+                  <DbCommand CommandType="StoredProcedure" ModifiedByUser="false">
+                    <CommandText>dbo.usp_GetMasterReportView_Filtered</CommandText>
+                    <Parameters>
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="int" DbType="Int32" Direction="ReturnValue" ParameterName="@RETURN_VALUE" Precision="10" ProviderType="Int" Scale="0" Size="4" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="nvarchar" DbType="String" Direction="Input" ParameterName="@ApplicationNumber" Precision="0" ProviderType="NVarChar" Scale="0" Size="50" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="nvarchar" DbType="String" Direction="Input" ParameterName="@AppTypeDesc" Precision="0" ProviderType="NVarChar" Scale="0" Size="100" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="nvarchar" DbType="String" Direction="Input" ParameterName="@AppPurposeDesc" Precision="0" ProviderType="NVarChar" Scale="0" Size="100" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="nvarchar" DbType="String" Direction="Input" ParameterName="@AppStatusDesc" Precision="0" ProviderType="NVarChar" Scale="0" Size="100" SourceColumnNullMapping="false" SourceVersion="Current" />
+                    </Parameters>
+                  </DbCommand>
+                </SelectCommand>
+              </DbSource>
+            </MainSource>
+            <Mappings>
+              <Mapping SourceColumn="ApplicationCode" DataSetColumn="ApplicationCode" />
+              <Mapping SourceColumn="ApplicationNumber" DataSetColumn="ApplicationNumber" />
+              <Mapping SourceColumn="OfficeId" DataSetColumn="OfficeId" />
+              <Mapping SourceColumn="SubmittedDate" DataSetColumn="SubmittedDate" />
+              <Mapping SourceColumn="ApplicationTypeCode" DataSetColumn="ApplicationTypeCode" />
+              <Mapping SourceColumn="AppTypeDesc" DataSetColumn="AppTypeDesc" />
+              <Mapping SourceColumn="ApplicationPurposeCode" DataSetColumn="ApplicationPurposeCode" />
+              <Mapping SourceColumn="AppPurposeDesc" DataSetColumn="AppPurposeDesc" />
+              <Mapping SourceColumn="ProjectName" DataSetColumn="ProjectName" />
+              <Mapping SourceColumn="NOCNumber" DataSetColumn="NOCNumber" />
+              <Mapping SourceColumn="QuantumKLD" DataSetColumn="QuantumKLD" />
+              <Mapping SourceColumn="QuantumKLY" DataSetColumn="QuantumKLY" />
+              <Mapping SourceColumn="AreaTypeCatCode" DataSetColumn="AreaTypeCatCode" />
+              <Mapping SourceColumn="AreaTypeCatDesc" DataSetColumn="AreaTypeCatDesc" />
+              <Mapping SourceColumn="CurrentStageId" DataSetColumn="CurrentStageId" />
+              <Mapping SourceColumn="CurrentActionId" DataSetColumn="CurrentActionId" />
+              <Mapping SourceColumn="CurrentStatusDate" DataSetColumn="CurrentStatusDate" />
+              <Mapping SourceColumn="CurrentUserId" DataSetColumn="CurrentUserId" />
+              <Mapping SourceColumn="EoUserId" DataSetColumn="EoUserId" />
+              <Mapping SourceColumn="ApplicationStatus" DataSetColumn="ApplicationStatus" />
+              <Mapping SourceColumn="AppStatusDesc" DataSetColumn="AppStatusDesc" />
+              <Mapping SourceColumn="Total_No_Of_DaysCount" DataSetColumn="Total_No_Of_DaysCount" />
+              <Mapping SourceColumn="RaiseQueryDays" DataSetColumn="RaiseQueryDays" />
+              <Mapping SourceColumn="HolidayCount" DataSetColumn="HolidayCount" />
+              <Mapping SourceColumn="WorkingDaysCount" DataSetColumn="WorkingDaysCount" />
+            </Mappings>
+            <Sources />
+          </TableAdapter>
+          <TableAdapter BaseClass="System.ComponentModel.Component" DataAccessorModifier="AutoLayout, AnsiClass, Class, Public" DataAccessorName="Rpt_GetApplicationSummary_UniversalTableAdapter" GeneratorDataComponentClassName="Rpt_GetApplicationSummary_UniversalTableAdapter" Name="Rpt_GetApplicationSummary_Universal" UserDataComponentName="Rpt_GetApplicationSummary_UniversalTableAdapter">
+            <MainSource>
+              <DbSource ConnectionRef="eNiwarnServer_10_10_2025ConnectionString3 (Web.config)" DbObjectName="eNiwarnServer_10_10_2025.dbo.Rpt_GetApplicationSummary_Universal" DbObjectType="StoredProcedure" FillMethodModifier="Public" FillMethodName="Fill" GenerateMethods="Both" GenerateShortCommands="true" GeneratorGetMethodName="GetData" GeneratorSourceName="Fill" GetMethodModifier="Public" GetMethodName="GetData" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="true" UserGetMethodName="GetData" UserSourceName="Fill">
+                <SelectCommand>
+                  <DbCommand CommandType="StoredProcedure" ModifiedByUser="false">
+                    <CommandText>dbo.Rpt_GetApplicationSummary_Universal</CommandText>
+                    <Parameters>
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="int" DbType="Int32" Direction="ReturnValue" ParameterName="@RETURN_VALUE" Precision="10" ProviderType="Int" Scale="0" Size="4" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="date" DbType="Date" Direction="Input" ParameterName="@FromDate" Precision="10" ProviderType="Date" Scale="0" Size="3" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="date" DbType="Date" Direction="Input" ParameterName="@ToDate" Precision="10" ProviderType="Date" Scale="0" Size="3" SourceColumnNullMapping="false" SourceVersion="Current" />
+                      <Parameter AllowDbNull="true" AutogeneratedName="" DataSourceName="" DataTypeServer="varchar" DbType="AnsiString" Direction="Input" ParameterName="@QueryType" Precision="0" ProviderType="VarChar" Scale="0" Size="20" SourceColumnNullMapping="false" SourceVersion="Current" />
+                    </Parameters>
+                  </DbCommand>
+                </SelectCommand>
+              </DbSource>
+            </MainSource>
+            <Mappings>
+              <Mapping SourceColumn="OfficeName" DataSetColumn="OfficeName" />
+              <Mapping SourceColumn="CarryOver" DataSetColumn="CarryOver" />
+              <Mapping SourceColumn="Received" DataSetColumn="Received" />
+              <Mapping SourceColumn="NOC_Issued" DataSetColumn="NOC_Issued" />
+              <Mapping SourceColumn="Rejected" DataSetColumn="Rejected" />
+              <Mapping SourceColumn="UnderProcess" DataSetColumn="UnderProcess" />
+              <Mapping SourceColumn="Exempted" DataSetColumn="Exempted" />
+              <Mapping SourceColumn="FromDate" DataSetColumn="FromDate" />
+              <Mapping SourceColumn="ToDate" DataSetColumn="ToDate" />
+              <Mapping SourceColumn="QueryType" DataSetColumn="QueryType" />
+            </Mappings>
+            <Sources />
+          </TableAdapter>
+        </Tables>
+        <Sources />
+      </DataSource>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="eNiwarnServerDataSet" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:Generator_UserDSName="eNiwarnServerDataSet" msprop:EnableTableAdapterManager="True" msprop:Generator_DataSetName="eNiwarnServerDataSet">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="Users_Internal" msprop:Generator_RowEvHandlerName="Users_InternalRowChangeEventHandler" msprop:Generator_RowDeletedName="Users_InternalRowDeleted" msprop:Generator_RowDeletingName="Users_InternalRowDeleting" msprop:Generator_RowEvArgName="Users_InternalRowChangeEvent" msprop:Generator_TablePropName="Users_Internal" msprop:Generator_RowChangedName="Users_InternalRowChanged" msprop:Generator_UserTableName="Users_Internal" msprop:Generator_RowChangingName="Users_InternalRowChanging" msprop:Generator_RowClassName="Users_InternalRow" msprop:Generator_TableClassName="Users_InternalDataTable" msprop:Generator_TableVarName="tableUsers_Internal">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="UserID" msdata:ReadOnly="true" msdata:AutoIncrement="true" msdata:AutoIncrementSeed="-1" msdata:AutoIncrementStep="-1" msprop:Generator_ColumnPropNameInTable="UserIDColumn" msprop:Generator_ColumnPropNameInRow="UserID" msprop:Generator_UserColumnName="UserID" msprop:Generator_ColumnVarNameInTable="columnUserID" type="xs:int" />
+              <xs:element name="OfficeID" msprop:Generator_ColumnPropNameInTable="OfficeIDColumn" msprop:Generator_ColumnPropNameInRow="OfficeID" msprop:Generator_UserColumnName="OfficeID" msprop:Generator_ColumnVarNameInTable="columnOfficeID" type="xs:int" />
+              <xs:element name="UserName" msprop:Generator_ColumnPropNameInTable="UserNameColumn" msprop:Generator_ColumnPropNameInRow="UserName" msprop:Generator_UserColumnName="UserName" msprop:Generator_ColumnVarNameInTable="columnUserName">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="Designation" msprop:Generator_ColumnPropNameInTable="DesignationColumn" msprop:Generator_ColumnPropNameInRow="Designation" msprop:Generator_UserColumnName="Designation" msprop:Generator_ColumnVarNameInTable="columnDesignation">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="Email" msprop:Generator_ColumnPropNameInTable="EmailColumn" msprop:Generator_ColumnPropNameInRow="Email" msprop:Generator_UserColumnName="Email" msprop:Generator_ColumnVarNameInTable="columnEmail">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="PasswordHash" msprop:Generator_ColumnPropNameInTable="PasswordHashColumn" msprop:Generator_ColumnPropNameInRow="PasswordHash" msprop:Generator_UserColumnName="PasswordHash" msprop:Generator_ColumnVarNameInTable="columnPasswordHash" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="124" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="SystemIP" msprop:Generator_ColumnPropNameInTable="SystemIPColumn" msprop:Generator_ColumnPropNameInRow="SystemIP" msprop:Generator_UserColumnName="SystemIP" msprop:Generator_ColumnVarNameInTable="columnSystemIP" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="LastLogin" msprop:Generator_ColumnPropNameInTable="LastLoginColumn" msprop:Generator_ColumnPropNameInRow="LastLogin" msprop:Generator_UserColumnName="LastLogin" msprop:Generator_ColumnVarNameInTable="columnLastLogin" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="Mobile" msprop:Generator_ColumnPropNameInTable="MobileColumn" msprop:Generator_ColumnPropNameInRow="Mobile" msprop:Generator_UserColumnName="Mobile" msprop:Generator_ColumnVarNameInTable="columnMobile">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="10" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="SMSOTP" msprop:Generator_ColumnPropNameInTable="SMSOTPColumn" msprop:Generator_ColumnPropNameInRow="SMSOTP" msprop:Generator_UserColumnName="SMSOTP" msprop:Generator_ColumnVarNameInTable="columnSMSOTP" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="10" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="EmailOTP" msprop:Generator_ColumnPropNameInTable="EmailOTPColumn" msprop:Generator_ColumnPropNameInRow="EmailOTP" msprop:Generator_UserColumnName="EmailOTP" msprop:Generator_ColumnVarNameInTable="columnEmailOTP" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="10" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="isActive" msprop:Generator_ColumnPropNameInTable="isActiveColumn" msprop:Generator_ColumnPropNameInRow="isActive" msprop:Generator_UserColumnName="isActive" msprop:Generator_ColumnVarNameInTable="columnisActive" type="xs:boolean" minOccurs="0" />
+              <xs:element name="isDeleted" msprop:Generator_ColumnPropNameInTable="isDeletedColumn" msprop:Generator_ColumnPropNameInRow="isDeleted" msprop:Generator_UserColumnName="isDeleted" msprop:Generator_ColumnVarNameInTable="columnisDeleted" type="xs:boolean" minOccurs="0" />
+              <xs:element name="CreatedBy" msprop:Generator_ColumnPropNameInTable="CreatedByColumn" msprop:Generator_ColumnPropNameInRow="CreatedBy" msprop:Generator_UserColumnName="CreatedBy" msprop:Generator_ColumnVarNameInTable="columnCreatedBy" type="xs:int" minOccurs="0" />
+              <xs:element name="CreatedOn" msprop:Generator_ColumnPropNameInTable="CreatedOnColumn" msprop:Generator_ColumnPropNameInRow="CreatedOn" msprop:Generator_UserColumnName="CreatedOn" msprop:Generator_ColumnVarNameInTable="columnCreatedOn" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="ModifiedBy" msprop:Generator_ColumnPropNameInTable="ModifiedByColumn" msprop:Generator_ColumnPropNameInRow="ModifiedBy" msprop:Generator_UserColumnName="ModifiedBy" msprop:Generator_ColumnVarNameInTable="columnModifiedBy" type="xs:int" minOccurs="0" />
+              <xs:element name="ModifiedOn" msprop:Generator_ColumnPropNameInTable="ModifiedOnColumn" msprop:Generator_ColumnPropNameInRow="ModifiedOn" msprop:Generator_UserColumnName="ModifiedOn" msprop:Generator_ColumnVarNameInTable="columnModifiedOn" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="IsDelegated" msprop:Generator_ColumnPropNameInTable="IsDelegatedColumn" msprop:Generator_ColumnPropNameInRow="IsDelegated" msprop:Generator_UserColumnName="IsDelegated" msprop:Generator_ColumnVarNameInTable="columnIsDelegated" type="xs:boolean" minOccurs="0" />
+              <xs:element name="DelegationId" msprop:Generator_ColumnPropNameInTable="DelegationIdColumn" msprop:Generator_ColumnPropNameInRow="DelegationId" msprop:Generator_UserColumnName="DelegationId" msprop:Generator_ColumnVarNameInTable="columnDelegationId" type="xs:long" minOccurs="0" />
+              <xs:element name="DelegationFrom" msprop:Generator_ColumnPropNameInTable="DelegationFromColumn" msprop:Generator_ColumnPropNameInRow="DelegationFrom" msprop:Generator_UserColumnName="DelegationFrom" msprop:Generator_ColumnVarNameInTable="columnDelegationFrom" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="DelegationTo" msprop:Generator_ColumnPropNameInTable="DelegationToColumn" msprop:Generator_ColumnPropNameInRow="DelegationTo" msprop:Generator_UserColumnName="DelegationTo" msprop:Generator_ColumnVarNameInTable="columnDelegationTo" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="DelegationPassword" msprop:Generator_ColumnPropNameInTable="DelegationPasswordColumn" msprop:Generator_ColumnPropNameInRow="DelegationPassword" msprop:Generator_UserColumnName="DelegationPassword" msprop:Generator_ColumnVarNameInTable="columnDelegationPassword" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="124" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="MasterReportView" msprop:Generator_RowEvHandlerName="MasterReportViewRowChangeEventHandler" msprop:Generator_RowDeletedName="MasterReportViewRowDeleted" msprop:Generator_RowDeletingName="MasterReportViewRowDeleting" msprop:Generator_RowEvArgName="MasterReportViewRowChangeEvent" msprop:Generator_TablePropName="MasterReportView" msprop:Generator_RowChangedName="MasterReportViewRowChanged" msprop:Generator_UserTableName="MasterReportView" msprop:Generator_RowChangingName="MasterReportViewRowChanging" msprop:Generator_RowClassName="MasterReportViewRow" msprop:Generator_TableClassName="MasterReportViewDataTable" msprop:Generator_TableVarName="tableMasterReportView">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="ApplicationCode" msprop:Generator_ColumnPropNameInTable="ApplicationCodeColumn" msprop:Generator_ColumnPropNameInRow="ApplicationCode" msprop:Generator_UserColumnName="ApplicationCode" msprop:Generator_ColumnVarNameInTable="columnApplicationCode" type="xs:long" />
+              <xs:element name="ApplicationNumber" msprop:Generator_ColumnPropNameInTable="ApplicationNumberColumn" msprop:Generator_ColumnPropNameInRow="ApplicationNumber" msprop:Generator_UserColumnName="ApplicationNumber" msprop:Generator_ColumnVarNameInTable="columnApplicationNumber" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="OfficeId" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="OfficeIdColumn" msprop:Generator_ColumnPropNameInRow="OfficeId" msprop:Generator_UserColumnName="OfficeId" msprop:Generator_ColumnVarNameInTable="columnOfficeId" type="xs:long" minOccurs="0" />
+              <xs:element name="SubmittedDate" msprop:Generator_ColumnPropNameInTable="SubmittedDateColumn" msprop:Generator_ColumnPropNameInRow="SubmittedDate" msprop:Generator_UserColumnName="SubmittedDate" msprop:Generator_ColumnVarNameInTable="columnSubmittedDate" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="ApplicationTypeCode" msprop:Generator_ColumnPropNameInTable="ApplicationTypeCodeColumn" msprop:Generator_ColumnPropNameInRow="ApplicationTypeCode" msprop:Generator_UserColumnName="ApplicationTypeCode" msprop:Generator_ColumnVarNameInTable="columnApplicationTypeCode" type="xs:int" minOccurs="0" />
+              <xs:element name="AppTypeDesc" msprop:Generator_ColumnPropNameInTable="AppTypeDescColumn" msprop:Generator_ColumnPropNameInRow="AppTypeDesc" msprop:Generator_UserColumnName="AppTypeDesc" msprop:Generator_ColumnVarNameInTable="columnAppTypeDesc" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="ApplicationPurposeCode" msprop:Generator_ColumnPropNameInTable="ApplicationPurposeCodeColumn" msprop:Generator_ColumnPropNameInRow="ApplicationPurposeCode" msprop:Generator_UserColumnName="ApplicationPurposeCode" msprop:Generator_ColumnVarNameInTable="columnApplicationPurposeCode" type="xs:int" minOccurs="0" />
+              <xs:element name="AppPurposeDesc" msprop:Generator_ColumnPropNameInTable="AppPurposeDescColumn" msprop:Generator_ColumnPropNameInRow="AppPurposeDesc" msprop:Generator_UserColumnName="AppPurposeDesc" msprop:Generator_ColumnVarNameInTable="columnAppPurposeDesc" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="ProjectName" msprop:Generator_ColumnPropNameInTable="ProjectNameColumn" msprop:Generator_ColumnPropNameInRow="ProjectName" msprop:Generator_UserColumnName="ProjectName" msprop:Generator_ColumnVarNameInTable="columnProjectName" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="1000" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="NOCNumber" msprop:Generator_ColumnPropNameInTable="NOCNumberColumn" msprop:Generator_ColumnPropNameInRow="NOCNumber" msprop:Generator_UserColumnName="NOCNumber" msprop:Generator_ColumnVarNameInTable="columnNOCNumber" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="100" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="QuantumKLD" msprop:Generator_ColumnPropNameInTable="QuantumKLDColumn" msprop:Generator_ColumnPropNameInRow="QuantumKLD" msprop:Generator_UserColumnName="QuantumKLD" msprop:Generator_ColumnVarNameInTable="columnQuantumKLD" type="xs:decimal" minOccurs="0" />
+              <xs:element name="QuantumKLY" msprop:Generator_ColumnPropNameInTable="QuantumKLYColumn" msprop:Generator_ColumnPropNameInRow="QuantumKLY" msprop:Generator_UserColumnName="QuantumKLY" msprop:Generator_ColumnVarNameInTable="columnQuantumKLY" type="xs:decimal" minOccurs="0" />
+              <xs:element name="AreaTypeCatCode" msprop:Generator_ColumnPropNameInTable="AreaTypeCatCodeColumn" msprop:Generator_ColumnPropNameInRow="AreaTypeCatCode" msprop:Generator_UserColumnName="AreaTypeCatCode" msprop:Generator_ColumnVarNameInTable="columnAreaTypeCatCode" type="xs:int" minOccurs="0" />
+              <xs:element name="AreaTypeCatDesc" msprop:Generator_ColumnPropNameInTable="AreaTypeCatDescColumn" msprop:Generator_ColumnPropNameInRow="AreaTypeCatDesc" msprop:Generator_UserColumnName="AreaTypeCatDesc" msprop:Generator_ColumnVarNameInTable="columnAreaTypeCatDesc" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="CurrentStageId" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="CurrentStageIdColumn" msprop:Generator_ColumnPropNameInRow="CurrentStageId" msprop:Generator_UserColumnName="CurrentStageId" msprop:Generator_ColumnVarNameInTable="columnCurrentStageId" type="xs:int" minOccurs="0" />
+              <xs:element name="CurrentActionId" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="CurrentActionIdColumn" msprop:Generator_ColumnPropNameInRow="CurrentActionId" msprop:Generator_UserColumnName="CurrentActionId" msprop:Generator_ColumnVarNameInTable="columnCurrentActionId" type="xs:int" minOccurs="0" />
+              <xs:element name="CurrentStatusDate" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="CurrentStatusDateColumn" msprop:Generator_ColumnPropNameInRow="CurrentStatusDate" msprop:Generator_UserColumnName="CurrentStatusDate" msprop:Generator_ColumnVarNameInTable="columnCurrentStatusDate" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="CurrentUserId" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="CurrentUserIdColumn" msprop:Generator_ColumnPropNameInRow="CurrentUserId" msprop:Generator_UserColumnName="CurrentUserId" msprop:Generator_ColumnVarNameInTable="columnCurrentUserId" type="xs:int" minOccurs="0" />
+              <xs:element name="EoUserId" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="EoUserIdColumn" msprop:Generator_ColumnPropNameInRow="EoUserId" msprop:Generator_UserColumnName="EoUserId" msprop:Generator_ColumnVarNameInTable="columnEoUserId" type="xs:int" minOccurs="0" />
+              <xs:element name="ApplicationStatus" msprop:Generator_ColumnPropNameInTable="ApplicationStatusColumn" msprop:Generator_ColumnPropNameInRow="ApplicationStatus" msprop:Generator_UserColumnName="ApplicationStatus" msprop:Generator_ColumnVarNameInTable="columnApplicationStatus" type="xs:int" minOccurs="0" />
+              <xs:element name="Total_No_Of_DaysCount" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="Total_No_Of_DaysCountColumn" msprop:Generator_ColumnPropNameInRow="Total_No_Of_DaysCount" msprop:Generator_UserColumnName="Total_No_Of_DaysCount" msprop:Generator_ColumnVarNameInTable="columnTotal_No_Of_DaysCount" type="xs:int" minOccurs="0" />
+              <xs:element name="RaiseQueryDays" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="RaiseQueryDaysColumn" msprop:Generator_ColumnPropNameInRow="RaiseQueryDays" msprop:Generator_UserColumnName="RaiseQueryDays" msprop:Generator_ColumnVarNameInTable="columnRaiseQueryDays" type="xs:int" minOccurs="0" />
+              <xs:element name="HolidayCount" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="HolidayCountColumn" msprop:Generator_ColumnPropNameInRow="HolidayCount" msprop:Generator_UserColumnName="HolidayCount" msprop:Generator_ColumnVarNameInTable="columnHolidayCount" type="xs:int" minOccurs="0" />
+              <xs:element name="WorkingDaysCount" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="WorkingDaysCountColumn" msprop:Generator_ColumnPropNameInRow="WorkingDaysCount" msprop:Generator_UserColumnName="WorkingDaysCount" msprop:Generator_ColumnVarNameInTable="columnWorkingDaysCount" type="xs:int" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="usp_GetMasterReportView_Filtered" msprop:Generator_RowEvHandlerName="usp_GetMasterReportView_FilteredRowChangeEventHandler" msprop:Generator_RowDeletedName="usp_GetMasterReportView_FilteredRowDeleted" msprop:Generator_RowDeletingName="usp_GetMasterReportView_FilteredRowDeleting" msprop:Generator_RowEvArgName="usp_GetMasterReportView_FilteredRowChangeEvent" msprop:Generator_TablePropName="usp_GetMasterReportView_Filtered" msprop:Generator_RowChangedName="usp_GetMasterReportView_FilteredRowChanged" msprop:Generator_UserTableName="usp_GetMasterReportView_Filtered" msprop:Generator_RowChangingName="usp_GetMasterReportView_FilteredRowChanging" msprop:Generator_RowClassName="usp_GetMasterReportView_FilteredRow" msprop:Generator_TableClassName="usp_GetMasterReportView_FilteredDataTable" msprop:Generator_TableVarName="tableusp_GetMasterReportView_Filtered">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="ApplicationCode" msprop:Generator_ColumnPropNameInTable="ApplicationCodeColumn" msprop:Generator_ColumnPropNameInRow="ApplicationCode" msprop:Generator_UserColumnName="ApplicationCode" msprop:Generator_ColumnVarNameInTable="columnApplicationCode" type="xs:long" />
+              <xs:element name="ApplicationNumber" msprop:Generator_ColumnPropNameInTable="ApplicationNumberColumn" msprop:Generator_ColumnPropNameInRow="ApplicationNumber" msprop:Generator_UserColumnName="ApplicationNumber" msprop:Generator_ColumnVarNameInTable="columnApplicationNumber" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="OfficeId" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="OfficeIdColumn" msprop:Generator_ColumnPropNameInRow="OfficeId" msprop:Generator_UserColumnName="OfficeId" msprop:Generator_ColumnVarNameInTable="columnOfficeId" type="xs:long" minOccurs="0" />
+              <xs:element name="SubmittedDate" msprop:Generator_ColumnPropNameInTable="SubmittedDateColumn" msprop:Generator_ColumnPropNameInRow="SubmittedDate" msprop:Generator_UserColumnName="SubmittedDate" msprop:Generator_ColumnVarNameInTable="columnSubmittedDate" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="ApplicationTypeCode" msprop:Generator_ColumnPropNameInTable="ApplicationTypeCodeColumn" msprop:Generator_ColumnPropNameInRow="ApplicationTypeCode" msprop:Generator_UserColumnName="ApplicationTypeCode" msprop:Generator_ColumnVarNameInTable="columnApplicationTypeCode" type="xs:int" minOccurs="0" />
+              <xs:element name="AppTypeDesc" msprop:Generator_ColumnPropNameInTable="AppTypeDescColumn" msprop:Generator_ColumnPropNameInRow="AppTypeDesc" msprop:Generator_UserColumnName="AppTypeDesc" msprop:Generator_ColumnVarNameInTable="columnAppTypeDesc" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="ApplicationPurposeCode" msprop:Generator_ColumnPropNameInTable="ApplicationPurposeCodeColumn" msprop:Generator_ColumnPropNameInRow="ApplicationPurposeCode" msprop:Generator_UserColumnName="ApplicationPurposeCode" msprop:Generator_ColumnVarNameInTable="columnApplicationPurposeCode" type="xs:int" minOccurs="0" />
+              <xs:element name="AppPurposeDesc" msprop:Generator_ColumnPropNameInTable="AppPurposeDescColumn" msprop:Generator_ColumnPropNameInRow="AppPurposeDesc" msprop:Generator_UserColumnName="AppPurposeDesc" msprop:Generator_ColumnVarNameInTable="columnAppPurposeDesc" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="ProjectName" msprop:Generator_ColumnPropNameInTable="ProjectNameColumn" msprop:Generator_ColumnPropNameInRow="ProjectName" msprop:Generator_UserColumnName="ProjectName" msprop:Generator_ColumnVarNameInTable="columnProjectName" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="1000" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="NOCNumber" msprop:Generator_ColumnPropNameInTable="NOCNumberColumn" msprop:Generator_ColumnPropNameInRow="NOCNumber" msprop:Generator_UserColumnName="NOCNumber" msprop:Generator_ColumnVarNameInTable="columnNOCNumber" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="100" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="QuantumKLD" msprop:Generator_ColumnPropNameInTable="QuantumKLDColumn" msprop:Generator_ColumnPropNameInRow="QuantumKLD" msprop:Generator_UserColumnName="QuantumKLD" msprop:Generator_ColumnVarNameInTable="columnQuantumKLD" type="xs:decimal" minOccurs="0" />
+              <xs:element name="QuantumKLY" msprop:Generator_ColumnPropNameInTable="QuantumKLYColumn" msprop:Generator_ColumnPropNameInRow="QuantumKLY" msprop:Generator_UserColumnName="QuantumKLY" msprop:Generator_ColumnVarNameInTable="columnQuantumKLY" type="xs:decimal" minOccurs="0" />
+              <xs:element name="AreaTypeCatCode" msprop:Generator_ColumnPropNameInTable="AreaTypeCatCodeColumn" msprop:Generator_ColumnPropNameInRow="AreaTypeCatCode" msprop:Generator_UserColumnName="AreaTypeCatCode" msprop:Generator_ColumnVarNameInTable="columnAreaTypeCatCode" type="xs:int" minOccurs="0" />
+              <xs:element name="AreaTypeCatDesc" msprop:Generator_ColumnPropNameInTable="AreaTypeCatDescColumn" msprop:Generator_ColumnPropNameInRow="AreaTypeCatDesc" msprop:Generator_UserColumnName="AreaTypeCatDesc" msprop:Generator_ColumnVarNameInTable="columnAreaTypeCatDesc" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="CurrentStageId" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="CurrentStageIdColumn" msprop:Generator_ColumnPropNameInRow="CurrentStageId" msprop:Generator_UserColumnName="CurrentStageId" msprop:Generator_ColumnVarNameInTable="columnCurrentStageId" type="xs:int" minOccurs="0" />
+              <xs:element name="CurrentActionId" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="CurrentActionIdColumn" msprop:Generator_ColumnPropNameInRow="CurrentActionId" msprop:Generator_UserColumnName="CurrentActionId" msprop:Generator_ColumnVarNameInTable="columnCurrentActionId" type="xs:int" minOccurs="0" />
+              <xs:element name="CurrentStatusDate" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="CurrentStatusDateColumn" msprop:Generator_ColumnPropNameInRow="CurrentStatusDate" msprop:Generator_UserColumnName="CurrentStatusDate" msprop:Generator_ColumnVarNameInTable="columnCurrentStatusDate" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="CurrentUserId" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="CurrentUserIdColumn" msprop:Generator_ColumnPropNameInRow="CurrentUserId" msprop:Generator_UserColumnName="CurrentUserId" msprop:Generator_ColumnVarNameInTable="columnCurrentUserId" type="xs:int" minOccurs="0" />
+              <xs:element name="EoUserId" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="EoUserIdColumn" msprop:Generator_ColumnPropNameInRow="EoUserId" msprop:Generator_UserColumnName="EoUserId" msprop:Generator_ColumnVarNameInTable="columnEoUserId" type="xs:int" minOccurs="0" />
+              <xs:element name="ApplicationStatus" msprop:Generator_ColumnPropNameInTable="ApplicationStatusColumn" msprop:Generator_ColumnPropNameInRow="ApplicationStatus" msprop:Generator_UserColumnName="ApplicationStatus" msprop:Generator_ColumnVarNameInTable="columnApplicationStatus" type="xs:int" minOccurs="0" />
+              <xs:element name="AppStatusDesc" msprop:Generator_ColumnPropNameInTable="AppStatusDescColumn" msprop:Generator_ColumnPropNameInRow="AppStatusDesc" msprop:Generator_UserColumnName="AppStatusDesc" msprop:Generator_ColumnVarNameInTable="columnAppStatusDesc" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="Total_No_Of_DaysCount" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="Total_No_Of_DaysCountColumn" msprop:Generator_ColumnPropNameInRow="Total_No_Of_DaysCount" msprop:Generator_UserColumnName="Total_No_Of_DaysCount" msprop:Generator_ColumnVarNameInTable="columnTotal_No_Of_DaysCount" type="xs:int" minOccurs="0" />
+              <xs:element name="RaiseQueryDays" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="RaiseQueryDaysColumn" msprop:Generator_ColumnPropNameInRow="RaiseQueryDays" msprop:Generator_UserColumnName="RaiseQueryDays" msprop:Generator_ColumnVarNameInTable="columnRaiseQueryDays" type="xs:int" minOccurs="0" />
+              <xs:element name="HolidayCount" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="HolidayCountColumn" msprop:Generator_ColumnPropNameInRow="HolidayCount" msprop:Generator_UserColumnName="HolidayCount" msprop:Generator_ColumnVarNameInTable="columnHolidayCount" type="xs:int" minOccurs="0" />
+              <xs:element name="WorkingDaysCount" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInTable="WorkingDaysCountColumn" msprop:Generator_ColumnPropNameInRow="WorkingDaysCount" msprop:Generator_UserColumnName="WorkingDaysCount" msprop:Generator_ColumnVarNameInTable="columnWorkingDaysCount" type="xs:int" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Rpt_GetApplicationSummary_Universal" msprop:Generator_RowEvHandlerName="Rpt_GetApplicationSummary_UniversalRowChangeEventHandler" msprop:Generator_RowDeletedName="Rpt_GetApplicationSummary_UniversalRowDeleted" msprop:Generator_RowDeletingName="Rpt_GetApplicationSummary_UniversalRowDeleting" msprop:Generator_RowEvArgName="Rpt_GetApplicationSummary_UniversalRowChangeEvent" msprop:Generator_TablePropName="Rpt_GetApplicationSummary_Universal" msprop:Generator_RowChangedName="Rpt_GetApplicationSummary_UniversalRowChanged" msprop:Generator_RowChangingName="Rpt_GetApplicationSummary_UniversalRowChanging" msprop:Generator_TableClassName="Rpt_GetApplicationSummary_UniversalDataTable" msprop:Generator_RowClassName="Rpt_GetApplicationSummary_UniversalRow" msprop:Generator_TableVarName="tableRpt_GetApplicationSummary_Universal" msprop:Generator_UserTableName="Rpt_GetApplicationSummary_Universal">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="OfficeName" msprop:Generator_ColumnPropNameInRow="OfficeName" msprop:Generator_ColumnPropNameInTable="OfficeNameColumn" msprop:Generator_ColumnVarNameInTable="columnOfficeName" msprop:Generator_UserColumnName="OfficeName" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="100" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="CarryOver" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInRow="CarryOver" msprop:Generator_ColumnPropNameInTable="CarryOverColumn" msprop:Generator_ColumnVarNameInTable="columnCarryOver" msprop:Generator_UserColumnName="CarryOver" type="xs:int" minOccurs="0" />
+              <xs:element name="Received" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInRow="Received" msprop:Generator_ColumnPropNameInTable="ReceivedColumn" msprop:Generator_ColumnVarNameInTable="columnReceived" msprop:Generator_UserColumnName="Received" type="xs:int" minOccurs="0" />
+              <xs:element name="NOC_Issued" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInRow="NOC_Issued" msprop:Generator_ColumnPropNameInTable="NOC_IssuedColumn" msprop:Generator_ColumnVarNameInTable="columnNOC_Issued" msprop:Generator_UserColumnName="NOC_Issued" type="xs:int" minOccurs="0" />
+              <xs:element name="Rejected" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInRow="Rejected" msprop:Generator_ColumnPropNameInTable="RejectedColumn" msprop:Generator_ColumnVarNameInTable="columnRejected" msprop:Generator_UserColumnName="Rejected" type="xs:int" minOccurs="0" />
+              <xs:element name="UnderProcess" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInRow="UnderProcess" msprop:Generator_ColumnPropNameInTable="UnderProcessColumn" msprop:Generator_ColumnVarNameInTable="columnUnderProcess" msprop:Generator_UserColumnName="UnderProcess" type="xs:int" minOccurs="0" />
+              <xs:element name="Exempted" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInRow="Exempted" msprop:Generator_ColumnPropNameInTable="ExemptedColumn" msprop:Generator_ColumnVarNameInTable="columnExempted" msprop:Generator_UserColumnName="Exempted" type="xs:int" minOccurs="0" />
+              <xs:element name="FromDate" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInRow="FromDate" msprop:Generator_ColumnPropNameInTable="FromDateColumn" msprop:Generator_ColumnVarNameInTable="columnFromDate" msprop:Generator_UserColumnName="FromDate" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="ToDate" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInRow="ToDate" msprop:Generator_ColumnPropNameInTable="ToDateColumn" msprop:Generator_ColumnVarNameInTable="columnToDate" msprop:Generator_UserColumnName="ToDate" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="QueryType" msdata:ReadOnly="true" msprop:Generator_ColumnPropNameInRow="QueryType" msprop:Generator_ColumnPropNameInTable="QueryTypeColumn" msprop:Generator_ColumnVarNameInTable="columnQueryType" msprop:Generator_UserColumnName="QueryType" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="20" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="Constraint1" msdata:PrimaryKey="true">
+      <xs:selector xpath=".//mstns:Users_Internal" />
+      <xs:field xpath="mstns:UserID" />
+    </xs:unique>
+  </xs:element>
+</xs:schema>

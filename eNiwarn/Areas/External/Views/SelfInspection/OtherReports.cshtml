@@ -1,0 +1,618 @@
+﻿ @model eNiwarn.Domain.Entities.PP.SelfCompliance.SelfInspection
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+                        <div class="px-lg-4">
+                            @await Html.PartialAsync("~/Areas/External/Views/AppBasicDetails/_ProjectDetails.cshtml")
+                        </div>
+                        <div class="container">
+                            @using (Html.BeginForm("UpsertOtherReports", "SelfInspection", FormMethod.Post, new { enctype = "multipart/form-data", id = "Id_FormPost_UORSS" }))
+                            {
+                                <h2 class="headingH2">Other Report</h2>
+                                <p>
+                                    <strong class="text-dark">Note:</strong> <span style="color:#673ab7"><a href="~/pdf/steps_geotagged_photos.pdf" target="_blank"> For information regarding GeoTag Photos please click here.</a></span>
+                                </p>
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Flowmeter Calibration Details</legend>
+                                    <div class="row">
+
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="FLMeter_isCalibrated" class="form-label"> Flowmeter Calibrated <span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.FLMeter_isCalibrated_Insp, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtFLMeter_isCalibrated" })
+                                            @Html.ValidationMessageFor(model => model.FLMeter_isCalibrated_Insp, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="FLMeter_isCalibrated" class="form-label"> Date of Calibration <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.FLMeter_CalibrationDate, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text", name = "FLMeter_CalibrationDate", id = "FLMeter_CalibrationDate", placeholder = "dd/MM/yyyy", required = "required",@readonly = true, } })
+                                            @Html.HiddenFor(model => model.FLMeter_CalibrationDate, new { id = "FLMeter_CalibrationDate" })
+                                            @Html.ValidationMessageFor(model => model.FLMeter_CalibrationDate, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="FLMeter_CalibrationCertFile" class="form-label">Calibration Certificate (pdf) <span class="text-danger">*</span></label>
+                                            <div class="input-group">
+                                                @Html.TextBoxFor(model => model.FLMeter_CalibrationCertFile, "", new { @class = "form-control", type = "file", id = "FLMeter_CalibrationCertFile", accept = "application/pdf", disabled = "disabled", onchange = "return OnPdfFileUpload(this);" })
+                                                @if (Model.FLMeter_CalibrationCertFilePath != "" && Model.FLMeter_CalibrationCertFilePath != null)
+                                                { 
+                                                    var CalibrationCertFilePath = eNiwarn.Models.CheckFile.Encrypt(Model.FLMeter_CalibrationCertFilePath); 
+                                                    <a target="_blank" href="javascript:void(0)" onclick="OpenPdf('@CalibrationCertFilePath','FLMeter_CalibrationCertFilePath_1')" id="FLMeter_CalibrationCertFilePath_1">
+                                                        <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.FLMeter_CalibrationCertFile, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="FLMeter_Remarks">Remarks  <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.FLMeter_Remarks, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "FLMeter_Remarks", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.FLMeter_Remarks, "", new { @class = "text-danger" })
+                                        </div>
+
+                                    </div>
+                                </fieldset>
+
+
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Artificial Recharge/ Rain Water Harvesting/ Water Conservation Details</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="ARRWH_isImplemented_Insp" class="form-label"> Artificial Recharge/ Rain Water Harvesting/ Water Conservation <span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.ARRWH_isImplemented_Insp, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtARRWH_isImplemented" })
+                                            @Html.ValidationMessageFor(model => model.ARRWH_isImplemented_Insp, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="ARRWH_ReportFilePath_Insp" class="form-label">Report (pdf) <span class="text-danger">*</span></label>
+                                            <div class="input-group">
+                                                @Html.TextBoxFor(model => model.ARRWH_ReportFilePath_Insp, "", new { @class = "form-control", type = "file", id = "ARRWH_ReportFilePath_Insp", accept = "application/pdf", disabled = "disabled", onchange = "return OnPdfFileUpload(this);" })
+                                                @if (Model.ARRWH_ReportFilePath != "" && Model.ARRWH_ReportFilePath != null)
+                                                {
+                                                    var ARRWH_ReportFilePathEncpt = eNiwarn.Models.CheckFile.Encrypt(Model.ARRWH_ReportFilePath);
+                                                    <a target="_blank" href="javascript:void(0)" onclick="OpenPdf('@ARRWH_ReportFilePathEncpt','ARRWH_ReportFilePath_1')" id="ARRWH_ReportFilePath_1">
+                                                        <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.ARRWH_ReportFilePath_Insp, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="ARRWH_PhotoFilePath_Insp" class="form-label">GeoTagged Photo <span class="text-danger">*</span></label>
+                                            <div class="input-group">
+                                                @Html.TextBoxFor(model => model.ARRWH_PhotoFilePath_Insp, "", new { @class = "form-control", type = "file", id = "ARRWH_PhotoFilePath_Insp", disabled = "disabled", onchange = "return OnGeoTaggedFileUpload(this);" })
+                                                @if (Model.ARRWH_PhotoFilePath != "" && Model.ARRWH_PhotoFilePath != null)
+                                                {
+                                                    var ARRWH_PhotoFilePathEnc = eNiwarn.Models.CheckFile.Encrypt(Model.ARRWH_PhotoFilePath);
+                                                    <a id="GeotaggedPhoto_Icon" target="_blank" onclick="OpenPdf('@ARRWH_PhotoFilePathEnc','GeotaggedPhoto_Icon')">
+                                                        <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.ARRWH_PhotoFilePath_Insp, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="ARRWH_Remarks_Part2">Remarks  <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.ARRWH_Remarks, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "ARRWH_Remarks", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.ARRWH_Remarks, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                @if (Model.SCDetails.ApplicationTypeCode == 2 && Model.SCDetails.QuantumKLD_Total > 100)
+                                {
+                                    <fieldset class="FieldSet_Legend mb-3">
+                                        <legend class="FieldSet_Legend">Water Audit</legend>
+
+                                        <div class="row">
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="QuantumTotalPerDay">Daily Ground Water Quantum (KLD)</label>
+                                                @Html.EditorFor(x => x.SCDetails.QuantumTotalPerDay, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="AnnualQuantum">Annual Ground Water Quantum (KLY)</label>
+                                                @Html.EditorFor(x => x.SCDetails.AnnualQuantum, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label for="AttachmentFile" class="form-label">Attachment Report (pdf) <span class="text-danger">*</span></label>
+                                                <div class="input-group">
+                                                    @Html.TextBoxFor(model => model.AttachmentFile, "", new { @class = "form-control", type = "file", id = "AttachmentFile", onchange = "return OnPdfFileUpload(this);" })
+                                                    @if (Model.WAuditAttachmentFileData != "" && Model.WAuditAttachmentFileData != null)
+                                                    {
+                                                        var WAuditAttachmentFileDataEnc = eNiwarn.Models.CheckFile.Encrypt(Model.WAuditAttachmentFileData);
+                                                        <a target="_blank" href="javascript:void(0)" onclick="OpenPdf('@WAuditAttachmentFileDataEnc','WAuditAttachmentFileData_1')" id="WAuditAttachmentFileData_1">
+                                                            <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                                        </a>
+                                                    }
+                                                </div>
+                                                @Html.ValidationMessageFor(model => model.AttachmentFile, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="WaterAudit_KLD">Reduction Quantum KLD <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.WaterAudit_KLD, new { htmlAttributes = new { @class = "form-control ", type = "text", id = "txtWaterAudit_KLD", onchange = "CalculatePercentage();" } })
+                                                @Html.ValidationMessageFor(model => model.WaterAudit_KLD, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="WaterAudit_KLY">Reduction Quantum KLY <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.WaterAudit_KLY, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtWaterAudit_KLY", onchange = "ValidateKLY();" } })
+                                                @Html.ValidationMessageFor(model => model.WaterAudit_KLY, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="WaterAudit_ReductionPercentage">Reduction Quantum In Percentage <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.WaterAudit_ReductionPercentage, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtWaterAudit_ReductionPercentage", disabled = "disabled" } })
+                                                @Html.ValidationMessageFor(model => model.WaterAudit_ReductionPercentage, "", new { @class = "text-danger" })
+                                            </div>
+
+
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="WaterAudit_Remarks"> Remarks  <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.WaterAudit_Remarks, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtWaterAudit_Remarks" } })
+                                                @Html.ValidationMessageFor(model => model.WaterAudit_Remarks, "", new { @class = "text-danger" })
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                }
+                                else
+                                {
+                                    @Html.HiddenFor(model => model.WARIsSubmitted,new {value=""})
+                                    @Html.HiddenFor(model => model.WAuditReportIsSubmitted, new { value = "" })
+                                }
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Treated Water</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="TreatedWaterUse">Treated Water Used<span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.TreatedWaterUse, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtTreatedWaterUse" })
+                                            @Html.ValidationMessageFor(model => model.TreatedWaterUse, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-8 form-check mt-4">
+                                            <label class="form-label" for="IsCheckboxChecked"></label>
+                                            @Html.HiddenFor(model => model.IsCheckboxChecked, new { id = "hdnIsCheckboxChecked", data_val = "false" })
+                                            @Html.CheckBoxFor(model => model.IsCheckboxChecked, new { @class = "form-check-input RequiredCheck", type = "checkbox", id = "IsCheckboxChecked", name = "IsCheckboxChecked" })
+                                            <label class="form-check-label text-dark" for="IsCheckboxChecked"> Treated Water usage as per the information given in application from  </label>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Sewage Treatment Plant Details</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="STP_isInstalled_Insp" class="form-label"> Sewage Treatment Plant Installed <span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.STP_isInstalled_Insp, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtSTP_isInstalled" })
+                                            @Html.ValidationMessageFor(model => model.STP_isInstalled_Insp, "", new { @class = "text-danger" })
+                                        </div>
+
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="STP_PhotoFilePath_Insp" class="form-label">Sewage Treatment Geotagged Photo <span class="text-danger">*</span></label>
+                                            <div class="input-group">
+                                                @Html.TextBoxFor(model => model.STP_PhotoFilePath_Insp, "", new { @class = "form-control", type = "file", id = "STP_PhotoFilePath_Insp", disabled = "disabled", onchange = "return OnGeoTaggedFileUpload(this);" })
+                                                @if (Model.STP_PhotoFilePath != "" && Model.STP_PhotoFilePath != null)
+                                                {
+                                                    var STP_PhotoFilePathEnc = eNiwarn.Models.CheckFile.Encrypt(Model.STP_PhotoFilePath);
+                                                    <a id="STP_PhotoFilePath_Icon" target="_blank" onclick="OpenPdf('@STP_PhotoFilePathEnc','STP_PhotoFilePath_Icon')">
+                                                        <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.STP_PhotoFilePath_Insp, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="STP_Remarks">Remarks  <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.STP_Remarks, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtSTP_Remarks", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.STP_Remarks, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Effluent Treatment Plant Details</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="ETP_isInstalled_Insp" class="form-label"> Effluent Treatment Plant Installed <span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.ETP_isInstalled_Insp, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtETP_isInstalled" })
+                                            @Html.ValidationMessageFor(model => model.ETP_isInstalled_Insp, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="ETP_PhotoFilePath_Insp" class="form-label">Effluent Treatment Geotagged Photo <span class="text-danger">*</span></label>
+                                            <div class="input-group">
+                                                @Html.TextBoxFor(model => model.ETP_PhotoFilePath_Insp, "", new { @class = "form-control", type = "file", id = "ETP_PhotoFilePath_Insp", disabled = "disabled", onchange = "return OnGeoTaggedFileUpload(this);" })
+                                                @if (Model.ETP_PhotoFilePath != "" && Model.ETP_PhotoFilePath != null)
+                                                {
+                                                    var ETP_PhotoFilePathEnc = eNiwarn.Models.CheckFile.Encrypt(Model.ETP_PhotoFilePath);
+                                                    <a id="ETP_PhotoFilePath_Icon" target="_blank" onclick="OpenPdf('@ETP_PhotoFilePathEnc','ETP_PhotoFilePath_Icon')">
+                                                        <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.ETP_PhotoFilePath_Insp, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="ETP_Remarks">Remarks  <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.ETP_Remarks, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtETP_Remarks", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.ETP_Remarks, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Other</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="STP_PhotoFilePath_Insp" class="form-label">Any Other Attachment Report (pdf) </label>
+                                            <div class="input-group">
+                                                @Html.TextBoxFor(model => model.OtherAttachmentFile, "", new { @class = "form-control", type = "file", id = "OtherAttachmentFile", accept = "application/pdf", onchange = "return OnPdfFileUpload(this);" })
+                                                @if (Model.OtherAttachmentFileData != "" && Model.OtherAttachmentFileData != null)
+                                                {
+                                                    var OtherAttachmentFileDataEnc = eNiwarn.Models.CheckFile.Encrypt(Model.OtherAttachmentFileData);
+                                                    <a target="_blank" href="javascript:void(0)" onclick="OpenPdf('@OtherAttachmentFileDataEnc','OtherAttachmentFileData_1')" id="OtherAttachmentFileData_1">
+                                                        <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="Remarks" class="form-label"> Remarks </label>
+                                            @Html.EditorFor(model => model.OtherRemarks, new { htmlAttributes = new { @class = "form-control", type = "text", id = "OtherRemarks" } })
+
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+
+                                <div class="row">
+                                    <div> 
+                                        @Html.HiddenFor(model => model.RaiseQuerySelfInspectionId)
+                                        @Html.HiddenFor(model => model.FLMeter_CalibrationCertFilePath)
+                                        @Html.HiddenFor(model => model.ARRWH_ReportFilePath)
+                                        @Html.HiddenFor(model => model.ARRWH_PhotoFilePath)
+                                        @Html.HiddenFor(model => model.ARRWH_PhotoFile_Latitude)
+                                        @Html.HiddenFor(model => model.ARRWH_PhotoFile_Longitude)
+                                        @Html.HiddenFor(model => model.WAuditAttachmentFileData)
+                                        @Html.HiddenFor(model => model.STP_PhotoFilePath)
+                                        @Html.HiddenFor(model => model.STP_PhotoFile_Latitude)
+                                        @Html.HiddenFor(model => model.STP_PhotoFile_Longitude)
+                                        @Html.HiddenFor(model => model.ETP_PhotoFilePath)
+                                        @Html.HiddenFor(model => model.ETP_Photo_Latitude)
+                                        @Html.HiddenFor(model => model.ETP_Photo_Longitude)
+                                        @Html.HiddenFor(model => model.OtherAttachmentFileData)
+                                        @Html.HiddenFor(model => model.WaterAudit_ReductionPercentage, new { id = "hdnWaterAudit_ReductionPercentage" })
+                                        @Html.HiddenFor(model => model.SelfCompliancePart2ID)
+                                        @Html.HiddenFor(model => model.SelfInspectionID)
+                                        @Html.HiddenFor(model => model.SelfComplianceID)
+                                        @Html.HiddenFor(model => model.AppCode)
+                                        @Html.HiddenFor(model => model.SCDetails.StateCode)
+                                        <input type="hidden" id="SaveDraft" name="SaveDraft" />
+                                        @if (Model.RaiseQuerySelfInspectionId != null && Model.RaiseQuerySelfInspectionId != new Guid())
+                                        {
+                                            <div class="col-lg-12 mb-3">
+                                                <label for="WFMInstalledNos" class="form-label"> Raise Query Response <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.RaiseQueryResponse, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+                                                @Html.ValidationMessageFor(model => model.RaiseQueryResponse, "", new { @class = "text-danger" })
+                                            </div>
+                                        }
+                                        <div class="my-3 text-end">
+                                            @if (Model.RaiseQuerySelfInspectionId != null && Model.RaiseQuerySelfInspectionId != new Guid())
+                                            {
+                                                <button type="submit" class="btnNext btn-next" name="SaveDraft1" value="Next"> Update</button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btnNext btn-prev" name="SaveDraft1" value="Prev" id="btnPrevious">Prev</button>
+                                                <button type="submit" class="btnNext btn-next" name="SaveDraft1" value="Next"> Next</button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- / Content -->
+</div>
+<script type="text/javascript">
+    var IsSubmitOk = false;
+    $(document).ready(function () {
+         var IsButtonClick = false;
+         var buttonValue = '';
+        $('.btn-prev, .btn-draft, .btn-next').on('click', function (e) {
+            buttonValue = $(this).val();
+            if(buttonValue == 'Prev')
+            {
+                IsButtonClick = true;
+                }
+        });
+
+        $('#Id_FormPost_UORSS').on('submit', function (e) {
+             $('input[name="SaveDraft"]').val(buttonValue);
+                if (!IsButtonClick) {
+                    e.preventDefault(); // Prevent default form submission
+
+                    let Msg1 = "Are you sure want to submit Other Report and move to next Stage?";
+                    swal({
+                        text: Msg1,
+                        imageUrl: '../../images/question.png', // Replace with your own image URL
+                        imageWidth: 100,
+                        imageHeight: 100,
+                        showCancelButton: true,
+                        confirmButtonColor: '#DD6B55',
+                        confirmButtonText: 'Ok',
+                        cancelButtonText: "Cancel"
+                    }).then(function (isConfirm) {
+                        if (isConfirm.value === true) {
+                             var form = $('#Id_FormPost_UORSS');
+                                if (form.valid()) {
+                                    // Show loader
+                                    showLoader();
+
+                                    // Submit the form
+                                   // form.submit();
+
+                                    // Mark button click as true and set the button value
+                                    IsButtonClick = true;
+                                    $('#Id_FormPost_UORSS').off('submit').submit();
+                                } else {
+                                    // Form is not valid, prevent form submission
+                                    swal('Error!', 'Please fill out all required fields correctly.', 'error');
+                                    hideLoader();
+                                    return false;
+                                }
+
+                        } else {
+                            hideLoader();
+                            return false;
+                        }
+                    }).catch(function (reason) {
+                        hideLoader();
+                        return false;
+                    });
+
+                }
+                else{
+                     $('#Id_FormPost_UORSS').off('submit').submit();
+                }
+        });
+
+        
+
+        $("#FLMeter_CalibrationDate").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            changeMonth: true,
+            changeYear: true,
+            maxDate: -1,
+        });
+        if ('@Html.Raw(Model.WARIsSubmitted)' == 'Y') {
+            $("#AttachmentFile").removeAttr("disabled").removeClass("bggray");
+        }
+
+        if ('@Html.Raw(Model.STP_isInstalled_Insp)' == 'Y') {
+            $("#STP_PhotoFilePath_Insp").removeAttr("disabled").removeClass("bggray");
+            $("#txtSTP_Remarks").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#STP_PhotoFilePath_Insp").attr("disabled", "disabled").addClass("bggray");
+            $("#txtSTP_Remarks").removeAttr("disabled").removeClass("bggray");
+        }
+
+        if ('@Html.Raw(Model.ETP_isInstalled_Insp)' == 'Y') {
+            $("#ETP_PhotoFilePath_Insp").removeAttr("disabled").removeClass("bggray");
+            $("#txtETP_Remarks").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#ETP_PhotoFilePath_Insp").attr("disabled", "disabled").addClass("bggray");
+            $("#txtETP_Remarks").removeAttr("disabled").removeClass("bggray");
+        }
+
+
+        if ('@Html.Raw(Model.TreatedWaterIsUsed)' == 'True') {
+            $("#txtTreatedWaterUse").val("Y");
+            $("#IsCheckboxChecked").prop("checked", true).attr("disabled", "disabled");
+            $("#hdnIsCheckboxChecked").val('true');
+        } else {
+            $("#IsCheckboxChecked").prop("checked", false).attr("disabled", "disabled");
+            $("#hdnIsCheckboxChecked").val('false');
+        }
+
+        if ('@Html.Raw(Model.FLMeter_isCalibrated_Insp)' == "Y") {
+            $("#FLMeter_CalibrationDate").removeAttr("disabled").removeClass("bggray");
+            $("#FLMeter_CalibrationCertFile").removeAttr("disabled").removeClass("bggray");
+            $("#FLMeter_Remarks").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#FLMeter_CalibrationDate").attr("disabled", "disabled").addClass("bggray");
+            $("#FLMeter_CalibrationCertFile").attr("disabled", "disabled").addClass("bggray");
+            $("#FLMeter_Remarks").removeAttr("disabled").removeClass("bggray");
+        }
+
+        if ('@Html.Raw(Model.ARRWH_isImplemented_Insp)' == "Y") {
+            $("#ARRWH_ReportFilePath_Insp").removeAttr("disabled").removeClass("bggray");
+            $("#ARRWH_PhotoFilePath_Insp").removeAttr("disabled").removeClass("bggray");
+            $("#ARRWH_Remarks").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#ARRWH_ReportFilePath_Insp").attr("disabled", "disabled").addClass("bggray");
+            $("#ARRWH_PhotoFilePath_Insp").attr("disabled", "disabled").addClass("bggray");
+            $("#ARRWH_Remarks").removeAttr("disabled").removeClass("bggray");
+        }
+        if ('@Html.Raw(Model.FLMeter_CalibrationCertFilePath)' != '') {
+            $('#FLMeter_CalibrationCertFile').attr("data-val", "false");
+        }
+        if ('@Html.Raw(Model.ARRWH_ReportFilePath)' != '') {
+            $('#ARRWH_ReportFilePath_Insp').attr("data-val", "false");
+        }
+        if ('@Html.Raw(Model.ARRWH_PhotoFilePath)' != '') {
+            $('#ARRWH_PhotoFilePath_Insp').attr("data-val", "false");
+        }
+        if ('@Html.Raw(Model.WAuditAttachmentFileData)' != '') {
+            $('#AttachmentFile').attr("data-val", "false");
+        }
+        if ('@Html.Raw(Model.STP_PhotoFilePath)' != '') {
+            $('#STP_PhotoFilePath_Insp').attr("data-val", "false");
+        }
+        if ('@Html.Raw(Model.ETP_PhotoFilePath)' != '') {
+            $('#ETP_PhotoFilePath_Insp').attr("data-val", "false");
+        }
+        if ('@Html.Raw(Model.OtherAttachmentFileData)' != '') {
+            $('#OtherAttachmentFile').attr("data-val", "false");
+        }
+    });
+   
+
+    $("#txtFLMeter_isCalibrated").on("change", function () {
+        if (this.value == "Y") {
+            $("#FLMeter_CalibrationDate").removeAttr("disabled").removeClass("bggray");
+            $("#FLMeter_CalibrationCertFile").removeAttr("disabled").removeClass("bggray");
+            $("#FLMeter_Remarks").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#FLMeter_CalibrationDate").attr("disabled", "disabled").addClass("bggray");
+            $("#FLMeter_CalibrationCertFile").attr("disabled", "disabled").addClass("bggray");
+            $("#FLMeter_Remarks").removeAttr("disabled").removeClass("bggray");
+        }
+    });
+    $("#txtTreatedWaterUse").on("change", function () {
+        if (this.value == "Y") {
+            $("#IsCheckboxChecked").prop("checked", true).attr("disabled", "disabled");
+            $("#hdnIsCheckboxChecked").val('true');
+        } else {
+            $("#IsCheckboxChecked").prop("checked", false).attr("disabled", "disabled");
+            $("#hdnIsCheckboxChecked").val('false');
+        }
+    });
+    $("#txtARRWH_isImplemented").on("change", function () {
+        if (this.value == "Y") {
+            $("#ARRWH_ReportFilePath_Insp").removeAttr("disabled").removeClass("bggray");
+            $("#ARRWH_PhotoFilePath_Insp").removeAttr("disabled").removeClass("bggray");
+            $("#ARRWH_Remarks").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#ARRWH_ReportFilePath_Insp").attr("disabled", "disabled").addClass("bggray");
+            $("#ARRWH_PhotoFilePath_Insp").attr("disabled", "disabled").addClass("bggray");
+            $("#ARRWH_Remarks").removeAttr("disabled").removeClass("bggray");
+        }
+    });
+
+    $("#txtSTP_isInstalled").on("change", function () {
+        if (this.value == "Y") {
+            $("#STP_PhotoFilePath_Insp").removeAttr("disabled").removeClass("bggray");
+            $("#txtSTP_Remarks").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#STP_PhotoFilePath_Insp").attr("disabled", "disabled").addClass("bggray");
+            $("#txtSTP_Remarks").removeAttr("disabled").removeClass("bggray");
+        }
+    });
+    $("#txtETP_isInstalled").on("change", function () {
+        if (this.value == "Y") {
+            $("#ETP_PhotoFilePath_Insp").removeAttr("disabled").removeClass("bggray");
+            $("#txtETP_Remarks").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#ETP_PhotoFilePath_Insp").attr("disabled", "disabled").addClass("bggray");
+            $("#txtETP_Remarks").removeAttr("disabled").removeClass("bggray");
+        }
+    });
+
+    function OnPdfFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedPDF", "SelfInspection")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.messsageD, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+    function OnGeoTaggedFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedGeoTaggedPhoto", "SelfInspection")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.messsageD, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+    function CalculatePercentage() {
+        var KLD_Q = parseFloat($("#txtWaterAudit_KLD").val());
+        var NOCKLD = parseFloat(@Model.SCDetails.QuantumTotalPerDay);
+        if (NOCKLD > KLD_Q) {
+            var Percentage = parseFloat((KLD_Q / NOCKLD) * 100).toFixed(2);
+            $("#txtWaterAudit_ReductionPercentage").val(Percentage);
+            $("#hdnWaterAudit_ReductionPercentage").val(Percentage);
+        } else {
+            $("#txtWaterAudit_KLD").val('');
+            swal('Error!', "Reduction Quantum KLD should be less than Daily Ground Water Quantum (KLD).", 'error');
+        }
+    }
+    function ValidateKLY() {
+        var KLY_Q = parseFloat($("#txtWaterAudit_KLY").val());
+        var NOCKLY = parseFloat(@Model.SCDetails.AnnualQuantum);
+        if (NOCKLY > KLY_Q) {
+        } else {
+            $("#txtWaterAudit_KLY").val('');
+            swal('Error!', "Reduction Quantum KLY should be than Annual Ground Water Quantum (KLY).", 'error');
+        }
+    }
+    function OpenPdf(fullPath, attachmentID) {
+        var url = "../../SelfCompliance/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(attachmentID).href = url;
+    }
+</script>

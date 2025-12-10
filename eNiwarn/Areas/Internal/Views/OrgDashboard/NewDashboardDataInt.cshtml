@@ -1,0 +1,142 @@
+﻿@model eNiwarn.Domain.Entities.Internal.DashBoardSearchData;
+@using eNiwarn.Domain.Entities.Internal
+@inject eNiwarn.Infrastructure.Interface.Internal.IUnitOfinternal _internal;
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml"; ;
+    OrgDashBoardCount objCount = new OrgDashBoardCount();
+    var result = await _internal.orgDashboard.GetTotalCountForDashboardData("TotalCount");
+    objCount = result.Item1;
+
+
+    var ActiveNOC = "";
+    var ActiveExemption = "";
+    var ActiveCV = "";
+    var ActiveSI = "";
+    var ActiveTableColor = "ActiveTabColor";
+    if (Model.PageType == null)
+    {
+        ActiveNOC = "active";
+    }
+    else
+    {
+        ActiveNOC = "";
+        ActiveExemption = "";
+        ActiveCV = "";
+        ActiveSI = "";
+    }
+    if (Model.PageType == "NOC")
+    {
+        ActiveNOC = "active";
+
+    }
+    if (Model.PageType == "EXEMPTION")
+    {
+        ActiveExemption = "active";
+    }
+    if (Model.PageType == "CHARGE_VERIFICATION")
+    {
+        ActiveCV = "active";
+    }
+}
+
+<style>
+    .FieldSet_Legend_S {
+        all: revert;
+    }
+
+    .appCount {
+        margin-left: 7px;
+        font-size: large !important;
+    }
+</style>
+ 
+<div class="content-wrapper">
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <fieldset class="FieldSet_Legend_S mb-3">
+            <legend class="FieldSet_Legend">Application Count (as on @DateTime.Today.ToString("dd/MM/yyyy"))</legend>
+            <div class="btn-input" style="gap:2px;">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <a class="btn lg-box-app text-white" style="background-color: #4699dd; cursor:default !important;">
+                            <span>Total</span> <span class="appCount">@objCount.Count_Total</span>
+                        </a>
+                        <a class="btn lg-box-app text-white" style="background-color: #DDA0DD;">
+                            <span>Exempted</span> <span class="appCount">@objCount.Count_Exempted</span>
+                        </a>
+                        <a class="btn lg-box-app text-white" style="background-color: #0bb176;">
+                            <span>NOC Issued</span> <span class="appCount">@objCount.Count_NOC_Issued</span>
+                        </a>
+                        <a class="btn lg-box-app text-white" style="background-color: #976bbf; border-color: #976bbf;">
+                            <span>Rejected</span> <span class="appCount">@objCount.Count_Rejected</span>
+                        </a>
+                        <a class="btn lg-box-app text-white" style="background-color: #07c8f375;border-color: #07c8f375;">
+                            <span>Under Process</span> <span class="appCount">@objCount.Count_UnderProcess</span>
+                        </a>
+                    </div>
+                    <div>
+
+                        <a class="btn lg-box-app text-white" style="background-color: #a3b83b; border-color: #a3b83b;">
+                            <span>Raise Query</span> <span class="appCount">@objCount.Count_RaiseQuery</span>
+                        </a>
+                        <a class="btn lg-box-app text-white" style="background-color: #8b5cf6;border-color: #8b5cf6;">
+                            <span>In Process</span> <span class="appCount">@objCount.Count_InProcess</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
+        </fieldset>
+        <div class="card">
+            <div class="card-body">
+                <ul class="nav nav-pills">
+                    <li class="nav-item">
+						<a class="nav-link @ActiveNOC" aria-current="page" href="#nocapplications" data-bs-toggle="tab" id="NocApplicationId">NOC Applications</a>
+                    </li>
+                    <li class="nav-item">
+						<a class="nav-link @ActiveExemption" href="#exemption" data-bs-toggle="tab" id="ExemptionId">Exemptions</a>
+                    </li>
+                    <li class="nav-item">
+						<a class="nav-link @ActiveCV" href="#Chargeverification" data-bs-toggle="tab" id="ChargeverificationId">Charge Verification</a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show @ActiveNOC" id="nocapplications">
+                        @await Html.PartialAsync("~/Areas/Internal/Views/OrgDashboard/_PartialNocApplications.cshtml")
+                    </div>
+                    <div class="tab-pane fade show @ActiveExemption" id="exemption">
+                        @await Html.PartialAsync("~/Areas/Internal/Views/OrgDashboard/_PartialExemptionApplication.cshtml")
+                    </div>
+                    <div class="tab-pane fade show @ActiveCV" id="Chargeverification">
+                        @await Html.PartialAsync("~/Areas/Internal/Views/OrgDashboard/_PartialChargeVerification.cshtml")
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+	 
+    $(document).ready(function () {
+        $("#ApplicationTypeCode option:first-child").val(0);
+        var year = (new Date).getFullYear();
+        $("#FromDateOrgDashboard").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+			changeMonth: true,
+			changeYear: true,
+			//maxDate: 0,
+        });
+        $("#ToDateOrgDashboard").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+			changeMonth: true,
+			changeYear: true,
+			//maxDate: 0,
+        });
+
+    });
+
+</script>
+

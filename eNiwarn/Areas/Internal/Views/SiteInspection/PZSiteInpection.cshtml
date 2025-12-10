@@ -1,0 +1,582 @@
+﻿@using eNiwarn.Domain.Entities.Internal
+@model eNiwarn.Domain.Entities.Internal.SiteInspection_PZDetails
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var modelList = ViewData["ConditionAsPerNOC"] as dynamic;
+    int count_pz_DWLR = 0;
+    int count_pz_telemetry = 0;
+}
+<style>
+    .FieldSet_Legend_Piezometer {
+        all: revert;
+    }
+
+    .FieldSet_Legend {
+        all: revert;
+    }
+
+    .FieldSet_Legend_to_list {
+        all: revert;
+    }
+
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+
+    .chosen-drop {
+        min-width: 300px;
+    }
+</style>
+
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-12 px-0" style="border-right:1px solid #ddd;">
+                    <div class="container-fluid py-5">
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+                                <h2 class="headingH2"> Piezometers For Site Inspection</h2>
+                            </div>
+                        </div>
+
+                        @using (Html.BeginForm("AddSiteInspection_PZ_AttachedDetails", "SiteInspection", FormMethod.Post, new { enctype = "multipart/form-data", id = "ID_SiteInpectionActionForm" }))
+                        {
+                            <div>
+                                <div class="row">
+
+                                    <input type="hidden" name="AppCode" id="AppCode" value="@Model.AppCode" />
+                                    <input type="hidden" name="SiteInspectionID" id="SiteInspectionID" value="@Model.SiteInspectionID" />
+
+
+
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="Nos_PZWithAWLR">No. of piezometers constructed:</label>
+                                        <input type="text" class="form-control bggray" name="Nos_PZ" id="Nos_PZ" value="@Model.Nos_PZ" readonly />
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <fieldset class="FieldSet_Legend_Piezometer mb-3">
+                                <legend class="FieldSet_Legend_Piezometer">Piezometer Details</legend>
+                                <div class="row">
+
+                                    <div class="table-responsive">
+
+                                        <div class="col-lg-12 mt-0">
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <tr class="bg-primary">
+                                                        <td class="text-uppercase form-label text-white">Whether fitted with AWLR/DWLR</td>
+                                                        <td class="text-uppercase form-label text-white">Whether Telemetry</td>
+                                                        <td class="text-uppercase form-label text-white">Geotagged Photo</td>
+                                                        <td class="text-uppercase form-label text-white">Remarks</td>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>
+                                                            <div class="col-lg">
+                                                                @Html.DropDownListFor(model => model.Nos_PZWithDWLR, new SelectList(ViewBag.IsStructureMaintained, "Value", "Name"), " - -Select - -", new { @class = "form-select",  required = "required" })
+
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div class="col-lg">
+                                                                @Html.DropDownListFor(model => model.Nos_PZWithTelemetry, new SelectList(ViewBag.IsStructureMaintained, "Value", "Name"), " - -Select - -", new { @class = "form-select",  required = "required" })
+
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div class="col-lg">
+                                                                <div class="d-flex">
+                                                                    @Html.Hidden("HndPZ_PhotoFilePathCount", "0", new { id = "HndPZ_PhotoFilePathCountId" })
+                                                                    <input type="file" id="FormFile" class="form-control" name="FormFile" required="required" onchange="return OnGeoTaggedFileUpload(this);" />
+                                                                    <p class="p_PZ_Photo"></p>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div class="col-lg">
+                                                                @Html.TextAreaFor(model => model.NosOfPZ_Remarks, new { @class = "form-control", type = "text", placeholder = "Remarks", required = "required" })
+                                                                @Html.ValidationMessageFor(model => model.NosOfPZ_Remarks, "", new { @class = "text-danger" })
+
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <br />
+                                        <div class="mb-4">
+
+                                            <div class="my-3">
+
+                                                @if (@ViewBag.PZ_LIST_COUNT_VALUE != null)
+                                                {
+                                                    @if (!@ViewBag.PZ_LIST_COUNT_VALUE)
+                                                    {
+                                                        <button type="submit" id="btnSaveAppBasicDetails" class="btn btn-primary" name="SaveDraft" value="Next" new { onclick="return confirm('Are you sure want to save application Detail?')" })>Add To List</button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="button" id="btnAddPZ_Alert" class="btn btn-primary" disabled>Add To List</button>
+                                                    }
+                                                }
+
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div class="">
+                                        <fieldset class="FieldSet_Legend_to_list mb-3">
+                                            <legend class="FieldSet_Legend_to_list">PZ Add To List Details</legend>
+                                            <div class="row">
+
+                                                <div class="table-responsive">
+
+                                                    <div class="col-lg-12 mt-0">
+                                                        <table class="table table-bordered">
+                                                            <thead>
+                                                                <tr class="bg-primary">
+                                                                    <th class="text-uppercase form-label text-white">S.NO.</th>
+                                                                    <th class="text-uppercase form-label text-white">Whether fitted with AWLR/DWLR</th>
+                                                                    <th class="text-uppercase form-label text-white">Whether telemetry</th>
+                                                                    <th class="text-uppercase form-label text-white">Photograph</th>
+                                                                    <th class="text-uppercase form-label text-white">Remarks</th>
+                                                                    <th class="text-uppercase form-label text-white">Action</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @{
+                                                                    int indexValue = 1;
+                                                                    if (@ViewBag.PZ_LIST != null)
+                                                                    {
+                                                                        foreach (var item in @ViewBag.PZ_LIST as IList<SiteInspection_PZDetails>)
+                                                                        {
+                                                                            string PZWithDWLR = item.Nos_PZWithDWLR == 1 ? "YES" : "NO";
+                                                                            string PZWithTelemetry = item.Nos_PZWithTelemetry == 1 ? "YES" : "NO";
+                                                                            count_pz_DWLR += Convert.ToInt32(@item.Nos_PZWithDWLR);
+                                                                            count_pz_telemetry += Convert.ToInt32(@item.Nos_PZWithTelemetry);
+                                                                            <tr>
+                                                                                <td>@indexValue</td>
+                                                                                <td>
+                                                                                    @PZWithDWLR
+                                                                                </td>
+                                                                                <td>@PZWithTelemetry</td>
+                                                                                <td>
+                                                                                    @{
+                                                                                        var GTPhoto = "groundWaterPhoto" + indexValue;
+                                                                                    }
+                                                                                    @if (item.PhotoPath != null && item.PhotoPath != "")
+                                                                                    {
+                                                                                        <a id="@GTPhoto" href="javascript:void(0)" target="_blank"
+                                                                                           onclick="OpenPdf('@item.PhotoPath','@GTPhoto')">
+                                                                                            <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                                                        </a>
+                                                                                        <span class="d-block text-dark"></span>
+                                                                                    }
+                                                                                </td>
+                                                                                <td>@item.NosOfPZ_Remarks</td>
+
+                                                                                <td>
+                                                                                    <a href="@Url.Action("DeleteAttachmentFile", "SiteInspection" ,new {AttachmentId=@item.DecodeId,AppCode=item.AppCode,ImageUrl=item.PhotoPath ,nos_PZ =@Model.Nos_PZ,siteInspection_ID=item.SiteInspectionID})" title="Delete record" class="btn btn-danger" new { onclick="return confirm('Are you sure want to delete this data?')" }">
+                                                                                        Delete
+                                                                                    </a>
+                                                                                </td>
+
+                                                                            </tr>
+
+                                                                            indexValue++;
+                                                                        }
+
+                                                                    }
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+                                        </fieldset>
+                                    </div>
+
+                                </div>
+                                <div class="">
+                                    <fieldset class="FieldSet_Legend mb-3">
+                                        <legend class="FieldSet_Legend">Site Inspection Details</legend>
+                                        <div class="row">
+
+                                            <div class="table-responsive">
+
+                                                <div class="col-lg-12 mt-0">
+                                                    <table class="table table-bordered">
+                                                        <thead>
+                                                            <tr class="bg-primary">
+                                                                <td class="text-uppercase form-label text-white">Sr No.</td>
+                                                                <td class="text-uppercase form-label text-white">Condition as per NOC</td>
+
+                                                                <td class="text-uppercase form-label text-white">Compliance status observed</td>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td>4b</td>
+                                                                <td>
+                                                                    <div class="row">
+                                                                        <div class="col-md">
+                                                                            <label class="form-label" for="Nos_PZWithAWLR">a) NO. of piezometers to be fitted with AWLR/DWLR:</label>
+                                                                            <br />
+                                                                            <hr />
+                                                                            <label class="form-label" for="Nos_PZWithTelemetry">b) NO. of piezometers to be fitted with telemetry:</label>
+                                                                        </div>
+                                                                        <div class="col-md">
+                                                                            <div class="input-group">
+                                                                                <span class="separator"> a)</span>
+                                                                                <input type="text" class="form-control bggray" value="@modelList.NumberOfDWLR" readonly />
+                                                                            </div>
+                                                                            <br />
+                                                                            <hr />
+                                                                            <div class="input-group">
+                                                                                <span class="separator"> b)</span>
+                                                                                <input type="text" class="form-control bggray" value="@modelList.NumberOfDWLRwithTelemetry" readonly />
+
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+
+                                                                <td>
+                                                                    <div class="row">
+                                                                        <div class="col-md">
+                                                                            <label class="form-label" for="Nos_PZWithDWLR">a) NO. of piezometers to be fitted with AWLR/DWLR:</label>
+                                                                            <br />
+                                                                            <hr />
+                                                                            <label class="form-label" for="Nos_PZWithTelemetry">b) NO. of piezometers to be fitted with telemetry:</label>
+                                                                        </div>
+                                                                        <div class="col-md">
+                                                                            <div class="input-group">
+                                                                                <span class="separator"> a)</span>
+                                                                                <input type="text" class="form-control bggray pz_DWLR" value="@count_pz_DWLR" readonly />
+                                                                            </div>
+                                                                            <br />
+                                                                            <hr />
+                                                                            <div class="input-group">
+                                                                                <span class="separator"> b)</span>
+                                                                                <input type="text" class="form-control bggray pz_telemetry" value="@count_pz_telemetry" readonly />
+
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                            </div>
+
+
+                                        </div>
+                                    </fieldset>
+                                </div>
+
+                            </fieldset>
+
+
+
+
+
+
+                        }
+
+                        <div class="row">
+                            <div>
+                                @if (@Model.SiteInspectionID != 0)
+                                {
+
+                                    @using (Html.BeginForm("GoToNextPageFromPZSiteInpection", "SiteInspection", FormMethod.Post, new { id = "Id_FormPostSubmit" }))
+                                    {
+                                        @Html.HiddenFor(model => model.AppCode)
+                                        @Html.HiddenFor(model => model.SiteInspectionID)
+                                        @Html.HiddenFor(model => model.Nos_PZ)
+                                        <div class="my-3 text-end">
+                                            @*  <a href="@Url.Action("SiteInpectionAction", "SiteInspection" ,new {ApplicationCode = @Model.AppCode })"  title="Widget View" class="btnNext btn-prev">
+                                    Prev
+                                    </a> *@
+                                            <button type="submit" class="btnNext btn-prev" name="SaveDraft" value="Prev" id="btnPrevious">Prev</button>
+                                            @if (@ViewBag.PZ_LIST_COUNT_VALUE != null)
+                                            {
+                                                @if (@ViewBag.PZ_LIST_COUNT_VALUE)
+                                                {
+                                                    <button type="submit" class="btnNext btn-next" name="SaveDraft" value="Next">Next</button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" id="btnAddPZ_Alert_Next" class="btnNext btn-next ">Next</button>
+                                                }
+                                            }
+
+                                        </div>
+                                    }
+
+                                }
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            $('#btnAddPZ_Alert_Next').click(function () {
+                swal('warning!', "Please add an attached photograph to the number of No. of piezometers constructed. Increase the count value if necessary.", 'warning');
+            });
+
+            $('#btnAddPZ_Alert').click(function () {
+                // swal('warning!', "File not found", 'error');
+                swal('warning!', "Please press the previous button to Increase the count value of No. of piezometers constructed and delete for list count values for pz. ", 'warning');
+            });
+            var val_CommercialUse = ('@Html.Raw(ViewBag.PZ_LIST_COUNT_VALUE)'.toLowerCase() === "true");
+            if (!val_CommercialUse) {
+                $('#Nos_PZWithDWLR').removeClass('bggray').prop('disabled', false);
+                $('#Nos_PZWithTelemetry').removeClass('bggray').prop('disabled', false);              
+                $('#NosOfPZ_Remarks').removeClass('bggray').prop('disabled', false);
+                $('#FormFile').removeClass('bggray').prop('disabled', false);
+             
+            }
+            else {
+                $('#Nos_PZWithDWLR').addClass('bggray').prop('disabled', true);
+                $('#Nos_PZWithTelemetry').addClass('bggray').prop('disabled', true);
+                $('#NosOfPZ_Remarks').addClass('bggray').prop('disabled', true);             
+                $('#FormFile').addClass('bggray').prop('disabled', true);            
+            }
+        });
+
+        $('#Nos_PZWithDWLR').on('change', function () {
+            var selectedValue = this.value;
+             $("#Nos_PZWithTelemetry").val('');
+            $("#FormFile").val('');
+         
+            if (selectedValue === '0') {
+                $('#Nos_PZWithTelemetry').addClass('bggray').prop('disabled', true);             
+                $('#FormFile').addClass('bggray').prop('disabled', true);             
+               
+            } else {
+                $('#Nos_PZWithTelemetry').removeClass('bggray').prop('disabled', false);            
+                $('#FormFile').removeClass('bggray').prop('disabled', false);
+               // $("#NosOfPZ_Remarks").removeAttr('required');
+
+            }
+
+        });
+
+
+        function OnGeoTaggedFileUpload(e) {
+            let files = $("#" + e.id).prop('files');
+            let FileNameCheck = '';
+            var attachment = new FormData();
+            for (var i = 0; i < files.length; i++) {
+                attachment.append("FileName", files[i]);
+                FileNameCheck = files[i];
+            }
+            if (FileNameCheck != '') {
+                $.ajax({
+                    url: '@Url.Action("CheckedGeoTaggedPhoto", "SiteInspection")',
+                    type: "POST",
+                    data: attachment,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        if (response.result == 'false') {
+                            $("#" + e.id).val('');
+                            swal('Error!', response.messsageD, 'error');
+                            return false;
+                        } else {
+                            // $(".p_PZ_Photo").html("file Ok").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                            return true;
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        $("#" + e.id).val('');
+                        swal('Error!', "Something went wrong" + status, 'error');
+                        return false;
+                    }
+                });
+            }
+            else {
+                $("#" + e.id).val('');
+                swal('Error!', "File not found", 'error');
+                return false;
+            }
+        };
+
+
+        // function btnUploadAffidavitFun() {
+
+        //     let SizeFile = 5;
+        //     let files = $("#PZ_PhotoFilePath").prop('files');
+
+        //     const kb = 1024
+        //     const FileSizeAdd = files[0].size
+
+        //     const checkSize = parseFloat(SizeFile) * parseFloat(kb) * parseFloat(kb);
+
+        //     if (FileSizeAdd <= checkSize) {
+        //         let FileNameCheck = '';
+
+        //         var attachment = new FormData();
+        //         for (var i = 0; i < files.length; i++) {
+        //             attachment.append("FormFile", files[i]);
+        //             FileNameCheck = files[i];
+        //         }
+        //         var appCode = $('#AppCode').val();
+        //         attachment.append('AppCode', appCode);
+
+        //         if (FileNameCheck != '') {
+        //             uploadImageNewBy(attachment, "../../SiteInspection/AddSiteInspection_AttachmentDetails", "POST");
+        //         }
+        //         else {
+        //             $(".p_PZ_Photo").html("Please Attached file to upload file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+        //         }
+        //     }
+        //     else {
+        //         $(".p_PZ_Photo").html("Please Attached Files LessThen Size " + SizeFile + " MB Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+        //     }
+        // }
+
+        // function uploadImageNewBy(attachment, newUrl, methodType) {
+        //     var appCode = $('#AppCode').val();
+        //     $.ajax({
+        //         url: newUrl,
+        //         type: methodType,
+        //         data: attachment,
+        //         processData: false,
+        //         contentType: false,
+        //         success: function (response) {
+        //             if (response.result == 'false') {
+        //                 $("#PZ_PhotoFilePath").val('');
+        //                 $(".p_PZ_Photo").empty();
+        //                 swal('Error!', response.messsageD, 'error');
+        //                 return false;
+        //             } else {
+        //                 $("#PZ_PhotoFilePath").val('');
+        //                 $(".p_PZ_Photo").empty();
+        //                 OnSiteInspectionAttchmentList();
+        //                 $("#Id_PZ_attachmentTB").show();
+        //                 $(".Delete_PZ_Photo").html(response.messsageD).css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+        //                 return true;
+        //             }
+        //         },
+        //         error: function (xhr, status, error) {
+        //             $("#PZ_PhotoFilePath").val('');
+        //             $(".p_PZ_Photo").empty();
+        //             swal('Error!', "Something went wrong" + status, 'error');
+        //             return false;
+        //         }
+        //     });
+        // }
+
+
+
+        // function OnSiteInspectionAttchmentList() {
+        //     let AppCode = $('#AppCode').val();
+        //     if (AppCode != '') {
+        //         $.ajax({
+        //             url: '@Url.Action("GetListSiteInspection_AttachmentDetails", "SiteInspection")',
+        //             type: "POST",
+        //             data: {
+        //                 "appCode": AppCode
+        //             },
+        //             success: function (response) {
+        //                 if (response.result == 'false') {
+        //                     if (response.dataList <= 0) {
+        //                         $("#Id_PZ_attachmentTB").hide();
+        //                     }
+        //                     swal('Error!', response.messsageD, 'error');
+        //                     return false;
+        //                 } else {
+        //                     // Assume response is an array of objects
+        //                     var tableBody = $('#Id_PZ_Body_Table');
+        //                     tableBody.empty();  // Clear the table body
+
+        //                     let countPZ_photo = 0;
+        //                     let NOs_PZ_count = $('#Nos_PZ').val();
+        //                     // Iterate over the data and build table rows
+        //                     $.each(response.dataList, function (index, item) {
+        //                         if (item.folderName == 'PZ_SITE_INSPECTION') {
+        //                             countPZ_photo++;
+        //                             var row = '<tr>' +
+        //                                 '<td>' + (index + 1) + '</td>' +  // Index starts from 1 instead of 0
+        //                                 '<td><a id="' + item.decodeId + '" href="javascript:void(0)" target="_blank" onclick="OpenPdf(\'' + item.photoPath + '\', \'' + item.decodeId + '\')">' +
+        //                                 '<i class="bx bxs-file-image" style="font-size: 30px; color: red;"></i></a></td>' +
+        //                                 '<td><a href="javascript:void(0)" onclick="DeleteUrl(\'' + item.decodeId + '\', \'' + item.photoPath + '\')" class="">' +
+        //                                 '<i class="bx bx-trash text-danger fs-2"></i></a></td>' +
+        //                                 '</tr>';
+
+        //                             tableBody.append(row);  // Append the row to the table body
+        //                         }
+        //                     });
+
+        //                     $("#HndPZ_PhotoFilePathCountId").val(countPZ_photo);
+        //                     PZ_Photo_attchmentCount(NOs_PZ_count, countPZ_photo);
+
+        //                     return true;
+        //                 }
+        //             },
+        //             error: function (xhr, status, error) {
+        //                 swal('Error!', "Something went wrong" + status, 'error');
+        //                 return false;
+        //             }
+        //         });
+        //     }
+        //     else {
+        //         swal('Error!', "File not found", 'error');
+        //         return false;
+        //     }
+        // };
+
+        // function DeleteUrl(attachmentTypeCode, imageUrl) {
+        //     let appCode = $('#AppCode').val();
+        //     $.ajax({
+        //         url: '@Url.Action("DeleteAttachmentFile", "SiteInspection")',
+        //         dataType: "json",
+        //         type: "POST",
+        //         data: { "AttachmentTypeCode": attachmentTypeCode, "AppCode": appCode, "ImageUrl": imageUrl },
+        //         contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+        //         success: function (response) {
+        //             if (response.result == 'false') {
+        //                 swal('Error!', response.messsageD, 'error');
+        //                 return false;
+        //             } else {
+        //                 $("#PZ_PhotoFilePath").val('');
+        //                 OnSiteInspectionAttchmentList();
+        //                 $(".Delete_PZ_Photo").html(response.messsageD).css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+        //                 return true;
+        //             }
+        //         },
+        //         error: function (xhr, status, error) {
+        //             swal('Error!', "Something went wrong" + status, 'error');
+        //             return false;
+        //         }
+        //     });
+        // }
+
+        function OpenPdf(fullPath, attachmentID) {
+            var url = "../../SiteInspection/ViewFile?fileName=" + encodeURIComponent(fullPath);
+            document.getElementById(attachmentID).href = url;
+        }
+
+    </script>
+}

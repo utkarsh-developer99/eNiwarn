@@ -1,0 +1,166 @@
+﻿ @using eNiwarn.Domain.Entities.Internal;
+ @model IEnumerable<eNiwarn.Domain.Entities.Internal.PendancyReport>
+@{
+    ViewData["Title"] = "Pendency Report";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <h2 class="headingH2">Pendency Report</h2>
+            <div class="row">
+                <div class="col-md-12">
+                    <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Sr No.</th>
+                                <th>Office</th>
+                                <th>Bulk Water Supply</th>
+                                <th>Industry</th>
+                                <th>Infrastructure</th>
+                                <th>Mining</th>
+                                <th><strong>Total</strong></th>
+                                <th>NOCAP Charge Verification</th>
+                                <th>Site Inspection</th>
+                                <th>Query Raise</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                                { 
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                        <td>@item.RowNo</td>
+                                        <td>
+                                            <a href="@Url.Action("GetOfficerDetails", "Form", new {OfficeId = item.OfficeId,User=item.UserID,Query="UserWiseReport"})" target="_blank">
+                                                @item.OfficeName
+                                            </a>                                           
+                                            </td>
+                                            <td>
+                                            @if (item.BulkWaterSupply != 0)
+                                            {
+                                                <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "Form", new { OfficeId = item.OfficeId, Pending = "pending",ApplicationTypeCode=1,UserID=item.UserID,Query="PendingDetails"})" target="_blank">
+                                                @item.BulkWaterSupply
+                                            </a>
+                                            }
+                                            else
+                                             {
+                                                @item.BulkWaterSupply
+                                             }
+                        
+                                            </td>
+
+                                            <td>
+                                            @if (item.Industry != 0)
+                                            {
+                                                <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "Form", new { OfficeId = item.OfficeId, Pending = "pending",ApplicationTypeCode=2,UserID=item.UserID,Query="PendingDetails"})" target="_blank">
+                                                @item.Industry
+                                            </a>
+                                            }
+                                             else
+                                                {
+                                                @item.Industry
+                                                }
+                                            </td>
+                                            <td>
+                                            @if (item.Infrastructure != 0)
+                                            {
+                                                <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "Form", new { OfficeId = item.OfficeId, Pending = "pending",ApplicationTypeCode=3,UserID=item.UserID,Query="PendingDetails"})" target="_blank">
+                                                @item.Infrastructure
+                                            </a>
+                                            }
+                                            else
+                                             {
+                                                @item.Infrastructure
+                                             }
+                                            </td>
+                                            <td>
+                                            @if (item.Mining != 0)
+                                            {
+                                                <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "Form", new { OfficeId = item.OfficeId, Pending = "pending",ApplicationTypeCode=4,UserID=item.UserID,Query="PendingDetails"})" target="_blank">
+                                                @item.Mining
+                                            </a>
+                                            }
+                                            else
+                                            {
+                                                @item.Mining
+                                            }
+                                            </td>
+                                        <td>
+                                            @if (item.ColumnTotal != 0)
+                                            {
+                                                <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "Form", new { OfficeId = item.OfficeId, Pending = "pending",UserID=item.UserID,Query="TotalPReport"})" target="_blank">
+                                                    @item.ColumnTotal
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                @item.ColumnTotal
+                                            }
+                                        </td>                                     
+                                            <td>
+                                            @if (item.NOCAP_ChargeVerification != 0)
+                                            {
+                                                <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "Form", new { OfficeId = item.OfficeId, Pending = "pending",ApplicationTypeCode=100,UserID=item.UserID,Query="NOCAP_Charge"})" target="_blank">
+                                                    @item.NOCAP_ChargeVerification
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                @item.NOCAP_ChargeVerification
+                                            }
+                                        </td>
+                                        <td>
+                                            @item.SiteInspection
+                                            
+                                            </td>
+
+                                        <td>
+                                            <a href="@Url.Action("GetDetailsofficeStateDistrictWise", "Form", new { OfficeId = item.OfficeId, Pending = "pending",UserID=item.UserID,Query="QueryRaise"})" target="_blank">
+                                                @item.QueryRaise
+                                            </a>
+
+                                        </td>
+                                        </tr>
+                                    }
+                                    <tr>
+                                    <td></td>
+                                    <td>TOTAL</td>
+                                    <td>@(Model.Sum(x => x.BulkWaterSupply))</td>
+                                    <td>@(Model.Sum(x => x.Industry))</td>
+                                    <td>@(Model.Sum(x => x.Infrastructure))</td>
+                                    <td>@(Model.Sum(x => x.Mining))</td>
+                                    <td>@(Model.Sum(x => x.ColumnTotal))</td>
+                                    <td>@(Model.Sum(x => x.NOCAP_ChargeVerification))</td>
+                                    <td>@(Model.Sum(x => x.SiteInspection))</td>
+                                    <td>@(Model.Sum(x => x.QueryRaise))</td>
+                                    </tr>
+                                }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#example').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap",
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false,
+            "bFilter": false,
+            "bInfo": false,
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+        });
+    });
+</script>

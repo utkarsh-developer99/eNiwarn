@@ -1,0 +1,110 @@
+﻿  @model IEnumerable<eNiwarn.Domain.Entities.Internal.UsersAndRole.Users_Internal>  
+    @* @model eNiwarn.Domain.Entities.Internal.UsersAndRole.FilterUsers
+ *@
+@{  
+        Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";       
+}
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+</style>
+<div class="container-xxl" id="DeWateringProposedDiv">
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-primary mt-3 mb-0">
+                <div class="card-body">
+                    <div class="" id="DeWateringProposedDivToggle">
+                        <!-- Basic Layout -->
+                        <div class="row bg-f9">
+                            <div class="col-xl">
+                                <div class="mb-4">
+                                    <div class="container">
+                                        <h2 class="deWaterHeading2 text-dark">Internal User List </h2>
+                                        <form action="GetAllInternalUser">
+                                            <div class="row">                                              
+                                                <div class="col-md-12 text-end">
+                                                    @Html.ActionLink("Create", "Create", new { id = 0, Types = "Create" }, new { @class = "btn btn-primary mb-3 " })
+                                                </div>                                                
+                                            </div>
+                                        </form>
+                                        <div class="card bgf9 p-4">
+                                            <div class="form-group">
+                                                @if (@TempData["msg"] != null)
+                                                {
+                                                    <p style="color:green">@TempData["msg"]</p>
+                                                }
+                                            </div>
+                                        
+                                            <div class="row mb-4">
+                                                <div class="col-md-12">
+                                                 
+                                                    <div class="table-responsive">
+                                                        <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                                                            <thead class="bg-primary">
+                                                                <tr>
+                                                                    <th class="text-white">Sr No.</th>
+                                                                    <th class="text-white">OfficeName</th>
+                                                                    <th class="text-white">UserName</th>
+                                                                    <th class="text-white">Designation</th>
+                                                                    <th class="text-white">Email</th>
+                                                                    <th class="text-white">Mobile</th>
+                                                                    <th class="text-white">User Role</th>
+                                                                    <th class="text-white">User Status</th>
+                                                                    <th class="text-white">Action</th>
+                                                                </tr>
+                                                            </thead>
+                                                            @{
+                                                                int i = 1;
+                                                            }
+                                                            <tbody>
+                                                                @foreach (var item in Model)
+                                                                {
+                                                                    <tr>
+                                                                        <td>@i</td>
+                                                                        @{
+                                                                            i++;
+                                                                        }
+                                                                        <td>@Html.DisplayFor(modelItem => item.OfficeName)</td>
+                                                                        <td>@Html.DisplayFor(modelItem => item.UserName)</td>
+                                                                        <td>@Html.DisplayFor(modelItem => item.Designation)</td>
+                                                                        <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                                                                        <td>@Html.DisplayFor(modelItem => item.Mobile)</td>
+                                                                        <td>@Html.DisplayFor(modelItem => item.RoleShortName)</td>     
+                                                                        <td>
+                                                                            @{
+                                                                                var statusBackgroundColor = @item.ActiveStatus == "DEACTIVE" ? "bg-warning" : "bg-info";
+                                                                            }
+                                                                            <span class="badge @statusBackgroundColor">@item.ActiveStatus</span>
+                                                                         </td>
+                                                                        <td>
+                                                                            @Html.ActionLink("Edit", "Create", new { id = item.UserID, Types = "Update" }, new { @class = "badge bg-submitted text-white" }) |
+                                                                            @Html.ActionLink("Details", "Create", new { id = item.UserID, Types = "Details" }, new { @class = "badge bg-primary text-white" }) |
+                                                                            @Html.ActionLink("Delete", "Create", new { id = item.UserID, Types = "Delete" }, new
+                                                                                {
+                                                                                    @class = "badge bg-danger text-white",
+                                                                                    onclick = "return confirm('Are you sure you wish to delete this article ? ');"
+                                                                                })
+                                                                        </td>
+
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+ 

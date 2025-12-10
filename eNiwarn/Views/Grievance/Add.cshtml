@@ -1,0 +1,136 @@
+﻿@model eNiwarn.Domain.Entities.Grievance.Grievance
+@{
+    var applicantName = TempData["ApplicantName"] as string;
+    var isDisabled = !string.IsNullOrEmpty(applicantName);
+}
+<head>
+    <link href="~/jquery/jquery-ui.css" rel="stylesheet" />
+    <script src="~/jquery/jquery-ui.js"></script>
+    <style>
+        .card .table thead th {
+            white-space: normal;
+        }
+
+        .acard {
+            line-height: 80px;
+            display: block;
+            font-size: 24px;
+        }
+
+        input#datePikByForm::-webkit-calendar-picker-indicator {
+            display: none;
+        }
+    </style>
+</head>
+<form id="grievance-form" method="post">
+    <input type="hidden" name="Mobile" id="Mobile" value="@TempData["Mobile"]" />
+    <input asp-for="DecodeId" type="hidden" />
+    <input asp-for="ErrorMessage" type="hidden" />
+    <div class="form-group">
+        <label for="ApplicantName">Applicant Name</label>
+        <input asp-for="ApplicantName" class="form-control" value="@applicantName" disabled="@isDisabled"  />
+        
+        <span asp-validation-for="ApplicantName" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label for="Email">Email</label>
+        <input asp-for="Email" class="form-control" />
+    </div>
+    @*  <div class="form-group"> 
+        <label for="Mobile">Mobile</label> 
+   <input asp-for="Mobile" class="form-control" /> 
+    </div>*@
+    <div class="form-group">
+        <label for="Address">Address</label>
+        <input asp-for="Address" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label for="GrievanceDetails">Grievance Details</label>
+        <textarea asp-for="GrievanceDetails" class="form-control"></textarea>
+    </div>
+    <label for="StateCode">State</label>
+    <select asp-for="StateCode" asp-items="ViewBag.State" class="form-control"></select>
+    <label for="GrievanceCatCode">Grievance Category</label>
+    <select asp-for="GrievanceCatCode" asp-items="ViewBag.GrievanceCat" class="form-control"></select>
+
+    @* <div class="form-group">
+
+        <input class="form-control" type="file" id="@item.AttachmentShortName" name="@item.AttachmentShortName">
+        <input type="hidden" value="" id="@input_oldPath" name="@input_oldPath">
+        <div class="text-end">
+            <button type="button" id="@Btn_id"
+                    onclick="btnUploadAffidavitFun('@item.AttachmentShortName','@itemdata.states.StateCode')"
+                    class="btn btn-success btn-sm">
+                Upload
+            </button>
+        </div>
+        <p class="@p_Tag_cls"></p>
+
+
+    </div> *@
+
+    <button type="submit" class="btn btn-success">Submit</button>
+</form>
+@section Scripts {
+    <script type="text/javascript">
+
+        function btnUploadAffidavitFun(id,GrieRefNumber) {
+                   id = id.trim();
+                   var tr = document.getElementById(id).closest('tr');
+                   var hiddenTd = tr.querySelector('td.d-none');
+                   if (hiddenTd) {
+                       var required = hiddenTd.textContent.trim();
+                   } else {
+                       console.error("Hidden <td>
+           with class 'd-none' not found in the <tr>
+               .");
+               }
+
+               let oldPathData = $("#OldPath" + id).val();
+               let SizeFile = $("#Size" + id).text();
+               let files = $("#" + id).prop('files');
+
+               const kb = 1024
+               const FileSizeAdd = files[0].size
+
+               const checkSize = parseFloat(SizeFile) * parseFloat(kb) * parseFloat(kb);
+
+               if (FileSizeAdd <= checkSize) {
+               let FileNameCheck = '';
+
+               var attachment = new FormData();
+               for (var i = 0; i < files.length; i++) {
+               attachment.append("FileName", files[i]);
+               FileNameCheck = files[i];
+               }
+               var appCode = $('#ApplicationCode').val();
+
+               var AttachmentTypeCode = $(`#${id}`)[0].id;//.replace('btnUpload', '');
+               attachment.append('DecodeId', appCode);
+               attachment.append('AttachmentTypeCode', AttachmentTypeCode);
+               attachment.append('OldPath', oldPathData);
+               attachment.append('StateCode', StateCode);
+
+               if (FileNameCheck != '') {
+               var X = files[0]['name'].split('.').pop();
+               let Y = X.toUpperCase();
+               if (Y === 'PDF') {
+               $(".divImgas" + id).empty();
+               uploadImageNewBy(attachment, "../../AppBasicDetails/AppAttachment", "POST", id, required);
+               $(".p" + id).empty();
+               }
+               else {
+               $(".p" + id).html("Please Attached PDF Files Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+               }
+               }
+               else {
+               $(".p" + id).html("Please Attached PDF file to upload file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+               }
+               }
+               else {
+               $(".p" + id).html("Please Attached PDF and Files LessThen Size " + SizeFile + " MB Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+               }
+               }
+
+    </script>
+    }

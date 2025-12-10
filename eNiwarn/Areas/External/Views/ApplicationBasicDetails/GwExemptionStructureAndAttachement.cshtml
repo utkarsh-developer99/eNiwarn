@@ -1,0 +1,1033 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+    var TypeOfAbstractionStructure = ViewData["TypeOfAbstractionStructure"] as IEnumerable<eNiwarn.Domain.Entities.Common.TypeOfAbstractionStructure>;
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+}
+
+<style>
+    nav#layout-navbar {
+        box-shadow: none;
+        background-color: transparent !important;
+        margin-top: 0;
+    }
+
+    @@media (min-width:1024px) and (max-width:1599px) {
+        label.form-label {
+            min-height: 32px;
+        }
+    }
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+                        <div class="partialView">
+
+                            @* @await Html.PartialAsync("_ProjectDetails.cshtml") *@
+                            <div class="container-xxl" id="GroundwaterAbstractionStructureExistingDiv">
+                                <!-- Basic Layout & Basic with Icons -->
+
+
+                                <div class="row bg-f9" id="GroundwaterAbstractionStructureExisting">
+                                    <div class="col-xl">
+                                        <div class="mb-3">
+
+                                            <div class="container-fluid">
+                                                <h2 class="headingH2">Groundwater Abstraction Structure - Existing</h2>
+                                                <form class="row" id="GroundwaterAbstractionStructureExistingSerialize">
+                                                    @if (itemdata != null)
+                                                    {
+                                                        <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="@itemdata.DecodeId" />
+
+                                                    }
+                                                    <div class="row" id="GroundwaterAbstractionStructureExistingFieldsNew">
+                                                        <div class="col-lg-3 mb-3">
+                                                            <label for="TypeofStructure" class="form-label">Type of Structure / Device <span class="text-danger">*</span></label>
+                                                            <select class="form-select" id="TypeofStructure" name="TypeofStructure" aria-label="Company Name">
+                                                                <option value="">--Select--</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-lg-2 mb-3">
+                                                            <label class="form-label" for="YearOfConstruction">Year of Construction </label>
+                                                            <input type="text" class="form-control ValidateDecimalValue" id="YearOfConstruction" maxlength="4" name="YearOfConstruction" placeholder="Year of Construction (YYYY)" />
+                                                            <p id="YearOfConstructionError"></p>
+                                                        </div>
+                                                        <div class="col-lg-2 mb-3">
+                                                            <label class="form-label" for="DepthMeter">Depth (Meter) </label>
+                                                            <input type="text" class="form-control ValidateDecimalValue" id="DepthMeter" maxlength="3" name="DepthMeter" placeholder="Depth (Meter)" />
+                                                        </div>
+
+                                                        <div class="col-lg-3 mb-3">
+                                                            <label for="WhetherFittedWithWaterMeter" class="form-label">Whether Fitted with Water Meter </label>
+                                                            <select class="form-select" id="WhetherFittedWithWaterMeter" name="WhetherFittedWithWaterMeter" aria-label="Whether Fitted with Water Meter">
+                                                                <option value="">--Select--</option>
+                                                                <option value="Y">Yes</option>
+                                                                <option value="N">No</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-lg-2 mb-3 pt-4">
+                                                            <button id="btn_SaveGroundwaterAbstractionStructureExisting" type="button" onclick="addGroundwaterAbstractionStructureExisting();" class="btn btn-primary">Add To List</button>
+
+                                                        </div>
+                                                        <div class="col-lg-12">
+                                                            <p id="messageForErrorGroundwaterAbstractionStructureExisting" class="text-center" style="color:forestgreen"></p>
+                                                        </div>
+                                                    </div>
+                                                    <input id="AppExistingGWStructure_ID" name="AppExistingGWStructure_ID" type="hidden" />
+                                                </form>
+                                                <div class="row">
+                                                    <div class="col-md-12">
+
+                                                        <div class="table-responsive">
+                                                            <table class="table table-bordered table-hover">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>Sr No</th>
+                                                                        <th>TYPE OF STRUCTURE / DEVICE</th>
+                                                                        <th>YEAR OF CONSTRUCTION</th>
+                                                                        <th>DEPTH (METER)</th>
+                                                                        <th>WHETHER FITTED WITH WATER METER</th>
+                                                                        <th>ACTION</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody id="tBody_GroundwaterAbstractionStructureExisting">
+                                                                </tbody>
+                                                            </table>
+
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="row bg-f9" id="GroundwaterAbstractionStructureProposed">
+                                    <div class="col-xl">
+                                        <div class="mb-4">
+                                            <div class="container">
+                                                <h2 class="headingH2">Groundwater Abstraction Structure - Proposed</h2>
+                                                <form id="GroundwaterAbstractionStructureProposedSerialize">
+
+                                                    <input id="AppProposedGWStructureID" name="AppProposedGWStructureID" type="hidden" />
+                                                    @if (itemdata != null)
+                                                    {
+                                                        <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="@itemdata.DecodeId" />
+                                                    }
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="table-responsive">
+                                                                <table class="table table-bordered table-hover">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th>Sr No</th>
+                                                                            <th>Type of Structure / Device</th>
+                                                                            <th>No Of Structure Count</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody id="tB_GroundwaterAbstractionStructureProposed">
+
+                                                                        @if (TypeOfAbstractionStructure != null)
+                                                                        {
+                                                                            @foreach (var item in TypeOfAbstractionStructure)
+                                                                            {
+                                                                                <tr class="TypeOfAbstStruct">
+                                                                                    <td>
+                                                                                        <span id="TypeOfAbstStructCode" class="TypeOfAbstStructCode">@item.TypeOfAbstStructCode</span>
+                                                                                        @Html.HiddenFor(model => item.TypeOfAbstStructCode, new { htmlAttributes = new { @class = "w-100 TypeOfAbstStructCode2", type = "number" } })
+                                                                                    </td>
+                                                                                    <td>  <span id="TypeOfAbstStructDesc" class="TypeOfAbstStructDesc">@item.TypeOfAbstStructDesc</span></td>
+
+                                                                                    <td>
+                                                                                        @Html.EditorFor(model => item.StructureCount, new { htmlAttributes = new { @class = "w-100 StructureCount form-control ValidateDecimalValue", type = "text" } })
+                                                                                    </td>
+                                                                                </tr>
+
+                                                                            }
+                                                                        }
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                            <p class="text-danger" id="MessageForGroundWaterStructuring"></p>
+                                                        </div>
+                                                        <p id="messageForErrorGroundwaterAbstractionStructureProposed" style="color:forestgreen"></p>
+                                                    </div>
+
+
+
+
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="row bg-f9">
+                                    <div class="col-xl">
+                                        <div class="mb-4">
+                                            <div class="container">
+                                                <h2 class="headingH2">Attachments </h2>
+                                                <form class="row" id="FormAttachmentsSerialize" enctype="multipart/form-data">
+
+                                                    @if (itemdata != null)
+                                                    {
+                                                        @* <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="@itemdata.ApplicationCode" /> *@
+                                                        <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="@itemdata.DecodeId" />
+                                                        <input type="hidden" id="StateCode" value="@itemdata.states.StateCode" />
+                                                        @*  <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="0" /> *@
+                                                    }
+                                                    <div class="table-responsive AttachmentsFields">
+                                                        <table class="table table-bordered table-striped">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Sr.</th>
+                                                                    <th>Attachment Name</th>
+                                                                    @* <th>Information</th> *@
+                                                                    <th>Action</th>
+                                                                    <th>Preview</th>
+                                                                    <th>Remarks</th>
+                                                                </tr>
+                                                            </thead>
+
+                                                            <tbody id="AttachmentsFieldsTBody">
+                                                                @{
+                                                                    if (ViewBag.AttachementForm != null)
+                                                                    {
+                                                                        int index = 1;
+                                                                        string mField = "";
+                                                                        foreach (var item in ViewBag.AttachementForm as IEnumerable<eNiwarn.Domain.Entities.Admin.Form.Ad_Attachments>)
+                                                                        {
+                                                                                @if (@item.RequiredFeild == 'Y')
+                                                                            {
+                                                                                mField = "*";
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                mField = "";
+                                                                            }
+
+                                                                            var remark_id = "Remark" + @item.AttachmentShortName;
+                                                                            var FileSize_id = "Size" + @item.AttachmentShortName;
+                                                                            var input_oldPath = "OldPath" + @item.AttachmentShortName;
+                                                                            var Btn_id = "btnUpload" + @item.AttachmentShortName;
+                                                                            var DivImg_cls = "divImgas" + @item.AttachmentShortName;
+                                                                            var p_Tag_cls = "p" + @item.AttachmentShortName;
+
+                                                                                <tr>
+                                                                                    <td>@index.)</td>
+                                                                                    <td style="width:30%;">
+                                                                                        <label for="@item.AttachmentShortName" class="form-label">@item.AttachmentName<span class="text-danger" id="spanDanger">@mField</span></label>
+                                                                                        <br />
+                                                                                        <span class="d-none" id="@FileSize_id">@item.MaxSize_MB</span>
+                                                                                        <span class="text-red font-small">@item.MaxSize_MB MB(PDF Only)</span>
+                                                                                    </td>
+                                                                                    <td class="d-none">@item.RequiredFeild</td>
+                                                                                    <td class="p-1">
+                                                                                        <input class="form-control" type="file" id="@item.AttachmentShortName" name="@item.AttachmentShortName">
+                                                                                        <input type="hidden" value="" id="@input_oldPath" name="@input_oldPath">
+                                                                                        <div class="text-end">
+                                                                                            <button type="button" id="@Btn_id"
+                                                                                                    onclick="btnUploadAffidavitFun('@item.AttachmentShortName','@itemdata.states.StateCode')"
+                                                                                                    class="btn btn-success btn-sm">
+                                                                                                Upload
+                                                                                            </button>
+                                                                                        </div>
+                                                                                        <p class="@p_Tag_cls"></p>
+
+                                                                                    </td>
+                                                                                    <td class="p-0 text-center">
+                                                                                        <div class="@DivImg_cls" id="ImageSourceWaterAvailability"></div>
+                                                                                    </td>
+                                                                                    <td class="p-1" style="width:30%;">
+                                                                                        <textarea class="w-100" value="" placeholder="Enter the 1000 characters in words " maxlength="1000" id="@remark_id"
+                                                                                                  name="@remark_id"></textarea>
+
+                                                                                    </td>
+                                                                                </tr>
+                                                                            index++;
+                                                                        }
+
+                                                                    }
+
+
+                                                                }
+                                                            </tbody>
+
+                                                        </table>
+                                                    </div>
+                                                    <div class="my-3 text-end">
+                                                        <input type="hidden" id="AttachmentTypeCode" />
+                                                        <input type="hidden" id="OldPath" />
+
+                                                        <div class="my-3 text-end">
+                                                            @if (itemdata != null)
+                                                            {
+                                                                <a href="@Url.Action("ExemptionGroundWaterDetails", "ApplicationBasicDetails" ,new { Area = "External" , appCode = itemdata.DecodeId })" title="Widget View" class="btnNext btn-prev">
+                                                                    Prev
+                                                                </a>
+                                                            }
+                                                            <button type="button" onclick="addGroundwaterAbstractionStructureExistingNext('Draft');" class="btnNext btn-draft">Save Draft</button>
+                                                            <button type="button" onclick="addGroundwaterAbstractionStructureExistingNext('Next');" class="btnNext btn-next">next</button>
+
+                                                        </div>
+
+                                                    </div>
+                                                </form>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            TypeofStructure();
+            GetListForGroundwaterAbstractionStructureExisting();
+            GetListForGroundAbstractionStructureProposed();
+            ApplicationAttachmentsByAppCode();
+        });
+
+
+        function TypeofStructure() {
+            $.ajax({
+                url: '@Url.Action("GetAllTypeofStructure", "Common")',
+                dataType: "json",
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                async: true,
+                success: function (response) {
+                    let result = response
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#TypeofStructure').append('<option value="' + state.typeOfAbstStructCode + '">' + state.typeOfAbstStructDesc + '</option>');
+                            $('#DeWaterTypeOfStructure').append('<option value="' + state.typeOfAbstStructCode + '">' + state.typeOfAbstStructDesc + '</option>');
+                            $('#DeWaterTypeOfStructureProposed').append('<option value="' + state.typeOfAbstStructCode + '">' + state.typeOfAbstStructDesc + '</option>');
+                        });
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+        let GroundwaterAbstractionStructureExisting;
+        function addGroundwaterAbstractionStructureExistingNext(Type) {
+            var msssageD = (Type.toUpperCase() == "NEXT") ? "Are you sure want to save Groundwater Structure data and move to next Stage?" : "Are you sure want to save Groundwater Structure data?";
+            swal({
+
+                text: msssageD,
+                //type: "warning",
+                imageUrl: '../../images/question.png', // Replace with your own image URL
+                imageWidth: 100,
+                imageHeight: 100,
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Ok',
+                cancelButtonText: "Cancel",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    //  if (resultC == true) {
+                    let id = $('#ApplicationCode').val();
+                    $("#MessageForGroundWaterStructuring").text('');
+                    let CheckGroundWaterStrExistingExist = $("#tBody_GroundwaterAbstractionStructureExisting");
+                    let CheckGroundwaterAbstractionStructureProposed = 0;
+                    var TypeOfAbstStruct = $(".TypeOfAbstStruct");
+                    $.each(TypeOfAbstStruct, function (key, value) {
+                        var GroundwaterAbstractionStructureProposed = {};
+                        if ($(this).find(".StructureCount").val() != 0) {
+                            CheckGroundwaterAbstractionStructureProposed = 1;
+                        }
+                    });
+                    var stateCode = $("#StateCode").val(); 
+                    AddRemark(Type);
+                    if (AttachmentValidation(Type)) {
+                        if (CheckGroundWaterStrExistingExist.children().length > 0 || CheckGroundwaterAbstractionStructureProposed > 0) {
+                            $.ajax({
+                                type: "POST",
+                                url: '@Url.Action("GwExemptionStructureAndAttachement", "ApplicationBasicDetails")',
+                                data: { "appCode": id, "Type": Type, "dataJsonString": JsonString, "State": stateCode },
+                                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                                success: function (data) {
+                                    if (data.result = 'Redirect') {
+                                        window.location = data.url;
+                                    }
+                                    return false;
+                                },
+                                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                                    // alert(errorThrown);
+                                    swal('Error!', errorThrown, 'error');
+                                    e.preventDefault();
+                                    // $("#messageForErrorAppBasic").html('error');
+                                }
+                            });
+                        } else {
+                            // $("#MessageForGroundWaterStructuring").text('Please Add Ground Water Structure Existing OR Purposed Data First');
+                            swal('Error!', 'Please Add Ground Water Structure Existing OR Purposed Data First', 'error');
+                            e.preventDefault();
+                        }
+                    } else {
+                        swal('Error!', 'Attachment Issue', 'error');
+                        e.preventDefault();
+                    }
+                } else {
+                    return false;
+                }
+            }).catch(function (reason) {
+                return false;
+            });
+
+        }
+        //#endregion
+
+
+
+        //#region Groundwater Abstraction Structure existing Form Data
+
+        function addGroundwaterAbstractionStructureExisting() {
+            let FormSerialize = $("#GroundwaterAbstractionStructureExistingSerialize").serialize();
+            let AppCode = $("#ApplicationCode").val();
+            let applicationGroundAbstractionStructureExisting = FormSerialize + '&DecodeID=' + AppCode;
+            var Error = "y";
+            let err1 = 2;
+            let err2 = 2;
+            let err3 = 2;
+            let err4 = 2;
+            if ($('#TypeofStructure').val() !== "") {
+                //  Error = "Please Select Type of Structure <br/>";
+                $('#TypeofStructure').css("border-color", "#d9dee3");
+                err1 = 0;
+            } else {
+                $('#TypeofStructure').css("border-color", "red");
+                err1 = 1;
+            }
+            if ($('#YearOfConstruction').val() !== "") {
+                let data = $('#YearOfConstruction').val();
+                let cYear = new Date().getFullYear();
+                if (data.length == 4) {
+                    if (data > 1969 && data <= cYear) {
+                        err2 = 0;
+                        $('#YearOfConstruction').css("border-color", "#d9dee3");
+                        $("p#YearOfConstructionError").text("").css("color", "red");
+                    } else {
+                        $('#YearOfConstruction').css("border-color", "red");
+                        // $("p#YearOfConstructionError").text("Please enter value between 1970 to current year").css("color", "red");
+                        swal('Error!', 'Please enter value between 1970 to current year', 'error').css("color", "red");
+                        e.preventDefault();
+                    }
+
+                }
+                else {
+                    $('#YearOfConstruction').css("border-color", "red");
+                    // $("p#YearOfConstructionError").text("Please enter value between 1970 to current year").css("color", "red");
+                    swal('Error!', 'Please enter value between 1970 to current year', 'error').css("color", "red");
+                    err2 = 1;
+                    e.preventDefault();
+                }
+
+            } else {
+                $('#YearOfConstruction').css("border-color", "red");
+                // $("p#YearOfConstructionError").text("Please enter value between 1970 to current year").css("color", "red");
+                swal('Error!', 'Please enter value between 1970 to current year', 'error');
+                err2 = 1;
+                e.preventDefault();
+            }
+            if ($('#DepthMeter').val() !== "") {
+                $('#DepthMeter').css("border-color", "#d9dee3");
+                err3 = 0;
+                // Error = Error + 'Please Enter Depth Meter<br/>';
+            } else {
+                $('#DepthMeter').css("border-color", "red");
+                err3 = 1;
+            }
+            if ($('#WhetherFittedWithWaterMeter').val() !== "") {
+                // Error = Error + "Please Select Whether Fitted With Water Meter <br/>";
+                $('#WhetherFittedWithWaterMeter').css("border-color", "#d9dee3");
+                err4 = 0;
+            } else {
+                $('#WhetherFittedWithWaterMeter').css("border-color", "red");
+                err4 = 1;
+            }
+
+            if (err1 == 0 && err2 == 0 && err3 == 0 && err4 == 0) {
+
+                $.ajax({
+                    url: '@Url.Action("AddAppGroundAbstractionStructureExisting", "AppBasicDetails")',
+                    type: "POST",
+                    data: applicationGroundAbstractionStructureExisting,
+                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+                    success: function (data) {
+                        if (data != null) {
+                            GetListForGroundwaterAbstractionStructureExisting();
+                            swal('Success!', data.errorMessage, 'success');
+                            e.preventDefault();
+                            $("#AppExistingGWStructure_ID").val(data.outputID);
+                            $("#btn_SaveGroundwaterAbstractionStructureExisting").show();
+                            $("#btn_UpdateGroundwaterAbstractionStructureExisting").hide();
+                            $("#TypeofStructure,#WhetherFittedWithWaterMeter,#YearOfConstruction,#DepthMeter").val("");
+
+                        }
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        // alert('error');
+                        swal('Error!', 'error', 'error');
+                        e.preventDefault();
+                    }
+                });
+            }
+            else {
+                return false;
+            }
+            return false;
+        }
+
+        function GetListForGroundwaterAbstractionStructureExisting() {
+            let AppCode = $("#ApplicationCode").val();
+            $("#tBody_GroundwaterAbstractionStructureExisting").empty();
+            $.ajax({
+                // url: '../../PP/GetListForGroundwaterAbstractionStructureExisting',
+                url: '@Url.Action("GetListForGroundwaterAbstractionStructureExisting", "AppBasicDetails")',
+                type: "POST",
+                data: { "AppCode": AppCode },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+                success: function (data) {
+
+                    if (data.length != 0) {
+                        let index = 1;
+
+                        for (const item of data) {
+                            $("#tBody_GroundwaterAbstractionStructureExisting").append(`
+                                                                                                                                                                                                <tr>
+                                                                                                                                                                                                    <td>${index}</td>
+                                                                                                                                                                                                    <td>${item.typeOfAbstStructDesc}</td>
+                                                                                                                                                                                                    <td>${item.yearOfConstruction} </td>
+                                                                                                                                                                                                    <td>${item.depthMeter}</td>
+                                                                                                                                                                                                    <td>${item.whetherFittedWithWaterMeterDetail}</td>
+                                                                                                                                                                                                    <td style="display:none;">${item.appExistingGWStructure_ID}</td>
+                                                                                                                                                                                                    <td style="display:none;" > ${item.whetherFittedWithWaterMeter}</td>
+                                                                                                                                                                                                    <td style="display:none;" > ${item.typeofStructure} </td>
+                                                                                                                                                                                                            <td style="display:none;">${item.decodeId}</td>
+                                                                                                                                                                                                                   <td><button class="btn btn-danger" onclick="DeleteGroundwaterAbstractionStructureExisting(${item.appExistingGWStructure_ID})"><i class='bx bx-trash'></i></button> </td>
+                                                                                                                                                                                                </tr>
+                                                                                                                                                                                            `);
+                            index++;
+                        }
+                    }
+                },
+            });
+            return false;
+        }
+        function DeleteGroundwaterAbstractionStructureExisting(control) {
+
+            var NewMsg = "<p>Are you sure you want to delete this Record?</p>";
+            swal({
+                title: "Are you sure?",
+                html: NewMsg,
+                type: "warning",
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Yes, I am sure!',
+                cancelButtonText: "No, cancel it!",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    $('#AppExistingGWStructure_ID').val(control);
+                    let FormSerialize = $("#GroundwaterAbstractionStructureExistingSerialize").serialize();
+                    let AppCode = $("#ApplicationCode").val();
+                    let applicationGroundAbstractionStructureExisting = FormSerialize + '&DecodeID=' + AppCode;
+                    $.ajax({
+                        //url: '../../PP/DeleteAppGroundAbstractionStructureExisting',
+                        url: '@Url.Action("DeleteAppGroundAbstractionStructureExisting", "AppBasicDetails")',
+                        type: "POST",
+                        data: applicationGroundAbstractionStructureExisting,
+                        contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+                        success: function (data) {
+
+                            if (data != null) {
+                                GetListForGroundwaterAbstractionStructureExisting();
+                                // $("#messageForErrorGroundwaterAbstractionStructureExisting").html("Record Delete Successfully !");
+                                swal('Success!', 'Record Deleted Successfully !', 'success');
+                                e.preventDefault();
+                                $("#AppExistingGWStructure_ID").val(data.outputID);
+                                $("#btn_SaveGroundwaterAbstractionStructureExisting").show();
+                                $("#btn_UpdateGroundwaterAbstractionStructureExisting").hide();
+
+
+                                $("#TypeofStructure").val("");
+                                $("#WhetherFittedWithWaterMeter").val("");
+                                $("#YearOfConstruction").val("");
+                                $("#DepthMeter").val("");
+                                return false;
+                            }
+                        },
+                        error: function (XMLHttpRequest, textStatus, errorThrown) {
+                            // alert('error');
+                            swal('Error!', 'error', 'error');
+                            e.preventDefault();
+                        }
+                    });
+                } else {
+                    return false;
+                }
+            }).catch(function (reason) {
+                return false;
+            });
+        }
+
+
+
+        $(".ValidateDecimalValue").keydown(function (event) {
+            if (event.shiftKey == true) {
+                event.preventDefault();
+            }
+            if ((event.keyCode >= 48 && event.keyCode <= 57) ||
+                (event.keyCode >= 96 && event.keyCode <= 105) ||
+                event.keyCode == 8 || event.keyCode == 9 || event.keyCode == 37 ||
+                event.keyCode == 39 || event.keyCode == 46 || event.keyCode == 190) {
+
+            } else {
+                event.preventDefault();
+            }
+
+            if ($(this).val().indexOf('.') !== -1 && event.keyCode == 190)
+                event.preventDefault();
+            //if a decimal has been added, disable the "."-button
+
+        });
+
+        //#endregion
+
+        //#region Groundwater Abstraction Structure Proposed Form data
+
+        $("#btn_UpdateGroundwaterAbstractionStructureProposed").hide();
+
+        function GetListForGroundAbstractionStructureProposed() {
+            let AppCode = $("#ApplicationCode").val();
+            $("#tBody_GroundwaterAbstractionStructureProposed").empty();
+            $.ajax({
+                //  url: '../../PP/GetListForGroundAbstractionStructureProposed',
+                url: '@Url.Action("GetListForGroundAbstractionStructureProposed", "AppBasicDetails")',
+                type: "POST",
+                data: { "AppCode": AppCode },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+                success: function (data) {
+
+                    if (data.length != 0) {
+                        let index = 1;
+                        //$("#tBody_GroundwaterAbstractionStructureProposed").empty();
+                        for (const item of data) {
+                            $("#tBody_GroundwaterAbstractionStructureProposed").append(`
+                                                                                                                                                                                                        <tr>
+                                                                                                                                                                                                            <td>${index}</td>
+                                                                                                                                                                                                            <td>${item.typeOfAbstStructDesc}</td>
+                                                                                                                                                                                                            <td style="display:none;">${item.decodeId}</td>
+                                                                                                                                                                                                            <td style="display:none;">${item.appProposedGWStructureID}</td>
+                                                                                                                                                                                                            <td style="display:none;">${item.typeOfStructureProposed}</td>
+                                                                                                                                                                                                                            <td><button class="btn btn-danger" type="button" onclick="DeleteAppGroundAbstractionStructureProposed(${item.appProposedGWStructureID})"><i class='bx bx-trash'></i></button> </td>
+                                                                                                                                                                                                        </tr>
+                                                                                                                                                                                                    `);
+                            index++;
+                        }
+                    }
+                },
+            });
+
+            return false;
+        }
+
+        function addGroundwaterAbstractionStructureProposedNext() {
+            let id = $('#ApplicationCode').val();
+
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("GroundWaterAbstractionStructureProposedPost", "AppBasicDetails")',
+                // url: '../Home/TestApp',
+                data: { "appCode": id },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    if (data.result = 'Redirect') {
+                        window.location = data.url;
+                    }
+                    return false;
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    swal('Error!', errorThrown, 'error');
+                    e.preventDefault();
+
+                }
+            });
+
+        }
+
+        function DeleteAppGroundAbstractionStructureProposed(control) {
+
+            var result = confirm("Are you sure you want to delete this Record?");
+            if (result) {
+                $('#AppProposedGWStructureID').val(control);
+                let FormSerialize = $("#GroundwaterAbstractionStructureProposedSerialize").serialize();
+                let AppCode = $("#ApplicationCode").val();
+                let applicationGroundAbstractionStructureProposedUpdate = FormSerialize + '&DecodeID=' + AppCode;
+                $.ajax({
+                    url: '@Url.Action("DeleteAppGroundAbstractionStructureProposed", "AppBasicDetails")',
+                    type: "POST",
+                    data: applicationGroundAbstractionStructureProposedUpdate,
+                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                    success: function (data) {
+                        if (data != null) {
+                            GetListForGroundAbstractionStructureProposed();
+                            swal('Error!', 'Record Deleted Successfully !', 'error');
+                            e.preventDefault();
+                            $("#AppProposedGWStructureID").val(data.outputID);
+                            $("#btn_SaveGroundwaterAbstractionStructureProposed").show();
+                            $("#btn_UpdateGroundwaterAbstractionStructureProposed").hide();
+                            $("#TypeOfStructureProposed").val("");
+                            return false;
+                        }
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert('error');
+                        swal('Error!', 'error', 'error');
+                        e.preventDefault();
+                    }
+                });
+            }
+        }
+
+
+        function addGroundwaterAbstractionStructureProposed() {
+
+            var GroundwaterAbstractionStructureProposeds = [];
+
+            var TypeOfAbstStruct = $(".TypeOfAbstStruct");
+            $.each(TypeOfAbstStruct, function (key, value) {
+                var GroundwaterAbstractionStructureProposed = {};
+                GroundwaterAbstractionStructureProposed["TypeOfAbstStructCode"] = $(this).find(".TypeOfAbstStructCode").text();
+                GroundwaterAbstractionStructureProposed["DecodeId"] = $("#ApplicationCode").val();
+                GroundwaterAbstractionStructureProposed["StructureCount"] = $(this).find(".StructureCount").val();
+                GroundwaterAbstractionStructureProposeds.push(GroundwaterAbstractionStructureProposed);
+            });
+            $.ajax({
+                url: '@Url.Action("GroundWaterAbstractionStructureExisting", "AppBasicDetails")',
+                type: "POST",
+                data: { "GroundwaterAbstractionStructureProposeds": JSON.stringify(GroundwaterAbstractionStructureProposeds) },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    if (data != null) {
+                        GetListForGroundAbstractionStructureProposed();
+                        $("#messageForErrorGroundwaterAbstractionStructureProposed").html(data);
+                        $("#AppProposedGWStructureID").val(data); 
+                    } 
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    // alert('error');
+                    swal('Error!', 'error', 'error');
+                    e.preventDefault(); 
+                }
+            });
+            return true;
+
+        }
+
+        $(".btnEdit").on('click', function () {
+
+            var currentRow = $(this).closest("tr");
+            var TypeOfAbstStructDesc = currentRow.find("td:eq(1)").html().toUpperCase();
+            //  var ApplicationCode = currentRow.find("td:eq(2)").html();
+            var ApplicationProposedGWStructure = currentRow.find("td:eq(3)").html().toLowerCase();
+            var TypeOfStructureProposed = currentRow.find("td:eq(4)").html().toLowerCase();
+            $('#TypeOfStructureProposed').val(TypeOfStructureProposed);
+            //$('#ApplicationCode').val(ApplicationCode);
+            $('#AppProposedGWStructureID').val(ApplicationProposedGWStructure);
+
+            $("#btn_SaveGroundwaterAbstractionStructureProposed").show();
+            $("#btn_UpdateGroundwaterAbstractionStructureProposed").hide();
+        });
+
+        function updateGroundwaterAbstractionStructureProposed() {
+            let FormSerialize = $("#GroundwaterAbstractionStructureProposedSerialize").serialize();
+            let AppCode = $("#ApplicationCode").val();
+            let applicationGroundAbstractionStructureProposedUpdate = FormSerialize + '&DecodeID=' + AppCode;
+
+            $.ajax({
+                // url: '../../PP/UpdateAppGroundAbstractionStructureProposed',
+                url: '@Url.Action("UpdateAppGroundAbstractionStructureProposed", "AppBasicDetails")',
+                type: "POST",
+                data: applicationGroundAbstractionStructureProposedUpdate,
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+                success: function (data) {
+                    GetListForGroundAbstractionStructureProposed();
+                    if (data != null) {
+                        $("#messageForErrorGroundwaterAbstractionStructureProposed").html(data.errorMessage);
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    // alert('error');
+                    swal('Error!', 'error', 'error');
+                    e.preventDefault();
+                }
+            });
+            return false;
+        }
+
+
+        ///// FOR Attachment--
+
+
+        var JsonString = "";
+        function AddRemark(Type) {
+            JsonString = "";
+            let FormSerialize = $("#FormAttachmentsSerialize").serializeArray();
+            var attachement = [];
+            var obj = {};
+            $.each(FormSerialize, function (i, pair) {
+
+                let [a, b] = pair.name.split("k");
+                if (a === 'Remar') {
+                    obj["DecodeId"] = $('#ApplicationCode').val();
+                    obj["Remark"] = pair.value;
+                    obj["AttachmentTypeCode"] = b;
+                    attachement.push(obj);
+                    obj = {};
+                }
+            });
+            JsonString = JSON.stringify(attachement)
+
+        }
+
+        function ApplicationAttachmentsByAppCode() {
+            var appCode = $('#ApplicationCode').val();
+            var stateCode = $("#StateCode").val();
+            $.ajax({
+                url: '@Url.Action("ApplicationAttachmentsByAppCode", "AppBasicDetails")',
+                dataType: "json",
+                type: "POST",
+                data: { "AppCode": appCode },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (response) {
+                    var result = response
+                    if (result != null) {
+                        let index = 1;
+                        for (var Counter = 0; Counter < result.length; Counter++) {
+                            var imageUrl = "../../AppBasicDetails/ViewFile?fileName=" + encodeURIComponent(result[Counter].fullPath);
+                            $("#Remark" + result[Counter].attachmentTypeCode).val(result[Counter].remark)
+                            if (result[Counter].isMandatory == 'Y') {
+                                $(`.divImgas${result[Counter].attachmentTypeCode}`).html(`
+                                                                                                                                                                                                <p>
+                                                                                                                                                                                                    <a target="_blank" href="${imageUrl}">
+                                                                                                                                                                                                        <i class="bx bxs-file-pdf" style="font-size: 46px; color:red"></i>
+                                                                                                                                                                                                    </a>
+                                                                                                                                                                                                    <span class="d-block text-dark"></span>
+                                                                                                                                                                                                    <a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${result[Counter].attachmentTypeCode}', '${appCode}', '${result[Counter].fullPath}')" class="">
+                                                                                                                                                                                                        <i class="bx bx-trash text-danger fs-2"></i>
+                                                                                                                                                                                                    </a>
+                                                                                                                                                                                                </p>
+                                                                                                                                                                                            `);
+                            } else {
+                                $(`.divImgas${result[Counter].attachmentTypeCode}`).html(`
+                                                                                                                                                                                                <p>
+                                                                                                                                                                                                    <a target="_blank" href="${imageUrl}">
+                                                                                                                                                                                                        <i class="bx bxs-file-pdf" style="font-size: 46px; color:red"></i>
+                                                                                                                                                                                                    </a>
+                                                                                                                                                                                                    <span class="d-block text-dark"></span>
+                                                                                                                                                                                                    <a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${result[Counter].attachmentTypeCode}', '${appCode}', '${result[Counter].fullPath}')" class="">
+                                                                                                                                                                                                        <i class="bx bx-trash text-danger fs-2"></i>
+                                                                                                                                                                                                    </a>
+                                                                                                                                                                                                </p>
+                                                                                                                                                                                            `);
+                            }
+
+                            $('#OldPath' + result[Counter].attachmentTypeCode).val(result[Counter].fullPath)
+                        }
+                    }
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+        function ShowFile(imageurl) {
+            var decodeUrl = atob(imageurl);
+            window.location.href = "../../AppBasicDetails/ViewFile?fileName=" + decodeUrl;
+        }
+
+        function btnUploadAffidavitFun(id, StateCode) {
+            id = id.trim();
+            var tr = document.getElementById(id).closest('tr');
+            var hiddenTd = tr.querySelector('td.d-none');
+            if (hiddenTd) {
+                var required = hiddenTd.textContent.trim();
+            } else {
+                console.error("Hidden <td> with class 'd-none' not found in the <tr>.");
+            }
+
+            let oldPathData = $("#OldPath" + id).val();
+            let SizeFile = $("#Size" + id).text();
+            let files = $("#" + id).prop('files');
+
+            const kb = 1024
+            const FileSizeAdd = files[0].size
+
+            const checkSize = parseFloat(SizeFile) * parseFloat(kb) * parseFloat(kb);
+
+            if (FileSizeAdd <= checkSize) {
+                let FileNameCheck = '';
+
+                var attachment = new FormData();
+                for (var i = 0; i < files.length; i++) {
+                    attachment.append("FileName", files[i]);
+                    FileNameCheck = files[i];
+                }
+                var appCode = $('#ApplicationCode').val();
+
+                var AttachmentTypeCode = $(`#${id}`)[0].id;//.replace('btnUpload', '');
+                attachment.append('DecodeId', appCode);
+                attachment.append('AttachmentTypeCode', AttachmentTypeCode);
+                attachment.append('OldPath', oldPathData);
+                attachment.append('StateCode', StateCode);
+
+                if (FileNameCheck != '') {
+                    var X = files[0]['name'].split('.').pop();
+                    let Y = X.toUpperCase();
+                    if (Y === 'PDF') {
+                        $(".divImgas" + id).empty();
+                        uploadImageNewBy(attachment, "../../AppBasicDetails/AppAttachment", "POST", id, required);
+                        $(".p" + id).empty();
+                    }
+                    else {
+                        $(".p" + id).html("Please Attached PDF Files Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                }
+                else {
+                    $(".p" + id).html("Please Attached PDF file to upload file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            }
+            else {
+                $(".p" + id).html("Please Attached PDF and Files LessThen Size " + SizeFile + " MB Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+            }
+        }
+
+        function uploadImageNewBy(attachment, newUrl, methodType, id, required) {
+            var appCode = $('#ApplicationCode').val();
+            $.ajax({
+                url: newUrl,
+                type: methodType,
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    let oldpath = 'OldPath' + id;
+                    var imageUrl = '../../AppBasicDetails/ViewFile?fileName=' + encodeURIComponent(response);
+                    $("#OldPath" + id).val(response);
+                    $(".divImgas" + id).empty();
+
+                    if (imageUrl !== '') {
+                        if (required == 'Y') {
+                            $(`.divImgas${id}`).html(`<p><a target="_blank" href="${imageUrl}"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span><a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${id}','${appCode}','${response}')" ><i class="bx bx-trash text-danger fs-2"></i></a></p>`);
+                            $(`.p${id}`).html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                        }
+                        else {
+                            $(`.divImgas${id}`).html(`<p><a target="_blank" href="${imageUrl}"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span><a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${id}','${appCode}','${response}')"><i class="bx bx-trash text-danger fs-2"></i></a></p>`);
+                            $(`.p${id}`).html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                        }
+                    }
+                    else if (imageUrl === '' || imageUrl === '') {
+                        $(".p" + id).html("Please attached pdf file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                    else {
+                        $(".p" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $(".p" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            });
+        }
+
+        function ImgFunc(ir) {
+            let url = ir;
+            $('.modalbtn').click();
+            $('#modelImageShow').attr('src', url);
+        }
+
+        function DeleteUrl(attachmentTypeCode, appCode, imageUrl) {
+            $.ajax({
+                url: '@Url.Action("DeleteAttachmentFile", "AppBasicDetails")',
+                dataType: "json",
+                type: "POST",
+                data: { "AttachmentTypeCode": attachmentTypeCode, "AppCode": appCode, "ImageUrl": imageUrl },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (response) {
+                    if (response == 1) {
+                        $(".divImgas" + attachmentTypeCode).empty();
+                        $("#OldPath" + attachmentTypeCode).val('');
+                        $("#" + attachmentTypeCode).val('');
+                        $(".p" + attachmentTypeCode).empty();
+                    }
+                }
+            });
+        }
+
+        ///----------
+
+        function AttachmentValidation(tt) {
+            if (addGroundwaterAbstractionStructureProposed()) {
+                let FormSerialize = $("#FormAttachmentsSerialize").serializeArray();
+                let countIndex = 0;
+                for (let i = 1; i < FormSerialize.length; i += 2) {
+                    if ($(`#${FormSerialize[i].name}`).parents("tr").find("#spanDanger").html() == '*') {
+                        if (FormSerialize[i].value == '') {
+                            $(`#${FormSerialize[i].name}`).siblings("input").css("border", "2px solid red");
+                            countIndex++;
+                        }
+                        else {
+                            $(`#${FormSerialize[i].name}`).siblings("input").css("border", "1px solid #d9dee3");
+                        }
+                    }
+                }
+                if (countIndex == 0) {
+
+                    return true;
+                } else {
+                    return false;
+                }
+                return true;
+            } else {
+                return false;
+            }
+        }
+
+
+    </script>
+}
+

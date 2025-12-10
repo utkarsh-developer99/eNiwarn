@@ -1,0 +1,296 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@using eNiwarn.Domain.Entities.PP;
+@using eNiwarn.Domain.Entities.Admin.Form;
+@using eNiwarn.Domain.Entities.Common;
+﻿@using eNiwarn.Domain.Entities.User;
+@model IEnumerable<eNiwarn.Domain.Entities.Common.Holidays>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IHttpContextAccessor Accessor
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var itemdata = ViewData["Holidays"];
+    var ActiveLink = ViewData["LinkActiveClass"] as FinalSubmissionViewModel;
+    var EACdata = ViewData["EACTimeSlot"];
+}
+<head>
+    @* <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>   *@
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <style>
+        .p-man {
+            padding: 8px 3px;
+        }
+
+        select#TimeslotList {
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-6 p-3">
+                    <div class="">
+                        <form class="scroll-y" action="ReScheduleEAC" method="post" id="formProcessingInfra">
+                            <table class="table tbl-pawan table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <td colspan="4">
+                                            <h2 class="headingH2">Schedule EAC</h2>
+                                        </td>
+                                </thead>
+                                <tbody>
+                                    <div class="form-group">
+                                        @{
+                                            @if (@TempData["ReturnValue"] != null)
+                                            {
+                                                int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                                @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                                {
+                                                    <p style="color:green">@TempData["ReturnMessage"]</p>
+                                                }
+                                                else
+                                                {
+                                                    <p style="color:red">@TempData["ReturnMessage"]</p>
+                                                }
+                                            }
+                                        }
+                                    </div>
+                                    @if (itemdata != null && ActiveLink != null)
+                                    {
+                                        @if (ActiveLink.applicationBasicDetails.ApplicationCode != null)
+                                        {
+                                            <tr>
+                                                <td> <label for="ApplicationCode" class="form-label">Application Code</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.ApplicationCode)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.ApplicationCode</span>
+                                                    <span id="aa" class="d-none">@ActiveLink.applicationBasicDetails.ApplicationCode</span>
+
+                                                </td>
+                                                <td> <label for="ApplicationCode" class="form-label">Application Number</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.ApplicationNumber)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.ApplicationNumber</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> <label for="ApplicationCode" class="form-label">Application Type</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.applicationType.AppTypeDesc)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.applicationType.AppTypeDesc</span>
+                                                </td>
+                                                <td> <label for="ApplicationCode" class="form-label">Project Name</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.companyProfile.CompanyName)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.companyProfile.CompanyName</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> <label for="ApplicationCode" class="form-label">Quantum (KLD)</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.QuantumKLD)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.QuantumKLD</span>
+                                                </td>
+                                                <td> <label for="ApplicationCode" class="form-label">Area Type Category</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.AreaTypeCatDesc)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.AreaTypeCatDesc</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td> <label for="ApplicationCode" class="form-label">Proposal is for</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.applicationPurpose.AppPurposeDesc)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.applicationPurpose.AppPurposeDesc</span>
+                                                </td>
+                                                <td> <label for="ApplicationCode" class="form-label">EAC Type</label></td>
+                                                <td>
+                                                    @Html.HiddenFor(Model => ActiveLink.applicationBasicDetails.IsEAC)
+                                                    <span id="PApplicationCode">@ActiveLink.applicationBasicDetails.IsEAC</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                @{
+                                                    if (itemdata != null)
+                                                    {
+                                                        <td>EAC Date:</td>
+                                                        <td><input type="text" id="datePikById" class="form-control w-100" /></td>
+
+                                                        <td>EAC Time slot</td>
+                                                        <td>
+                                                            <select id="TimeslotList" class="form-control w-100">
+                                                                <option>-- Select --</option>
+                                                            </select>
+                                                        </td>
+                                                    }
+                                                }
+                                            </tr>
+                                            <tr>
+                                                <td>Send Email CC To:</td>
+                                                <td>
+                                                    <textarea value="" placeholder="Enter the 1000 characters in words" class="w-100" maxlength="1000" id="EmailID"></textarea>
+                                                </td>
+                                                <td>Online Metting Link:</td>
+                                                <td>
+                                                    <textarea value="" class="w-100" maxlength="1000" id="WebexLink"></textarea>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="4">
+                                                    <button type="button" class="btnNext btn-next" onclick="finalSubmit();">Submit</button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 px-0">
+                    
+                    <div class="accordion mt-3 mx-3" id="accordionExample">
+                        <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingOne">
+                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionOne" aria-expanded="true" aria-controls="accordionOne">
+                                    Application Summary
+                                </button>
+                            </h2>
+
+                            <div id="accordionOne" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                    <div class="processingIndex" id="procesiingIndexDiv">
+                                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/ProcessingIndex.cshtml")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingTwo">
+                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="false" aria-controls="accordionTwo">
+                                    Charge Calculated  Sheet
+                                </button>
+                            </h2>
+                            <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                    <div class="ApplicationRateCalculated" id="ApplicationRateCalculated">
+                                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/RateCalculation.cshtml")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingThree">
+                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionThree" aria-expanded="false" aria-controls="accordionThree">
+                                    EAC Summary
+                                </button>
+                            </h2>
+                            <div id="accordionThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionThree">
+                                <div class="accordion-body">
+                                    <div class="ApplicationRateCalculated" id="ApplicationRateCalculated">
+                                       @*  @await Html.PartialAsync("~/Areas/Internal/Views/EACSummary.cshtml") *@
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingFour">
+                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionFour" aria-expanded="false" aria-controls="accordionFour">
+                                    Application Movement History
+                                </button>
+                            </h2>
+                            <div id="accordionFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#accordionFour">
+                                <div class="accordion-body">
+                                    @await Html.PartialAsync("~/Areas/Internal/Views/Shared/EOActionDetails.cshtml")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <iframe class="my-2" src="" name="iframe_a" id="iframe_a" height="100%" width="100%" title="Iframe Example"></iframe>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+@if (itemdata != null)
+{
+    <script>
+        var dateArr = [];
+        var disabledDates = @Html.Raw(Json.Serialize(itemdata));
+        for (const item of disabledDates) {
+            dateArr.push(item.date.split("T")[0]);
+        }
+    </script>
+}@if (EACdata != null)
+{
+    <script>
+        var dateArrTimeSlot = [];
+        var EACTime = @Html.Raw(Json.Serialize(EACdata));
+
+        @* console.log("EACTime", EACTime); *@
+                        for (const item of EACTime) {
+            dateArrTimeSlot.push(item.timeSlot);
+        }
+        for (const item of dateArrTimeSlot) {
+            $("#TimeslotList").append(`<option>${item}</option>`)
+        }
+        @* console.log("dateArrTimeSlot", dateArrTimeSlot); *@
+    </script>
+}
+<script>
+        $(document).ready(function () {
+            $("#datePikById").datepicker({
+                beforeShowDay: function (date) {
+                    var formattedDate = $.datepicker.formatDate("yy-mm-dd", date);
+                    return [dateArr.indexOf(formattedDate) === -1];
+                }
+            });
+        });
+    function finalSubmit() {
+        
+        var appCode = $("#aa").text();
+        var EACDate = $('#datePikById').val();
+        var TimeSlot = $('#TimeslotList').val();
+        var EmailID = $('#EmailID').val();
+        var WebexLink = $('#WebexLink').val();
+
+        $('#datePikById').text(EACDate);
+        $('#TimeslotList').text(TimeSlot);
+        $('#EmailID').text(EmailID);
+        $('#WebexLink').text(WebexLink);
+
+        if (appCode > 0) {
+            $.ajax({
+                url: '@Url.Action("FinalSubmissionByEAC", "EACList")',
+                type: 'POST',
+                dataType: "json",
+                data: { "ApplicationCode": appCode, "datePikById": EACDate, "TimeslotList": TimeSlot, "EmailID": EmailID, "WebexLink": WebexLink },
+                success: function (response) {
+                    if (response.outputID == 1) {
+                        alert(response.errorMessage);
+                        var url = "../..///";
+                        window.location.href = url;
+                    }
+                    $('#errorMsgFinalSubmission').html(response.errorMessage).css("color", "red");
+
+                    return false;
+                    // alert("You Submitted Final Data");
+                    //
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+    }
+
+</script>

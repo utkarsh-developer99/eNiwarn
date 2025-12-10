@@ -1,0 +1,273 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@inject IHttpContextAccessor Accessor
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Modify EAC";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var AplicationD = ViewBag.AllAppTypeName as List<eNiwarn.Domain.Entities.Common.ApplicationType>;
+}
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <div class="card p-4">
+                    <h2 class="headingH2">Modify EAC Type</h2>
+                    <div class="table-responsive">
+                        <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <th class="text-white">Sr No.</th>
+                                    <th class="text-white">App Code <br />App Number</th>
+                                    <th class="text-white">App Type <br />App Purpose</th>
+                                    <th class="text-white">Project Name </th>
+                                    <th class="text-white">Quantam (KLD)</th>
+                                    <th class="text-white">Area Type Category<br />Current EAC Type</th>
+                                    <th class="text-white">Forwarded To<br />Forwarded On</th>
+                                    <th class="text-white">Approval Status<br /> Approval Date</th>
+                                    <th class="text-white">Process</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    @if (Model != null)
+                                    {
+                                        int J = 1;
+                                        @foreach (var item in Model)
+                                        {
+                                            <tr class="odd">
+                                                <td> @J</td> @{
+                                                    J++;
+                                                }
+                                                <td class="sorting_1">
+                                                    <i class="bx bxs-square-rounded draft"></i>
+                                                    @Html.DisplayFor(modelItem => item.ApplicationCode) <br />@Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc) <br /> @Html.DisplayFor(modelItem => item.applicationPurpose.AppPurposeDesc)
+                                                </td>
+                                                <td>@Html.DisplayFor(modelItem => item.ProjectName)</td>
+                                                <td>@Html.DisplayFor(modelItem => item.QuantumKLD)</td>
+                                                <td>@Html.DisplayFor(modelItem => item.AreaTypeCatDesc) <br />@Html.DisplayFor(modelItem => item.EAC_Types.EAC_Type)</td>
+                                                <td>
+                                                    @if (item.InternalTOUserName != null)
+                                                    {
+                                                        @Html.DisplayFor(modelItem => item.InternalTOUserName)
+                                                    }
+                                                    <br />
+                                                    @if (item.CreatedOn != DateTime.Parse("01/01/0001 00:00:00"))
+                                                    {
+                                                        @item.CreatedOn.ToString("dd-MM-yyyy")
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (item.ApplicationStage != "")
+                                                    {
+                                                        @Html.DisplayFor(modelItem => item.ApplicationStage)
+                                                    }
+                                                    <br />
+                                                    @if (item.ModifiedOn != DateTime.Parse("01/01/0001 00:00:00"))
+                                                    {
+                                                        @item.ModifiedOn?.ToString("dd-MM-yyyy")
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <form asp-action="Modify_EAC_Details" method="get" class="d-inline">
+                                                        <input type="hidden" name="ApplicationCode" value="@item.ApplicationCode" />
+                                                        <input type="hidden" name="Geology_EO" value="@item.Geology_EO" />
+                                                        @if (item.Submitted == 0 )
+                                                        {
+                                                            <button type="submit" class="btn btn-success text-white btn-sm my-1 p-1">Process</button>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button type="submit" class="btn btn-primary text-white btn-sm my-1 p-1">View</button>
+                                                        }
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (ViewBag.ShowModal != null && ViewBag.ShowModal == true)
+    {
+        <script>
+            $(document).ready(function () {
+                $('#myModal').modal('show');
+            });
+        </script>
+    }
+}
+
+<!-- Modal -->
+@if (ViewBag.ShowModal != null && ViewBag.ShowModal == true)
+{
+    var eac = (eNiwarn.Domain.Entities.PP.ApplicationBasicDetails)ViewBag.ForcedEACDetails;
+    <div class="modal fade" id="myModal" tabindex="-1" aria-labelledby="eacModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-lg">
+            <!-- modal-lg for wider layout -->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="eacModalLabel">Modify EAC Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                @if (eac.Submitted == 0)
+                {
+                    <div class="modal-body">
+                        <form id="eacForm" asp-controller="EACModification" asp-action="Modify_EAC" method="post" enctype="multipart/form-data">
+                            <div class="container">
+                                <div class="row">
+                                    <!-- Column for Current EAC Type -->
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label for="CurrentEAC" class="form-label">Current EAC Type</label>
+                                            <input type="text" id="CurrentEAC" name="EAC_Type" class="form-control bggray text-box single-line valid" readonly value="@eac.EAC_Type">
+                                            <input type="hidden" id="CurrentEACCode" name="CurrentEACCode" value="@eac.EAC_Details.EAC_TypeCode" />
+                                            <input type="hidden" id="StateCode" name="StateCode" value="@eac.states.StateCode" />
+                                            <input type="hidden" id="ApplicationCode" name="ApplicationCode" value="@eac.ApplicationCode" />
+                                            <input type="hidden" id="NewEACType" name="EAC_Types.EAC_Type" value="" />
+                                        </div>
+                                    </div>
+
+                                    <!-- Column for EAC Type Dropdown -->
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label for="EAC_TypeCode" class="form-label">New EAC Type</label>
+                                            <select id="EAC_TypeCode" name="EAC_Types.EAC_TypeCode" class="form-select">
+                                                <option value="">Select</option>
+                                                <option value="0">Not Applicable</option>
+                                                <option value="1">Internal</option>
+                                                <option value="2">External</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <small id="eacTypeError" class="text-danger d-none mt-1 text-end">
+                                        New EAC Type cannot be the same as Current EAC Type.
+                                    </small>
+
+                                    <!-- Reason for Modifying EAC -->
+                                    <div class="col-md-12">
+                                        <div class="form-group mb-3">
+                                            <label for="ModificationReason" class="form-label">Reason for Modifying EAC Type</label>
+                                            <textarea id="ModificationReason" name="ApplicationRemarks" class="form-control" rows="3" style="height: 150px;"
+                                                      placeholder="Enter reason here..."></textarea>
+                                        </div>
+                                    </div>
+
+                                    <!-- File Upload -->
+                                    <div class="col-md-12">
+                                        <div class="form-group mb-3">
+                                            <label for="MOMAttachments" class="form-label">Upload Document <span class="text-danger">*</span></label>
+                                            <div class="d-flex align-items-center">
+                                                <input class="form-control" type="file" id="MOMAttachments" name="FileName"
+                                                       onchange="handleFileUpload('MOMAttachments', 'MOMFileIcon', 'FileNameCheckMOMAttachments', 'hdnPdfFilePathMOMAttachments')">
+                                                <a href="javascript:void(0)" id="MOMFileIcon" onclick="OpenUrl('hdnPdfFilePathMOMAttachments')" class="ms-2 d-none" title="View uploaded document">
+                                                    <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                                </a>
+                                                <input type="hidden" id="hdnPdfFilePathMOMAttachments" name="hdnPdfFilePathMOMAttachments" value="" />
+                                            </div>
+                                            <p id="FileNameCheckMOMAttachments" style="color: green; font-size: 14px;"></p>
+                                            <small id="fileUploadError" class="text-danger d-none d-block">Document is required for 'Not Applicable' EAC Type.</small>
+                                            <small class="form-text text-muted"><span class="text-danger">*</span>Required if EAC Type is changed to "Not Applicable".</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button type="submit" id="submitBtn" form="eacForm" class="btn btn-primary">Save</button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <div class="modal-body">
+                        <div class="container-fluid">
+                            <div class="row g-4">
+                                <!-- g-4 for spacing between fields -->
+                                <!-- Current EAC -->
+                                <div class="col-md-6">
+                                    <label class="form-label">Current EAC Type</label>
+                                    <input type="text" class="form-control bggray bg-light" readonly value="@eac.EAC_Type">
+                                    <input type="hidden" name="ApplicationCode" value="@eac.ApplicationCode">
+                                </div>
+
+                                <!-- Modified EAC -->
+                                <div class="col-md-6">
+                                    <label class="form-label">Modify EAC Type</label>
+                                    <input type="text" class="form-control bggray bg-light" readonly value="@eac.EAC_Types.EAC_Type">
+                                </div>
+
+                                <!-- Reason for Modification -->
+                                <div class="col-md-12">
+                                    <label class="form-label">Reason for Modifying EAC Type</label>
+                                    <textarea class="form-control bggray bg-light" rows="3" readonly>@eac.ApplicationRemarks</textarea>
+                                </div>
+
+                                <!-- File Upload with PDF Viewer Icon -->
+                                <div class="col-md-12">
+                                    <label class="form-label">Uploaded Document</label>
+                                    <div>
+                                        @if (eac.FilePath != null)
+                                        {
+                                            <a href="javascript:void(0)" onclick="openEncryptedFile('@eac.FilePath')">
+                                                <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No document uploaded.</span>
+                                        }
+                                    </div>
+                                </div>
+
+                                @if (eac.EAC_Status != null)
+                                {
+                                    <!-- Officer Input Section -->
+                                    <div class="col-md-6">
+                                        <label class="form-label">Status <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control bggray bg-light" readonly value="@eac.EAC_Status">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Approving Officer Remarks</label>
+                                        <textarea name="ApplicationRemarks" class="form-control bggray" rows="3" placeholder="Enter remarks here..." readonly>@eac.ExemptionRemarks</textarea>
+                                    </div>
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+<script src="~/js/sweetalert2.js"></script>
+<script src="~/js/Forced_EAC.js"></script>

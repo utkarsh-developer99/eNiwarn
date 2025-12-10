@@ -1,0 +1,306 @@
+﻿
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+ 
+@{
+    var Model = ViewData["ChargeCalculation"] as List<ChargeCalculation>;
+    var PFMS_HeadWiseFinalPayment = ViewBag.PFMS_HeadWiseFinalPayment as List<PFMS_HeadWiseFinalPayment>;
+    var chargeCalculationItems = ViewData["chargeCalculationItems"] as dynamic;
+
+}
+
+<style>
+    nav#layout-navbar {
+        box-shadow: none;
+        background-color: transparent !important;
+        margin-top: 0;
+    }
+
+    .tableRateCalculatedData tr:first-child td {
+        font-weight: 600;
+        font-size: 16px;
+        background-color: #0d528b;
+        color: #fff;
+    }
+
+    .tableRateCalculatedData tr td {
+        color: #000;
+        font-size: 13px;
+    }
+
+    .tableRateCalculatedData tr.odd td:nth-child(2) {
+        border: none;
+    }
+
+    .tableRateCalculatedData tr td:last-child {
+        font-weight: bold;
+    }
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+
+
+                        <div class="partialView">
+
+
+                            <div class="container-xxl my-3" id="">
+
+
+                                <!-- Basic Layout & Basic with Icons -->
+                                <div class="row" id="ChargeCalculations2">
+                                    <div class="col-md-12 my-3 text-end printicon">
+                                        <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+                                    </div>
+                                    <div class="col-md-12 reportFormData tablePrint PdfDivSection" id="tblFinalSubmission">
+                                        <div class="mb-4">
+                                            <div class="container">
+                                                <h2 class="headingH2">Ground Water Charges</h2>
+                                                <div class="table-responsive">
+
+                                                    <div class="card-body">
+                                                        <table class="tbl-blank-cell table table-bordered table-hover tableRateCalculatedData" style="width:100%">
+                                                            <thead style="display:none">
+                                                                <tr>
+                                                                    <th>S.No.</th>
+                                                                    <th colspan="9">Details of Charges</th>
+                                                                    <th>Amount (Rs)</th>
+
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                            </tbody>
+                                                            <tbody id="IsPaymentComplete">
+                                                                @if (Model != null)
+                                                                {
+                                                                    @foreach (var item in Model)
+                                                                    {
+                                                                        <tr class="odd">
+                                                                            <td>  @Html.DisplayFor(modelItem => item.C1) </td>
+                                                                            @if (item.C1 == "A" || item.C1 == "B" || item.C1 == "C" || item.C1 == "D" || item.C1 == "E" || item.C1 == "S.No." || item.C2 == "Total Charges (A+B+C+D+E)")
+                                                                            {
+                                                                                <td colspan="9">  @Html.DisplayFor(modelItem => item.C2) </td>
+                                                                                @if (item.C3 != "")
+                                                                                {
+                                                                                    <td> @Html.DisplayFor(modelItem => item.C3)</td>
+                                                                                }
+                                                                                @if (item.C4 != "")
+                                                                                {
+                                                                                    <td> @Html.DisplayFor(modelItem => item.C4)</td>
+                                                                                }
+                                                                                @if (item.C5 != "")
+                                                                                {
+                                                                                    <td>@Html.DisplayFor(modelItem => item.C5)</td>
+                                                                                }
+                                                                                @if (item.C6 != "")
+                                                                                {
+                                                                                    <td>@Html.DisplayFor(modelItem => item.C6)</td>
+                                                                                }
+                                                                                @if (item.C7 != "")
+                                                                                {
+                                                                                    <td>@Html.DisplayFor(modelItem => item.C7)</td>
+                                                                                }
+                                                                                @if (item.C8 != "")
+                                                                                {
+                                                                                    <td>@Html.DisplayFor(modelItem => item.C8)</td>
+                                                                                }
+                                                                                @if (item.C9 != "")
+                                                                                {
+                                                                                    <td>@Html.DisplayFor(modelItem => item.C9)</td>
+                                                                                }
+                                                                                @if (item.C10 != "")
+                                                                                {
+                                                                                    <td>@Html.DisplayFor(modelItem => item.C10)</td>
+                                                                                }
+                                                                                @if (item.C11 != "")
+                                                                                {
+                                                                                    <td>@Html.DisplayFor(modelItem => item.C11)</td>
+                                                                                }
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <td>  @Html.DisplayFor(modelItem => item.C2) </td>
+                                                                                <td>  @Html.DisplayFor(modelItem => item.C3) </td>
+                                                                                <td>  @Html.DisplayFor(modelItem => item.C4) </td>
+                                                                                <td>  @Html.DisplayFor(modelItem => item.C5) </td>
+                                                                                <td>  @Html.DisplayFor(modelItem => item.C6) </td>
+                                                                                <td>  @Html.DisplayFor(modelItem => item.C7) </td>
+                                                                                <td>  @Html.DisplayFor(modelItem => item.C8) </td>
+                                                                                <td>  @Html.DisplayFor(modelItem => item.C9) </td>
+                                                                                <td>  @Html.DisplayFor(modelItem => item.C10) </td>
+                                                                                <td>  @Html.DisplayFor(modelItem => item.C11) </td>
+                                                                            }
+                                                                        </tr>
+                                                                    }
+                                                                }
+
+
+                                                            </tbody>
+                                                        </table>
+
+                                                        @{
+                                                            // @if (Model != null)
+                                                            // {
+
+                                                            //     double TotalValue = Convert.ToDouble(Model.Where(x => x.C2.Contains("Total Charges") && x.C2 != null && x.C2 != "").FirstOrDefault().C11);
+                                                            //     TotalValue = Math.Round(TotalValue);
+                                                            //     <div class="row mt-1 fonts12">
+                                                            //         <div class="col-md-8 col-lg-9 col-xl-10 fw-bold text-dark">
+                                                            //             @eNiwarn.Infrastructure.Data.DataAccess.Common.GenericListToDataTableConverter.ConvertNumberToWords(TotalValue)
+                                                            //         </div>
+                                                            //         <div class="col-md-4 col-lg-3 col-xl-2 ps-0">
+                                                            //             <input type="text" value="Rs. @TotalValue.ToString("#,##0.00", new System.Globalization.CultureInfo("hi-IN")) /-" class="form-control bggray text-end" readonly="">
+                                                            //         </div>
+                                                            //     </div>
+                                                            // }
+                                                        }
+
+                                                        <h2 class="headingH2">Final Amount to be Paid</h2>
+
+                                                        @{
+                                                            double TotalValuePaid = 0;
+
+                                                            <table class="tbl-blank-cell table table-bordered table-hover" style="width:100%">
+                                                                <thead>
+                                                                    <tr>
+
+                                                                        <th style="width:25%">Payment Head</th>
+                                                                        <th style="width:15%">Total Amount (Rs)</th>
+                                                                        <th style="width:15%">Adjust Amount (Rs)</th>
+                                                                        <th style="width:15%">Ref Invoice No</th>
+                                                                        <th style="width:15%">Balance Amount (Rs)</th>
+                                                                        <th style="width:15%">Final Amount (Rs)</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+
+                                                                    @foreach (var item in PFMS_HeadWiseFinalPayment)
+                                                                    {
+                                                                        TotalValuePaid = TotalValuePaid + Convert.ToDouble(@item.FinalPaidAmount);
+                                                                        <tr class="odd">
+
+                                                                            <td>   @item.PaymentHeadDetail  </td>
+                                                                            <td>   @item.TotalAmount </td>
+                                                                            <td>   @item.AdjustAmount </td>
+                                                                            <td>   @item.AdjRefInvoiceNo </td>
+                                                                            <td>   @item.BalanceAmount </td>
+                                                                            <td>   @item.FinalPaidAmount </td>
+                                                                        </tr>
+                                                                    }
+
+                                                                </tbody>
+                                                            </table>
+                                                            @if (Model != null)
+                                                            {
+
+
+                                                                // TotalValuePaid = Math.Round(TotalValuePaid);
+                                                                // <div class="row mt-1 fonts12">
+                                                                //     <div class="col-md-8 col-lg-9 col-xl-10 fw-bold text-dark">
+                                                                //         @eNiwarn.Infrastructure.Data.DataAccess.Common.GenericListToDataTableConverter.ConvertNumberToWords(TotalValuePaid)
+                                                                //     </div>
+                                                                //     <div class="col-md-4 col-lg-3 col-xl-2 ps-0">
+                                                                //         <input type="text" value="Rs. @TotalValuePaid.ToString("#,##0.00",  new System.Globalization.CultureInfo("hi-IN")) /-" class="form-control bggray text-end" readonly="">
+                                                                //     </div>
+                                                                // </div>
+                                                            }
+                                                        }
+                                                    </div>
+                                                  @*   <a href="https://cgwa.mowr.gov.in/Guidlines/NewGuidelinesNotified250920.pdf#ZOOM=100">Guidelines to regulate and control ground water extraction in India  (24th September, 2020)</a> *@
+                                                    <a class="fonts12" href="https://cgwa-noc.gov.in/LandingPage/Guidlines/ConsolidateGuidline.pdf#ZOOM=100" target="_blank">Consolidated Guidelines to regulate and control ground water extraction in India (24-Sep-2020 with Amendment Notification dated 29.03.2023)</a>
+                                                </div>
+
+                                              
+                                            </div>
+                                        </div>
+                                    </div>
+@* 
+                                    <div class="modal fade" id="modalToggle" aria-labelledby="modalToggleLabel" tabindex="-1" style="display: none;" aria-hidden="true">
+                                        <div class="modal-dialog modal-xl modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                  
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <table class="table table-bordered table-striped">
+                                                        <thead class="table-active">
+                                                            <tr>
+                                                                <th rowspan="2" style="vertical-align:top">S.No</th>
+                                                                <th style="vertical-align:top;border-bottom:0"><span>Category Of area</span></th>
+                                                                <th colspan="4">Quantum Of Ground Water Withdrawal</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <th style="vertical-align:bottom;border-top:0; text-align:right;">/<span>Ground Water Use</span></th>
+                                                                <th><pre><</pre> 200 <br />m<sup>3</sup>/day</th>
+                                                                <th>200 to <pre><</pre> 1000 <br />m<sup>3</sup>/day</th>
+                                                                <th>1000 to <pre><</pre> 5000 <br />m<sup>3</sup>/day</th>
+                                                                <th>5000 m<sup>3</sup>/day and above</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td>1</td>
+                                                                <td>Safe</td>
+                                                                <td>1.0</td>
+                                                                <td>2.0</td>
+                                                                <td>3.0</td>
+                                                                <td>4.0</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>1</td>
+                                                                <td>Semi Critical</td>
+                                                                <td>1.0</td>
+                                                                <td>2.0</td>
+                                                                <td>3.0</td>
+                                                                <td>4.0</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div> *@
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+@* @if (@chargeCalculationItems != null)
+{
+    foreach (var item in @chargeCalculationItems)
+    {
+        if (item.Value != null && item.Value != "01/01/0001")
+        {
+            <script>$("#@item.Key").val("@item.Value");</script>
+        }
+    }
+} *@
+
+@section Scripts {
+    <script type="text/javascript">
+
+    </script>
+
+
+}

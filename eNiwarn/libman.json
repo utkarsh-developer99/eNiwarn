@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "defaultProvider": "cdnjs",
+  "libraries": [
+    {
+      "library": "bootstrap@5.2.3",
+      "destination": "wwwroot/bootstrap/"
+    },
+    {
+      "library": "jquery@3.7.0",
+      "destination": "wwwroot/jquery/"
+    },
+    {
+      "library": "validate-js@2.0.1",
+      "destination": "wwwroot/validate-js/"
+    },
+    {
+      "library": "jquery@1.9.1",
+      "destination": "wwwroot/jquery/"
+    },
+    {
+      "library": "jquery-validation-unobtrusive@4.0.0",
+      "destination": "wwwroot/jquery-validation-unobtrusive/"
+    },
+    {
+      "library": "jquery-ajax-unobtrusive@3.2.6",
+      "destination": "wwwroot/js/jquery-ajax-unobtrusive/"     
+    }
+  ]
+}

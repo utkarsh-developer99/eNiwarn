@@ -1,0 +1,1711 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.PP.FinalSubmissionViewModel;
+
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+}
+
+<style>
+    nav#layout-navbar {
+        box-shadow: none;
+        background-color: transparent !important;
+        margin-top: 0;
+    }
+
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+
+    .chosen-drop {
+        min-width: 300px;
+    }
+
+    table td, table th {
+        padding: 3px 5px;
+    }
+
+    table th {
+        font-size: 14px;
+        padding: 0px 4px;
+    }
+</style>
+
+
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Application Form</h2>
+</div>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+
+                        <div>
+                            @await Html.PartialAsync("_PartialTopMenuIcons.cshtml")
+                        </div>
+
+                        <div class="partialView">
+                            <div class="form-group">
+                                @{
+                                                        @if (@TempData["ReturnValue"] != null)
+                                    {
+                                        int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                                            @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                        {
+                                                                <p style="color:green">@TempData["ReturnMessage"]</p>
+                                        }
+                                        else
+                                        {
+                                                                <p style="color:red">@TempData["ReturnMessage"]</p>
+                                        }
+                                    }
+                                }
+                            </div>
+                            @await Html.PartialAsync("_ProjectDetails.cshtml")
+                            <div class="container-xxl px-0" id="GroundwaterAbstractionStructureProposedDivNBC">
+                                <!-- Basic Layout & Basic with Icons -->
+
+                                <div class="row" id="GroundwaterAbstractionStructureProposedNBC">
+                                    <div class="col-12">
+
+                                        @* <div class="card card-dissable mb-0">
+                                        <div class="card-body">
+
+                                        <div class="" id="GroundwaterAbstractionStructureProposedNBC">
+
+
+                                        <!-- Basic Layout -->
+                                        <div class="row bg-f9">
+                                        <div class="col-xl">
+                                        <div class="mb-4">
+
+
+                                        <div class="container">
+
+                                        </div>
+                                        </div>
+                                        </div>
+
+                                        </div>
+                                        </div>
+                                        </div>
+                                        </div> *@
+                                        <form id="NBCResidentialApplicationDetail">
+                                            @if (itemdata != null)
+                                            {
+                                                <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="@itemdata.DecodeId" />
+                                                @*  <input id="ApplicationCode" name="ApplicationCode" type="hidden" value="0" /> *@
+                                            }
+
+
+                                            <div class="row">
+                                                <div class="col-md-6">
+
+                                                    <p>
+                                                        <strong>Note:- </strong>
+                                                        <span style="color:#673ab7">LPHD - Litre Per Head Per Day</span><br />
+                                                        <span style="color:#673ab7">* Fresh and Treated Water demand can't be greater than Permissible Limit </span>
+                                                    </p>
+                                                </div>
+                                                @*  <div class="col-md-6 text-end">
+                                                <p><strong>Note:- </strong>LHPD - Litre Per Head Per Day</p>
+                                                </div> *@
+                                                <div class="col-md-12" id="nbcFormFieldsData">
+
+
+                                                    <div class="">
+                                                        <table class="table table-bordered">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Ground Water Requirement for Residential Units (as per NBC norms)</th>
+                                                                </tr>
+                                                            </thead>
+                                                        </table>
+                                                        <div>
+                                                            <div class="table-responsive">
+                                                                <table class="table-bordered table-striped table-hover BCApplicationDetailRowsReferesh">
+                                                                    <thead style="background-color: rgb(13 82 139 / 100%);color:white">
+                                                                        <tr>
+                                                                            <th>Type of Units<span class="text-danger">*</span></th>
+                                                                            <th>Type of Accommodation <span class="text-danger">*</span></th>
+                                                                            <th>Unit Population /<br /> No. of Units<span class="text-danger">*</span></th>
+
+                                                                            <th>Total Population<span class="text-danger">*</span></th>
+                                                                            @*  <th>Fresh Water Demand per person (LPHD)<span class="text-danger">*</span></th> *@
+                                                                            <th>Fresh Water: Permissible Limit / Demand (LPHD)<span class="text-danger">*</span></th>
+                                                                            @* <th>Treated Demand (LPHD)<span class="text-danger">*</span></th> *@
+                                                                            <th>Treated Water: Permissible Limit / Demand (LPHD)<span class="text-danger">*</span></th>
+
+                                                                            <th>Total Fresh <br /> Water Requirement (KLD)<span class="text-danger">*</span></th>
+                                                                            <th>Total Treated Water Available (KLD)<span class="text-danger">*</span></th>
+                                                                            <th>Total Water Requirement (KLD)<span class="text-danger">*</span></th>
+                                                                            <th>Action</th>
+
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody id="NBCApplicationDetailRows">
+                                                                        <tr class="NewNBCApplicationDetailRows">
+                                                                            <td>
+                                                                                <select id="SelectIncomeCategory" class="chosen-select col-sm-12  SelectIncomeCategory" name="SelectIncomeCategory">
+                                                                                </select>
+                                                                            </td>
+                                                                            <td>
+                                                                                <select id="SelectAccommendation" class="chosen-select col-sm-12  SelectAccommendation" name="SelectAccommendation">
+                                                                                </select>
+                                                                            </td>
+                                                                            <td>
+                                                                                <input id="txtPopulation" type="text" disabled style="padding: 0px;" value="0" onkeydown="ValidateIntegerValue(event);" class="form-control col-sm-12 txtPopulation OnlyIntegerValueInsert text-center"
+                                                                                       placeholder="Population" />
+                                                                                <input type="hidden" id="hdnApplicationNBCResidentialID" value="0" class="hdnApplicationNBCResidentialID" name="hdnApplicationNBCResidentialID" />
+                                                                                <input id="TxtNumberOfUnit" style="padding: 0px;" onkeydown="ValidateIntegerValue(event);" value="0" type="text" class="form-control unit col-sm-12   OnlyIntegerValueInsert text-center TxtNumberOfUnit"
+                                                                                       placeholder="No Of Unit" />
+                                                                            </td>
+
+                                                                            <td>
+                                                                                <input id="TxtTotalPopulation" type="text" value="0" onkeydown="ValidateIntegerValue(event);" style="padding: 0px; width: 100%" disabled="disabled" class="form-control  col-sm-12  text-center TxtTotalPopulation" placeholder="Total Population" />
+                                                                            </td>
+                                                                            <td>
+                                                                                <input id="txtFreshBasis" type="text" disabled="disabled" onkeydown="ValidateIntegerValue(event);" value="0" style="padding: 0px;font-weight:bold;" class="form-control col-sm-12 txtFreshBasis OnlyIntegerValueInsert text-center"
+                                                                                       placeholder="FreshBasis" />
+                                                                                <input id="txtFreshDemand" type="text" value="0" onkeydown="ValidateIntegerValue(event);" style="padding: 0px;" class="form-control col-sm-12 txtFreshDemand OnlyIntegerValueInsert text-center"
+                                                                                       placeholder="FreshBasis" />
+                                                                            </td>
+
+                                                                            <td>
+                                                                                <input id="txtTreatedBasis" type="text" disabled="disabled" onkeydown="ValidateIntegerValue(event);" value="0" style="padding: 0px;font-weight:bold;" class="form-control col-sm-12 txtTreatedBasis OnlyIntegerValueInsert text-center"
+                                                                                       placeholder="Treated Basis" />
+                                                                                <input id="txtTreatedDemand" type="text" value="0" onkeydown="ValidateIntegerValue(event);" style="padding: 0px;" class="form-control col-sm-12 txtTreatedDemand OnlyIntegerValueInsert text-center"
+                                                                                       placeholder="Treated Demand" />
+                                                                            </td>
+
+                                                                            <td>
+                                                                                <input id="TxtTotalFresh" type="text" value="0" onkeydown="ValidateIntegerValue(event);" style="padding: 0px; width: 100%" disabled="disabled" class="form-control col-sm-12  text-center TxtTotalFresh" placeholder="Total Fresh" />
+                                                                            </td>
+                                                                            <td>
+                                                                                <input id="TxtTotalTreated" type="text" onkeydown="ValidateIntegerValue(event);" value="0" style="padding: 0px; width: 100%" disabled="disabled" class="form-control col-sm-12  text-center TxtTotalTreated" placeholder="Total Treated" />
+                                                                            </td>
+                                                                            <td>
+                                                                                <input id="TxtTotal" type="text" value="0" onkeydown="ValidateIntegerValue(event);" style="padding: 0px; width: 100%" disabled="disabled" class="form-control  col-sm-12 text-center TxtTotal" placeholder="Total" />
+                                                                            </td>
+                                                                            <td>
+                                                                                <button type="button" class="btn btn-primary btn-flat" id="BtnNBCDetailRow"
+                                                                                        onclick="AddNBCDetailRow();">
+                                                                                    <i class='bx bx-plus'></i>
+                                                                                </button>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+
+                                                                <table class="table table-bordered table-striped table-hover">
+
+                                                                    <tbody class="box-body">
+                                                                        <tr>
+                                                                            <td colspan="9">&nbsp;</td>
+                                                                            <td>
+                                                                                <b>
+                                                                                    Residential: Fresh Water (KLD)@*  Grand Total Fresh Water (KLD) *@
+                                                                                    <input id="TxtAllTotalFresh" type="text" value="0" style="padding: 0px; width: 100%" disabled="disabled" class="form-control  Rate text-center" placeholder="Total Fresh" />
+                                                                                </b>
+                                                                            </td>
+                                                                            <td>
+                                                                                <b>
+                                                                                    Residential: Treated Water (KLD)
+                                                                                    <input id="TxtAllTotalTreated" type="text" value="0" style="padding: 0px; width: 100%" disabled="disabled" class="form-control  Rate text-center" placeholder="Total Treated" />
+                                                                                </b>
+                                                                            </td>
+                                                                            <td>
+                                                                                <b>
+                                                                                    Residential: Total (KLD)
+                                                                                    <input id="TxtAllTotal" type="text" value="0" style="padding: 0px; width: 100%" disabled="disabled" class="form-control  Rate text-center" placeholder="Total" />
+                                                                                </b>
+                                                                            </td>
+                                                                            <td>
+                                                                                &nbsp;
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+
+                                                                </table>
+
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+                                                    @* <input id="nbcFormFieldsDataInput" type="hidden" value="0" /> *@
+
+
+
+                                                </div>
+
+                                            </div>
+
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Ground Water Requirement For Non Residential Units (as per NBC norms)</th>
+                                                    </tr>
+                                                </thead>
+                                            </table>
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div>
+                                                        <div>
+                                                            <div>
+                                                                <div class="table-responsive">
+                                                                    <table class="table-bordered table-striped table-hover NBCApplicationDetailRowsReferesh">
+                                                                        <thead style="background-color: rgb(13 82 139 / 100%);color:white">
+                                                                            <tr>
+                                                                                <th>Building Type<span class="text-danger">*</span></th>
+                                                                                <th>Population<span class="text-danger">*</span></th>
+                                                                                @*   <th>Fresh Water Rates (L)<span class="text-danger">*</span></th> *@
+                                                                                <th>Permissible Limit for Fresh Water (LPHD)<span class="text-danger">*</span></th>
+                                                                                <th>Fresh Water Demand (LPHD) <span class="text-danger">*</span></th>
+                                                                                @*  <th>Treated Water Rates (L) <span class="text-danger">*</span></th> *@
+                                                                                <th>Permissible Limit for Treated Water (LPHD)<span class="text-danger">*</span></th>
+                                                                                <th>Treated Water Demand (LPHD) <span class="text-danger">*</span></th>
+                                                                                <th>Total Fresh Water Requirement (KLD) <span class="text-danger">*</span></th>
+                                                                                <th>Total Treated Water Available (KLD) <span class="text-danger">*</span></th>
+                                                                                <th>Total Water Requirement (KLD) <span class="text-danger">*</span></th>
+                                                                                <th>Action</th>
+
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody id="NBCNonApplicationDetailRows">
+                                                                            <tr class="NewNBCNonApplicationDetailRows">
+                                                                                <td>
+                                                                                    <select id="SelectBuildingType" class="chosen-select col-sm-12  SelectBuildingType multiselect"
+                                                                                            name="SelectBuildingType">
+                                                                                    </select>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="hidden" id="hdnNonApplicationNBCResCode" value="0" class="hdnNonApplicationNBCResCode"
+                                                                                           name="hdnNonApplicationNBCResCode" />
+                                                                                    <input id="txtNonNBCPopulation" type="text" style="padding: 0px;" value="0" onkeydown="ValidateIntegerValue(event);"
+                                                                                           class="form-control col-sm-12 txtNonNBCPopulation OnlyIntegerValueInsert text-center" placeholder="Population" />
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="hidden" id="hdnNonFreshBasis" value="0" class="hdnNonFreshBasis" name="hdnNonFreshBasis" />
+                                                                                    <input id="txtNonFreshBasis" disabled="disabled" type="text" value="0" style="padding: 0px;font-weight:bold;"
+                                                                                           class="form-control col-sm-12 txtNonFreshBasis  text-center" placeholder="FreshBasis" />
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input id="txtNonFreshDemand" type="text" value="0" onkeydown="ValidateIntegerValue(event);" style="padding: 0px;"
+                                                                                           class="form-control col-sm-12 txtNonFreshDemand OnlyIntegerValueInsert text-center" placeholder="FreshBasis" />
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="hidden" id="hdnNonTreatedBasis" value="0" class="hdnNonTreatedBasis" name="hdnNonTreatedBasis" />
+                                                                                    <input id="txtNonTreatedBasis" disabled="disabled" type="text" value="0" style="padding: 0px;font-weight:bold;"
+                                                                                           class="form-control txtNonTreatedBasis col-sm-12  text-center" placeholder="Treated Basis" />
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input id="txtNonTreatedDemand" type="text" value="0" onkeydown="ValidateIntegerValue(event);" style="padding: 0px;"
+                                                                                           class="form-control col-sm-12 txtNonTreatedDemand OnlyIntegerValueInsert text-center" placeholder="Treated Demand" />
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input id="TxtNonTotalFresh" type="text" value="0" onkeydown="ValidateIntegerValue(event);"
+                                                                                           style="padding: 0px; width: 100%" disabled="disabled" class="form-control  col-sm-12  text-center TxtNonTotalFresh"
+                                                                                           placeholder="Total Fresh" />
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input id="TxtNonTotalTreated" type="text" onkeydown="ValidateIntegerValue(event);" value="0"
+                                                                                           style="padding: 0px; width: 100%" disabled="disabled" class="form-control  col-sm-12  text-center TxtNonTotalTreated"
+                                                                                           placeholder="Total Treated" />
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input id="TxtNonTotal" type="text" value="0" onkeydown="ValidateIntegerValue(event);"
+                                                                                           style="padding: 0px; width: 100%" disabled="disabled" class="form-control  col-sm-12 text-center TxtNonTotal"
+                                                                                           placeholder="Total" />
+                                                                                </td>
+
+                                                                                <td>
+                                                                                    <button type="button" class="btn btn-primary btn-flat" id="BtnNonNBCDetailRow" onclick="AddNonNBCDetailRow();">
+                                                                                        <i class='bx bx-plus'></i>
+                                                                                    </button>
+                                                                                </td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                    <table class="table table-bordered table-striped table-hover">
+
+                                                                        <tbody class="box-body">
+                                                                            <tr>
+                                                                                <td>&nbsp;</td>
+
+                                                                                <td>
+                                                                                    <b> Non Residential: Fresh Water (KLD)  </b>
+                                                                                    <b>  <input id="TxtAllNonTotalFresh" type="text" value="0" style="padding: 0px; width: 100%" disabled="disabled" class="form-control text-center" placeholder="Total Fresh" /></b>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <b> Non Residential: Treated Water (KLD) </b>
+                                                                                    <b> <input id="TxtAllNonTotalTreated" type="text" value="0" style="padding: 0px; width: 100%" disabled="disabled" class="form-control text-center" placeholder="Total Treated" /></b>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <b> Non Residential: Total (KLD) </b>
+                                                                                    <b> <input id="TxtAllNonTotal" type="text" value="0" style="padding: 0px; width: 100%" disabled="disabled" class="form-control text-center" placeholder="Total" /></b>
+                                                                                </td>
+                                                                                <td>
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+                                                                        </tbody>
+
+                                                                    </table>
+
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-sm-4">
+                                                                        <div class="w-100 fw-bold text-dark text-center">
+                                                                            Total Fresh Water (KLD)
+                                                                        </div>
+                                                                        <input id="txtTotalFreshWater" type="text" value="0" disabled="disabled" class="form-control  Rate text-center fw-bold text-dark bggray" placeholder="Total Traeted Water" />
+                                                                    </div>
+                                                                    <div class="col-sm-4">
+                                                                        <div class="w-100 fw-bold text-dark text-center">
+                                                                            Total Treated Water (KLD)
+                                                                        </div>
+                                                                        <input id="txtTotalTreatedWater" type="text" value="0" disabled="disabled" class="form-control  Rate text-center fw-bold text-dark bggray" placeholder="Total Traeted Water" />
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <div class="w-100 fw-bold text-dark text-center">
+                                                                            Total Water Requirement (KLD)
+                                                                        </div>
+                                                                        <input id="txtGrandTotalForBoth" type="text" value="0" disabled="disabled" class="form-control  Rate text-center fw-bold text-dark bggray" placeholder="Grand Total" />
+                                                                    </div>
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-12">
+                                                    @*<button id="btn_SaveNBCNonDetail" type="button" onclick="SaveNBCDetail();" class="btn btn-success">Save And Update</button>*@
+                                                    <p id="messageForErrorNBCNonDetail" style="color:forestgreen"></p>
+                                                </div>
+                                            </div>
+                                            <div class="my-3 d-flex justify-content-between">
+                                                <div class="justify-content-start">
+                                                 @if (itemdata.ApplicationStatus1 == 1 || itemdata.ApplicationStatus1 == 2 || itemdata.ApplicationStatus1 == 3)
+                                                    {
+                                                    <a href="@Url.Action("AppNBCDetails", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.DecodeId })" title="Reset" class="btn btn-primary">
+                                                        Reset
+                                                    </a>
+                                                    }
+                                                </div>
+                                                <div class="justify-content-end">
+                                                @if (itemdata.ApplicationStatus1 == 1 || itemdata.ApplicationStatus1 == 2 || itemdata.ApplicationStatus1 == 3)
+                                                    {
+                                                    @if (itemdata != null)
+                                                    {
+                                                        @if (itemdata.applicationType.AppTypeDesc == "Infrastructure")
+                                                        {
+                                                            @if (itemdata.CommercialUse == false && itemdata.DrinkingDomesticUse == true && itemdata.DewateringUse == false)
+                                                            {
+                                                                <a href="@Url.Action("AppProjectLocation", "ProjectLocation" ,new { Area = "External" , appCode = itemdata.DecodeId })" title="Widget View" class="btnNext btn-prev">
+                                                                    Prev
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <a href="@Url.Action("AppProjectLocation", "ProjectLocation" ,new { Area = "External" , appCode = itemdata.DecodeId })" title="Widget View" class="btnNext btn-prev">
+                                                                    Prev
+                                                                </a>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            <a href="@Url.Action("AppProjectLocation", "ProjectLocation" ,new { Area = "External" , appCode = itemdata.DecodeId })" title="Widget View" class="btnNext btn-prev">
+                                                                Prev
+                                                            </a>
+                                                        }
+
+                                                    }
+                                                    <button type="button" onclick="addNBCNext('Draft');" class="btnNext btn-draft">Save Draft</button>
+                                                    @* <button type="button" onclick="addNBCNext('Next');" class="btnNext btn-next">Next</button> *@
+                                                    <button type="button" onclick="addNBCNext(event, 'Next');" class="btnNext btn-next">Next</button>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+
+
+
+
+@section Scripts {
+    <script type="text/javascript">
+        var limitTxt = "As Per Actual";
+        var asperactual = limitTxt.toLowerCase().replace(/\s/g, '');
+        $(document).ready(function () {
+            // $(".NBCApplicationDetailRowsReferesh").find("tbody").empty();
+            //GetAllIncomeCategory();
+            getresidentialwatercapecity();
+            GetAllIncomeCategory();
+            var config = {
+                '.chosen-select': {},
+                '.chosen-select-deselect': { allow_single_deselect: true },
+                '.chosen-select-no-single': { disable_search_threshold: 10 },
+                '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+                '.chosen-select-width': { width: "100%" },
+                '.chosen-select': { max_selected_options: 2 }
+            }
+            for (var selector in config) {
+                $(selector).chosen(config[selector]);
+            }
+            $(".chosen-select").bind("chosen:maxselected", function () {
+                BootstrapDialog.alert("Only Maximum 2 Options Selectable");
+            });
+            $(".SelectIncomeCategory").last().html($("#SelectIncomeCategory").html());
+            $(".SelectIncomeCategory").last().chosen({ width: "98%" });
+
+
+            $(".SelectAccommendation").last().html($("#SelectAccommendation").html());
+            $(".SelectAccommendation").last().chosen({ width: "98%" });
+
+            $("a.chosen-single").click(function () {
+                // alert("Hello K");
+                $(this).parents(".table-responsive").addClass("tb-rspnsiv");
+            });
+            $("a.chosen-single").parents("td").siblings("*").hover(function () {
+                // alert("Hello K");
+                $(this).parents(".table-responsive").removeClass("tb-rspnsiv");
+            });
+
+            $(document).on('change', '.SelectAccommendation', function (index, value) {
+                var SelectedThis = this;
+                var NBCDataDetails = [];
+                var NBCDataDetailRows = $("#NBCApplicationDetailRows .NewNBCApplicationDetailRows");
+                $.each(NBCDataDetailRows, function (key, valu) {
+                    var NBCDataDetail = [];
+                    NBCDataDetail["AccommodationTypeCode"] = $(this).find(".SelectAccommendation").val();
+                    NBCDataDetail["IncomeCategoryCode"] = $(this).find(".SelectIncomeCategory").val();
+                    NBCDataDetails.push(NBCDataDetail);
+                });
+                var SelectSelectAccommendationAary = [];
+                for (var i = 0; i < NBCDataDetails.length; i++) {
+                    if (value.selected == NBCDataDetails[i].AccommodationTypeCode) {
+                        SelectSelectAccommendationAary.push(NBCDataDetails[i].IncomeCategoryCode);
+                    }
+                }
+
+
+                let len1 = SelectSelectAccommendationAary.length; //get the length of your array
+                let len2 = $.unique(SelectSelectAccommendationAary).length; //the length of array removing the duplicates
+
+                if (len1 > len2) {
+                    SelectedThis.value = -1;
+                    this.lastChild.value = -1;
+                    $('.SelectAccommendation option:last-child').val();
+                    $(".SelectAccommendation").trigger("chosen:updated");
+                    alert("Income Category and Accommodation Type Already Exists");
+                }
+                else {
+                    FillPopulation();
+
+                }
+            });
+
+
+            $(document).on('change', '.SelectIncomeCategory', function (index, value) {
+                var SelectedThis = this;
+                var NBCDataDetails = [];
+                var NBCDataDetailRows = $("#NBCApplicationDetailRows .NewNBCApplicationDetailRows");
+                $.each(NBCDataDetailRows, function (key, valu) {
+                    var NBCDataDetail = [];
+                    NBCDataDetail["AccommodationTypeCode"] = $(this).find(".SelectAccommendation").val();
+                    NBCDataDetail["IncomeCategoryCode"] = $(this).find(".SelectIncomeCategory").val();
+                    NBCDataDetails.push(NBCDataDetail);
+                });
+                var SelectIncomeCategoryAary = [];
+                for (var i = 0; i < NBCDataDetails.length; i++) {
+                    if (value.selected == NBCDataDetails[i].IncomeCategoryCode) {
+                        SelectIncomeCategoryAary.push(NBCDataDetails[i].AccommodationTypeCode);
+                    }
+                }
+                let len1 = SelectIncomeCategoryAary.length;
+                let len2 = $.unique(SelectIncomeCategoryAary).length;
+
+                if (len1 > len2) {
+                    SelectedThis.value = -1;
+                    this.lastChild.value = -1;
+                    $('.SelectIncomeCategory option:last-child').val();
+                    $(".SelectIncomeCategory").trigger("chosen:updated");
+                    alert("Income Category and Accommodation Type Already Exists");
+                }
+            });
+
+            $(document).on('change', '.SelectBuildingType', function (index, value) {
+
+                var SelectedThis = this;
+                var DoesItemPreExists = false;
+                $(".SelectBuildingType").each(function (idx, val) {
+                    if (idx != $('.SelectBuildingType').index(SelectedThis)) {
+                        if (this.value == value.selected) {
+                            alert("Building Type already selected at index : " + idx.toString());
+                            SelectedThis.value = -1;
+                            this.lastChild.value = -1;
+                            $(".SelectBuildingType").trigger("chosen:updated");
+                            return false;
+                        }
+                    }
+                });
+                for (i = 0; i < $(".SelectBuildingType").length; i++) {
+                    var str1 = $(".SelectBuildingType option:selected")[i].innerHTML;
+                    str1 = str1.substring(str1.indexOf(":- ") + 2);
+                    var [NonFreshBasis, NonTreatedBasis] = str1.split(" TW :- ")
+                    var Data1 = NonFreshBasis;
+                    var Data2 = NonTreatedBasis;
+                    var SubString = 'Kitchen,Laundary and clinical Water';
+                    SubString = SubString.toUpperCase();
+                    if (str1.toUpperCase().includes(SubString)) {
+                        Data1 = 300;
+                        Data2 = 150;
+                    }
+                    
+                    $(".txtNonFreshBasis")[i].value = Data1;
+                    $(".txtNonTreatedBasis")[i].value = Data2;
+                }
+                CalculateTotalNonFreshWater();
+                CalculateTotalNonTreatedWater();
+
+            });
+
+        });
+
+        var NBCErrorCount = 0;
+
+        function selectBuildingTypeBind(){
+            $(".SelectBuildingType").each(function (idx, val) {
+                if (idx != $('.SelectBuildingType').index(SelectedThis)) {
+                    if (this.value == value.selected) {
+                        alert("Building Type already selected at index : " + idx.toString());
+                        SelectedThis.value = -1;
+                        this.lastChild.value = -1;
+                        $(".SelectBuildingType").trigger("chosen:updated");
+                        return false;
+                    }
+                }
+            });
+            for (i = 0; i < $(".SelectBuildingType").length; i++) {
+                var str1 = $(".SelectBuildingType option:selected")[i].innerHTML;
+                str1 = str1.substring(str1.indexOf(":- ") + 2);
+                var [NonFreshBasis, NonTreatedBasis] = str1.split(" TW :- ")
+                var Data1 = NonFreshBasis;
+                var Data2 = NonTreatedBasis;
+                var SubString = 'Kitchen,Laundary and clinical Water';
+                SubString = SubString.toUpperCase();
+                if (str1.toUpperCase().includes(SubString)) {
+                    Data1 = 300;
+                    Data2 = 150;
+                }
+
+                $(".txtNonFreshBasis")[i].value = Data1;
+                $(".txtNonTreatedBasis")[i].value = Data2;
+            }
+            CalculateTotalNonFreshWater();
+            CalculateTotalNonTreatedWater();
+        }
+        function addNBCNext(event, Type) {
+            //event.preventDefault();
+            if ($('#xyzdraft').val() == 1) {
+                SaveNBCDetail(Type);
+                $('#xyz').val(1);
+            } else {
+                SaveNBCDetail(Type);
+                // if (NBCErrorCount == 0) {
+                //     AppAttachement(Type);
+                // }
+
+            }
+        }
+
+        function SaveNBCDetail(Type) {
+
+            var msssageD = (Type.toUpperCase() == "NEXT") ? "Are you sure want to save NBC data and move to next Stage?" : "Are you sure want to save NBC data?";
+            //  var resultC = confirm(msssageD);
+            swal({
+                //title: msssageD, //"Apply for Renewal?",
+                text: msssageD,
+                // type: "warning",
+                imageUrl: '../../images/question.png', // Replace with your own image URL
+                imageWidth: 100,
+                imageHeight: 100,
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Ok',
+                cancelButtonText: "Cancel",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    //  if (resultC == true) {
+                    var NBCData = {};
+                    //NBCData["ApplicationCode"] = $("#ApplicationCode").val();
+                    var NBCDataDetails = [];
+                    var NBCDataDetailRows = $("#NBCApplicationDetailRows .NewNBCApplicationDetailRows");
+                    $.each(NBCDataDetailRows, function (key, value) {
+
+                        //if ($(this).find(".SelectAccommendation").val() != null && $(this).find(".SelectIncomeCategory").val() != null) {
+                        var NBCDataDetail = {};
+                        NBCDataDetail["ApplicationNBCResidentialID"] = $(this).find(".hdnApplicationNBCResidentialID").val();
+                        // NBCDataDetail["ApplicationCode"] = $("#ApplicationCode").val();
+                        NBCDataDetail["DecodeId"] = $("#ApplicationCode").val();
+
+
+                        NBCDataDetail["AccommodationTypeCode"] = $(this).find(".SelectAccommendation").val();
+                        NBCDataDetail["IncomeCategoryCode"] = $(this).find(".SelectIncomeCategory").val();
+                        NBCDataDetail["NoOfDwellingUnits"] = $(this).find(".TxtNumberOfUnit").val();
+                        NBCDataDetail["Population"] = $(this).find(".txtPopulation").val();
+                        NBCDataDetail["RateFreshWaterLPCD"] = $(this).find(".txtFreshBasis").val();
+                        NBCDataDetail["DemandFreshWaterLPCD"] = $(this).find(".txtFreshDemand").val();
+                        NBCDataDetail["RateTreatedWaterLPCD"] = $(this).find(".txtTreatedBasis").val();
+                        NBCDataDetail["DemandTreatedWaterLPCD"] = $(this).find(".txtTreatedDemand").val();
+                        NBCDataDetail["TotalFreshWaterRequirementKLD"] = $(this).find(".TxtTotalFresh").val();
+                        NBCDataDetail["TotalTreatedWaterRequirementKLD"] = $(this).find(".TxtTotalTreated").val();
+                        NBCDataDetail["TotalRequirementKLD"] = $(this).find(".TxtTotal").val();
+                        NBCDataDetail["TotalPopulationWithUnits"] = $(this).find(".TxtTotalPopulation").val();
+
+                        NBCDataDetail["AccommodationType"] = "";
+                        NBCDataDetail["IncomeCategory"] = "";
+                        NBCDataDetails.push(NBCDataDetail);
+                        //}
+                    });
+                    NBCData["NBCDataDetails"] = NBCDataDetails;
+
+
+                    var NonNBCDataDetails = [];
+                    var NonNBCDataDetailRows = $("#NBCNonApplicationDetailRows .NewNBCNonApplicationDetailRows");
+                    $.each(NonNBCDataDetailRows, function (key, value) {
+                        //if ($(this).find(".SelectBuildingType").val() != null) {
+                        var NonNBCDataDetail = {};
+                        NonNBCDataDetail["ApplicationNBCNonResCode"] = $(this).find(".hdnNonApplicationNBCResCode").val();
+                        // NonNBCDataDetail["ApplicationCode"] = $("#ApplicationCode").val();
+                        NonNBCDataDetail["DecodeId"] = $("#ApplicationCode").val();
+                        NonNBCDataDetail["BuildingTypeCode"] = $(this).find(".SelectBuildingType").val();
+                        NonNBCDataDetail["Population"] = $(this).find(".txtNonNBCPopulation").val();
+
+
+                       // NonNBCDataDetail["RateFreshWaterLPCD"] = $(this).find(".txtNonFreshBasis").val();
+                        if ($(this).find(".txtNonFreshBasis").val().trim().toLowerCase() == asperactual) {
+                            NonNBCDataDetail["RateFreshWaterLPCD"] = 300;
+                        }
+                        else {
+                            NonNBCDataDetail["RateFreshWaterLPCD"] = $(this).find(".txtNonFreshBasis").val();
+                        }
+
+                        if ($(this).find(".txtNonTreatedBasis").val().trim().toLowerCase() == asperactual) {
+                            NonNBCDataDetail["RateTreatedWaterLPCD"] = 150;
+                        }
+                        else {
+                            NonNBCDataDetail["RateTreatedWaterLPCD"] = $(this).find(".txtNonTreatedBasis").val();
+                        }
+                        NonNBCDataDetail["DemandFreshWaterLPCD"] = $(this).find(".txtNonFreshDemand").val();
+
+                        //NonNBCDataDetail["RateTreatedWaterLPCD"] = $(this).find(".txtNonTreatedBasis").val();
+                        NonNBCDataDetail["DemandTreatedWaterLPCD"] = $(this).find(".txtNonTreatedDemand").val();
+
+                        NonNBCDataDetail["TotalFreshWaterRequirementKLD"] = $(this).find(".TxtNonTotalFresh").val();
+                        NonNBCDataDetail["TotalTreatedWaterRequirementKLD"] = $(this).find(".TxtNonTotalTreated").val();
+                        NonNBCDataDetail["TotalRequirementKLD"] = $(this).find(".TxtNonTotal").val();
+                        NonNBCDataDetail["BuildingType"] = "";
+
+
+                        NonNBCDataDetails.push(NonNBCDataDetail);
+                        // }
+                    });
+                    NBCData["NonNBCDataDetails"] = NonNBCDataDetails;
+
+                    var Error = "";
+
+                    var IsNBCDataFilled = false;
+                    var IsNonNBCDataFilled = false;
+                    for (var i = 0; i < NBCData.NBCDataDetails.length; i++) {
+                        if (NBCData.NBCDataDetails[i].AccommodationTypeCode != "-1" && NBCData.NBCDataDetails[i].IncomeCategoryCode != "-1") {
+                            IsNBCDataFilled = true;
+                        }
+                    }
+                    var NonNBCError = "";
+                    for (var i = 0; i < NBCData.NonNBCDataDetails.length; i++) {
+                        if (NBCData.NonNBCDataDetails[i].BuildingTypeCode != "-1") {
+                            IsNonNBCDataFilled = true;
+                        }
+                    }
+                    if (IsNBCDataFilled == false && IsNonNBCDataFilled == false) {
+                        NBCErrorCount = 1;
+                        alert("Please Enter either Residential or Non Residential");
+                        return false;
+                    }
+                    if (IsNBCDataFilled == true) {
+                        for (var i = 0; i < NBCData.NBCDataDetails.length; i++) {
+
+                            if (NBCData.NBCDataDetails[i].NoOfDwellingUnits == "0") {
+                                Error = Error + ' Please Enter Residential No Of Dwelling Units. ,';
+                            }
+                            if (NBCData.NBCDataDetails[i].Population == "0") {
+                                Error = Error + ' Please enter Residential Population.,';
+                            }
+                            if (NBCData.NBCDataDetails[i].DemandFreshWaterLPCD == "0") {
+                                Error = Error + ' Please enter Residential Demand Fresh Water LPCD.,';
+                            }
+                        }
+                    }
+                    if (IsNonNBCDataFilled == true) {
+                        for (var i = 0; i < NBCData.NonNBCDataDetails.length; i++) {
+                            // NonNBCError = NonNBCError + "Row Number ( " + i + ' )       ';
+                            if (NBCData.NonNBCDataDetails[i].Population == "0") {
+                                NonNBCError = NonNBCError + ' Please enter Non Residential Population.,';
+                            }
+                            if (NBCData.NonNBCDataDetails[i].RateFreshWaterLPCD == "0") {
+                                NonNBCError = NonNBCError + ' Please enter Non Residential Rate Fresh Water LPCD.,';
+                            }
+                            if (NBCData.NonNBCDataDetails[i].DemandFreshWaterLPCD == "0") {
+                                NonNBCError = NonNBCError + ' Please enter Non Residential Demand Fresh Water LPCD.,';
+                            }
+                        }
+                    }
+                    if (IsNBCDataFilled == true && IsNonNBCDataFilled == true) {
+                        if (Error != "" || NonNBCError != "") {
+                            NBCErrorCount = 1;
+                            alert(Error + NonNBCError);
+                            return false;
+                        }
+                    }
+                    else if (IsNBCDataFilled == true && IsNonNBCDataFilled == false) {
+                        if (Error != "") {
+                            NBCErrorCount = 1;
+                            alert(Error);
+                            return false;
+                        }
+                    }
+                    else if (IsNBCDataFilled == false && IsNonNBCDataFilled == true) {
+                        if (NonNBCError != "") {
+                            NBCErrorCount = 1;
+                            alert(NonNBCError);
+                            return false;
+                        }
+                    }
+
+                    if (Error == "" && NonNBCError == "") {
+                        $.ajax({
+                            //url: '../../PP/AddApplicationNBCResidential',
+                            //type: 'POST',
+                            //dataType: 'json',
+                            //data: { ApplicationNBCData: JSON.stringify(NBCData) },
+                            //url: '../../PP/AddApplicationNBCResidential',
+                            url: '@Url.Action("AddApplicationNBCResidential", "AppBasicDetails")',
+                            dataType: "json",
+                            type: "POST",
+                            data: { "ApplicationNBCData": JSON.stringify(NBCData) },
+                            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                            success: function (response) {
+
+                                BlankAllTextBox();
+                                //GetAllResidentialNBCDetail();
+                                GetAllIncomeCategory();
+                                $("#messageForErrorNBCNonDetail").html("Data Save Successfully");
+                                NBCErrorCount = 0;
+                                return false;
+                            },
+                            error: function (err) {
+                                NBCErrorCount = 0;
+                                BlankAllTextBox();
+                                GetAllIncomeCategory();
+                                $("#messageForErrorNBCNonDetail").html("Data Save Successfully");
+                                //  alert("error on page");
+                                return false;
+                            }
+                        });
+                    }
+
+                    if (NBCErrorCount == 0) {
+                        AppAttachement(Type);
+                    }
+                    // }
+                } else {
+                    return false;
+                }
+            }).catch(function (reason) {
+                return false;
+            });
+
+        }
+
+        function BlankAllTextBox() {
+            $("#SelectIncomeCategory").val("-1");
+            $("#SelectIncomeCategory").trigger("chosen:updated");
+            $("#SelectAccommendation").val("-1");
+            $("#SelectAccommendation").trigger("chosen:updated");
+
+            $("#hdnApplicationNBCResidentialID").val(0);
+            $("#TxtNumberOfUnit").val("");
+            $("#txtPopulation").val("");
+            $("#TxtTotalPopulation").val("");
+            $("#txtFreshBasis").val("");
+            $("#txtFreshDemand").val("");
+            $("#txtTreatedBasis").val("");
+            $("#txtTreatedDemand").val("");
+            $("#TxtTotalFresh").val("");
+            $("#TxtTotalTreated").val("");
+            $("#TxtTotal").val("");
+            $("#SelectBuildingType").val("-1");
+            $("#SelectBuildingType").trigger("chosen:updated");
+            $("#hdnNonApplicationNBCResCode").val(0);
+            $("#txtNonNBCPopulation").val("");
+            $("#hdnNonFreshBasis").val("");
+            $("#txtNonFreshBasis").val("");
+            $("#txtNonFreshDemand").val("");
+            $("#hdnNonTreatedBasis").val("");
+            $("#txtNonTreatedBasis").val("");
+            $("#txtNonTreatedDemand").val("");
+            $("#TxtNonTotalFresh").val("");
+            $("#TxtNonTotalTreated").val("");
+            $("#TxtNonTotal").val("");
+
+
+            $(".DeleteNonNBCApplicationDetailRows").remove();
+            $(".DeleteNBCApplicationDetailRows").remove();
+
+            AddNBCDetailRow_RowId = 1;
+            AddNonNBCDetailRow_RowId = 1;
+        }
+
+        function GetAllResidentialNBCDetail() {
+
+            var ApplicationCode = $("#ApplicationCode").val();
+            $.ajax({
+                //  url: '../../PP/GetApplicationNBCResidential',
+                url: '@Url.Action("GetApplicationNBCResidential", "AppBasicDetails")',
+                type: 'POST',
+                dataType: 'json',
+                data: { ApplicationCode: ApplicationCode },
+                success: function (response) {
+                    var GrandAllTotalFresh = 0;
+                    var GrandAllTotalTreated = 0;
+                    var GrandAllTotal = 0;
+                    var GrandAllNonTotalFresh = 0;
+                    var GrandAllNonTotalTreated = 0;
+                    var GrandAllNonTotal = 0;
+                    if (response.nbcDataDetails.length != 0) {
+
+                        $("#SelectIncomeCategory").val(response.nbcDataDetails[0].incomeCategoryCode);
+                        $("#SelectIncomeCategory").trigger("chosen:updated");
+                        $("#SelectAccommendation").val(response.nbcDataDetails[0].accommodationTypeCode);
+                        $("#SelectAccommendation").trigger("chosen:updated");
+                        $("#hdnApplicationNBCResidentialID").val(response.nbcDataDetails[0].applicationNBCResidentialID);
+                        $("#TxtNumberOfUnit").val(response.nbcDataDetails[0].noOfDwellingUnits);
+                        $("#txtPopulation").val(response.nbcDataDetails[0].population);
+                        $("#TxtTotalPopulation").val(response.nbcDataDetails[0].totalPopulationWithUnits);
+                        $("#txtFreshBasis").val(response.nbcDataDetails[0].rateFreshWaterLPCD);
+                        $("#txtFreshDemand").val(response.nbcDataDetails[0].demandFreshWaterLPCD);
+
+
+                        $("#txtTreatedBasis").val(response.nbcDataDetails[0].rateTreatedWaterLPCD);
+                        $("#txtTreatedDemand").val(response.nbcDataDetails[0].demandTreatedWaterLPCD);
+                        $("#TxtTotalFresh").val(response.nbcDataDetails[0].totalFreshWaterRequirementKLD);
+                        $("#TxtTotalTreated").val(response.nbcDataDetails[0].totalTreatedWaterRequirementKLD);
+                        $("#TxtTotal").val(response.nbcDataDetails[0].totalRequirementKLD);
+
+                        GrandAllTotalTreated = parseFloat(GrandAllTotalTreated) + parseFloat(response.nbcDataDetails[0].totalTreatedWaterRequirementKLD);
+                        GrandAllTotalFresh = parseFloat(GrandAllTotalFresh) + parseFloat(response.nbcDataDetails[0].totalFreshWaterRequirementKLD);
+                        GrandAllTotal = parseFloat(GrandAllTotal) + parseFloat(response.nbcDataDetails[0].totalRequirementKLD);
+
+                        for (var i = 1; i <= response.nbcDataDetails.length - 1; i++) {
+                            AddNBCDetailRow();
+                            $(".SelectIncomeCategory").last().val(response.nbcDataDetails[i].incomeCategoryCode);
+                            $(".SelectIncomeCategory").last().trigger("chosen:updated");
+                            $(".SelectAccommendation").last().val(response.nbcDataDetails[i].accommodationTypeCode);
+                            $(".SelectAccommendation").last().trigger("chosen:updated");
+
+                            $(".hdnApplicationNBCResidentialID").last().val(response.nbcDataDetails[i].applicationNBCResidentialID);
+                            $(".TxtNumberOfUnit").last().val(response.nbcDataDetails[i].noOfDwellingUnits);
+                            $(".txtPopulation").last().val(response.nbcDataDetails[i].population);
+                            $(".TxtTotalPopulation").last().val(response.nbcDataDetails[i].totalPopulationWithUnits);
+                            $(".txtFreshBasis").last().val(response.nbcDataDetails[i].rateFreshWaterLPCD);
+                            $(".txtFreshDemand").last().val(response.nbcDataDetails[i].demandFreshWaterLPCD);
+
+                            $(".txtTreatedBasis").last().val(response.nbcDataDetails[i].rateTreatedWaterLPCD);
+                            $(".txtTreatedDemand").last().val(response.nbcDataDetails[i].demandTreatedWaterLPCD);
+                            $(".TxtTotalFresh").last().val(response.nbcDataDetails[i].totalFreshWaterRequirementKLD);
+                            $(".TxtTotalTreated").last().val(response.nbcDataDetails[i].totalTreatedWaterRequirementKLD);
+                            $(".TxtTotal").last().val(response.nbcDataDetails[i].totalRequirementKLD);
+
+                            GrandAllTotalTreated = parseFloat(GrandAllTotalTreated) + parseFloat(response.nbcDataDetails[i].totalTreatedWaterRequirementKLD);
+                            GrandAllTotalFresh = parseFloat(GrandAllTotalFresh) + parseFloat(response.nbcDataDetails[i].totalFreshWaterRequirementKLD);
+                            GrandAllTotal = parseFloat(GrandAllTotal) + parseFloat(response.nbcDataDetails[i].totalRequirementKLD);
+                        }
+
+                        $("#TxtAllTotalFresh").val(GrandAllTotalFresh);
+                        $("#TxtAllTotalTreated").val(GrandAllTotalTreated);
+                        $("#TxtAllTotal").val(GrandAllTotal);
+                    }
+
+                    if (response.nonNBCDataDetails.length != 0) {
+
+                        $("#SelectBuildingType").val(response.nonNBCDataDetails[0].buildingTypeCode);
+                        $("#SelectBuildingType").trigger("chosen:updated");
+
+                        $("#hdnNonApplicationNBCResCode").val(response.nonNBCDataDetails[0].applicationNBCNonResCode);
+
+                        $("#txtNonNBCPopulation").val(response.nonNBCDataDetails[0].population);
+
+                        if (response.nonNBCDataDetails[0].rateFreshWaterLPCD == 300) {
+                            $("#txtNonFreshBasis").val(limitTxt);
+                        } else {
+                            $("#txtNonFreshBasis").val(response.nonNBCDataDetails[0].rateFreshWaterLPCD);
+                        }
+                        if (response.nonNBCDataDetails[0].rateTreatedWaterLPCD == 150) {
+                            $("#txtNonTreatedBasis").val(limitTxt);
+                        } else {
+                            $("#txtNonTreatedBasis").val(response.nonNBCDataDetails[0].rateTreatedWaterLPCD);
+                        }
+
+                       // $("#txtNonFreshBasis").val(response.nonNBCDataDetails[0].rateFreshWaterLPCD);
+                        $("#txtNonFreshDemand").val(response.nonNBCDataDetails[0].demandFreshWaterLPCD);
+
+
+                      //  $("#txtNonTreatedBasis").val(response.nonNBCDataDetails[0].rateTreatedWaterLPCD);
+                        $("#txtNonTreatedDemand").val(response.nonNBCDataDetails[0].demandTreatedWaterLPCD);
+                        $("#TxtNonTotalFresh").val(response.nonNBCDataDetails[0].totalFreshWaterRequirementKLD);
+                        $("#TxtNonTotalTreated").val(response.nonNBCDataDetails[0].totalTreatedWaterRequirementKLD);
+                        $("#TxtNonTotal").val(response.nonNBCDataDetails[0].totalRequirementKLD);
+                        GrandAllNonTotalTreated = parseFloat(GrandAllNonTotalTreated) + parseFloat(response.nonNBCDataDetails[0].totalTreatedWaterRequirementKLD);
+                        GrandAllNonTotalFresh = parseFloat(GrandAllNonTotalFresh) + parseFloat(response.nonNBCDataDetails[0].totalFreshWaterRequirementKLD);
+                        GrandAllNonTotal = parseFloat(GrandAllNonTotal) + parseFloat(response.nonNBCDataDetails[0].totalRequirementKLD);
+
+                        for (var i = 1; i <= response.nonNBCDataDetails.length - 1; i++) {
+                            AddNonNBCDetailRow();
+                            $(".SelectBuildingType").last().val(response.nonNBCDataDetails[i].buildingTypeCode);
+                            $(".SelectBuildingType").last().trigger("chosen:updated");
+                            $(".hdnNonApplicationNBCResCode").last().val(response.nonNBCDataDetails[i].applicationNBCNonResCode);
+                            $(".txtNonNBCPopulation").last().val(response.nonNBCDataDetails[i].population);
+                           
+                            if (response.nonNBCDataDetails[i].rateFreshWaterLPCD == 300) {
+                                $(".txtNonFreshBasis").last().val(limitTxt);
+                            } else {
+                            $(".txtNonFreshBasis").last().val(response.nonNBCDataDetails[i].rateFreshWaterLPCD);
+                            }
+                            if (response.nonNBCDataDetails[i].rateTreatedWaterLPCD == 150) {
+                                $(".txtNonTreatedBasis").last().val(limitTxt);
+                            } else {
+                                $(".txtNonTreatedBasis").last().val(response.nonNBCDataDetails[i].rateTreatedWaterLPCD);
+                            }
+                          //  $(".txtNonFreshBasis").last().val(response.nonNBCDataDetails[i].rateFreshWaterLPCD);
+                            $(".txtNonFreshDemand").last().val(response.nonNBCDataDetails[i].demandFreshWaterLPCD);
+                            //$(".txtNonTreatedBasis").last().val(response.nonNBCDataDetails[i].rateTreatedWaterLPCD);
+                            
+                            $(".txtNonTreatedDemand").last().val(response.nonNBCDataDetails[i].demandTreatedWaterLPCD);
+                            $(".TxtNonTotalFresh").last().val(response.nonNBCDataDetails[i].totalFreshWaterRequirementKLD);
+                            $(".TxtNonTotalTreated").last().val(response.nonNBCDataDetails[i].totalTreatedWaterRequirementKLD);
+                            $(".TxtNonTotal").last().val(response.nonNBCDataDetails[i].totalRequirementKLD);
+
+                            GrandAllNonTotalTreated = parseFloat(GrandAllNonTotalTreated) + parseFloat(response.nonNBCDataDetails[i].totalTreatedWaterRequirementKLD);
+                            GrandAllNonTotalFresh = parseFloat(GrandAllNonTotalFresh) + parseFloat(response.nonNBCDataDetails[i].totalFreshWaterRequirementKLD);
+                            GrandAllNonTotal = parseFloat(GrandAllNonTotal) + parseFloat(response.nonNBCDataDetails[i].totalRequirementKLD);
+                        }
+
+                        $("#TxtAllNonTotalFresh").val(GrandAllNonTotalFresh);
+                        $("#TxtAllNonTotalTreated").val(GrandAllNonTotalTreated);
+                        $("#TxtAllNonTotal").val(GrandAllNonTotal);
+                    }
+                    var GrandTotalOfBoth = 0;
+                    var GrandFreshWater = 0;
+                    var GrandTreatedWater = 0;
+                    GrandTotalOfBoth = parseFloat($("#TxtAllTotal").val()) + parseFloat($("#TxtAllNonTotal").val());
+                    GrandFreshWater = parseFloat($("#TxtAllTotalFresh").val()) + parseFloat($("#TxtAllNonTotalFresh").val());
+                    GrandTreatedWater = parseFloat($("#TxtAllTotalTreated").val()) + parseFloat($("#TxtAllNonTotalTreated").val());
+
+                    $("#txtGrandTotalForBoth").val(GrandTotalOfBoth.toFixed(2));
+                    $("#txtTotalFreshWater").val(GrandFreshWater.toFixed(2));
+                    $("#txtTotalTreatedWater").val(GrandTreatedWater.toFixed(2));
+                },
+                error: function () {
+                    alert('Error!');
+                }
+            });
+        }
+
+
+        var AddNonNBCDetailRow_RowId = 1;
+        function AddNonNBCDetailRow() {
+            const AddRowDataNon = `<tr class='box-body NewNBCNonApplicationDetailRows DeleteNonNBCApplicationDetailRows DynamicRowPadding' id='ContainerDivNonRowId_${AddNonNBCDetailRow_RowId}'>
+                                                            <td class='col-sm-3'><select class='SelectBuildingType chosen-select col-sm-12 ' data-placeholder='Select Valid' >  </select></td>
+
+                                                    <td class='col-sm-1'>
+                                                    <input type='hidden' id = 'hdnNonApplicationNBCResCode' value = '0' class='hdnNonApplicationNBCResCode' name = 'hdnNonApplicationNBCResCode' />
+                                                    <input id='txtNonNBCPopulation' type = 'text'  style = 'padding: 0px;' value = '0' onkeydown = 'ValidateIntegerValue(event);' class='form-control col-sm-12 txtNonNBCPopulation OnlyIntegerValueInsert text-center' placeholder = 'Population' />
+                                                    </td>
+
+                                                    <td class='col-sm-1'>
+                                                        <input id='txtNonFreshBasis' disabled type = 'text' value = '0' onkeydown = 'ValidateIntegerValue(event);' style = 'padding: 0px;font-weight:bold;' class='form-control col-sm-12 txtNonFreshBasis OnlyIntegerValueInsert text-center'  placeholder = 'FreshBasis' />
+                                                    </td>
+
+                                                    <td class='col-sm-1'>
+                                                            <input id='txtNonFreshDemand' type = 'text' value = '0' onkeydown = 'ValidateIntegerValue(event);' style = 'padding: 0px;' class='form-control col-sm-12 txtNonFreshDemand OnlyIntegerValueInsert text-center' placeholder = 'FreshBasis' />
+                                                    </td>
+
+                                                    <td class='col-sm-1'>
+                                                                <input id='txtNonTreatedBasis' disabled type = 'text' value = '0' onkeydown = 'ValidateIntegerValue(event);' style = 'padding: 0px;font-weight:bold;' class='form-control col-sm-12 txtNonTreatedBasis OnlyIntegerValueInsert text-center' placeholder = 'Treated Basis' />
+                                                    </td>
+
+                                                    <td class='col-sm-1'>
+                                                            <input id='txtNonTreatedDemand' type = 'text' value = '0' onkeydown = 'ValidateIntegerValue(event);' style = 'padding: 0px;' class='form-control col-sm-12 txtNonTreatedDemand OnlyIntegerValueInsert text-center' placeholder = 'Treated Demand' />
+                                                    </td>
+
+                                                    <td class='col-sm-1'>
+                                                        <input id='TxtNonTotalFresh' type = 'text' value = '0' onkeydown = 'ValidateIntegerValue(event);' style = 'padding: 0px; width: 100%' disabled = 'disabled' class='form-control  col-sm-12  text-center TxtNonTotalFresh' placeholder = 'Total Fresh' />
+                                                    </td>
+
+                                                    <td class='col-sm-1'>
+                                                        <input id='TxtNonTotalTreated' type = 'text' onkeydown = 'ValidateIntegerValue(event);' value = '0' style = 'padding: 0px; width: 100%' disabled = 'disabled' class='form-control  col-sm-12  text-center TxtNonTotalTreated' placeholder = 'Total Treated' />
+                                                    </td>
+
+                                                    <td class='col-sm-1'>
+                                                            <input id='TxtNonTotal' type = 'text' value = '0' onkeydown = 'ValidateIntegerValue(event);' style = 'padding: 0px; width: 100%' disabled = 'disabled' class='form-control  col-sm-12  text-center TxtNonTotal' placeholder = 'Total' />
+                                                    </td>
+
+                                                    <td class='col-sm-1'><button  type='button' class='btn btn-primary btn-flat' id='BtnNonNBCDetailRow_${AddNonNBCDetailRow_RowId}' onclick='RemoveNonNBCDetailRow(${AddNonNBCDetailRow_RowId});'><i class='bx bx-minus' ></i></button> </td>
+
+                                                    </tr>
+                                                `;
+            AddNonNBCDetailRow_RowId = AddNonNBCDetailRow_RowId + 1;
+            $("#NBCNonApplicationDetailRows").append(AddRowDataNon);
+
+           // $(".SelectBuildingType").change();
+
+           
+
+            $(".SelectBuildingType").last().html($("#SelectBuildingType").html());
+            $(".SelectBuildingType").last().chosen({ width: "98%" });
+            $("a.chosen-single").click(function () {
+                // alert("Hello K");
+                $(this).parents(".table-responsive").addClass("tb-rspnsiv");
+            });
+            $("a.chosen-single").parents("td").siblings("*").hover(function () {
+                // alert("Hello K");
+                $(this).parents(".table-responsive").removeClass("tb-rspnsiv");
+            });
+
+            return false;
+        }
+
+
+        var AddNBCDetailRow_RowId = 1;
+        function AddNBCDetailRow() {
+
+            var AddRow = "";
+            const AddRowDataNBC = `
+                                                <tr  class='box-body NewNBCApplicationDetailRows DeleteNBCApplicationDetailRows DynamicRowPadding' id='ContainerDivRowId_${AddNBCDetailRow_RowId}'>
+                                                        <td class='col-sm-2'><select class='SelectIncomeCategory chosen-select col-sm-12 ' style = 'padding: 0px; width: 100%'  data-placeholder='Select Valid' onclick='slctFun();' >  </select> </td>
+
+                                                        <td class='col-sm-2'><select class='SelectAccommendation chosen-select col-sm-12 ' style = 'padding: 0px; width: 100%'  data-placeholder='Select Valid' >  </select> </td>
+
+                                                        <td class='col-sm-1'><input onkeydown='ValidateIntegerValue(event);' value='0' id='txtPopulation' disabled type = 'text' style = 'padding: 0px; width: 100%' class='form-control col-sm-12 txtPopulation text-center OnlyIntegerValueInsert' placeholder = 'Population' />
+                                                        <input onkeydown='ValidateIntegerValue(event);' value='0'  id='TxtNumberOfUnit' type = 'text' style = 'padding: 0px; width: 100%' class='form-control col-sm-12 TxtNumberOfUnit text-center OnlyIntegerValueInsert' placeholder = 'No Of Unit' />
+                                                        <input type='hidden' value='0' id ='hdnApplicationNBCResidentialID' style = 'padding: 0px; width: 100%' class='hdnApplicationNBCResidentialID' name = 'hdnApplicationNBCResidentialID' />
+                                                        </td>
+                                                        <td class='col-sm-1'><input type='text' disabled  value='0' style = 'padding: 0px; width: 100%' class='form-control text-center col-sm-12 TxtTotalPopulation' placeholder='Total Population' /> </td>
+
+                                                        <td class='col-sm-1'><input onkeydown='ValidateIntegerValue(event);'  id='txtFreshBasis' disabled   type = 'text' style = 'padding: 0px; width: 100%;font-weight:bold;' class='form-control col-sm-12 txtFreshBasis text-center OnlyIntegerValueInsert' placeholder = 'Fresh Basis' />
+
+                                                        <input onkeydown='ValidateIntegerValue(event);'  id='txtFreshDemand' value='0' type = 'text' style = 'padding: 0px; width: 100%' class='form-control col-sm-12 txtFreshDemand text-center OnlyIntegerValueInsert' placeholder = 'Fresh Demand' /> </td>
+
+                                                        <td class='col-sm-1'><input onkeydown='ValidateIntegerValue(event);'  id='txtTreatedBasis'   disabled type = 'text' style = 'padding: 0px; width: 100%' class='form-control col-sm-12 txtTreatedBasis text-center OnlyIntegerValueInsert' placeholder = 'Treated Basis' />
+
+                                                        <input onkeydown='ValidateIntegerValue(event);'  id='txtTreatedDemand' value='0' type = 'text' style = 'padding: 0px; width: 100%' class='form-control col-sm-12 txtTreatedDemand text-center OnlyIntegerValueInsert' placeholder = 'Treated Demand' /> </td>
+
+                                                        <td class='col-sm-1'><input type='text' disabled  value='0' style = 'padding: 0px; width: 100%' class='form-control col-sm-12 text-center TxtTotalFresh' placeholder='Total Fresh' /> </td>
+
+                                                        <td class='col-sm-1'><input type='text' disabled value='0' style = 'padding: 0px; width: 100%' class='form-control col-sm-12 text-center TxtTotalTreated' placeholder='Total Treated' /> </td>
+
+                                                        <td class='col-sm-1'><input type='text' disabled value='0' style = 'padding: 0px; width: 100%' class='form-control col-sm-12 text-center TxtTotal' placeholder='Total' /> </td>
+
+                                                        <td class='col-sm-1'><button  type='button'   class='btn btn-primary btn-flat' id='BtnNBCDetailRow_${AddNBCDetailRow_RowId}' onclick='RemoveNBCDetailRow(${AddNBCDetailRow_RowId});'><i class='bx bx-minus' ></i></button> </td>
+                                            </tr>
+                                            `;
+            AddNBCDetailRow_RowId = AddNBCDetailRow_RowId + 1;
+
+            /////////////////////////////////
+
+
+            $("#NBCApplicationDetailRows").append(AddRowDataNBC);
+
+            $(".SelectIncomeCategory").last().html($("#SelectIncomeCategory").html());
+            $(".SelectIncomeCategory").last().chosen({ width: "98%" });
+
+
+            $(".SelectAccommendation").last().html($("#SelectAccommendation").html());
+            $(".SelectAccommendation").last().chosen({ width: "98%" });
+
+            $("a.chosen-single").click(function () {
+                // alert("Hello K");
+                $(this).parents(".table-responsive").addClass("tb-rspnsiv");
+            });
+            $("a.chosen-single").parents("td").siblings("*").hover(function () {
+                // alert("Hello K");
+                $(this).parents(".table-responsive").removeClass("tb-rspnsiv");
+            });
+
+            return false;
+        }
+
+        function ValidateIntegerValue(e) {
+            // Allow: backspace, delete, tab, escape, enter and .
+            if ($.inArray(e.keyCode, [46, 8, 9, 27, 13, 110]) !== -1 ||
+                // Allow: Ctrl+A, Command+A
+                (e.keyCode == 65 && (e.ctrlKey === true || e.metaKey === true)) ||
+                // Allow: home, end, left, right, down, up
+                (e.keyCode >= 35 && e.keyCode <= 40)) {
+                // let it happen, don't do anything
+                return;
+            }
+            // Ensure that it is a number and stop the keypress
+            if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
+                e.preventDefault();
+            }
+        }
+
+        /////////////// Residential NBC Detail///////////////////////////////////////////////////////
+
+        $(document).on('change', '.txtTreatedBasis', function () {
+            CalculateTotalTreatedWater();
+            CalculateTotalFreshWater();
+            CalculateTotalPopulation();
+            CalculateTotalWater();
+            GrandTotal();
+        });
+
+        $(document).on('change', '.txtTreatedDemand', function () {
+            CalculateTotalTreatedWater();
+            CalculateTotalFreshWater();
+            CalculateTotalPopulation();
+            CalculateTotalWater();
+            GrandTotal();
+        });
+
+
+        $(document).on('change', '.txtFreshBasis', function () {
+            CalculateTotalTreatedWater();
+            CalculateTotalFreshWater();
+            CalculateTotalPopulation();
+            CalculateTotalWater();
+            GrandTotal();
+        });
+
+        $(document).on('change', '.txtFreshDemand', function () {
+            CalculateTotalTreatedWater();
+            CalculateTotalFreshWater();
+            CalculateTotalPopulation();
+            CalculateTotalWater();
+            GrandTotal();
+        });
+
+        $(document).on('change', '.txtPopulation', function () {
+            CalculateTotalTreatedWater();
+            CalculateTotalFreshWater();
+            CalculateTotalPopulation();
+            CalculateTotalWater();
+            GrandTotal();
+            GetFreshAndTreatedValue();
+        });
+
+
+        var arrNBCResWaterCap = [];
+
+        function getresidentialwatercapecity() {
+            var Population = 0;
+            $.ajax({
+                // url: '../../common/getresidentialwatercapecity',
+                url: '@Url.Action("getresidentialwatercapecity", "Common")',
+
+                type: 'post',
+                datatype: 'json',
+                data: { TotalPopulation: Population },
+                success: function (response) {
+
+
+                    $.each(response, function (i, n) {
+                        arrNBCResWaterCap.push(n);
+                    });
+
+                    //arrNBCResWaterCap = JSON.stringify(response);
+                    //console.log("arr1: ", arrNBCResWaterCap);
+                    //console.log(Arrobjweew);
+
+
+                },
+                error: function () {
+                    alert('error!');
+                }
+            });
+        }
+
+        $(document).on('change', '.TxtNumberOfUnit', function () {
+
+            CalculateTotalTreatedWater();
+            CalculateTotalFreshWater();
+            CalculateTotalPopulation();
+            CalculateTotalWater();
+            GrandTotal();
+
+            let txtNumberOfUnitVal = $(this).val();
+            let txtPopulationVal = $(this).siblings(".txtPopulation").val();
+            let mulUnitandPop = parseInt(txtNumberOfUnitVal) * parseInt(txtPopulationVal);
+            let txtFreshBasisVal = $(this).parents("td").siblings().find(".txtFreshBasis");
+            let txtTreatedBasisVal = $(this).parents("td").siblings().find(".txtTreatedBasis");
+            for (const item of arrNBCResWaterCap) {
+                if (mulUnitandPop >= item.populationLB && mulUnitandPop <= item.populationUB) {
+                    txtFreshBasisVal.val(item.freshWaterPerCapitaPerDayMax);
+                    txtTreatedBasisVal.val(item.treatedWaterPerCapitaPerDay);
+                }
+            }
+        });
+
+        function FillPopulation() {
+            for (i = 0; i < $(".SelectAccommendation").length; i++) {
+                var str1 = $(".SelectAccommendation option:selected")[i].innerHTML;
+                str1 = str1.substring(str1.indexOf("(") + 1);
+                $(".txtPopulation")[i].value = str1.slice(0, -1);
+            }
+            CalculateTotalTreatedWater();
+            CalculateTotalFreshWater();
+            CalculateTotalPopulation();
+            CalculateTotalWater();
+            GrandTotal();
+
+
+        };
+
+        function GetResidentialFreshAndTreatedValue() {
+            $(".TxtNumberOfUnit").val();
+            $.ajax({
+                //url: '../../Common/GetAllIncomeCategory',
+                url: '@Url.Action("GetAllIncomeCategory", "Common")',
+                dataType: "json",
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                async: true,
+                success: function (response) {
+
+                    let result = response
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+
+                        });
+                        return false;
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+        function RemoveNBCDetailRow(RowId) {
+            if (confirm("Do you want to delete Residential Record?")) {
+                $("#ContainerDivRowId_" + RowId.toString()).remove();
+                CalculateTotalTreatedWater();
+                CalculateTotalFreshWater();
+                CalculateTotalPopulation();
+                CalculateTotalWater();
+                GrandTotal();
+            }
+            return false;
+        }
+
+        function CalculateTotalPopulation() {
+            var AllTotalCost = 0;
+            var TotalItemQuantity = 0;
+            for (i = 0; i < $(".SelectIncomeCategory").length; i++) {
+                var TotalValue = 0;
+                var Population = ($(".txtPopulation")[i].value === undefined || $(".txtPopulation")[i].value === null || $(".txtPopulation")[i].value === '') ? 0 : $(".txtPopulation")[i].value;
+                var NumberOfUnit = ($(".TxtNumberOfUnit")[i].value === undefined || $(".TxtNumberOfUnit")[i].value === null || $(".TxtNumberOfUnit")[i].value === '') ? 0 : $(".TxtNumberOfUnit")[i].value;
+                TotalValue = parseFloat(Population) * parseFloat(NumberOfUnit);
+                $(".TxtTotalPopulation")[i].value = TotalValue.toFixed(2);
+            }
+        };
+
+        function CalculateTotalFreshWater() {
+            var AllTotalCost = 0;
+            var TotalItemQuantity = 0;
+            for (i = 0; i < $(".SelectIncomeCategory").length; i++) {
+                var TotalValue;
+                var FreshBasis = ($(".txtFreshBasis")[i].value === undefined || $(".txtFreshBasis")[i].value === null || $(".txtFreshBasis")[i].value === '') ? 0 : $(".txtFreshBasis")[i].value;
+                var FreshDemand = ($(".txtFreshDemand")[i].value === undefined || $(".txtFreshDemand")[i].value === null || $(".txtFreshDemand")[i].value === '') ? 0 : $(".txtFreshDemand")[i].value;
+                // if (parseInt(FreshBasis) != parseInt(0) && parseInt(FreshDemand) != parseInt(0)) {
+                if (parseInt(FreshBasis) >= parseInt(FreshDemand)) {
+                    var Population = ($(".txtPopulation")[i].value === undefined || $(".txtPopulation")[i].value === null || $(".txtPopulation")[i].value === '') ? 0 : $(".txtPopulation")[i].value;
+                    var NumberOfUnit = ($(".TxtNumberOfUnit")[i].value === undefined || $(".TxtNumberOfUnit")[i].value === null || $(".TxtNumberOfUnit")[i].value === '') ? 0 : $(".TxtNumberOfUnit")[i].value;
+                    TotalValue = (parseFloat(Population) * parseFloat(NumberOfUnit) * parseFloat(FreshDemand)) / parseFloat(1000);
+                    $(".TxtTotalFresh")[i].value = TotalValue.toFixed(2);
+                    $(".txtFreshDemand")[i].style.border = "1px solid #d9dee3";
+                    // $(".txtFreshDemand")[i].css("border", "1px solid #d9dee3");
+
+                }
+                else {
+                    $(".txtFreshDemand")[i].focus();
+                    $(".txtFreshDemand")[i].value = 0;
+                    $(".txtFreshDemand")[i].style.border = "1px solid red";
+                    //alert("Fresh Water Demand can't be greater than Permissible Limit for Fresh Water!")
+                }
+                // }
+            }
+        };
+
+        function CalculateTotalTreatedWater() {
+            var AllTotalCost = 0;
+            var TotalItemQuantity = 0;
+            for (i = 0; i < $(".SelectIncomeCategory").length; i++) {
+                var TotalValue;
+                var TreatedBasis = ($(".txtTreatedBasis")[i].value === undefined || $(".txtTreatedBasis")[i].value === null || $(".txtTreatedBasis")[i].value === '') ? 0 : $(".txtTreatedBasis")[i].value;
+                var TreatedDemand = ($(".txtTreatedDemand")[i].value === undefined || $(".txtTreatedDemand")[i].value === null || $(".txtTreatedDemand")[i].value === '') ? 0 : $(".txtTreatedDemand")[i].value;
+                if (parseInt(TreatedBasis) >= parseInt(TreatedDemand)) {
+                    var Population = ($(".txtPopulation")[i].value === undefined || $(".txtPopulation")[i].value === null || $(".txtPopulation")[i].value === '') ? 0 : $(".txtPopulation")[i].value;
+                    var NumberOfUnit = ($(".TxtNumberOfUnit")[i].value === undefined || $(".TxtNumberOfUnit")[i].value === null || $(".TxtNumberOfUnit")[i].value === '') ? 0 : $(".TxtNumberOfUnit")[i].value;
+                    TotalValue = (parseFloat(Population) * parseFloat(NumberOfUnit) * parseFloat(TreatedDemand)) / parseFloat(1000);
+                    $(".TxtTotalTreated")[i].value = TotalValue.toFixed(2);
+                    $(".txtTreatedDemand")[i].style.border = "1px solid #d9dee3";
+                }
+                else {
+                    $(".txtTreatedDemand")[i].focus();
+                    $(".txtTreatedDemand")[i].value = 0;
+                    $(".txtTreatedDemand")[i].style.border = "1px solid red";
+                    //alert("Treated Water Demand can't be greater than Permissible Limit for Treated Water!")
+                }
+            }
+        };
+
+        function CalculateTotalWater() {
+            var AllTotalCost = 0;
+            var TotalItemQuantity = 0;
+
+            for (i = 0; i < $(".SelectIncomeCategory").length; i++) {
+                var TotalValue;
+                var TotalFresh = ($(".TxtTotalFresh")[i].value === undefined || $(".TxtTotalFresh")[i].value === null || $(".TxtTotalFresh")[i].value === '') ? 0 : $(".TxtTotalFresh")[i].value;
+                var TotalTreated = ($(".TxtTotalTreated")[i].value === undefined || $(".TxtTotalTreated")[i].value === null || $(".TxtTotalTreated")[i].value === '') ? 0 : $(".TxtTotalTreated")[i].value;
+                TotalValue = parseFloat(TotalFresh) + parseFloat(TotalTreated)
+                $(".TxtTotal")[i].value = TotalValue.toFixed(2);
+            }
+
+        };
+
+        function GrandTotal() {
+            var GrandAllNonTotalTreated = 0;
+            var GrandAllNonTotalFresh = 0;
+            var GrandAllNonTotal = 0;
+            for (i = 0; i < $(".SelectIncomeCategory").length; i++) {
+                var T_treated = ($(".TxtTotalTreated")[i].value === undefined || $(".TxtTotalTreated")[i].value === null || $(".TxtTotalTreated")[i].value === '') ? 0 : $(".TxtTotalTreated")[i].value;
+                GrandAllNonTotalTreated = parseFloat(GrandAllNonTotalTreated) + parseFloat(T_treated);
+                var T_fresh = ($(".TxtTotalFresh")[i].value === undefined || $(".TxtTotalFresh")[i].value === null || $(".TxtTotalFresh")[i].value === '') ? 0 : $(".TxtTotalFresh")[i].value;
+                GrandAllNonTotalFresh = parseFloat(GrandAllNonTotalFresh) + parseFloat(T_fresh);
+                var T_tot = ($(".TxtTotal")[i].value === undefined || $(".TxtTotal")[i].value === null || $(".TxtTotal")[i].value === '') ? 0 : $(".TxtTotal")[i].value;
+                GrandAllNonTotal = parseFloat(GrandAllNonTotal) + parseFloat(T_tot);
+            }
+
+            $("#TxtAllTotalFresh").val(GrandAllNonTotalFresh);
+            $("#TxtAllTotalTreated").val(GrandAllNonTotalTreated);
+            $("#TxtAllTotal").val(GrandAllNonTotal);
+
+            var GrandTotalOfBoth = 0;
+            var GrandFreshWater = 0;
+            var GrandTreatedWater = 0;
+            GrandTotalOfBoth = parseFloat(GrandAllNonTotal) + parseFloat($("#TxtAllNonTotal").val());
+            GrandFreshWater = parseFloat($("#TxtAllTotalFresh").val()) + parseFloat($("#TxtAllNonTotalFresh").val());
+            GrandTreatedWater = parseFloat($("#TxtAllTotalTreated").val()) + parseFloat($("#TxtAllNonTotalTreated").val());
+            $("#txtGrandTotalForBoth").val(GrandTotalOfBoth.toFixed(2));
+            $("#txtTotalFreshWater").val(GrandFreshWater.toFixed(2));
+            $("#txtTotalTreatedWater").val(GrandTreatedWater.toFixed(2));
+
+
+        }
+        ///////////////Non Residential NBC Detail////////////////////////////////////////////////////////
+
+        function RemoveNonNBCDetailRow(RowId) {
+            if (confirm("Do you want to delete Non Residential Record?")) {
+                $("#ContainerDivNonRowId_" + RowId.toString()).remove();
+                CalculateTotalNonFreshWater();
+                CalculateTotalNonTreatedWater();
+                CalculateTotalNonWater();
+
+                GrandTotalNon();
+            }
+            return false;
+        }
+
+
+
+        $(document).on('change', '.txtNonNBCPopulation', function () {
+            CalculateTotalNonFreshWater();
+            CalculateTotalNonTreatedWater();
+            CalculateTotalNonWater();
+
+            GrandTotalNon();
+        });
+        $(document).on('change', '.txtNonFreshDemand', function () {
+            CalculateTotalNonFreshWater();
+            CalculateTotalNonTreatedWater();
+            CalculateTotalNonWater(); 
+            GrandTotalNon();
+        });
+        $(document).on('change', '.txtNonTreatedDemand', function () {
+            CalculateTotalNonFreshWater();
+            CalculateTotalNonTreatedWater();
+            CalculateTotalNonWater();
+
+            GrandTotalNon();
+        });
+        function CalculateTotalNonFreshWater() {
+            var AllTotalCost = 0;
+            var TotalItemQuantity = 0;
+            for (i = 0; i < $(".SelectBuildingType").length; i++) {
+                var TotalValue;
+                var FreshBasis = ($(".txtNonFreshBasis")[i].value === undefined || $(".txtNonFreshBasis")[i].value === null || $(".txtNonFreshBasis")[i].value === '') ? 0 : $(".txtNonFreshBasis")[i].value;
+                var FreshDemand = ($(".txtNonFreshDemand")[i].value === undefined || $(".txtNonFreshDemand")[i].value === null || $(".txtNonFreshDemand")[i].value === '') ? 0 : $(".txtNonFreshDemand")[i].value;
+                if ($(".txtNonFreshBasis")[i].value.replace(/\s/g, '').toLowerCase() == asperactual) {
+                    FreshBasis = 300;
+                }
+                else {
+                    FreshBasis = ($(".txtNonFreshBasis")[i].value === undefined || $(".txtNonFreshBasis")[i].value === null || $(".txtNonFreshBasis")[i].value === '') ? 0 : $(".txtNonFreshBasis")[i].value;
+                }
+                
+                if (parseInt(FreshBasis) >= parseInt(FreshDemand)) {
+                    var Population = ($(".txtNonNBCPopulation")[i].value === undefined || $(".txtNonNBCPopulation")[i].value === null || $(".txtNonNBCPopulation")[i].value === '') ? 0 : $(".txtNonNBCPopulation")[i].value;
+                    TotalValue = (parseFloat(Population) * parseFloat(FreshDemand)) / parseFloat(1000);
+                    $(".TxtNonTotalFresh")[i].value = TotalValue.toFixed(2);
+                    $(".txtNonFreshDemand")[i].style.border = "1px solid #d9dee3";
+                }
+                else {
+                    $(".txtNonFreshDemand")[i].focus();
+                    $(".txtNonFreshDemand")[i].value = 0;
+                    $(".txtNonFreshDemand")[i].style.border = "1px solid red";
+                    // alert("Fresh water Demand can't be greater than Permissible Limit for Fresh Water!")
+                }
+            }
+        };
+
+        function CalculateTotalNonTreatedWater() {
+            var AllTotalCost = 0;
+            var TotalItemQuantity = 0;
+            for (i = 0; i < $(".SelectBuildingType").length; i++) {
+                var TotalValue;
+
+                var TreatedBasis = ($(".txtNonTreatedBasis")[i].value === undefined || $(".txtNonTreatedBasis")[i].value === null || $(".txtNonTreatedBasis")[i].value === '') ? 0 : $(".txtNonTreatedBasis")[i].value;
+                var TreatedDeman = ($(".txtNonTreatedDemand")[i].value === undefined || $(".txtNonTreatedDemand")[i].value === null || $(".txtNonTreatedDemand")[i].value === '') ? 0 : $(".txtNonTreatedDemand")[i].value;
+                if ($(".txtNonTreatedBasis")[i].value.replace(/\s/g, '').toLowerCase() == asperactual) {
+                    TreatedBasis = 150;
+                }
+                else { 
+                    TreatedBasis = ($(".txtNonTreatedBasis")[i].value === undefined || $(".txtNonTreatedBasis")[i].value === null || $(".txtNonTreatedBasis")[i].value === '') ? 0 : $(".txtNonTreatedBasis")[i].value;
+                }
+                if (parseInt(TreatedBasis) >= parseInt(TreatedDeman)) {
+                    var Population = ($(".txtNonNBCPopulation")[i].value === undefined || $(".txtNonNBCPopulation")[i].value === null || $(".txtNonNBCPopulation")[i].value === '') ? 0 : $(".txtNonNBCPopulation")[i].value;
+                    TotalValue = (parseFloat(Population) * parseFloat(TreatedDeman)) / parseFloat(1000);
+                    $(".TxtNonTotalTreated")[i].value = TotalValue.toFixed(2);
+
+                    $(".txtNonTreatedDemand")[i].style.border = "1px solid #d9dee3";
+                }
+                else {
+                    $(".txtNonTreatedDemand")[i].focus();
+                    $(".txtNonTreatedDemand")[i].value = 0;
+                    $(".txtNonTreatedDemand")[i].style.border = "1px solid red";
+                    // alert("Treated Water Demand can't br greater than Permissible Limit for Treated Water!")
+                }
+
+            }
+        };
+
+        function CalculateTotalNonWater() {
+            var AllTotalCost = 0;
+            var TotalItemQuantity = 0;
+            for (i = 0; i < $(".SelectBuildingType").length; i++) {
+                var TotalValue;
+                // var TotalPopulation = $(".txtNonNBCPopulation")[i].value;
+                var TotalFresh = ($(".TxtNonTotalFresh")[i].value === undefined || $(".TxtNonTotalFresh")[i].value === null || $(".TxtNonTotalFresh")[i].value === '') ? 0 : $(".TxtNonTotalFresh")[i].value;
+                var TotalTreated = ($(".TxtNonTotalTreated")[i].value === undefined || $(".TxtNonTotalTreated")[i].value === null || $(".TxtNonTotalTreated")[i].value === '') ? 0 : $(".TxtNonTotalTreated")[i].value;
+                TotalValue = parseFloat(TotalFresh) + parseFloat(TotalTreated)
+                $(".TxtNonTotal")[i].value = TotalValue.toFixed(2);
+            }
+
+        };
+
+        function GrandTotalNon() {
+            var GrandAllNonTotalTreated = 0;
+            var GrandAllNonTotalFresh = 0;
+            var GrandAllNonTotal = 0;
+            for (i = 0; i < $(".SelectBuildingType").length; i++) {
+                var Ntreated_t = ($(".TxtNonTotalTreated")[i].value === undefined || $(".TxtNonTotalTreated")[i].value === null || $(".TxtNonTotalTreated")[i].value === '') ? 0 : $(".TxtNonTotalTreated")[i].value;
+                GrandAllNonTotalTreated = parseFloat(GrandAllNonTotalTreated) + parseFloat(Ntreated_t);
+                var NTfresh = ($(".TxtNonTotalFresh")[i].value === undefined || $(".TxtNonTotalFresh")[i].value === null || $(".TxtNonTotalFresh")[i].value === '') ? 0 : $(".TxtNonTotalFresh")[i].value;
+                GrandAllNonTotalFresh = parseFloat(GrandAllNonTotalFresh) + parseFloat(NTfresh);
+                var TNTotal = ($(".TxtNonTotal")[i].value === undefined || $(".TxtNonTotal")[i].value === null || $(".TxtNonTotal")[i].value === '') ? 0 : $(".TxtNonTotal")[i].value;
+                GrandAllNonTotal = parseFloat(GrandAllNonTotal) + parseFloat(TNTotal);
+            }
+
+            $("#TxtAllNonTotalFresh").val(GrandAllNonTotalFresh);
+            $("#TxtAllNonTotalTreated").val(GrandAllNonTotalTreated);
+            $("#TxtAllNonTotal").val(GrandAllNonTotal);
+
+            var GrandTotalOfBoth = 0;
+            var GrandFreshWater = 0;
+            var GrandTreatedWater = 0;
+            GrandTotalOfBoth = parseFloat(GrandAllNonTotal) + parseFloat($("#TxtAllTotal").val())
+            GrandFreshWater = parseFloat($("#TxtAllTotalFresh").val()) + parseFloat($("#TxtAllNonTotalFresh").val());
+            GrandTreatedWater = parseFloat($("#TxtAllTotalTreated").val()) + parseFloat($("#TxtAllNonTotalTreated").val());
+            $("#txtGrandTotalForBoth").val(GrandTotalOfBoth.toFixed(2));
+            $("#txtTotalFreshWater").val(GrandFreshWater.toFixed(2));
+            $("#txtTotalTreatedWater").val(GrandTreatedWater.toFixed(2));
+
+
+        }
+        //////////////////////DropDown /////////////////////////////////////////////
+
+
+        function GetAllIncomeCategory() {
+            $.ajax({
+                // url: '../../Common/GetAllIncomeCategory',
+                url: '@Url.Action("GetAllIncomeCategory", "Common")',
+                dataType: "json",
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                async: true,
+                success: function (response) {
+                    $("#SelectIncomeCategory").empty();
+                    $("#SelectIncomeCategory").append($("<option></option>").val(-1).html('- - Select - -'));
+                    let result = response
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#SelectIncomeCategory').append('<option value="' + state.incomeCategoryCode + '">' + state.incomeCategory + '</option>');
+                        });
+                        $("#SelectIncomeCategory").val(-1);
+                        $("#SelectIncomeCategory").trigger("chosen:updated");
+                        GetAllNBCAccommodationType();
+                        return false;
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+        function GetAllNBCBuildingType() {
+            $.ajax({
+                // url: '../../Common/GetAllNBCBuildingType',
+                url: '@Url.Action("GetAllNBCBuildingType", "Common")',
+                dataType: "json",
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                async: true,
+                success: function (response) {
+                    $("#SelectBuildingType").empty();
+                    $("#SelectBuildingType").append($("<option></option>").val(-1).html('- - Select - -'));
+                    let result = response
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            if (state.buildingType.trim().toUpperCase() != 'Kitchen,Laundary and clinical Water'.trim().toUpperCase()) {
+                                $('#SelectBuildingType').append('<option value="' + state.buildingTypeCode + '">' + state.buildingType + ', FW :- ' + state.freshWaterLPHD + ' TW :- ' + state.treatedWaterLPHD + '</option>');
+                            }
+                            else {
+                                $('#SelectBuildingType').append('<option value="' + state.buildingTypeCode + '">' + state.buildingType + ', FW :- ' + limitTxt + ' TW :- ' + limitTxt + '</option>');
+                            }
+                        });
+                        $("#SelectBuildingType").val(-1);
+                        $("#SelectBuildingType").trigger("chosen:updated");
+                        GetAllResidentialNBCDetail();
+                        return false;
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+        function GetAllNBCAccommodationType() {
+            $.ajax({
+                //  url: '../../Common/GetAllNBCAccommodationType',
+                url: '@Url.Action("GetAllNBCAccommodationType", "Common")',
+                dataType: "json",
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                async: true,
+                success: function (response) {
+                    $("#SelectAccommendation").empty();
+                    $("#SelectAccommendation").append($("<option></option>").val(-1).html('- - Select - -'));
+                    let result = response
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#SelectAccommendation').append('<option value="' + state.accommodationTypeID + '">' + state.accommodationType + ' (' + state.population + ')</option>');
+                            //  $('#SelectAccommendation').append('<option value="' + state.accommodationTypeID + '">' + state.accommodationType + '</option>');
+                        });
+                        $("#SelectAccommendation").val(-1);
+                        $("#SelectAccommendation").trigger("chosen:updated");
+                        GetAllNBCBuildingType();
+                        return false;
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+
+        function AppAttachement(Type) {
+            let id = $('#ApplicationCode').val();
+
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("AppNBCDetailsPost", "AppBasicDetails")',
+                // url: '../Home/TestApp',
+                data: { "appCode": id, "Type": Type },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    //   alert("success");
+
+                    if (data.result = 'Redirect') {
+                        window.location = data.url;
+                    }
+
+                    return false;
+
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(errorThrown);
+                    // $("#messageForErrorAppBasic").html('error');
+                }
+            });
+        }
+    </script>
+
+}

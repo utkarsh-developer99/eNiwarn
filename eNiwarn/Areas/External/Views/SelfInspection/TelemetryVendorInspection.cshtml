@@ -1,0 +1,266 @@
+﻿@model eNiwarn.Domain.Entities.PP.SelfCompliance.TelemetryVendorDetail
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+                        <div class="px-lg-4">
+                            @await Html.PartialAsync("~/Areas/External/Views/AppBasicDetails/_ProjectDetails.cshtml")
+                        </div>
+                        @using (Html.BeginForm("UpsertTelemetryDetails", "SelfInspection", FormMethod.Post, new { id = "Id_FormPost_SCDetail", enctype = "multipart/form-data" }))
+                        {
+                            <div class="container">
+
+                                <h2 class="headingH2">Telemetry Details</h2>
+                                <div class="row">
+                                    <div class="col-lg-4 mb-3">
+                                        <label for="TelemetrySystemInstalled" class="form-label"> Telemetry System Installed <span class="text-danger">*</span></label>
+                                        @Html.DropDownListFor(model => model.TelementryInstalled, new SelectList(ViewBag.TelemetryDropdown, "Int_Value", "Name"), " - -Select - -", new { @class = "form-select", id = "ddlTelemetryInstalled" })
+                                        @Html.ValidationMessageFor(model => model.TelementryInstalled, "", new { @class = "text-danger", id = "vldTelementryInstalled" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3 Telemetry_Remarks_NO">
+                                        <label for="WFMRemarks_If_No" class="form-label">Remarks </label>
+                                        @Html.EditorFor(model => model.TelemetryRemarks, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtTelemetryRemarks", required = "required" } })
+                                        @Html.ValidationMessageFor(model => model.TelemetryRemarks, "", new { @class = "text-danger", id = "vldTelemetryRemarks" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label for="TelFilePdf" class="form-label">Data File (Pdf) <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            @Html.TextBoxFor(model => model.TelFilePdf, "", new { @class = "form-control bggray DisableOnNo", disabled = "disabled", type = "file", id = "TelFilePdf", onchange = "return OnPdfFileUpload(this); " })
+                                            @if (Model.TelemetryVendorID != new Guid() && Model.TelFilePdfPath != null && Model.TelFilePdfPath != "")
+                                            {
+                                                <a target="_blank" href="javascript:void(0)" onclick="TelOpenPdf('@Model.TelFilePdfPath','TelFilePdfPath_1')" id="TelFilePdfPath_1">
+                                                    <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                        @Html.ValidationMessageFor(model => model.TelFilePdf, "", new { @class = "text-danger", id = "TelemetryPdf" })
+                                    </div>    
+                                </div>
+                                <div class="row">
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="VendorName">Vendor Name <span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.VendorName, new { htmlAttributes = new { @class = "form-control bggray DisableOnNo", type = "text", disabled = "disabled" } })
+                                        @Html.ValidationMessageFor(model => model.VendorName, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="VendorEmail">Vendor Email <span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.VendorEmail, new { htmlAttributes = new { @class = "form-control bggray DisableOnNo", type = "text", disabled = "disabled" } })
+                                        @Html.ValidationMessageFor(model => model.VendorEmail, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="VendorContactNo">Vendor Contact No <span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.VendorContactNo, new { htmlAttributes = new { @class = "form-control bggray DisableOnNo", type = "text", disabled = "disabled" } })
+                                        @Html.ValidationMessageFor(model => model.VendorContactNo, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="TelemetryUrl">Vendor Telemetry Url <span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.TelemetryUrl, new { htmlAttributes = new { @class = "form-control bggray DisableOnNo", type = "text", disabled = "disabled" } })
+                                        @Html.ValidationMessageFor(model => model.TelemetryUrl, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="TelemetryID">Vendor Telemetry Id <span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.TelemetryID, new { htmlAttributes = new { @class = "form-control bggray DisableOnNo", type = "text", disabled = "disabled" } })
+                                        @Html.ValidationMessageFor(model => model.TelemetryID, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="TelemetryPassword">Vendor Telemetry Password <span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.TelemetryPassword, new { htmlAttributes = new { @class = "form-control bggray DisableOnNo", type = "text", disabled = "disabled" } })
+                                        @Html.ValidationMessageFor(model => model.TelemetryPassword, "", new { @class = "text-danger" })
+                                    </div>
+
+
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div>
+                                    @if (Model.AppCode != 0)
+                                    {
+                                        @Html.HiddenFor(model => model.RaiseQuerySelfInspectionId)
+                                        @Html.HiddenFor(model => model.SelfComplianceID)
+                                        @Html.HiddenFor(model => model.SelfInspectionID)
+                                        @Html.HiddenFor(model => model.TelemetryVendorID)
+                                        @Html.HiddenFor(model => model.AppCode)
+                                        <input type="hidden" id="SaveDraft" name="SaveDraft" />
+                                        @if (Model.RaiseQuerySelfInspectionId != null && Model.RaiseQuerySelfInspectionId != new Guid())
+                                        {
+                                            <div class="col-lg-12 mb-3">
+                                                <label for="WFMInstalledNos" class="form-label"> Raise Query Response <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.RaiseQueryResponse, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+                                                @Html.ValidationMessageFor(model => model.RaiseQueryResponse, "", new { @class = "text-danger" })
+                                            </div>
+                                        }
+                                        <div class="my-3 text-end">
+                                            @if (Model.RaiseQuerySelfInspectionId != null && Model.RaiseQuerySelfInspectionId != new Guid())
+                                            {
+                                                <button type="submit" class="btnNext btn-next" name="SaveDraft1" value="Next">Update</button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btnNext btn-prev" name="SaveDraft1" value="Prev" id="btnPrevious">Prev</button>
+                                                <button type="submit" class="btnNext btn-draft" name="SaveDraft1" value="Save">Save Draft</button>
+                                                <button type="submit" class="btnNext btn-next" name="SaveDraft1"  value="Next">Next</button>
+                                            }
+                                        </div>
+
+
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- / Content -->
+</div>
+<script type="text/javascript">
+    $("#ddlTelemetryInstalled").change(function () {
+        if (this.value == 1) {
+            $("#txtTelemetryRemarks").removeAttr("required");
+            $("#vldTelemetryRemarks").hide();
+            $(".DisableOnNo").removeAttr("disabled").removeClass("bggray");                
+        } else {
+            $("#txtTelemetryRemarks").attr("required", "required");
+            $("#vldTelemetryRemarks").show();
+            $(".DisableOnNo").attr("disabled", "disabled").addClass("bggray");
+            $(".DisableOnNo").val('');
+            $("#TelFilePdfPath_1").hide();
+        }
+    });
+    $(document).ready(function () {
+          var IsButtonClick = false;
+          var buttonValue = '';
+          $('.btn-prev, .btn-draft, .btn-next').on('click', function (e) {
+                buttonValue = $(this).val();
+            if (buttonValue == 'Prev') { 
+                    IsButtonClick = true;
+                 }
+            });
+
+            $('#Id_FormPost_SCDetail').on('submit', function (e) {
+               $('input[name="SaveDraft"]').val(buttonValue);
+            if (IsButtonClick && buttonValue === 'Prev') {
+                $("#ddlTelemetryInstalled").removeAttr("required");
+                $("#vldTelementryInstalled").hide(); 
+                $("#txtTelemetryRemarks").removeAttr("required");
+                $("#vldTelemetryRemarks").hide();
+
+                $("#ddlTelemetryInstalled").rules("remove", "required");
+                $("#txtTelemetryRemarks").rules("remove", "required"); 
+                return true;
+            }
+                if (!IsButtonClick) {
+                   
+                    e.preventDefault(); // Prevent default form submission
+                    let Msg1 = "Are you sure want to submit Telemetry Details and move to next Stage?";
+            swal({
+                text: Msg1,
+                imageUrl: '../../images/question.png', // Replace with your own image URL
+                imageWidth: 100,
+                imageHeight: 100,
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                        confirmButtonText: 'Ok',
+                        cancelButtonText: "Cancel"
+                    }).then(function (isConfirm) {
+                        if (isConfirm.value === true) {
+                             var form = $('#Id_FormPost_SCDetail');
+                                if (form.valid()) {
+                                    // Show loader
+                        showLoader();
+
+                                    // Submit the form
+                                   // form.submit();
+                                 
+                                    // Mark button click as true and set the button value
+                                    IsButtonClick = true;
+                                    $('#Id_FormPost_SCDetail').off('submit').submit();
+                                } else {
+                                    // Form is not valid, prevent form submission
+                                    swal('Error!', 'Please fill out all required fields correctly.', 'error');
+                                    hideLoader();
+                                    return false;
+                    }
+                           
+                } else {
+                            hideLoader();
+                    return false;
+                }
+                    }).catch(function (reason) {
+                        hideLoader();
+                        return false;
+            });
+                      
+                }
+        });
+        if ('@Html.Raw(Model.TelFilePdfPath)' != "") {
+            $('#TelFilePdf').attr("data-val", "false");
+        }
+        var IsInstalled = '@Html.Raw(Model.TelementryInstalled)';
+        if (IsInstalled == "1") {
+            $("#txtTelemetryRemarks").removeAttr("required");
+            $("#vldTelemetryRemarks").hide();
+            $(".DisableOnNo").removeAttr("disabled").removeClass("bggray");
+        } else {
+            $("#TelFilePdfPath_1").hide();
+        }
+    
+    });
+    function OnPdfFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedPDF", "SelfInspection")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.messsageD, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+
+    function TelOpenPdf(filePath) {
+        var baseUrl = '@Url.Action("ViewFile", "AllFile")';
+        var url = baseUrl + "?fileName=" + encodeURIComponent(filePath);
+        window.location.href = url;
+    }
+     
+    // function TelOpenPdf(fullPath, attachmentID) {
+    //     var url = "../../SelfCompliance/ViewFile?fileName=" + encodeURIComponent(fullPath);
+    //     document.getElementById(attachmentID).href = url;
+    // }
+</script>

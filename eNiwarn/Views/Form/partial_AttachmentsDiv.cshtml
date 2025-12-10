@@ -1,0 +1,841 @@
+﻿
+
+
+<div class="container-xxl" id="AttachmentsDiv">
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-dissable mb-0">
+                <div class="card-body">
+
+                    <div class="" id="Attachments">
+
+
+                        <!-- Basic Layout -->
+                        <div class="row bg-f9">
+                            <div class="col-xl">
+                                <div class="mb-4">
+                                    <div class="col-lg-4 col-md-6">
+
+                                        <div class="mt-3">
+                                            <!-- Button trigger modal -->
+                                            <button type="button"
+                                                    class="btn btn-primary modalbtn"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#attachmentsModal" style="display:none;">
+                                                Launch modal
+                                            </button>
+
+                                            <!-- Modal -->
+                                            <div class="modal" id="attachmentsModal" tabindex="-1" aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered" role="document">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <!-- <h5 class="modal-title" id="modalCenterTitle">Modal as a alert</h5> -->
+                                                            <button type="button"
+                                                                    class="btn-close"
+                                                                    data-bs-dismiss="modal"
+                                                                    aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <div class="row">
+                                                                <p>
+                                                                    <a class="btn btn-primary btn-sm" onclick="zoomIn()">ZoomIn</a>
+                                                                    <a class="btn btn-primary btn-sm" onclick="zoomOut()">ZoomOut</a>
+                                                                </p>
+                                                                @*<a class="btn btn-success btn-sm" onclick="resetImage()">Reset Image</a>*@
+                                                                <br />
+                                                                <img width="250" id="modelImageShow" alt="image" />
+                                                            </div>
+
+                                                        </div>
+                                                        @*<div class="modal-footer" style="justify-content: center;">
+                                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                                        Close
+                                                        </button>
+
+                                                        </div>*@
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-body container">
+                                        <h2 class="headingH2">Attachments </h2>
+                                        <form class="row" id="FormAttachmentsSerialize" enctype="multipart/form-data">
+                                            <div class="table-responsive AttachmentsFields">
+                                                <table class="table table-bordered table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Sr.</th>
+                                                            <th>Attachment Name</th>
+                                                            <th>Information</th>
+                                                            <th>Remarks</th>
+                                                            <th>Action</th>
+                                                            <th>Preview</th>
+                                                        </tr>
+                                                    </thead>
+
+                                                    <tbody id="AttachmentsFieldsTBody">
+                                                    </tbody>
+
+                                                </table>
+                                            </div>
+                                            <div class="my-3 text-end">
+                                                <input type="hidden" id="AttachmentTypeCode" />
+                                                <input type="hidden" id="OldPath" />
+                                                @*<button type="button" class="btnNext btn-back">back</button>*@
+                                         
+                                                <button type="button" class="btnNext btn-prev">Prev</button>
+                                                <button type="button" class="btnNext btn-draft">Save Draft</button>
+                                                <button type="button" onclick="attachmentsFieldsTBodyNext();" class="btnNext btn-next">Next</button>
+                                                @*<button type="button" class="btnNext btn-cancel">cancel</button>*@
+                                            </div>
+                                        </form>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+
+<script id="attchemnetloadedit"></script>
+
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        ApplicationAttachmentsSamePage();
+    });
+
+    // #region Final Submission Data 
+
+     function FinalSubmisssion(appCode) {
+        $.ajax({
+            url: '../../PP/FinalSubmissionByAppaCode',
+            type: "POST",
+            data: { "AppCode": appCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (response) {
+              //  BasicAppTypeName = response.applicationBasicDetails.applicationType.appTypeDesc;
+              // console.log(response);
+                //detailsDataBind();
+               
+                const dataAppend = `     <tr class="table-active">
+                                                                    <th colspan="4">App. Basic Details</th>
+                                                                </tr>
+
+                                                                     <tr>
+                                                                        <td colspan="2">PROJECT NAME:</td>
+                                                                                    <td colspan="2">${response.applicationBasicDetails.projectName}</td>
+                                                                    </tr>
+
+                                                                <tr class="table-active">
+                                                                    <th colspan="4">Location Details</th>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">APPLICATION PURPOSE NAME:</td>
+                                                                            <td colspan="2">${response.applicationBasicDetails.applicationPurpose.appPurposeDesc}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">APPLICATION TYPE NAME:</td>
+                                                                                    <td colspan="2">${response.applicationBasicDetails.applicationType.appTypeDesc}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">WATER QUALITY TYPE:</td>
+                                                                                <td colspan="2">${response.applicationBasicDetails.waterQualityType.waterQualityDesc}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">WHETHER THE PROJECT FALLS IN WETLAND AREA:</td>
+                                                                            <td colspan="2">${response.applicationBasicDetails.isWetLandArea = 'Y' ? 'YES' : 'NO'}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">APPLIATION TYPE CATEGORY :</td>
+                                                                                <td colspan="2">${response.applicationBasicDetails.applicationTypeCategory.appTypeCatDesc}</td>
+                                                                </tr>
+
+                                                                <tr>
+                                                                    <td colspan="2">WHETHER INDUSTRY IS MSME :</td>
+                                                                            <td colspan="2">${response.applicationBasicDetails.whetherIndustryIsMSME = 'Y' ? 'YES' : 'NO'}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">MSME TYPE :</td>
+                                                                                <td colspan="2">${response.applicationBasicDetails.msmeTypeDesc}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">WHETHER GROUND WATER UTILIZATION FOR :</td>
+                                                                          <td colspan="2">${response.applicationBasicDetails.weatherGWUtilizationDesc}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                        <td colspan="2">WHETHER NOC OBTAINED FOR EXISTING USAGE OF GROUNDWATER :</td>
+                                                                            <td colspan="2">${response.applicationBasicDetails.isExistingNOC = 'Y' ? 'YES' : 'NO'}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">Old NOC :</td>
+                                                                                <td colspan="2">${response.applicationBasicDetails.existingNOCNumber}</td>
+                                                                </tr>
+                                                                    <tr>
+                                                                        <td colspan="2">Old NOC Attatchment:</td>
+                                                                                    <td colspan="2">${response.applicationBasicDetails.existingNOCNumber}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="2">DATE OF COMMENCEMENT :</td>
+                                                                                <td colspan="2">${response.applicationBasicDetails.dateOfCommencementExistingNOC}</td>
+                                                                    </tr>
+                                                                <tr>
+                                                                    <td colspan="2">GREEN BELT AREA (SQ METER) :</td>
+                                                                        <td colspan="2">${response.applicationBasicDetails.greenBeltArea}</td>
+                                                                </tr>
+                                                                 <tr>
+                                                                        <td colspan="2">No Of Existing GW Abstraction Structures :</td>
+                                                                            <td colspan="2">${response.applicationBasicDetails.noOfExistingGWAbstractionStructures}</td>
+                                                                </tr>
+                                                                 <tr>
+                                                                    <td colspan="2">No Of Proposed GW Abstraction Structures :</td>
+                                                                        <td colspan="2">${response.applicationBasicDetails.noOfProposedGWAbstractionStructures}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">ADDRESS :</td>
+                                                                            <td colspan="2">${response.applicationBasicDetails.address}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">STATE :</td>
+                                                                        <td colspan="2">${response.applicationBasicDetails.states.stateName}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">DISTRICT :</td>
+                                                                            <td colspan="2">${response.applicationBasicDetails.districts.districtName}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">SUB-DISTRICT (BLOCKS) :</td>
+                                                                        <td colspan="2">${response.applicationBasicDetails.subDistrictBlocks.blockName}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">LATITUDE :</td>
+                                                                            <td colspan="2">${response.applicationBasicDetails.latitude}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">LONGITUDE :</td>
+                                                                            <td colspan="2">${response.applicationBasicDetails.longitude}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="2">PINCODE  :</td>
+                                                                                <td colspan="2">${response.applicationBasicDetails.pincode}</td>
+                                                                </tr>
+
+                                                            `;
+                         $("#BreakupofWaterRequirement_TableData_Usage").empty();
+                        $("#BreakupofWaterRequirement_TableData_ACTIVITY").empty();
+                        $("#BreakupofWaterRequirement_TableData_Availability").empty();
+                $("#appBasicDetails_TableData").empty();
+                $("#appBasicDetails_TableData").append(dataAppend);
+                
+                for (let i = 0; i < response.applicationWaterRequirements.length; i++) {
+                    if (response.applicationWaterRequirements[i].waterRequirementCategoryCode == 1) {
+                        // console.log("activity",response[i]);
+                        $("#BreakupofWaterRequirement_TableData_ACTIVITY").append(`<tr>
+                                                         <td>${response.applicationWaterRequirements[i].waterRequirementActivityName}</td>
+                                                             <td>${response.applicationWaterRequirements[i].exitingQuantumPerDay}</td>
+                                                             <td>${response.applicationWaterRequirements[i].proposedQuantumPerDay}</td>
+                                                             <td>${response.applicationWaterRequirements[i].quantumTotalPerDay}</td>
+                                                         <td>${response.applicationWaterRequirements[i].noOfOperationalDays}</td>
+                                                         <td>${response.applicationWaterRequirements[i].annualQuantum}</td>
+                                                 </tr>`);
+                    }
+                    if (response.applicationWaterRequirements[i].waterRequirementCategoryCode == 2) {
+                        // console.log("availbility", response[i]);
+                       
+                        $("#BreakupofWaterRequirement_TableData_Availability").append(`<tr>
+                                                             <td>${response.applicationWaterRequirements[i].waterRequirementActivityName}</td>
+                                                         <td>${response.applicationWaterRequirements[i].exitingQuantumPerDay}</td>
+                                                                 <td>${response.applicationWaterRequirements[i].proposedQuantumPerDay}</td>
+                                                                 <td>${response.applicationWaterRequirements[i].quantumTotalPerDay}</td>
+                                                         <td>${response.applicationWaterRequirements[i].noOfOperationalDays}</td>
+                                                             <td>${response.applicationWaterRequirements[i].annualQuantum}</td>
+                                                 </tr>`);
+                    }
+                    if (response.applicationWaterRequirements[i].waterRequirementCategoryCode == 3) {
+                        // console.log("usage", response[i]);
+
+                        $("#BreakupofWaterRequirement_TableData_Usage").append(`<tr>
+                                                     <td>${response.applicationWaterRequirements[i].waterRequirementActivityName}</td>
+                                                          <td>${response.applicationWaterRequirements[i].exitingQuantumPerDay}</td>
+                                                                 <td>${response.applicationWaterRequirements[i].proposedQuantumPerDay}</td>
+                                                                 <td>${response.applicationWaterRequirements[i].quantumTotalPerDay}</td>
+                                                 <td>${response.applicationWaterRequirements[i].noOfOperationalDays}</td>
+                                                     <td>${response.applicationWaterRequirements[i].annualQuantum}</td>
+                                             </tr>`);
+                    }
+                }
+
+                if (response.applicationExistingGWStructures[0].applicationCode != 0) {
+                    let index = 1;
+                    $("#GroundwaterAbstractionStructureExisting_TableData").empty();
+                    for (const item of response.applicationExistingGWStructures) {
+                        //console.log(item);
+                        $("#GroundwaterAbstractionStructureExisting_TableData").append(`
+                                                            <tr>
+                                                                <td>${item.typeOfAbstStructDesc}</td>
+                                                                <td>${item.yearOfConstruction} </td>
+                                                                <td>${item.depthMeter}</td>
+                                                                <td>${item.whetherFittedWithWaterMeterDetail}</td>
+
+                                                            </tr>
+                                                        `);
+                        index++;
+                    }
+                }
+
+                if (response.applicationProposedGWStructures[0].applicationCode != 0) {
+                    let index = 1;
+                    $("#GroundwaterAbstractionStructureProposed_TableData").empty();
+                    for (const item of response.applicationProposedGWStructures) {
+                        // console.log(item);
+                        $("#GroundwaterAbstractionStructureProposed_TableData").append(`
+                                                                <tr>
+                                                                    <td>${index}</td>
+                                                                    <td>${item.typeOfAbstStructDesc}</td>
+                                                                </tr>
+                                                            `);
+                        index++;
+                    }
+                }
+
+                $("#DeWateringExisting_TableData").empty();
+            
+                $("#DeWateringExistingList_TableData").empty();
+                if (response.dewateringExistingStructures[0].applicationCode != 0) {
+
+                    let headDewateringExisting = `<tr class="table-active">
+                                                <th colspan="4">InfraStructure Unit De-Watering Requirement and Existing Structure Detail</th>
+                                            </tr>`;
+                    let DeWateringExisting_Data = `<tr>
+                                <td colspan="2">DE-WATERING REQUIRED, WHETHER THE GROUNDWATER TABLE WILL BE INTERSECTED: </td>
+                                                <td colspan="2">${response.dewateringExistingDetails.deWateringGWIntersected == 1 ? 'Yes' : 'No'}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">DEPTH TO WATER LEVEL(M BGL): </td>
+                                        <td colspan="2">${response.dewateringExistingDetails.depthToWaterLevelMBGL}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">DEPTH UPTO WHICH DEWATERING PROPOSED(M BGL): </td>
+                                        <td colspan="2">${response.dewateringExistingDetails.depthDewateringProposedMBGL}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">NO. OF DAYS FOR DEWATERING: </td>
+                                    <td colspan="2">${response.dewateringExistingDetails.noDaysForDewatering}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">ESTIMATED QUANTITY OF GROUND WATER TO BE DEWATERD (Per/Days): </td>
+                                    <td colspan="2">${response.dewateringExistingDetails.estimatedGWQtyDewateredPerDay}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">ESTIMATED QUANTITY OF GROUND WATER TO BE DEWATERD (Per/Year): </td>
+                                        <td colspan="2">${response.dewateringExistingDetails.estimatedGWQtyDewateredPerYear}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">PROPOSED UTILIZATION OF DEWATERED WATER(S): </td>
+                                        <td colspan="2">${response.dewateringExistingDetails.proposedUtilizationOfDewatering}</td>
+                            </tr>
+                             <tr>
+                                <td colspan="2">No Of Existing De-watering Structures: </td>
+                                        <td colspan="2">${response.dewateringExistingDetails.noOfExistingDewateringStructures}</td>
+                            </tr>
+                                 <tr>
+                                        <td colspan="2">No Of Proposed De-watering Structures: </td>
+                                            <td colspan="2">${response.dewateringExistingDetails.noOfProposedDewateringStructures}</td>
+                                </tr>
+                `;
+                    let deWateringListDatahead = ` <tr class="table-active">
+                                                <th colspan="4">Number Of Existing Structures</th>
+                                            </tr>
+
+                                            <tr class="table-active">
+                                                <th class="W-500">TYPE OF STRUCTURE: </th>
+                                                <th class="W-500">YEAR OF CONSTRUCTION: </th>
+                                                <th class="W-500" colspan="2">DEPTH (METER): </th>
+                                            </tr>`;
+
+
+                    $("#DeWateringExisting_TableData").append(headDewateringExisting);
+                     $("#DeWateringExisting_TableData").append(DeWateringExisting_Data);
+                    $("#DeWateringExistingList_TableData").append(deWateringListDatahead);
+                    let index = 1;
+
+                    for (const item of response.dewateringExistingStructures) {
+                        //console.log(item);
+                        
+                        $("#DeWateringExistingList_TableData").append(`
+                                                            <tr>
+                                                                    <td>${item.typeOfAbstStructDesc}</td>
+                                                                    <td>${item.yearOfConstruction} </td>
+                                                                <td colspan='2'>${item.depthMeter}</td>
+                                                            </tr>
+                                                            </tr>
+                                                            </tr>
+                                                        `);
+                        index++;
+                    }
+                }
+                let headdeWateringExistingList = `<tr class="table-active">
+                                            <th colspan="4">Infrastructure Unit De-Watering Proposed Structure Detail:</th>
+                                        </tr>
+                                        <tr class="table-active">
+                                            <th colspan="4">Number Of Proposed Structures</th>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4" class="w-500">TYPE OF STRUCTURE</td>
+                                        </tr>`;
+                if (response.dewateringProposedStructures[0].applicationCode != 0) {
+                    $("#DeWateringProposedList_TableData").empty();
+                    $("#DeWateringProposedList_TableData").append(headdeWateringExistingList);
+                    let index = 1;
+
+                    for (const item of response.dewateringProposedStructures) {
+                        //console.log(item);
+                        $("#DeWateringProposedList_TableData").append(`
+                                                        <tr>
+                                                             <td colspan="2">${index}</td>
+                                                          <td colspan="2">${item.typeOfAbstStructDesc}</td>
+                                                        </tr>
+                                                      
+                                                    `);
+                        index++;
+                    }
+                }
+
+                $("#Attachments_TableData").empty();
+                let headAttatchmentsData = `<tr class="table-active">
+                                                <th colspan="4">Attachments</th>
+                                            </tr>
+
+                                            <tr>
+                                                <td colspan="" class="w-500">NAME</td>
+                                                <td colspan="" class="w-500">Remark</td>
+                                                <td colspan="2" class="w-500">File</td>
+                                            </tr>`;
+                                            $("#Attachments_TableData").append(headAttatchmentsData);
+                for (let item of response.attachments) {
+                    $("#Attachments_TableData").append(`<tr>
+                                            <td colspan="">${item.attachmentName}</td>
+                                                <td colspan="">${item.remark}</td>
+                                                <td colspan="2"><a target="_blank" href="../../${item.filePath}"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span></td>
+                                           
+
+                            </tr>`);
+                }
+
+                let headNBCR = ` <tr class="table-active">
+                                                                    <th colspan="12">NBC RESIDENTIAL APPLICATION DETAIL</th>
+                                                                </tr>
+                                                                <tr>
+            <td>Income </td>
+            <td>Accommendation </td>
+            <td>Population </td>
+            <td>Unit </td>
+            <td>Total Population </td>
+            <td>Fresh Basis </td>
+            <td>Fresh Demand </td>
+            <td>Treated Basis </td>
+            <td>Treated Demand </td>
+            <td>Total Fresh </td>
+            <td>Total Treated </td>
+            <td>Total </td>
+                </tr>
+            `;
+                if (response.nBCDataDetails[0].isActive !== false) {
+           
+                $("#NBCResidential_TableData").empty();
+                $("#NBCResidential_TableData").append(headNBCR);
+                for (let item of response.nBCDataDetails) {
+                    $("#NBCResidential_TableData").append(`<tr>
+                                          <td>${item.incomeCategoryCode}</td>
+                                              <td>${item.accommodationTypeCode}</td>
+                                              <td>${item.population}</td>
+                                              <td>${item.noOfDwellingUnits}</td>
+                                              <td>${item.totalPopulationWithUnits}</td>
+                                          <td>${item.rateFreshWaterLPCD}</td>
+                                          <td>${item.rateTreatedWaterLPCD}</td>
+                                              <td>${item.demandFreshWaterLPCD}</td>
+                                              <td>${item.demandTreatedWaterLPCD}</td>
+                                              <td>${item.totalFreshWaterRequirementKLD}</td>
+                                              <td>${item.totalTreatedWaterRequirementKLD}</td>
+                                              <td>${item.totalRequirementKLD}</td>
+                                </tr>`);
+                }
+            }
+
+             if (response.nonNBCDataDetails[0].isActive !== false) {
+                    let headNonNBC = ` <tr class="table-active">
+                                                                <th colspan="10">NBC NON RESIDENTIAL APPLICATION DETAIL</th>
+                                                            </tr>
+                                                            <tr>
+                                                            <td>Building Type </td>
+                                                            <td>Population </td>
+                                                            <td>Fresh Basis </td>
+                                                            <td>Fresh Demand </td>
+                                                            <td>Treated Basis </td>
+                                                            <td>Treated Demand </td>
+                                                            <td>Total Fresh </td>
+                                                            <td>Total Treated </td>
+                                                            <td>Total </td>
+                                                        </tr>`;
+                    $("#NonNBCResidential_TableData").empty();
+                    $("#NonNBCResidential_TableData").append(headNonNBC);
+                    for (let item of response.nonNBCDataDetails) {
+                        $("#NonNBCResidential_TableData").append(`<tr>
+                                                          <td>${item.buildingTypeCode}</td>
+                                                          <td>${item.population}</td>
+                                                          <td>${item.rateFreshWaterLPCD}</td>
+                                                          <td>${item.demandFreshWaterLPCD}</td>
+                                                          <td>${item.rateTreatedWaterLPCD}</td>
+                                                      <td>${item.demandTreatedWaterLPCD}</td>
+                                                      <td>${item.totalFreshWaterRequirementKLD}</td>
+                                                          <td>${item.totalTreatedWaterRequirementKLD}</td>
+                                                          <td>${item.totalFreshWaterRequirementKLD + item.totalTreatedWaterRequirementKLD}</td>
+                                        </tr>`);
+                    }
+             }
+                
+            },
+        });
+
+    }
+    // #endregion
+
+    // #region charge Calculation
+    function GetApplicationRateCalculated() {
+
+        var ApplicationCode = $("#ApplicationCode").val();
+        $.ajax({
+            url: '../../PP/GetApplicationRateCalculated',
+            type: 'POST',
+            dataType: 'json',
+            data: { ApplicationCode: ApplicationCode },
+            success: function (response) {
+                 
+                if (response.length != 0) {
+                    $("#lblSubmittedDate").text(response.submittedDate);
+                    $("#lblApplicationTypeCode").html(response.applicationTypeCode);
+                    $("#lblApplicationPurposeCode").html(response.applicationPurposeCode);
+                    $("#lblDateOfCommencement").html(response.dateOfCommencement);
+                    $("#lblAreaTypeCatCode").html(response.areaTypeCatCode);
+                    $("#lblQuantumKLD").html(response.quantumKLD);
+                    $("#lblQuantumKLDY").html(response.quantumKLDY);
+                    $("#lblSubmittedDate").html(response.submittedDate);
+                    $("#lblRate").html(response.gwAbstractionRates);
+                    $("#lblECYear").html(response.ecYear);
+                    $("#lblrateECKLD").html(response.rateECKLD);
+                    $("#lblDeterrenceFactor").html(response.deterrenceFactor);
+                    $("#lblGWAbstractionCharge").html(response.gWAbstractionCharge);
+                    $("#lblexistingApplicationCharge").html(response.existingApplicationCharge);
+
+                }
+            },
+            error: function () {
+                // alert('Error!');
+            }
+        });
+    }
+    // #endregion
+
+    function attachmentsFieldsTBodyNext() {
+        FinalSubmisssion($("#ApplicationCode").val());
+        let FormSerialize = $("#FormAttachmentsSerialize").serializeArray();
+
+      
+       
+        let countIndex = 0;
+
+
+        for (let i = 1; i < FormSerialize.length; i += 2) {
+          //  console.log(FormSerialize[i]);
+
+            if ($(`#${FormSerialize[i].name}`).parents("tr").find("#spanDanger").html() == '*') {
+                if (FormSerialize[i].value == '') {
+                    $(`#${FormSerialize[i].name}`).siblings("input").css("border", "2px solid red");
+                    countIndex++;
+                }
+                else {
+                    $(`#${FormSerialize[i].name}`).siblings("input").css("border", "1px solid #d9dee3");
+                }
+
+            }
+
+        }
+        if (countIndex == 0) {
+            if ($('#xyz').val() == 0) {
+                AddRemark();
+                GetApplicationRateCalculated();
+                $('#xyz').val(1);
+            }
+        }
+
+
+    }
+
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+
+    let incAmount = 50;
+    let imgW = $("#modelImageShow").attr("width");
+    //let imgOr = parseFloat(document.getElementById("modelImageShow").offsetWidth);
+    //let imgW = parseFloat(image.offsetWidth);
+    //let height = image.offsetHeight;
+    //let imgW = null;
+    function zoomIn() {
+        incAmount = incAmount + 50;
+        //resetImage();
+        $("#modelImageShow").css({
+            "width": `${250 + incAmount}px`,
+            "height": `auto`,
+        });
+
+    }
+
+    function zoomOut() {
+        // resetImage();
+        incAmount = incAmount - 50;
+        if (incAmount > 0) {
+            $("#modelImageShow").css({
+                "width": `${250 + incAmount}px`,
+                "height": `auto`,
+            });
+
+        } else if (incAmount == 0) {
+            $("#modelImageShow").css({
+                "width": `${150 + incAmount}px`,
+                "height": `auto`,
+            });
+
+        } else {
+            alert("you reached limit to decreased");
+        }
+    }
+
+    function AddRemark(){
+
+        let FormSerialize = $("#FormAttachmentsSerialize").serializeArray(); 
+        var attachement = [];
+        var obj = {};        
+        $.each(FormSerialize, function (i, pair) {
+           
+            let [a, b] = pair.name.split("k");
+            if (a === 'Remar') {
+                obj["ApplicationCode"] = $('#ApplicationCode').val();
+                obj["Remark"] = pair.value;
+                obj["AttachmentTypeCode"] = b;
+                attachement.push(obj);
+                obj = {};
+            }
+        });
+
+         
+        var JsonString = JSON.stringify(attachement)
+        $.ajax({
+            url: '@Url.Action("ReturnJSONDataToAddAttachementRemark","PP")',
+            type: "POST",
+            data: { "dataJsonString": JsonString },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            // type: "POST",
+            // data: { "dataJsonString": dataJsonString },
+            // contentType: "application/json; charset=utf-8",
+            
+            // datatype: JSON,
+            success: function (result) {
+             
+            },
+            error: function (data) { }
+        });
+    }
+
+    function ApplicationAttachmentsByAppCode() {
+        var appCode = $('#ApplicationCode').val();
+        $.ajax({
+            url: '../../PP/ApplicationAttachmentsByAppCode',
+            dataType: "json",
+            type: "POST",
+            data: { "AppCode": appCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',          
+            success: function (response) {
+                var result = response
+                if (result != null) {
+                    // $.each(result, function (i, appType)
+                    let index = 1;
+
+                    for (var Counter = 0; Counter < result.length; Counter++) {
+                        $("#Remark" + result[Counter].attachmentTypeCode).val(result[Counter].remark)
+                        $("#oldPath" + result[Counter].attachmentTypeCode).parents("td").siblings().find(".divImgas").html(' <p><a target="_blank" href="../../' + result[Counter].filePath + '"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span></p>');
+                        $('#oldPath' + result[Counter].attachmentTypeCode).val(result[Counter].filePath)
+                    }
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function btnUploadAffidavitFun(id) {
+        //console.log(id);
+        //alert(id);
+
+        let oldPathData = $(`#${id}`).parent().siblings('input[type="hidden"]').val();
+        let files = $(`#${id}`).parent().siblings('input[type="file"]').get(0).files;
+        // var files = $("#AffidavitRegardingNonAvailability").get(0).files;
+        let FileNameCheck = '';
+
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        var appCode = $('#ApplicationCode').val();
+
+        var AttachmentTypeCode = $(`#${id}`)[0].id;//.replace('btnUpload', '');
+        attachment.append('ApplicationCode', appCode);
+        attachment.append('AttachmentTypeCode', AttachmentTypeCode);
+        attachment.append('OldPath', oldPathData);
+        //console.log(FileNameCheck);
+
+        if (FileNameCheck != '') {
+            //FileNameCheck.name.split(".")[1]
+            var X = $(`#${id}`).parent().siblings('input[type="file"]')[0].files[0]['name'].split('.').pop();
+            //console.log("file x", X);
+            let Y = X.toUpperCase();
+            if (Y === 'PDF') {
+                $(`#${id}`).parents("td").siblings().find(".divImgas").empty();
+                uploadImageNewBy(attachment, "../../PP/AppAttachment", "POST", id);
+                $(`#${id}`).parent().siblings("p").empty();
+            }
+            else {
+                $(`#${id}`).parents("td").find("p").html("Please Attached PDF Files Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                //$(`#${id}`).parent().siblings("p").html(`Please Attached PDF Files Only`);
+                //$(`#${id}`).parent().siblings("p").css({
+                //    'color': 'red',
+                //    'font-size': '14px'
+                //});
+            }
+        }
+        else {
+            $(`#${id}`).parents("td").find("p").html("Please Attached PDF file to upload file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+            // alert("Please Attached PDF file to upload file");
+        }
+    }
+
+    function uploadImageNewBy(attachment, newUrl, methodType, id) {
+        //	alert(attachment+ newUrl+ methodType+ id);
+        $.ajax({
+            url: newUrl,
+            type: methodType,
+            data: attachment,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                //let aara = response.replaceAll("\", "'//'");
+                //console.log(response);
+                var imageUrl = '../../UsersDocuments/' + response;
+                $(`#${id}`).parent().siblings('input[type="hidden"]').val(imageUrl);
+
+                var UpperCase = response.split('.').pop();
+                let extension = UpperCase.toUpperCase();
+                $(`#${id}`).parents("td").siblings().find(".divImgas").empty();
+                //if (extension === 'JPG' || extension === 'JPEG' || extension === 'PNG') {
+                //	$(`#${id}`).parents("td").siblings().find(".divImgas").append('<a onclick="ImgFunc(`' + imageUrl + '`);"><img class="img-png" src="' + imageUrl + '" alt="image in a jacket" width="90" height="100"><span class="d-block text-dark">Click to see image</span></a>');
+                //	//$('#ImageAffidavitRegardingNonAvailability').append('<a href="' + imageUrl + '" target="_blank"><img class="img-png" src="' + imageUrl + '" alt="image in a jacket" width="100" height="120"></a>');
+                //} else
+                if (extension === 'PDF') {
+                    $(`#${id}`).parents("td").siblings().find(".divImgas").html(' <p><a target="_blank" href="' + imageUrl + '"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span></p>');
+                    //  alert('Uploaded Successfully');
+                    $(`#${id}`).parents("td").find("p").html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                } else if (extension === '' || extension === '') {
+                    // alert("Please attached pdf file");
+                    $(`#${id}`).parents("td").find("p").html("Please attached pdf file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                } else {
+                    // alert("Please attached pdf only");
+                    $(`#${id}`).parents("td").find("p").html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+
+
+            },
+            error: function (xhr, status, error) {
+                //alert('Something went wrong');               
+                $(`#${id}`).parents("td").find("p").html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+            }
+        });
+    }
+
+    function ImgFunc(ir) {
+        let url = ir;
+        // url = url.replaceAll("\", "'//'");
+        //  alert(ir);
+        $('.modalbtn').click();
+        $('#modelImageShow').attr('src', url);
+    }
+
+    function myTooltip(title) {
+        //alert(title);
+    }
+
+
+    // region Attachement edit
+    function ApplicationAttachmentsSamePage() {
+        var appCode = $('#ApplicationCode').val();
+
+        $.ajax({
+            url: '../../Common/GetAllFormAttachments',
+            dataType: "json",
+            type: "POST",
+            data: { "AppCode": appCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            async: true,
+            success: function (response) {
+                var result = response
+                //alert(response);
+                //console.table(result);
+                $('#AttachmentsFieldsTBody').empty();
+                if (result != null) {
+                    // $.each(result, function (i, appType)
+                    let index = 1;
+                    for (const appType of result) {
+                        let mField = '';
+                        if (appType.requiredFeild === 'Y') {
+                            mField = "*";
+                        }
+                        $('#AttachmentsFieldsTBody').append('<tr><td>' + index + '.)</td><td><label for="' + appType.attachmentShortName + '" class="form-label">' + appType.attachmentName + '<span class="text-danger" id="spanDanger">' + mField + '</span></label></td><td><span class="bg-info text-white span-btn" data-bs-toggle="tooltip" title="' + appType.attachmentInfo + '" id="G Hello" onmouseenter="myTooltip(title);">!</span></td><td class="d-none">' + appType.requiredFeild + '</td><td><textarea  value="" id="Remark' + appType.attachmentShortName + '" name="Remark' + appType.attachmentShortName + '"></textarea></td><td><input class="form-control" type="file" id="' + appType.attachmentShortName + '" name="' + appType.attachmentShortName + '"><input type="hidden" value="" id="oldPath' + appType.attachmentShortName + '" name="oldPath' + appType.attachmentShortName + '"><div class="text-end"><button type="button" id="btnUpload' + appType.attachmentShortName + '" onclick="btnUploadAffidavitFun(`btnUpload' + appType.attachmentShortName + '`)" class="btn btn-success btn-sm">Upload</button></div><p></p></td><td><div class="divImgas" id="ImageSourceWaterAvailability"></div></td></tr>');
+
+                        index++;
+                    }
+                    ApplicationAttachmentsByAppCode();
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+        //endregion
+
+
+</script>
+
+
+
+
+
+
+

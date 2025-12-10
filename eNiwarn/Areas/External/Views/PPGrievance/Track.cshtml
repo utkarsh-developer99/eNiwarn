@@ -1,0 +1,111 @@
+﻿@model List<eNiwarn.Domain.Entities.Grievance.GrievanceAction>
+<style>
+    .timeline {
+        position: relative;
+        padding: 20px 0;
+        margin-left: 5px;
+    }
+
+        .timeline::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 20px;
+            width: 4px;
+            background: #dee2e6;
+        }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 20px;
+        padding-left: 40px;
+    }
+
+    .timeline-marker {
+        position: absolute;
+        left: 12px;
+        top: 5px;
+        width: 16px;
+        height: 16px;
+        background: #0d6efd;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 3px #dee2e6;
+    }
+
+    .timeline-date {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin: 0;
+    }
+
+    .timeline-role {
+        font-size: 1rem;
+        font-weight: bold;
+        margin: 2px 0 5px 0;
+    }
+
+</style>
+<div class="container mt-3">
+
+    <div class="modal-header">
+        <h4 class="modal-title" id="responseModalLabel">Grievance Application Movement History  (@Model.FirstOrDefault()?.GrievanceRefNumber)</h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <br />
+    <div class="row">
+        <div class="col-12">
+            <div class="col-md-12 text-end">
+                <p class="printicon">
+                    <a href="#" onclick='handlePrint(event)' class="cursor-pointer"><i class='bx bx-printer'></i></a>
+                </p>
+            </div>
+            <div id="printThis" class="card card-success mb-0">
+                <div class="card-body">
+                    <div class="timeline">
+                        @foreach (var item in Model)
+                        {
+                            <div class="timeline-item">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <p class="timeline-date">@Convert.ToDateTime(@item.ModifiedOn).ToString("dd-MM-yyyy")  </p>
+                                    <h5 class="timeline-role">@item.ToUserName</h5>
+                                    
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+ <script>
+
+    function handlePrint(event) {
+        if (event) event.preventDefault(); // <-- Prevent anchor navigation
+
+        var content = document.getElementById("printThis").innerHTML;
+        var printWindow = window.open('', '_blank', 'width=800,height=600');
+
+        printWindow.document.write('<html><head><title>Grievance Details Movement History</title>');
+        printWindow.document.write('<link rel="stylesheet" href="/css/bootstrap.min.css">');
+        printWindow.document.write('<style>@@media print {.printicon { display: none !important; }}</style>');
+        printWindow.document.write('</head><body>');
+        printWindow.document.write(content);
+        printWindow.document.write('</body></html>');
+
+        printWindow.document.close();
+        printWindow.focus();
+
+        printWindow.onload = function () {
+            printWindow.print();
+            printWindow.close();
+        };
+    }
+
+
+
+
+</script>

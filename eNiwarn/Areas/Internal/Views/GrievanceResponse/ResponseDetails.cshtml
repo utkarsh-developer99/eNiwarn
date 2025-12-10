@@ -1,0 +1,103 @@
+﻿@model eNiwarn.Domain.Entities.Grievance.GrievanceAction
+
+<div class="container mt-3">
+
+    <div class="modal-header">
+        <h5 class="modal-title" id="responseModalLabel">Response Received from Concerned Officer/NIC Team</h5>
+        @*   <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button> *@
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <br />
+
+    <div class="row">
+        <div class="col-12">
+            <div class="col-md-12 text-end">
+                <p class="printicon">
+                    <a href="#" onclick='handlePrint(event)' class="cursor-pointer"><i class='bx bx-printer'></i></a>
+                </p>
+            </div>
+            <div id="printThis" class="card card-success mb-0">
+                <div class="card-body">
+                   
+                    <div class="row">
+                        <div class="col-md-12 mb-12">
+
+                            <p><strong>1. Remarks:</strong></p>
+
+
+                            @Html.TextAreaFor(model => model.Remarks, new
+                            {
+                                @class = "form-control bggray",
+
+                                                        id = "txtName",
+                                                        rows = 10,
+                                                        style = "height: auto !important;",
+                                                        @readonly = "readonly",
+
+                                                        })
+
+
+                        </div>
+                    </div>
+                    <br />
+
+                    <div class="row">
+                        <div class="col-md-12 mb-12">
+
+                            <p><strong>2. Download Attachments</strong></p>
+                            @if (@ViewBag.FileData != null)
+                            {
+                                <a target="_blank" href="javascript:void(0)" id="GrieFile"
+                                   onclick="OpenPdf('@ViewBag.FileData','@Model.ExternalFileName')">
+
+
+                                    <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                </a>
+                            }
+                            else
+                            {
+
+                                <span class="text-muted"> There is not attachment </span>
+                            }
+
+                        </div>
+                    </div>
+
+
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+
+    function handlePrint(event) {
+        if (event) event.preventDefault(); // <-- Prevent anchor navigation
+
+        var content = document.getElementById("printThis").innerHTML;
+        var printWindow = window.open('', '_blank', 'width=800,height=600');
+
+        printWindow.document.write('<html><head><title>Grievance Details Movement History</title>');
+        printWindow.document.write('<link rel="stylesheet" href="/css/bootstrap.min.css">');
+        printWindow.document.write('<style>@@media print {.printicon { display: none !important; }}</style>');
+        printWindow.document.write('</head><body>');
+        printWindow.document.write(content);
+        printWindow.document.write('</body></html>');
+
+        printWindow.document.close();
+        printWindow.focus();
+
+        printWindow.onload = function () {
+            printWindow.print();
+            printWindow.close();
+        };
+    }
+
+
+
+
+</script>

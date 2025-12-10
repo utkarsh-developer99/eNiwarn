@@ -1,0 +1,1184 @@
+﻿@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.Admin.Form.Ad_ApplicationBasicDetails
+@{
+    Boolean boolData = false;
+    var data = ViewData["UserData"] as Users;
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+
+}
+
+<div class="container-xxl" id="appBasicDetailsDiv">
+
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-success mb-0">
+
+                <div class="card-body">
+                    <div class="" id="appBasicDetails">
+
+                        <!-- Basic Layout -->
+                        <div class="row bg-f9">
+                            <div class="col-xl">
+                                <div class="mb-4">
+                                    <div class="container">
+                                        <h2 class="headingH2">Application Basic Details</h2>
+                                        <form id="FormSerialize">
+                                            <div class="row" id="appBasicDetailsFields"></div>
+                                            <div class="row">
+                                                <div>
+                                                    @if (itemdata != null)
+                                                    {
+                                                        <input type="hidden" name="ApplicationCode" id="ApplicationCode" value="@itemdata.ApplicationCode" />
+                                                        <input type="hidden" name="CompanyNameCode" id="CompanyNameCode" value="0" />
+                                                        <input type="hidden" name="xyz" id="xyz" value="0" />
+                                                        <input type="hidden" name="xyzdraft" id="xyzdraft" value="0" />
+                                                        <input type="hidden" name="UserID" id="UserID" value="@data.UserID" />
+                                                        <div class="col-lg-12">
+                                                            <p id="messageForErrorAppBasic" style="color:forestgreen"></p>
+                                                        </div>
+
+                                                        <div class="my-3 text-end">
+                                                            <button type="button" id="btnSaveAppBasicDetails" class="btnNext btn-next" onclick="appBasicDetailsNext();">Next</button>
+                                                            <button type="button" id="btnDraftAppBasicDetails" class="btnNext btn-draft" onclick="appBasicDetailsDraft();">Save Draft</button>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <input type="hidden" name="ApplicationCode" id="ApplicationCode" value="0" />
+                                                        <input type="hidden" name="CompanyNameCode" id="CompanyNameCode" value="0" />
+                                                        <input type="hidden" name="UserID" id="UserID" value="@data.UserID" />
+                                                        <div class="col-lg-12">
+                                                            <p id="messageForErrorAppBasic" style="color:forestgreen"></p>
+                                                        </div>
+
+                                                        <div class="my-3 text-end">
+                                                            <button type="button" id="btnSaveAppBasicDetails" class="btnNext btn-next" onclick="appBasicDetails(0);">Submit</button>
+
+                                                        </div>
+                                                    }
+
+
+                                                </div>
+
+                                            </div>
+
+                                        </form>
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <p id="p_CompanyProfileMsg"></p>
+                                                <a class="cursor-pointer text-primary comm-detaisbtn" data-bs-toggle="modal" data-bs-target="#modalCommunicationDetails">
+                                                    View Communication Details
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal 1-->
+<div class="modal fade" id="modalCommunicationDetails" aria-labelledby="modalToggleLabel" tabindex="-1" style="display: none" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <h4 class="modal-title text-white" id="modalToggleLabel">Communication Details</h4>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered display">
+
+                        <tbody id="trCompanyTableList">
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- Modal 1-->
+
+<script src="~/custom/appbasicdetailsscript.js"></script>
+
+<script type="text/javascript">
+
+    let val1 = null;
+    let val2 = null;
+    let counterNumber = 0;
+
+    let PdfCheckedCode = 0;
+
+    $(document).ready(function () {
+        modalCommunicationDetails();
+        EditBindApplicationDetail($("#ApplicationCode").val());
+
+        $("#OldNOCAttatchment:file").change(function () {
+            //Here is where you will make your AJAX call
+
+
+         
+            let files = $('#OldNOCAttatchment').prop('files');
+          
+            let FileNameCheck = '';
+
+            var attachment = new FormData();
+            for (var i = 0; i < files.length; i++) {
+                attachment.append("FileName", files[i]);
+                FileNameCheck = files[i];
+            }
+          
+
+            if (FileNameCheck != '') {               
+                var X = $('#OldNOCAttatchment').prop('files')[0].name.split('.').pop();
+                let Y = X.toUpperCase();
+                if (Y === 'PDF' || Y === 'pdf') {                  
+               
+                    $.ajax({
+                        url: "../../PP/ApplicationBasicAttachmentsCheckedPDF",
+                        type: "POST",
+                        data: attachment,
+                        processData: false,
+                        contentType: false,
+                        success: function (response) { 
+                            if (response == 'true') {
+                                PdfCheckedCode = 1;
+                                $('#RequiredfileOldNOCAttatchment').html("SuccessFully pdf ").css({ "color": "green", "margin-bottom": "0px", "font-size": "14px" });
+                                //  alert("123");
+                            }
+                            else {
+                                PdfCheckedCode = 0;
+                                $('#RequiredfileOldNOCAttatchment').html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                            }
+                           
+                           
+                        },
+                        error: function (xhr, status, error) {
+                            alert('Something went wrong');
+                        }
+                    });
+                    $('#RequiredfileOldNOCAttatchment').parent().siblings("p").empty();
+                }
+                else {
+                    PdfCheckedCode = 0;
+                    $('#RequiredfileOldNOCAttatchment').html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                }
+            }
+            else {
+                $('#RequiredfileOldNOCAttatchment').html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                // alert("Please Attached PDF file to upload file");
+            }
+
+
+        });
+
+        hideData();
+        
+        $("#ApplicationPurposeCode").change(function () {
+          let ApplicationPurposeCodeVal = $('#ApplicationPurposeCode').find(":selected").text();
+            if (ApplicationPurposeCodeVal == 'New') {
+             // alert(x);
+             $("#GWUtilizationPurposeCode").removeAttr("disabled").removeClass("bggray");
+                $("#isExistingNOC").removeAttr("disabled").removeClass("bggray");
+            }// else if (ApplicationPurposeCodeVal == 'Renew') {
+            //     $(`#GWUtilizationPurposeCode option:nth-child(3)`).attr("disabled", "true").addClass("bggray");
+            //   //  $("#isExistingNOC").removeAttr("disabled").removeClass("bggray");
+            // }
+          else {
+                $("#GWUtilizationPurposeCode").val("0");
+              $("#GWUtilizationPurposeCode").attr("disabled", "true").addClass("bggray");
+                $("#isExistingNOC").attr("disabled", "true").addClass("bggray");
+                // $(`#GWUtilizationPurposeCode option:nth-child(3)`).removeAttr("disabled").removeClass("bggray")
+          }
+        });
+
+        $("#drinkingDomesticUse,#ConstructionUse,#CommercialUse,#DewateringUse").attr("disabled", "true").addClass("bggray");
+
+        $("#ApplicationTypeCode").change(function () {
+            let ApplicationTypeCodeVal = $('#ApplicationTypeCode').find(":selected").text();
+            if (ApplicationTypeCodeVal == 'Industrial') {
+                $("select#WhetherIndustryIsMSME,select#MSMETypeCode").removeAttr("disabled").removeClass("bggray");
+            } else {
+                $("select#WhetherIndustryIsMSME,select#MSMETypeCode").attr("disabled", "true").addClass("bggray");
+                $("select#WhetherIndustryIsMSME").val("");
+                $("select#MSMETypeCode").val("0");
+            }
+            if (ApplicationTypeCodeVal == 'Infrastructure') {
+             // alert(x);
+                $("#drinkingDomesticUse,#ConstructionUse,#CommercialUse,#DewateringUse").removeAttr("disabled").removeClass("bggray");
+          }
+            else if (ApplicationTypeCodeVal == 'Mining') {
+               // $("#drinkingDomesticUse").removeAttr("disabled").removeClass("bggray");
+                 $("#drinkingDomesticUse, #ConstructionUse,#CommercialUse,#DewateringUse").attr("disabled", "true").addClass("bggray");
+          } else{
+                $("#drinkingDomesticUse,#ConstructionUse,#CommercialUse,#DewateringUse").attr("disabled", "true").addClass("bggray");
+          }
+        });
+        
+        $("#GWUtilizationPurposeCode").change(function () {
+            if ($(this).val() == 2) {
+                val1 = 'Renew';
+            } else {
+                val1 = null;
+                //  hideData();
+            }
+            showData();
+        });
+
+        $("#isExistingNOC").change(function () {
+            if ($(this).val() == 'Y') {
+                val2 = 'YES';
+            } else {
+                val2 = null;
+                //hideData();
+            }
+            showData();
+        });
+
+        let inpFieldVal = 0;
+        $("#appBasicDetailsFields .form-check .form-check-input, #appBasicDetailsFields .form-check .form-check-label").change(function () {
+           // var ischecked = $(this).is(':checked');
+            let valgg = $(this).val();
+            if (valgg == 0) {
+                $(this).val(1)
+            } else {
+                $(this).val(0)
+            }
+            // if (!ischecked) {
+            //     $(this).val(inpFieldVal)
+            // } else {
+            //     inpFieldVal = 1;
+            //     $(this).val(inpFieldVal)
+            // }
+        });
+      
+    });
+    
+    function hideData() {
+        $("#isExistingNOC").attr("disabled", "true").addClass("bggray");
+        $("#OldNOC").attr("disabled", "true").addClass("bggray");
+        $("#OldNOCAttatchment").attr("disabled", "true").addClass("bggray");
+       // $("#DateOfCommencementExistingNOC").val("");
+        $("#DateOfCommencementExistingNOC").attr("disabled", "true").addClass("bggray");
+
+    }
+    function showData() {
+        if ($("select#GWUtilizationPurposeCode").val() == '2') {
+           // setCurrentDate();
+            $("#isExistingNOC").removeAttr("disabled").removeClass("bggray");
+            $("input#DateOfCommencementExistingNOC").removeAttr("disabled").removeClass("bggray");
+            if ($("#isExistingNOC").val() == 'Y') {
+                $("#OldNOC").removeAttr("disabled").removeClass("bggray");
+                $("#OldNOCAttatchment").removeAttr("disabled").removeClass("bggray");
+            }
+            if ($("#isExistingNOC").val() == 'N') {
+                $("#OldNOC").attr("disabled", "true").addClass("bggray");
+                $("#OldNOCAttatchment").attr("disabled", "true").addClass("bggray");
+                $("#OldNOC").val("");
+                $("#OldNOCAttatchment").val("");
+            }
+            if ($("#isExistingNOC").val() == '0') {
+                $("#OldNOC").attr("disabled", "true").addClass("bggray");
+                $("#OldNOCAttatchment").attr("disabled", "true").addClass("bggray");
+                $("#OldNOC").val("");
+                $("#OldNOCAttatchment").val("");
+            }
+        } else {
+            $("#isExistingNOC").val('0');
+            // $("#DateOfCommencementExistingNOC").val('');
+            $("#isExistingNOC").attr("disabled", "true").addClass("bggray");
+            $("#DateOfCommencementExistingNOC").attr("disabled", "true").addClass("bggray");
+            $("#OldNOC").attr("disabled", "true").addClass("bggray");
+            $("#OldNOCAttatchment").attr("disabled", "true").addClass("bggray");
+            // alert("id");
+            $("input#OldNOCAttatchment").val('');
+        }
+    }
+
+    //#region Next and darf Buttom used fun
+
+    function appBasicDetailsDraft() {
+        let AppCode = $('#ApplicationCode').val();
+        appBasicDetails(AppCode);
+        //$('#xyzdraft').val(1);
+    }
+
+    function appBasicDetailsNext() {
+        if ($('#xyzdraft').val() == 1) {
+            appBasicDetails($('#ApplicationCode').val());
+            $('#xyz').val(1);
+        }
+        else
+        {
+            appBasicDetails();
+            if (counterNumber == 0) 
+            {
+                if ($('#xyz').val() == 0) 
+                {
+                    $('#xyz').val(1);
+                }
+            }
+
+        }
+
+    }
+
+    //#endregion
+
+    //#region Edit water Requirement form fun
+
+    const dProgress = `<div class="spinnerGrow">
+                 <div class="demo-inline-spacing" id="spinnerGrow">
+                                <div class="spinner-border spinner-border-lg" role="status">
+                                  <span class="visually-hidden">Loading...</span>
+                                </div>
+                              </div>
+                              <style>
+                                 div#appBasicDetailsDiv {
+                opacity: .1;
+            }
+
+              #spinnerGrow {
+                    opacity: 1 !important;
+             }
+                              </style>
+             </div>
+                          `;
+    // alert(dProgress);
+
+
+
+    function EditBindApplicationDetail(appCode) {
+        if (appCode > 0) {
+
+            $("#appBasicDetailsDiv").parents(".partialItem").append(dProgress);
+
+            $.ajax({
+                url: '../../PP/EditApplicationBasicDetail',
+                type: 'POST',
+                dataType: "json",
+                data: { AppCode: appCode },
+                success: function (response) {
+                    if (response.gwUtilizationPurposeCode == 2) {
+                        $("#DateOfCommencementExistingNOC").removeAttr("disabled").removeClass("bggray");
+                        $("#isExistingNOC").removeAttr("disabled").removeClass("bggray");
+                        if ($("#isExistingNOC").val() == 'N' || $("#isExistingNOC").val() == '0') {
+                            $("#OldNOC").attr("disabled", "true").addClass("bggray");
+                            $("#OldNOCAttatchment").attr("disabled", "true").addClass("bggray");
+                        }
+                        if (response.isExistingNOC == "Y") {
+
+                            $("#OldNOC").removeAttr("disabled").removeClass("bggray");
+                            $("#OldNOCAttatchment").removeAttr("disabled").removeClass("bggray");
+                            $(".tdOldNOCAttatchment").removeClass("d-none");
+
+                            $("#oldPathOldNOCAttatchment").val(response.existingNOCFilePath);
+                            var oldpathRoot = response.existingNOCFilePath;
+                            $(`#oldPathOldNOCAttatchment`).parents("td").siblings().find(".divImgas").html(`<p><a target="_blank"  href="../../${oldpathRoot}"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span></p>`);
+                            $("#OldNOC").val(response.existingNOCNumber);
+                        }
+
+
+                      
+                    } else {
+                        $("#isExistingNOC").attr("disabled", "true").addClass("bggray");
+                        $("input#DateOfCommencementExistingNOC").attr("disabled", "true").addClass("bggray");
+                        $("#OldNOC").attr("disabled", "true").addClass("bggray");
+                        $("#OldNOCAttatchment").attr("disabled", "true").addClass("bggray");
+                    }
+                    $('#btnSaveAppBasicDetails').hide();
+                    $('#btnDraftAppBasicDetails').hide();
+                   // showData();
+                        
+                    BindDistrict(response.states.stateCode);
+                    BindSubDistrict(response.states.stateCode, response.districts.districtCode);
+                    // alert(response.applicationType.appTypeCode);
+                    BindAppliationTypeCategory(response.applicationType.appTypeCode);
+
+                    $("#isExistingNOC").val(response.isExistingNOC);
+                    
+                    $("#isWetLandArea").val(response.isWetLandArea);
+                    $("#DateOfCommencementExistingNOC").val(response.dateOfCommencementExistingNOC.slice(0, 10));
+                    $("#GreenBeltArea").val(response.greenBeltArea);
+                    $("#WhetherIndustryIsMSME").val(response.whetherIndustryIsMSME);
+                    $("#Longitude").val(response.longitude);
+                    $("#Latitude").val(response.latitude);
+                    $("#Pincode").val(response.pincode);
+                    $("#Address").val(response.address);
+                    $("#ProjectName").val(response.projectName);
+                    $("#EC").val(response.ec);
+                   
+                  
+                    if (response.applicationPurpose.appPurposeCode == 1) {
+                      
+                    }
+                    else{
+                        $("#GWUtilizationPurposeCode").val("0");
+                        $("#GWUtilizationPurposeCode").attr("disabled", "true").addClass("bggray");
+                    }
+                    if (response.applicationType.appTypeCode == 3) {
+
+                        if (response.drinkingDomesticUse == 0) {
+                            $("#drinkingDomesticUse").val(0);
+                            $("#drinkingDomesticUse").removeAttr('checked',0);
+                        }
+                        else {
+                            $("#drinkingDomesticUse").val(1);
+                            $("#drinkingDomesticUse").attr('checked', 1);
+                        }
+                        if (response.constructionUse == 0) {
+                            $("#ConstructionUse").val(0);
+                            $("#ConstructionUse").removeAttr('checked', 0);
+                        }
+                        else {
+                            $("#ConstructionUse").val(1);
+                            $("#ConstructionUse").attr('checked', 1);
+                        }
+                        if (response.commercialUse == 0) {
+                            $("#CommercialUse").val(0);
+                            $("#CommercialUse").removeAttr('checked', 0);
+                        }
+                        else {
+                            $("#CommercialUse").val(1);
+                            $("#CommercialUse").attr('checked', 1);
+                        }
+                        if (response.dewateringUse == 0) {
+                            $("#DewateringUse").val(0);
+                            $("#DewateringUse").removeAttr('checked', 0);
+                        }
+                        else {
+                            $("#DewateringUse").val(1);
+                            $("#DewateringUse").attr('checked', 1);
+                        }
+                       
+                        // $("#drinkingDomesticUse").attr('checked', response.drinkingDomesticUse);
+                        // $("#ConstructionUse").attr('checked', response.constructionUse);
+                        // $("#CommercialUse").attr('checked', response.commercialUse);
+                        // $("#DewateringUse").attr('checked', response.dewateringUse);
+
+                        $("#drinkingDomesticUse,#ConstructionUse,#CommercialUse,#DewateringUse").removeAttr("disabled").removeClass("bggray");
+                    }
+
+                  
+                    setTimeout(function () {
+                        $('#CompanyNameCode').val(response.companyProfile.companyID);
+                        $('select#QuantumCode').val(response.quantum.quantumCode);
+                        $('select#StateCode').val(response.states.stateCode);
+                        $('select#DistrictCode').val(response.districts.districtCode);
+                        $('select#SubDistrict').val(response.subDistrictBlocks.blockCode);
+                        $("select#ApplicationPurposeCode").attr("disabled", "disabled");
+                        $("select#ApplicationTypeCode").attr("disabled", "disabled");
+                        $('select#WaterQualityTypeCode').val(response.waterQualityType.waterQualityCode);
+                        $('select#ApplicationTypeCatCode').val(response.applicationTypeCategory.appTypeCatCode);
+                        $('#ApplicationPurposeCode').val(response.applicationPurpose.appPurposeCode);
+
+                        $('select#ApplicationTypeCode').val(response.applicationType.appTypeCode);
+                        
+                       
+                        if (response.whetherIndustryIsMSME.toUpperCase() == "Y") {
+                            $('select#MSMETypeCode').val(response.msmeTypeCode);
+                            $("#MSMETypeCode").removeAttr('disabled').removeClass("bggray");
+                            $("#MSMETypeCode").attr('required', 'yes');
+                        } else {
+                            $("#MSMETypeCode").attr('disabled', "true").addClass("bggray");
+                            $("#MSMETypeCode").val(0);
+                        }
+                        $('select#GWUtilizationPurposeCode').val(response.gwUtilizationPurposeCode);
+                        $('#btnSaveAppBasicDetails').show();
+                        $('#btnDraftAppBasicDetails').show();
+                        $(".spinnerGrow").remove();
+                    }, 1800)
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+    }
+
+    function BindAppliationTypeCategory(applicationTypeCode) {
+        $.ajax({
+            url: '../../Common/GetAllApplicationTypeCategories',
+            dataType: "json",
+            type: "POST",
+            data: { AppTypeCode: applicationTypeCode },
+            // contentType: "application/json; charset=utf-8",
+            //async: true,
+            success: function (response) {
+                let result = response              
+               
+                $("#ApplicationTypeCatCode").empty();
+                $("#ApplicationTypeCatCode").append($("<option></option>").val("0").html('- - Select - -'));
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#ApplicationTypeCatCode').append('<option value="' + state.appTypeCatCode + '">' + state.appTypeCatDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function BindDistrict(stateCode) {
+        $('select#DistrictCode').empty()
+            .append('<option  value="">-- Select District --</option>')
+        $('select#SubDistrict').empty()
+            .append('<option  value="">-- Select Sub District --</option>')
+        var Query = "GWRE";
+        $.ajax({
+            url: '../../Common/GetAllDistrict',
+            type: 'POST',
+            dataType: 'json',
+            data: { stateCode: stateCode, Query: Query },
+            success: function (response) {
+                var data = response;
+                if (data != null) {
+                    $.each(data, function (i, district) {
+                        $('select#DistrictCode').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                    });
+                }
+            },
+            error: function () {
+                alert('Error!');
+            }
+        });
+    }
+
+    function BindSubDistrict(stateCode, districtCode) {
+        $('select#SubDistrict').empty()
+            .append('<option  value="">-- Select Sub District --</option>')
+
+        $.ajax({
+            url: '../../Common/GetAllSubDistrictBlocks',
+            type: 'POST',
+            dataType: 'json',
+            data: { stateCode: stateCode, districtCode: districtCode },
+            success: function (response) {
+                var data = response;
+                if (data != null) {
+                    $.each(data, function (i, district) {
+                        $('select#SubDistrict').append('<option value="' + district.blockCode + '">' + district.blockName + '</option>');
+                    });
+                }
+            },
+            error: function () {
+                alert('Error!');
+            }
+        });
+    }
+
+
+
+
+    //#endregion
+
+    //#region Add And Update For Wate Requirement Details Used Fun
+
+    function appBasicDetails(AppCode) {
+
+        var applicationBasicDetails1 = $("#FormSerialize").serialize();
+        var Latitude = $("#Latitude").val();
+        var Longitude = $("#Longitude").val();
+        if (Latitude == "") {
+            Latitude = '0.0';
+        }
+        else {
+            Latitude = $("#Latitude").val();
+        }
+        if (Longitude == "") {
+            Longitude = '0.0';
+        }
+        else {
+            Longitude = $("#Longitude").val();
+        }
+        if ($("#GreenBeltArea").val() == "") {
+            $("#GreenBeltArea").val(0);
+        }
+        if ($("#EC").val() == "") {
+            $("#EC").val(0);
+        }
+
+        // let files = $('#OldNOCAttatchment').prop('files');
+
+        // let FileNameCheck = '';
+
+        // var attachment = new FormData();
+        // for (var i = 0; i < files.length; i++) {
+        //     attachment.append("FileName", files[i]);
+        //     FileNameCheck = files[i];
+        // }
+       
+
+        let applicationBasicDetails = {
+            ApplicationCode: $('#ApplicationCode').val(),
+            companyProfile: {
+                CompanyID: $('#CompanyNameCode').val(),
+            },
+            // quantum: {
+            //     QuantumCode: $('#QuantumCode').val(),
+            // },
+            applicationPurpose: {
+                AppPurposeCode: $('#ApplicationPurposeCode').val(),
+            },
+            applicationType: {
+                AppTypeCode: $('select#ApplicationTypeCode').val(),
+            },
+            applicationTypeCategory: {
+                AppTypeCatCode: $('select#ApplicationTypeCatCode').val(),
+            },
+            waterQualityType: {
+                WaterQualityCode: $('select#WaterQualityTypeCode').val(),
+            },
+            states: {
+                StateCode: $('select#StateCode').val(),
+            },
+
+            districts: {
+                DistrictCode: $('select#DistrictCode').val(),
+            },
+            subDistrictBlocks: {
+                BlockCode: $('select#SubDistrict').val(),
+            },
+            
+            drinkingDomesticUse: $('#drinkingDomesticUse').val(),
+            constructionUse: $('#ConstructionUse').val(),
+            commercialUse: $('#CommercialUse').val(),
+            dewateringUse: $('#DewateringUse').val(),
+
+            projectName: $("#ProjectName").val(),
+
+            userID: $("#UserID").val(),
+            ec: $("#EC").val(),
+            GreenBeltArea: $("#GreenBeltArea").val(),
+
+            address: $("#Address").val(),
+            pincode: $("#Pincode").val(),
+
+            WhetherIndustryIsMSME: $("#WhetherIndustryIsMSME").val(),
+            MSMETypeCode: $("#MSMETypeCode").val(),
+
+            isWetLandArea: $("#isWetLandArea").val(),
+            GWUtilizationPurposeCode: $("#GWUtilizationPurposeCode").val(),
+            isExistingNOC: $("#isExistingNOC").val(),
+
+            Latitude: Latitude,
+            Longitude: Longitude,
+
+            ExistingNOCNumber: $("#OldNOC").val(),
+            ExistingNOCFilePath: $("#oldPathOldNOCAttatchment").val(),
+            DateOfCommencementExistingNOC: $("#DateOfCommencementExistingNOC").val(),
+        }
+
+
+        let CompanyNameCode = $('#CompanyNameCode').val();
+        let ApplicationPurposeCode = $('#ApplicationPurposeCode').val();
+        let ApplicationTypeCode = $('select#ApplicationTypeCode').val();
+        let WaterQualityTypeCode = $('select#WaterQualityTypeCode').val();
+
+        let isWetLandArea = $('select#isWetLandArea').val();
+        let ApplicationTypeCatCode = $('select#ApplicationTypeCatCode').val();
+        let WhetherIndustryIsMSME = $('select#WhetherIndustryIsMSME').val();
+        // let MSMETypeCode = "";
+        // if (WhetherIndustryIsMSME == 'Y') {
+        //     MSMETypeCode = $('select#MSMETypeCode').val();
+        // }
+        // else {
+        //     MSMETypeCode = "No";
+        // }
+        let MSMETypeCode=  $('select#MSMETypeCode').val()
+        let GWUtilizationPurposeCode = $('select#GWUtilizationPurposeCode').val();
+
+        let isExistingNOC = $('#isExistingNOC').val();
+        let ExistingNOCNumber = $('#OldNOC').val();
+        let ExistingNOCFilePath = $('#OldNOCAttatchment').val();
+        let oldPathOldNOCAttatchment = $('#oldPathOldNOCAttatchment').val();
+        let ProjectName = $('#ProjectName').val();
+        let Address = $('#Address').val();
+        let StateCode = $('select#StateCode').val();
+        let DistrictCode = $('select#DistrictCode').val();
+
+        let SubDistrict = $('select#SubDistrict').val();
+        let Pincode = $('#Pincode').val();
+        let GreenBeltArea = $('#GreenBeltArea').val(); 
+   
+        let EC = $("#EC").val(); 
+      //  let QuantumCode = $('#QuantumCode').val();
+
+       
+        if (ProjectName !=='' && ApplicationPurposeCode !== '' && ApplicationTypeCode !== '' && WaterQualityTypeCode !== '' && isWetLandArea !== '' && ApplicationTypeCatCode !== 0 &&  applicationBasicDetails.states.StateCode !== '' && applicationBasicDetails.districts.DistrictCode !== '' && applicationBasicDetails.subDistrictBlocks.BlockCode !== '' && Pincode !== '' && Address !== '' && isExistingNOC !== 0) { //&& GreenBeltArea !== '' && GWUtilizationPurposeCode !== ''
+            $('#Address').css("border", "1px solid #d9dee3");
+            $('#Pincode').css("border", "1px solid #d9dee3");
+            $('#ProjectName').css("border", "1px solid #d9dee3");
+            var NewData = JSON.stringify(applicationBasicDetails);
+
+            if (CompanyNameCode == 0) {
+                $('#p_CompanyProfileMsg').html("Please Add Company Profile Details").css("color", "red");
+                return false;
+            }
+            else {
+                $('#p_CompanyProfileMsg').empty();
+            }
+
+            if (ApplicationTypeCode == 2) {
+                if (WhetherIndustryIsMSME == "") {
+                    $('#WhetherIndustryIsMSME').css("border", "1px solid red");
+                    $('#MSMETypeCode').css("border", "1px solid red");
+                    counterNumber = 1;
+                    return false;
+                }
+                else if (WhetherIndustryIsMSME == 'Y') {
+                   
+                    $('#MSMETypeCode').css("border", "1px solid #d9dee3");
+                } else if (WhetherIndustryIsMSME == 'N') {
+                    $('#MSMETypeCode').css("border", "1px solid #d9dee3");
+                }
+            }
+
+
+
+            // console.log(NewData);
+            if (ApplicationTypeCode == 3) {
+                if ($('#drinkingDomesticUse').val() == '0' && $('#ConstructionUse').val() == '0' && $('#CommercialUse').val() == '0' && $('#DewateringUse').val() == '0') {
+                    $('#checkboxMsg').html('Please check One of these check box').css("color", " red");
+                    return false;
+                }
+                else {
+                    $('#checkboxMsg').empty();
+                }
+              
+            }
+
+            if (WhetherIndustryIsMSME == 'Y') 
+            {
+                if (MSMETypeCode == '0') {                   
+                    $('#MSMETypeCode').css("border", "1px solid red");
+                    counterNumber = 1;
+                    return false;
+                }
+                else {
+                    $('#MSMETypeCode').css("border", "1px solid #d9dee3");                  
+                }
+            }
+            else {
+                $('#MSMETypeCode').css("border", "1px solid #d9dee3");               
+            }
+
+            // counterNumber = 0;
+            // errorClear();
+
+            //
+            if (isExistingNOC == 'Y') {
+                if (ExistingNOCNumber !== '' && (ExistingNOCFilePath !== '' || oldPathOldNOCAttatchment !== '')) {
+                    if (PdfCheckedCode == 1 || oldPathOldNOCAttatchment !== '') {
+                        $('#OldNOCAttatchment').css("border", "1px solid #d9dee3");
+                        counterNumber = 0;
+                        errorClear();
+                        AddData(AppCode, NewData);
+                        $('#RequiredfileOldNOCAttatchment').empty();
+                        return false;
+                      // alert('else oldPathOldNOCAttatchment ');
+                    }
+                    else {
+                        errorClear();
+                        $('#OldNOCAttatchment').css("border", "1px solid red");
+                        return false;
+                    }
+
+                }
+                else {
+                    counterNumber = 1;
+                    if (ExistingNOCNumber === '') {
+                        $('#OldNOC').css("border", "1px solid red");
+                    }
+                    else {
+                        $('#OldNOC').css("border", "1px solid #d9dee3");
+                    }
+                    if (ExistingNOCFilePath === '') {
+                        $('#OldNOCAttatchment').css("border", "1px solid red");
+                        return false;
+                    }
+                    else {
+                        $('#OldNOCAttatchment').css("border", "1px solid #d9dee3");
+                    }
+                }
+
+
+            }
+            if (isExistingNOC == 'N') {
+                $('#OldNOC').css("border", "1px solid d9dee3");
+                $('#OldNOCAttatchment').css("border", "1px solid d9dee3");
+              
+
+                counterNumber = 0;
+                errorClear();
+                AddData(AppCode, NewData);
+                //alert('else isExistingNOC == N ');
+                return false;
+            }
+            else if (isExistingNOC == '0') {
+                $('#OldNOC').css("border", "1px solid d9dee3");
+                $('#OldNOCAttatchment').css("border", "1px solid d9dee3");
+
+                if (GWUtilizationPurposeCode == 1) {
+                    counterNumber = 0;
+                    errorClear();
+                    AddData(AppCode, NewData);
+                 //   alert('else GWUtilizationPurposeCode == 1 ');
+                    return false;
+                }
+                else if (GWUtilizationPurposeCode == 2) {
+                    $('#isExistingNOC').css("border", "1px solid red");
+                }
+                else if (GWUtilizationPurposeCode == '0') {
+                    if (ApplicationPurposeCode == 2) {
+                        errorClear();
+                        counterNumber = 0;
+                        AddData(AppCode, NewData);
+                      //  alert("Hii else");
+                        return false;
+                    }
+
+                }
+
+            }
+           
+        }
+        else {
+            counterNumber = 1;
+
+            // if (CompanyNameCode === 0) {
+            //     //$('#CompanyNameCode').css("border", "1px solid red");
+            //     $('#p_CompanyProfileMsg').html("Please Add Company Profile Details").css("color", "red");
+              
+            // }
+            // if (QuantumCode === '') {
+            //     $('#QuantumCode').css("border", "1px solid red");
+
+            // }
+
+            if (ApplicationPurposeCode === '') {
+                $('#ApplicationPurposeCode').css("border", "1px solid red");
+            }
+            if (ApplicationTypeCode === '') {
+                $('#ApplicationTypeCode').css("border", "1px solid red");
+            }
+            if (WaterQualityTypeCode === '') {
+                $('#WaterQualityTypeCode').css("border", "1px solid red");
+            }
+            if (isWetLandArea === '') {
+                $('#isWetLandArea').css("border", "1px solid red");
+            }
+            if (ApplicationTypeCatCode == 0) {
+                $('#ApplicationTypeCatCode').css("border", "1px solid red");
+            }
+          
+
+            //if (MSMETypeCode === '' || MSMETypeCode === '--Select--') {
+            //    $('#MSMETypeCode').css("border", "1px solid red");
+            //}
+            if (GWUtilizationPurposeCode === '') {
+                if (ApplicationPurposeCode == 2) {
+                    $('#GWUtilizationPurposeCode').css("border", "1px solid #d9dee3");
+                }
+                else {
+                    $('#GWUtilizationPurposeCode').css("border", "1px solid red");
+                }
+                
+            }
+            if (ProjectName == '') {
+                $('#ProjectName').css("border", "1px solid red");
+            }
+            if (isExistingNOC === 0) {
+                $('#isExistingNOC').css("border", "1px solid red");
+            }
+            if (Address == '') {
+                $('#Address').css("border", "1px solid red");
+            }
+            else {
+                $('#Address').css("border", "1px solid #d9dee3");
+            }
+            if (StateCode === '--Select--' || StateCode === '') {
+                $('#StateCode').css("border", "1px solid red");
+            }
+            if (DistrictCode === '' || DistrictCode === '--Select--') {
+                $('#DistrictCode').css("border", "1px solid red");
+            }
+            if (SubDistrict === '' || SubDistrict === '--Select--') {
+                $('#SubDistrict').css("border", "1px solid red");
+            }
+            if (Pincode === '') {
+                $('#Pincode').css("border", "1px solid red");
+            }
+            else {
+                $('#Pincode').css("border", "1px solid #d9dee3");
+            }
+            //if (GreenBeltArea === '') {
+            //    $('#GreenBeltArea').css("border", "1px solid red");
+            //}
+            //if (EC === '') {
+            //    $('#EC').css("border", "1px solid red");
+            //}
+
+            // if (QuantumCode === '') {
+            //     $('#QuantumCode').css("border", "1px solid red");
+            // }
+        }
+
+        function errorClear() {
+            $('#ProjectName').css("border", "1px solid #d9dee3");
+            $('#Address').css("border", "1px solid #d9dee3");
+            $('#Pincode').css("border", "1px solid #d9dee3");
+
+        }
+
+    }
+
+    function AddData(AppCode, NewData) {
+        if (AppCode == 0) {
+
+            $.ajax({
+                url: '../../PP/AddAppBasicDetails',
+                type: "POST",
+                data: { "usersJson": NewData },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    if (data != null) {
+                        //console.log(data);
+                        btnUploadAffidavitFunBasicDetails('btnUploadOldNOCAttatchment', data.outputID);
+                        alert(data.errorMessage);
+                        var url = "../../ProfileDashboard/Index";
+                        window.location.href = url;
+                        return false;
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    counterNumber = 1;
+                    $("#messageForErrorAppBasic").html('Property does not match').css({ "color": "red" });
+                }
+            });
+        }
+        else {
+            //alert("Application Modify Detail");
+            $.ajax({
+                url: '../../PP/AddAppBasicDetails',
+                type: "POST",
+                data: { "usersJson": NewData },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+
+                    if (data != null) {
+                        //alert("Record Add Succesfully !");
+                        $("#messageForErrorAppBasic").html(data.errorMessage);
+                        $("#ApplicationCode").val(data.applicationCode);
+                        EditBindApplicationDetail(data.applicationCode);
+                        return false;
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    counterNumber = 1;
+                    $("#messageForErrorAppBasic").html('Property does not match').css({"color":"red"});
+                }
+            });
+        }
+    }
+
+    //#endregion
+
+
+
+
+    function btnUploadAffidavitFunBasicDetails(id, OutputAppCode) {
+        //console.log(id);
+        //   alert(OutputAppCode);
+        $('#ApplicationCode').val(parseInt(OutputAppCode));
+        let oldPathData = $(`#${id}`).parent().siblings('input[type="hidden"]').val();
+        let files = $(`#${id}`).parent().siblings('input[type="file"]').get(0).files;
+        // var files = $("#AffidavitRegardingNonAvailability").get(0).files;
+        let FileNameCheck = '';
+
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        var appCode = $('#ApplicationCode').val();
+        //var attachmentTypeCode = $('#AttachmentTypeCode').val();
+        attachment.append('ApplicationCode', appCode);
+        //attachment.append('AttachmentTypeCode', attachmentTypeCode);
+        attachment.append('OldPath', oldPathData);
+        //console.log(FileNameCheck);
+
+        if (FileNameCheck != '') {
+            //FileNameCheck.name.split(".")[1]
+            var X = $(`#${id}`).parent().siblings('input[type="file"]')[0].files[0]['name'].split('.').pop();
+            //console.log("file x", X);
+            let Y = X.toUpperCase();
+            if (Y === 'PDF' || Y === 'pdf') {
+                $(`#${id}`).parents("td").siblings().find(".divImgas").empty();
+                //uploadImageNewByBasicDetails(attachment, "../../PP/AppAttachmentBasicDetails", "POST", id);
+                $.ajax({
+                    url: "../../PP/AppAttachmentBasicDetails",
+                    type: "POST",
+                    data: attachment,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        //let aara = response.replaceAll("\", "'//'");
+                        //  console.log(response);
+                        var imageUrl = 'UsersDocuments/' + response;
+                        $(`#${id}`).parent().siblings('input[type="hidden"]').val(imageUrl);
+
+                        var UpperCase = response.split('.').pop();
+                        let extension = UpperCase.toUpperCase();
+                        $(`#${id}`).parents("td").siblings().find(".divImgas").empty();
+                        //if (extension === 'JPG' || extension === 'JPEG' || extension === 'PNG') {
+                        //	$(`#${id}`).parents("td").siblings().find(".divImgas").append('<a onclick="ImgFunc(`' + imageUrl + '`);"><img class="img-png" src="' + imageUrl + '" alt="image in a jacket" width="90" height="100"><span class="d-block text-dark">Click to see image</span></a>');
+                        //	//$('#ImageAffidavitRegardingNonAvailability').append('<a href="' + imageUrl + '" target="_blank"><img class="img-png" src="' + imageUrl + '" alt="image in a jacket" width="100" height="120"></a>');
+                        //} else
+                        if (extension === 'PDF') {
+                            $(`#${id}`).parents("td").siblings().find(".divImgas").html(' <p><a target="_blank" href="' + '../../' + imageUrl + '"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span></p>');
+                          //  alert('Uploaded Successfully');
+                        } else if (extension === '' || extension === '') {
+                            $(`#${id}`).parents("td").siblings().find(".divImgas").html(' <p><a target="_blank" href="#"></a><span class="d-block text-dark"></span></p>');
+                            $(`#${id}`).parent().siblings("p").html(`Please attached pdf only`);
+                            $(`#${id}`).parent().siblings("p").css({
+                                'color': 'red',
+                                'font-size': '14px'
+                            });
+                            // alert("Please attached pdf file");
+                        } else {
+                            $(`#${id}`).parents("td").siblings().find(".divImgas").html(' <p><a target="_blank" href="#"></a><span class="d-block text-dark"></span></p>');
+                            $(`#${id}`).parent().siblings("p").html(`Please attached pdf only`);
+                            $(`#${id}`).parent().siblings("p").css({
+                                'color': 'red',
+                                'font-size': '14px'
+                            });
+                            // alert("Please attached pdf only");
+                        }
+
+
+                    },
+                    error: function (xhr, status, error) {
+                        alert('Something went wrong');
+                    }
+                });
+                $(`#${id}`).parent().siblings("p").empty();
+            }
+            else {
+                $(`#${id}`).parent().siblings("p").html(`Please Attached PDF Files Only`);
+                $(`#${id}`).parent().siblings("p").css({
+                    'color': 'red',
+                    'font-size': '14px'
+                });
+            }
+        }
+        else {
+            $(`#${id}`).parent().siblings("p").html(`Please Attached PDF Files Only`);
+            $(`#${id}`).parent().siblings("p").css({
+                'color': 'red',
+                'font-size': '14px'
+            });
+            // alert("Please Attached PDF file to upload file");
+        }
+    }
+                        //function uploadImageNewByBasicDetails(attachment, newUrl, methodType, id) {
+                        //    //	alert(attachment+ newUrl+ methodType+ id);
+
+                        //}
+
+    function modalCommunicationDetails() {
+        $.ajax({
+            url: '../ProfileDashboard/GetAllCompanyProfileList',
+            type: 'POST',
+            dataType: "json",
+            data: {},
+            success: function (response) {
+              
+                for (const item of response) {
+                    $("#CompanyNameCode").val(item.companyID);
+                    const dateTime = item.createdOn;
+                    let days = dateTime.substring(0, dateTime.indexOf('T'));
+                    const parts = days.split(/[- :]/);
+                    const wanted = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                    //fd = fd + item.createdOn.toString("dd-MM-yyyy");
+                    $("#trCompanyTableList").append(`
+                                                                                                                  <tr>
+                                                                                                                                    <td>ID</td>
+                                                                                                                                     <td>${item.companyID}</td>
+                                                                                                                     </tr>
+
+                                                                                                                       <tr>
+                                                                                                                                          <td>Company Name</td>
+                                                                                                                                    <td>${item.companyName}</td>
+                                                                                                                     </tr>
+
+                                                                                                                      <tr>
+                                                                                                                                     <td>Company Mobile No</td>
+                                                                                                                                    <td>${item.companyMobileNo}</td>
+                                                                                                                         </tr>
+                                                                                                                          <tr>
+                                                                                                                                              <td>Company PAN Card No</td>
+                                                                                                                                    <td>${item.companyPANCardNo}</td>
+                                                                                                                     </tr>
+                                                                                                                      <tr>
+                                                                                                                                     <td>Company GST No</td>
+                                                                                                                                    <td>${item.companyGSTNo}</td>
+                                                                                                                                     </tr>
+                                                                                                                      <tr>
+                                                                                                                                     <td>Company Email</td>
+                                                                                                                                    <td>${item.companyEmail}</td>
+                                                                                                                                     </tr>
+                                                                                                                      <tr>
+                                                                                                                                     <td>Address</td>
+                                                                                                                                    <td>${item.postalAddress}</td>
+                                                                                                                                     </tr>
+                                                                                                                      <tr>
+
+                                                                                                                                     <td>State Name</td>
+                                                                                                                                    <td>${item.stateName}</td>
+                                                                                                                                     </tr>
+                                                                                                                      <tr>
+                                                                                                                                     <td>District Name</td>
+                                                                                                                                    <td>${item.districtName}</td>
+                                                                                                                                         </tr>
+                                                                                                                          <tr>
+                                                                                                                                     <td>Pin Code</td>
+                                                                                                                                    <td>${item.pinCode}</td>
+                                                                                                                                     </tr>
+                                                                                                                          <tr>
+                                                                                                                            <td>Created By Date</td>
+                                                                                                                                            <td>${wanted}</td>
+
+                                                                                                                   </tr>
+
+                                                                                                                `);
+                    break;
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+
+
+</script>

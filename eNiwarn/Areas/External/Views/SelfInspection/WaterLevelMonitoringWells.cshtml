@@ -1,0 +1,826 @@
+﻿@using Newtonsoft.Json
+ @model eNiwarn.Domain.Entities.PP.SelfCompliance.SelfInspection
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var MonitoringStructureType = JsonConvert.SerializeObject(ViewBag.MonitoringStructureType);
+    var MonitoringTypeData = JsonConvert.SerializeObject(ViewBag.MonitoringType);
+    var ListPZDetails = JsonConvert.SerializeObject(Model.ListPZDetails);
+    var ListKWDetail = JsonConvert.SerializeObject(Model.ListKWDetail);
+    var DWLRData = JsonConvert.SerializeObject(ViewBag.WhetherWFMInstalledData);
+    var IsPeizometerAvailable = (Model.PZ_isConstructed == null) ? 0 : Model.PZ_isConstructed;
+
+}
+<style>
+    .FieldSet_Legend_Piezometer {
+        all: revert;
+    }
+
+    .FieldSet_Legend_AdditionalKey {
+        all: revert;
+    }
+
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+
+    .chosen-drop {
+        min-width: 300px;
+    }
+</style>
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+                        <div class="px-lg-4">
+                            @await Html.PartialAsync("~/Areas/External/Views/AppBasicDetails/_ProjectDetails.cshtml")
+                        </div>
+                        <div class="container">
+                            @using (Html.BeginForm("UpsertWaterLevelMonitoringWells", "SelfInspection", FormMethod.Post, new { enctype = "multipart/form-data", id = "Id_FormPost_SCD" }))
+                            {
+                                <h2 class="headingH2">Water Level Monitoring Well</h2>
+                                <p>
+                                    <strong class="text-dark">Note:</strong> <span style="color:#673ab7"><a href="~/pdf/steps_geotagged_photos.pdf" target="_blank"> For information regarding GeoTag Photos please click here.</a></span>
+                                </p>
+                                <fieldset class="FieldSet_Legend_Piezometer mb-3">
+                                    <legend class="FieldSet_Legend_Piezometer">Piezometer Details</legend>
+                                    <div class="row">
+
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="PZ_isConstructed">Piezometer Constructed<span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.PZ_isConstructed, new SelectList(ViewBag.PiezometerDropdown, "Int_Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtPZ_isConstructed" })
+                                            @Html.ValidationMessageFor(model => model.PZ_isConstructed, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="PZ_NoOfStructures">No Of Structures <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.PZ_NoOfStructures, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtPZ_NoOfStructures_Part2", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.PZ_NoOfStructures, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="PZ_Remarks">Remarks  <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.PZ_Remarks, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtPZ_Remarks_Part2", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.PZ_Remarks, "", new { @class = "text-danger" })
+                                        </div>
+
+                                        <div class="col-lg-12 mb-3 PiezometerTable">
+                                            <div class="bg-primary d-flex justify-content-between mb-2">
+                                                <h5 class="text-white mb-0 pt-1 ps-2">Piezometer Details </h5>
+                                                <input type="button" id="btnPiezometerAddRow" class="btnNext  btn-draft" value="Add Row" onclick="OnPiezometerAddRow('')" />
+                                            </div>
+                                            <div class="mb-4">
+                                                <p class="text-dark text-large"><span class="fw-bold">FIELD NAME: </span><span class="text-danger fw-600">A</span> STRUCTURE TYPE || <span class="text-danger fw-600">B</span> DWLR INSTALLED || <span class="text-danger fw-600">C</span> GEO-TAGGED PHOTO || <span class="text-danger fw-600">D</span> STATION CODE || <span class="text-danger fw-600">E</span> VENDOR NAME || <span class="text-danger fw-600">F</span> DATALOGGER ID || <span class="text-danger fw-600">G</span> DATA ATTACHMENT (Pdf) || <span class="text-danger fw-600">H</span> REMARKS</p>
+                                            </div>
+                                            <div class="container PiezometerTable_Body">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                @if (Model.SCDetails.ApplicationTypeCode == 4)
+                                {// If Mining Then Hide
+                                    <fieldset class="FieldSet_Legend mb-3">
+                                        <legend class="FieldSet_Legend">Additional Key Well Details</legend>
+                                        <div class="row">
+                                            <div class="col-lg-4 mb-3">
+                                                <label for="AddlKeyWells_isConstructed_String" class="form-label"> Additional Key Well <span class="text-danger">*</span></label>
+                                                @Html.DropDownListFor(model => model.AddlKeyWells_isConstructed_String, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "txtAddlKeyWells_isConstructed" })
+                                                @Html.ValidationMessageFor(model => model.AddlKeyWells_isConstructed_String, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="AddlKeyWell_NoOfStructures">No Of Structures <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.AddlKeyWell_NoOfStructures, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtAddlKeyWell_NoOfStructures_Part2", disabled = "disabled" } })
+                                                @Html.ValidationMessageFor(model => model.AddlKeyWell_NoOfStructures, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="AddlKeyWells_Remarks"> Remarks  <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.AddlKeyWells_Remarks, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtAddlKeyWells_Remarks_Part2", disabled = "disabled" } })
+                                                @Html.ValidationMessageFor(model => model.AddlKeyWells_Remarks, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-12 mb-3 AdditionalKeyWellTable">
+                                                <div class="text-end">
+                                                    <input type="button" id="btnAdditionalKeyWellAddRow" class="btnNext  btn-draft" value="Add Row" onclick="OnAdditionalKeyWellAddRow()" />
+                                                </div>
+                                                <table class="table table-bordered" id="tblAdditionalKeyWell">
+                                                    <thead>
+                                                    <tr>
+                                                    <th>#</th>
+                                                    <th>Structure Type</th>
+                                                    <th>Geo-tagged Photo</th>
+                                                    <th>Monitoring Type</th>
+                                                    <th>Data (Pdf)</th>
+                                                    <th>Remarks</th>
+                                                    <th></th>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody class="AdditionalKeyWell_Body">
+                                                    </tbody>
+                                                </table>
+
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                }
+
+                                <div class="row">
+
+                                    <div>
+                                        @if (Model.AppCode != 0)
+                                        { 
+                                            @Html.HiddenFor(model => model.RaiseQuerySelfInspectionId)
+                                            @Html.HiddenFor(model => model.SelfCompliancePart2ID)
+                                            @Html.HiddenFor(model => model.SelfInspectionID)
+                                            @Html.HiddenFor(model => model.SCDetails.StateCode)
+                                            @Html.HiddenFor(model => model.SelfComplianceID)
+                                            @Html.HiddenFor(model => model.AppCode)
+                                            @Html.HiddenFor(model => model.PZDetails, new { id = "hdnPZDetails" })
+                                            @Html.HiddenFor(model => model.KWDetails, new { id = "hdnKWDetails" })
+                                            <input type="hidden" id="SaveDraft" name="SaveDraft" />
+                                            @if (Model.RaiseQuerySelfInspectionId != null && Model.RaiseQuerySelfInspectionId != new Guid())
+                                            {
+                                                <div class="col-lg-12 mb-3">
+                                                    <label for="WFMInstalledNos" class="form-label"> Raise Query Response <span class="text-danger">*</span></label>
+                                                    @Html.EditorFor(model => model.RaiseQueryResponse, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+                                                    @Html.ValidationMessageFor(model => model.RaiseQueryResponse, "", new { @class = "text-danger" })
+                                                </div>
+                                            }
+                                            <div class="my-3 text-end">
+                                                @if (Model.RaiseQuerySelfInspectionId != null && Model.RaiseQuerySelfInspectionId != new Guid())
+                                                {
+                                                    <button type="submit" class="btnNext btn-next" name="SaveDraft1" value="Next">Update</button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="submit" class="btnNext btn-prev" name="SaveDraft1" value="Prev">Prev</button>
+                                                    <button type="submit" class="btnNext btn-draft" name="SaveDraft1" value="Save">Save Draft</button>
+                                                    <button type="submit" class="btnNext btn-next" name="SaveDraft1" value="Next">Next</button>
+                                                    
+                                                }
+
+                                            </div>
+                                        }
+
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+
+                    </div>
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- / Content -->
+</div>
+<script type="text/javascript">
+    var Counter_ForRow = 1;
+    var Counter_ForRow_KW = 1;
+
+   
+
+
+    $(document).ready(function () {
+        $(".PiezometerTable").show();
+        $(".AdditionalKeyWellTable").show();
+
+          var IsButtonClick = false;
+          var buttonValue = '';
+          $('.btn-prev, .btn-draft, .btn-next').on('click', function (e) {
+                buttonValue = $(this).val();
+            if (buttonValue == 'Prev') {
+                    IsButtonClick = true;
+                 }
+            });
+
+    $('#Id_FormPost_SCD').on('submit', function (e) {
+                 $('input[name="SaveDraft"]').val(buttonValue);
+            if (IsButtonClick && buttonValue == 'Prev') { 
+                $("#txtPZ_isConstructed").removeAttr("required");
+                $("#txtPZ_Remarks_Part2").removeAttr("required"); 
+
+                $("#txtPZ_isConstructed").rules("remove", "required");
+                $("#txtPZ_Remarks_Part2").rules("remove", "required"); 
+                return true;
+            }
+
+            // Handle non-'Prev' form submission
+                if (!IsButtonClick) {
+                    e.preventDefault(); // Prevent default form submission
+        CollectPizometerDetail();
+        CollectAdditionalKWDetail();
+        if (!ValidatePiezometerRows()) {
+            // Validation failed, prevent form submission
+                         swal('Error!', 'Please fill out all required fields correctly.', 'error');
+                          hideLoader();
+            return false;
+        }
+        if ('@Model.SCDetails.ApplicationTypeCode==4') {
+            if (!ValidateKeyDetailRows()) {
+                // Validation failed, prevent form submission
+                             swal('Error!', 'Please fill out all required fields correctly.', 'error');
+                          hideLoader();
+                return false;
+            }
+        }
+
+                    let Msg1 = "Are you sure want to submit Water Level Monitoring Well Details and move to next Stage?";
+            swal({
+                text: Msg1,
+                imageUrl: '../../images/question.png', // Replace with your own image URL
+                imageWidth: 100,
+                imageHeight: 100,
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                        confirmButtonText: 'Ok',
+                        cancelButtonText: "Cancel"
+                    }).then(function (isConfirm) {
+                        if (isConfirm.value === true) {
+                             var form = $('#Id_FormPost_SCD');
+                                if (form.valid()) {
+                                    // Show loader
+                    showLoader();
+
+                                    // Submit the form
+                                   // form.submit();
+
+                                    // Mark button click as true and set the button value
+                                    IsButtonClick = true;
+                                    $('#Id_FormPost_SCD').off('submit').submit();
+                                } else {
+                                    // Form is not valid, prevent form submission
+                                    swal('Error!', 'Please fill out all required fields correctly.', 'error');
+                                    hideLoader();
+                                    return false;
+                    }
+
+                } else {
+                            hideLoader();
+                    return false;
+                }
+                    }).catch(function (reason) {
+                        hideLoader();
+                        return false;
+            });
+
+                } 
+        });
+
+        if (@IsPeizometerAvailable == 1) {
+            $("#txtPZ_NoOfStructures_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#txtPZ_Remarks_Part2").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#txtPZ_NoOfStructures_Part2").attr("disabled", "disabled").addClass("bggray");
+            $("#txtPZ_Remarks_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#txtPZ_NoOfStructures_Part2").val('');
+        }
+
+        if ('@Html.Raw(Model.AddlKeyWells_isConstructed_String)' == 'Y') {
+            $("#txtAddlKeyWell_NoOfStructures_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#txtAddlKeyWells_Remarks_Part2").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#txtAddlKeyWell_NoOfStructures_Part2").attr("disabled", "disabled").addClass("bggray");
+            $("#txtAddlKeyWells_Remarks_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#txtAddlKeyWell_NoOfStructures_Part2").val('');
+        }
+
+
+        var config = {
+            '.chosen-select': {},
+            '.chosen-select-deselect': { allow_single_deselect: true },
+            '.chosen-select-no-single': { disable_search_threshold: 10 },
+            '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+            '.chosen-select-width': { width: "100%" },
+            '.chosen-select': { max_selected_options: 2 }
+        }
+        for (var selector in config) {
+            $(selector).chosen(config[selector]);
+        }
+        $(".chosen-select").bind("chosen:maxselected", function () {
+            BootstrapDialog.alert("Only Maximum 2 Options Selectable");
+        });
+
+        $("a.chosen-single").click(function () {
+            // alert("Hello K");
+            $(this).parents(".table-responsive").addClass("tb-rspnsiv");
+        });
+        $("a.chosen-single").parents("td").siblings("*").hover(function () {
+            // alert("Hello K");
+            $(this).parents(".table-responsive").removeClass("tb-rspnsiv");
+        });
+
+
+        // Bind PizoMeterList
+        var rData = @Html.Raw(ListPZDetails);
+        if (rData.length > 0 && rData != null) {
+            $.each(rData, function (i, valD) {
+                OnPiezometerAddRow(valD);
+            });
+        }
+
+        var rKWData = @Html.Raw(ListKWDetail);
+        if (rKWData.length > 0 && rKWData != null) {
+            $.each(rKWData, function (i, nData) {
+                OnAdditionalKeyWellAddRow(nData)
+            });
+        }
+
+    });
+    $("#FLMeter_CalibrationDate_Part2").datepicker({
+        dateFormat: 'dd/mm/yy',//check change
+        changeMonth: true,
+        changeYear: true,
+        maxDate: -1,
+    }).val();
+
+    $("#txtPZ_isConstructed").on("change", function () {
+        if (this.value == 1) {
+            $("#txtPZ_NoOfStructures_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#txtPZ_Remarks_Part2").attr("disabled", "disabled").addClass("bggray");
+            $("#txtPZ_Remarks_Part2").val('');
+            $(".PiezometerTable").show();
+        } else {
+            $("#txtPZ_NoOfStructures_Part2").attr("disabled", "disabled").addClass("bggray");
+            $("#txtPZ_Remarks_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#txtPZ_NoOfStructures_Part2").val('0');
+            $(".PiezometerTable").hide();
+        }
+    });
+
+
+    function OnPiezometerAddRow(PZData) {
+        var RowCounter = Counter_ForRow;
+        var PZ_NoOfStructures = parseInt($("#txtPZ_NoOfStructures_Part2").val());
+        var TbleBodyRows = $(".PiezometerTable_Body").find(".row").length + 1;
+        if (PZ_NoOfStructures >= TbleBodyRows) {
+            let htmlt = `<div class="row border pt-3 mb-3 RowClass_${RowCounter}">
+                                                                <div class="sn-1"><span class="appcount">${TbleBodyRows}</span><input id="PZDetailID_${RowCounter}" type="hidden" class="PZDetailID"></div>
+                                                                                <div class="col-lg-3 mb-2 input-group"><span class="input-group-text bg_completed text-white">A</span> <select id="MonitoringStructureTypeID_${RowCounter}" class="form-select chosen-select MonitoringStructureTypeID"
+                                                                name="MonitoringStructureTypeID[${RowCounter}]"></select> </div>
+                                                                            <div class="col-lg-3 mb-2 input-group"><span class="input-group-text bg_completed text-white">B</span> <select id="DWLRIsInstalled_${RowCounter}" class="form-select chosen-select DWLRIsInstalled"
+                                                                name="DWLRIsInstalled[${RowCounter}]"></select> </div>
+                                                                            <div class="col-lg-3 mb-2 input-group"><span class="input-group-text bg_completed text-white">C</span> <input id="PhotoPathFile_${RowCounter}" type="file" class="form-control PhotoPathFile"
+                                                                placeholder="PhotoPathFile" name="PhotoPathFile[${RowCounter}]" onchange="return OnGeoTaggedFileUpload(this);">
+                                                                                <a class="GeotaggedPhoto_anc" id="GeotaggedPhoto_Icon_${RowCounter}" target="_blank" >
+                                                            <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                        </a>
+                                                                </div>
+                                                                            <div class="col-lg-3 mb-2 input-group"><span class="input-group-text bg_completed text-white">D</span> <input id="StationCode_${RowCounter}" type="text" class="form-control StationCode"
+                                                                placeholder="StationCode" name="StationCode[${RowCounter}]"> </div>
+                                                                            <div class="col-lg-3 mb-2 input-group"> <span class="input-group-text bg_completed text-white">E</span><input id="VendorName_${RowCounter}" type="text" class="form-control VendorName"
+                                                                placeholder="VendorName" name="VendorName[${RowCounter}]"></div>
+                                                                            <div class="col-lg-3 mb-2 input-group"><span class="input-group-text bg_completed text-white">F</span> <input id="DataloggerID_${RowCounter}" type="text" class="form-control DataloggerID"
+                                                                placeholder="DataloggerID" name="DataloggerID[${RowCounter}]"> </div>
+
+                                                                            <div class="col-lg-3 mb-2 input-group"><span class="input-group-text bg_completed text-white">G</span> <input id="DataAttachmentFile_${RowCounter}" type="file" class="form-control DataAttachmentFile"
+                                                                placeholder="DataAttachmentFile" name="DataAttachmentFile[${RowCounter}]" onchange="return OnPdfFileUpload(this);">
+                                                                            <a class="DataFilePdfPath_anc" target="_blank" href="javascript:void(0)" id="DataFilePdfPath_${RowCounter}">
+                                                                                        <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                                                                    </a>
+                                                                                                        <input id="hdnDataFilePdfPath_${RowCounter}" class="hdnDataFilePdfPath" type="hidden">
+                                                                </div>
+                                                                            <div class="col-lg-3 mb-2 input-group"> <span class="input-group-text bg_completed text-white">H</span><input id="InspectionRemarks_${RowCounter}" type="text" class="form-control InspectionRemarks"
+                                                                placeholder="Inspection Remarks" name="InspectionRemarks[${RowCounter}]"></div>
+                                                                <div class="col-lg-12 text-end"><i class="bx bx-x bg-danger text-white cursor-pointer" style="position:absolute;margin-top:-101px;" onclick="RemovePiezometerRow(${RowCounter})"></i> </div>
+                                                                </div>`;
+
+            $(".PiezometerTable_Body").append(htmlt);
+
+            var result = @Html.Raw(MonitoringStructureType);
+            $.each(result, function (i, valD) {
+                $('#MonitoringStructureTypeID_' + RowCounter + '').append('<option value="' + valD.MonitoringStructureTypeID + '">' + valD.MonitoringStructureTypeName + '</option>');
+            });
+
+            $("#MonitoringStructureTypeID_" + RowCounter + "").val(-1);
+            $("#MonitoringStructureTypeID_" + RowCounter + "").trigger("chosen: updated");
+
+            var DataDwlr = @Html.Raw(DWLRData);
+            $.each(DataDwlr, function (i, valD) {
+                $('#DWLRIsInstalled_' + RowCounter + '').append('<option value="' + valD.Value + '">' + valD.Name + '</option>');
+            });
+
+            $("#DWLRIsInstalled_" + RowCounter + "").val(-1);
+            $("#DWLRIsInstalled_" + RowCounter + "").trigger("chosen: updated");
+
+            if (PZData != '' && PZData != undefined && PZData != null) {
+                $("#PZDetailID_" + RowCounter + "").val(PZData.PZDetailID);
+                $("#MonitoringStructureTypeID_" + RowCounter + "").val(PZData.MonitoringStructureTypeID);
+                $("#DWLRIsInstalled_" + RowCounter + "").val(PZData.DwlrIsInstalled_String);
+                $("#StationCode_" + RowCounter + "").val(PZData.StationCode);
+                $("#VendorName_" + RowCounter + "").val(PZData.VendorName);
+                $("#DataloggerID_" + RowCounter + "").val(PZData.DataloggerID);
+                $("#InspectionRemarks_" + RowCounter + "").val(PZData.InspectionRemarks);
+                $("#GeotaggedPhoto_Icon_" + RowCounter + "").show();
+                $("#GeotaggedPhoto_Icon_" + RowCounter + "").click(function () {
+                    OpenPdf(`${PZData.PhotoPath}`, `GeotaggedPhoto_Icon_${RowCounter}`);
+                });
+                $("#hdnDataFilePdfPath_" + RowCounter + "").val(PZData.DataAttachmentPath);
+                if (PZData.DataAttachmentPath != "" && PZData.DataAttachmentPath != null) {
+                    $("#DataFilePdfPath_" + RowCounter + "").show();
+                    $("#DataFilePdfPath_" + RowCounter + "").click(function () {
+                        OpenPdf(`${PZData.DataAttachmentPath}`, `DataFilePdfPath_${RowCounter}`);
+                    });
+                } else {
+                    $("#DataFilePdfPath_" + RowCounter + "").hide();
+                }
+            } else {
+                $("#PZDetailID_" + RowCounter + "").val('00000000-0000-0000-0000-000000000000');
+                $("#GeotaggedPhoto_Icon_" + RowCounter + "").hide();
+                $("#DataFilePdfPath_" + RowCounter + "").hide();
+            }
+            Counter_ForRow = Counter_ForRow + 1;
+        } else {
+            swal('Error!', "Can't add more than PZ_No Of Structures", 'error');
+        }
+
+    }
+    function RemovePiezometerRow(RowId) {
+        $(".PiezometerTable_Body").find(".RowClass_" + RowId + "").remove();
+    }
+
+    $("#txtAddlKeyWells_isConstructed").on("change", function () {
+        if (this.value == "Y") {
+            $("#txtAddlKeyWell_NoOfStructures_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#txtAddlKeyWells_Remarks_Part2").attr("disabled", "disabled").addClass("bggray");
+            $("#txtAddlKeyWells_Remarks_Part2").val('');
+            $(".AdditionalKeyWellTable").show();
+        } else {
+            $("#txtAddlKeyWell_NoOfStructures_Part2").attr("disabled", "disabled").addClass("bggray");
+            $("#txtAddlKeyWells_Remarks_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#txtAddlKeyWell_NoOfStructures_Part2").val('0');
+            $(".AdditionalKeyWellTable").hide();
+        }
+    });
+
+    $("#txtAddlKeyWell_NoOfStructures_Part2").on("change", function () {
+        if (this.value > 0) {
+            $(".AdditionalKeyWellTable").show();
+        } else {
+            $(".AdditionalKeyWellTable").hide();
+        }
+    });
+    function OnAdditionalKeyWellAddRow(KData) {
+        var RowCounterKW = Counter_ForRow_KW;
+        var NoOfStructures = parseInt($("#txtAddlKeyWell_NoOfStructures_Part2").val());
+        var TableRowCount = $(".AdditionalKeyWell_Body").find("tr").length + 1;
+        if (NoOfStructures >= TableRowCount) {
+
+            var htmlt = htmlt + '<tr class="RowClassKW_' + RowCounterKW + '">';
+            htmlt = htmlt + '<td>' + TableRowCount + '<input id="KeyWellDetailID_' + RowCounterKW + '" type="hidden" class="KeyWellDetailID" /></td>';
+            htmlt = htmlt + '<td class="px-1">';
+            htmlt = htmlt + ' <select id="MonitoringStructureTypeIDKW_' + RowCounterKW + '" class="chosen-select MonitoringStructureTypeID form-select" name="MonitoringStructureTypeID[' + RowCounterKW + ']">';
+            htmlt = htmlt + ' </select> ';
+            htmlt = htmlt + ' </td>';
+            htmlt = htmlt + '<td class="px-1">';
+            htmlt = htmlt + '<div class="input-group"> <input id="PhotoPathFileKW_' + RowCounterKW + '" type="file" class="form-control PhotoPathFile" placeholder="PhotoPathFileKW" name="PhotoPathFileKW[' + RowCounterKW + ']" onchange="return OnGeoTaggedFileUpload(this);"/>';
+            htmlt = htmlt + '<a class="PhotoPathFileKW_anc" target="_blank" href="javascript:void(0)" id="PhotoPathFileKWPath_' + RowCounterKW + '"> <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"> </i></a>';
+            htmlt = htmlt + '  </td></div>';
+            htmlt = htmlt + '<td class="px-1">';
+            htmlt = htmlt + ' <select id="MonitoringTypeKW_' + RowCounterKW + '" class="chosen-select MonitoringType  form-select" name="MonitoringType[' + RowCounterKW + ']">';
+            htmlt = htmlt + ' </select> ';
+            htmlt = htmlt + ' </td>';
+            htmlt = htmlt + '<td class="px-1">';
+            htmlt = htmlt + '<div class="input-group">  <input id="InspDataAttachmentFileKW_' + RowCounterKW + '" type="file" class="form-control InspDataAttachmentFile" placeholder="InspDataAttachmentFile" name="InspDataAttachmentFile[' + RowCounterKW + ']" onchange="return OnPdfFileUpload(this);"/>';
+            htmlt = htmlt + '<a class="InspDataAttachmentFileKW_anc" target="_blank" href="javascript:void(0)" id="InspDataAttachmentFileKWPath_' + RowCounterKW + '"> <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"> </i></a> <input id="hdnInspDataFilePdfPath_' + RowCounterKW + '" class="hdnInspDataAttachmentFile" type="hidden">';
+            htmlt = htmlt + '  </td></div>';
+            htmlt = htmlt + '<td class="px-1">';
+            htmlt = htmlt + ' <input id="InspectionRemarksKW_' + RowCounterKW + '" type="text" class="form-control InspectionRemarks" placeholder="Inspection Remarks" name="InspectionRemarks[' + RowCounterKW + ']" />';
+            htmlt = htmlt + '  </td>';
+            htmlt = htmlt + '<td><i class="bx bxs-trash text-danger" onclick="RemoveAddlKeyWellRow(' + RowCounterKW + ')"></i></td>'
+            htmlt = htmlt + '</tr>';
+            $(".AdditionalKeyWell_Body").append(htmlt);
+            var result = @Html.Raw(MonitoringStructureType);
+            $.each(result, function (i, valD) {
+                $('#MonitoringStructureTypeIDKW_' + RowCounterKW + '').append('<option value="' + valD.MonitoringStructureTypeID + '">' + valD.MonitoringStructureTypeName + '</option>');
+            });
+            $("#MonitoringStructureTypeIDKW_" + RowCounterKW + "").val(-1);
+            $("#MonitoringStructureTypeIDKW_" + RowCounterKW + "").trigger("chosen: updated");
+
+            var rData = @Html.Raw(MonitoringTypeData);
+            $.each(rData, function (i, valR) {
+                $('#MonitoringTypeKW_' + RowCounterKW + '').append('<option value="' + valR.MonitoringTypeID + '">' + valR.MonitoringTypeName + '</option>');
+            });
+
+            $("#MonitoringTypeKW_" + RowCounterKW + "").val(-1);
+            $("#MonitoringTypeKW_" + RowCounterKW + "").trigger("chosen: updated");
+            if (KData != '' && KData != undefined && KData != null) {
+                $("#KeyWellDetailID_" + RowCounterKW).val(KData.KeyWellDetailID);
+                $("#MonitoringStructureTypeIDKW_" + RowCounterKW + "").val(KData.MonitoringStructureTypeID);
+                $("#MonitoringTypeKW_" + RowCounterKW + "").val(KData.MonitoringTypeID);
+                $("#InspectionRemarksKW_" + RowCounterKW + "").val(KData.InspectionRemarks);
+
+                $("#PhotoPathFileKWPath_" + RowCounterKW + "").show();
+                $("#PhotoPathFileKWPath_" + RowCounterKW + "").click(function () {
+                    OpenPdf(`${KData.PhotoPath}`, `PhotoPathFileKWPath_${RowCounterKW}`);
+                });
+                $("#hdnInspDataFilePdfPath_" + RowCounterKW + "").val(KData.DataAttachmentPath);
+                $("#InspDataAttachmentFileKWPath_" + RowCounterKW + "").show();
+                if (KData.DataAttachmentPath != "" && KData.DataAttachmentPath != null) {
+                    $("#InspDataAttachmentFileKWPath_" + RowCounterKW + "").click(function () {
+                        OpenPdf(`${KData.DataAttachmentPath}`, `InspDataAttachmentFileKWPath_${RowCounterKW}`);
+                    });
+                } else {
+                    $("#InspDataAttachmentFileKWPath_" + RowCounterKW + "").hide();
+                }
+            } else {
+                $("#KeyWellDetailID" + RowCounterKW + "").val('00000000-0000-0000-0000-000000000000');
+                $("#PhotoPathFileKWPath_" + RowCounterKW + "").hide();
+                $("#InspDataAttachmentFileKWPath_" + RowCounterKW + "").hide();
+            }
+            Counter_ForRow_KW = Counter_ForRow_KW + 1;
+        } else {
+            swal('Error!', "Can't add more than Additional key well No Of Structures", 'error');
+        }
+    }
+    function RemoveAddlKeyWellRow(RowId) {
+        $(".AdditionalKeyWellTable").find(".RowClassKW_" + RowId + "").remove();
+    }
+
+
+    $("#txtFLMeter_isCalibrated").on("change", function () {
+        if (this.value == "Y") {
+            $("#FLMeter_CalibrationDate_Part2").removeAttr("disabled").removeClass("bggray");
+            $("#FLMeter_CalibrationCertFile").removeAttr("disabled").removeClass("bggray");
+            $("#txtFLMeter_Remarks_Part2").attr("disabled", "disabled").addClass("bggray");
+        } else {
+            $("#FLMeter_CalibrationDate_Part2").attr("disabled", "disabled").addClass("bggray");
+            $("#FLMeter_CalibrationCertFile").attr("disabled", "disabled").addClass("bggray");
+            $("#txtFLMeter_Remarks_Part2").removeAttr("disabled").removeClass("bggray");
+        }
+    });
+
+    function CollectPizometerDetail() {
+        var PizometerDetail = [];
+        var DataDetailRows = $(".PiezometerTable_Body").find(".row");
+        $.each(DataDetailRows, function (key, value) {
+            var PZDetail = {};
+            PZDetail["MonitoringStructureTypeID"] = $(this).find(".MonitoringStructureTypeID").val();
+            PZDetail["Row_No"] = parseInt($(this).attr('class').split('_')[1]);
+            PZDetail["PZDetailID"] = ($(this).find(".PZDetailID").val() === "" || $(this).find(".PZDetailID").val() === null) ? "00000000-0000-0000-0000-000000000000" : $(this).find(".PZDetailID").val();
+            PZDetail["StationCode"] = $(this).find(".StationCode").val();
+            PZDetail["VendorName"] = $(this).find(".VendorName").val();
+            PZDetail["DataloggerID"] = $(this).find(".DataloggerID").val();
+            PZDetail["Remarks"] = $(this).find(".Remarks").val();
+            PZDetail["InspectionRemarks"] = $(this).find(".InspectionRemarks").val();
+            PZDetail["DwlrIsInstalled_String"] = $(this).find(".DWLRIsInstalled").val();
+            PizometerDetail.push(PZDetail);
+        });
+        if (PizometerDetail != null) {
+            $("#hdnPZDetails").val(JSON.stringify(PizometerDetail));
+        }
+    }
+    function CollectAdditionalKWDetail() {
+        var KWDetails = [];
+        var KWDetailsRow = $(".AdditionalKeyWell_Body").find("tr");
+        $.each(KWDetailsRow, function (key, value) {
+            var KWDetail = {};
+            KWDetail["Row_No"] = parseInt($(this).attr('class').split('_')[1]);
+            KWDetail["KeyWellDetailID"] = ($(this).find(".KeyWellDetailID").val() == "" || $(this).find(".KeyWellDetailID").val() == null) ? "00000000-0000-0000-0000-000000000000" : $(this).find(".KeyWellDetailID").val();
+            KWDetail["MonitoringStructureTypeID"] = $(this).find(".MonitoringStructureTypeID").val();
+            KWDetail["MonitoringTypeID"] = $(this).find(".MonitoringType").val();
+            KWDetail["InspectionRemarks"] = $(this).find(".InspectionRemarks").val();
+            KWDetails.push(KWDetail);
+        });
+        if (KWDetails != null) {
+            $("#hdnKWDetails").val(JSON.stringify(KWDetails));
+        }
+    }
+
+
+    function OnGeoTaggedFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedGeoTaggedPhoto", "SelfInspection")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.messsageD, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+
+    function OnPdfFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedPDF", "SelfInspection")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.messsageD, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+
+    function ValidatePiezometerRows() {
+        var isValid = true;
+        if ($("#txtPZ_isConstructed").val() == "1") {
+            var NoOfStructures = parseInt($("#txtPZ_NoOfStructures_Part2").val());
+            var TableRowCount = $(".PiezometerTable_Body").find(".row").length;
+
+            if (TableRowCount > 0 && NoOfStructures > 0 && $("#txtPZ_isConstructed").val() == "1") {
+                // Check if the number of structures matches the number of rows
+                if (NoOfStructures !== TableRowCount) {
+                    swal("Error!", "List Of Piezometer Must be Equal to No Of Piezometer Structures", "error");
+                    return false;
+                }
+                // Iterate over each row in the table
+                $(".PiezometerTable_Body .row").each(function () {
+                    var $row = $(this);
+                    // Check each required field in the row
+                    var RowNumber = $row.find(".appcount").text();
+                    var monitoringStructureTypeID = $row.find(".MonitoringStructureTypeID").val();
+                    var dwlrIsInstalled = $row.find(".DWLRIsInstalled").val();
+                    var photoPathFile = ($row.find(".GeotaggedPhoto_anc").length > 0) ? "OK" : $row.find(".PhotoPathFile").val();
+                    var stationCode = $row.find(".StationCode").val();
+                    var vendorName = $row.find(".VendorName").val();
+                    var dataloggerID = $row.find(".DataloggerID").val();
+                    var remarks = $row.find(".Remarks").val();
+                    var DataAttachmentFile = ($row.find(".hdnDataFilePdfPath").val() != null && $row.find(".hdnDataFilePdfPath").val() != "") ? "OK" : $row.find(".DataAttachmentFile").val();
+                    var InspectionRemarks = $row.find(".InspectionRemarks").val();
+
+                    // Check if any of the required fields are empty
+                    if (monitoringStructureTypeID === "-1" || dwlrIsInstalled === "-1" || photoPathFile === "" ||
+                        stationCode === "" || vendorName === "" || dataloggerID === "" || DataAttachmentFile === "") {
+                       
+                        if (monitoringStructureTypeID === "-1" || monitoringStructureTypeID === "" || monitoringStructureTypeID === null || monitoringStructureTypeID === undefined) {
+                            swal("Error!", `Please select Monitor Type Structure for Row-${RowNumber}-A of Piezometer Details`, "error");
+                            isValid = false;
+                            return false;
+                        }
+                        if (dwlrIsInstalled === "-1" || dwlrIsInstalled === "" || dwlrIsInstalled === null || dwlrIsInstalled === undefined) {
+                            swal("Error!", `Please select DWLRIsInstalled for Row-${RowNumber}-B of Piezometer Details`, "error");
+                            isValid = false;
+                            return false;
+                        }
+                        if (photoPathFile === "" || photoPathFile === null || photoPathFile === undefined) {
+                            swal("Error!", `Please select GEO-Tagged Photo for Row-${RowNumber}-C of Piezometer Details`, "error");
+                            isValid = false;
+                            return false;
+                        }
+                        if ((stationCode === "" || stationCode === null || stationCode === undefined) && dwlrIsInstalled=="Y") {
+                            swal("Error!", `Please enter Station Code for Row-${RowNumber}-D of Piezometer Details`, "error");
+                            isValid = false;
+                            return false;
+                        }
+                        if ((vendorName === "" || vendorName === null || vendorName === undefined) && dwlrIsInstalled == "Y") {
+                            swal("Error!", `Please enter Vender Name for Row-${RowNumber}-E of Piezometer Details`, "error");
+                            isValid = false;
+                            return false;
+                        }
+                        if ((dataloggerID === "" || dataloggerID === null || dataloggerID === undefined) && dwlrIsInstalled == "Y") {
+                            swal("Error!", `Please enter DataLogger ID for Row-${RowNumber}-F of Piezometer Details`, "error");
+                            isValid = false;
+                            return false;
+                        }
+                        if (DataAttachmentFile === "" || DataAttachmentFile === null || DataAttachmentFile === undefined) {
+                            swal("Error!", `Please select Data Attachment Pdf for Row-${RowNumber}-G of Piezometer Details`, "error");
+                            isValid = false;
+                            return false;
+                        }
+                        return false;
+                    }
+                });
+                if (!isValid) {
+                    //swal("Error!", "Please fill in all required fields in the Piezometer Details.", "error");
+
+                }
+                return isValid;
+            } else {
+                return true;
+            }
+        }
+        return true;
+    }
+    function ValidateKeyDetailRows() {
+        var isValid = true;
+        if ($("#txtAddlKeyWells_isConstructed").val() == "Y") {
+            var NoOfStructures = parseInt($("#txtAddlKeyWell_NoOfStructures_Part2").val());
+            var TableRowCount = $(".AdditionalKeyWell_Body").find("tr").length;
+
+            if (TableRowCount > 0 && NoOfStructures > 0 && $("#txtAddlKeyWells_isConstructed").val() == "Y") {
+                // Check if the number of structures matches the number of rows
+                if (NoOfStructures !== TableRowCount) {
+                    swal("Error!", "Can't add more than or less than Additional key well No Of Structures", "error");
+                    return false;
+                }
+
+                // Iterate over each row in the table
+                $(".AdditionalKeyWell_Body tr").each(function () {
+                    var $row = $(this);
+                    // Check each required field in the row
+                    var RowNo = $row.find(".KeyWellDetailID").text();
+                    var monitoringStructureTypeID = $row.find(".MonitoringStructureTypeID").val();
+                    var photoPathFileKW = ($row.find(".PhotoPathFileKW_anc").length > 0) ? "OK" : $row.find(".PhotoPathFileKW").val();
+                    var monitoringType = $row.find(".MonitoringType").val();
+                    var InspectionRemarks = $row.find(".InspectionRemarks").val();
+                    var InspDataAttachmentFile = ($row.find(".hdnInspDataAttachmentFile").val() != null && $row.find(".hdnInspDataAttachmentFile").val() != "") ? "OK" : $row.find(".InspDataAttachmentFile").val();
+
+                    // Check if any of the required fields are empty
+                    if (monitoringStructureTypeID === "-1" || photoPathFileKW === "" || monitoringType === "-1" || InspDataAttachmentFile === "") {
+                       
+                        if (monitoringStructureTypeID === "-1" || monitoringStructureTypeID === "" || monitoringStructureTypeID === null || monitoringStructureTypeID === undefined) {
+                            swal("Error!", `Please select Monitor Type Structure for Row-${RowNo} of Key Well Details`, "error");
+                            isValid = false;
+                            return false;
+                        }
+                        if (photoPathFileKW === "" || photoPathFileKW === null || photoPathFileKW === undefined) {
+                            swal("Error!", `Please select Geo Tagged Photo for Row-${RowNo} of Key Well Details`, "error");
+                            isValid = false;
+                            return false;
+                        }
+                        if (monitoringType === "-1" || monitoringType === "" || monitoringType === null || monitoringType === undefined) {
+                            swal("Error!", `Please select Monitor Type for Row-${RowNo} of Key Well Details`, "error");
+                            isValid = false;
+                            return false;
+                        }
+                        if (InspDataAttachmentFile === "" || InspDataAttachmentFile === null || InspDataAttachmentFile === undefined) {
+                            swal("Error!", `Please select Data Attachment Pdf for Row-${RowNo} of Key Well Details`, "error");
+                            isValid = false;
+                            return false;
+                        }
+                        return false; // Exit the loop early
+                    }
+                });
+
+                if (!isValid) {
+                    //  swal("Error!", "Please fill in all required fields in the Additional Key Well Details.", "error");
+                }
+
+                return isValid;
+            } else {
+                return true;
+            }
+        }
+        return true;
+    }
+
+    function OpenPdf(fullPath, attachmentID) {
+        var url = "../../SelfCompliance/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(attachmentID).href = url;
+    }
+</script>

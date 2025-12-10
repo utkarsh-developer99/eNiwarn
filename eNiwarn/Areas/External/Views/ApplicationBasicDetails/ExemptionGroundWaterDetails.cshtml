@@ -1,0 +1,478 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+@{
+    var data = ViewData["UserData"] as Users;
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+
+}
+
+<div class="container-xxl mx-100">
+
+    <div class="card my-3">
+        <div class="card-body">
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+                        @using (Html.BeginForm("ExemptionGroundWaterDetails", "ApplicationBasicDetails", FormMethod.Post, new { id = "Id_FormPost_ApplicationBDetail" }))
+                        {
+                            <div class="container">
+                                <h2 class="headingH2">Application for Exemption for Ground Water Abstraction</h2>
+                                @Html.HiddenFor(model => model.ApplicationCode)
+                                @Html.HiddenFor(model => model.ApplicationPurposeCode)
+                                @Html.HiddenFor(model => model.applicationPurpose.AppPurposeCode)
+                                <fieldset class="FieldSet_Legend">
+                                    <legend class="FieldSet_Legend">Application Details</legend>
+                                    <div class="row" id="appBasicDetailsFields">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label" for="ApplicationTypeCode">Application Type</label><span class="text-danger">*</span>
+                                            @Html.DropDownListFor(model => model.applicationType.AppTypeCode, new SelectList(ViewBag.AllAppTypeName, "AppTypeCode", "AppTypeDesc"), "- -Select- - ", new { @class = "form-select bggray", id = "AppTypeCodeDropdown", onchange = "BindAppSubType()", disabled = "disabled" })
+                                            @Html.ValidationMessageFor(model => model.applicationType.AppTypeCode, "", new { @class = "text-danger" })
+                                            @Html.HiddenFor(model => model.applicationType.AppTypeCode, new { id = "hdnAppTypeCode" })
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label" for="AppSubTypeCode">Application Sub Type</label><span class="text-danger">*</span>
+                                            @Html.DropDownListFor(model => model.applicationSubType.AppSubTypeCode, new SelectList((ViewBag.AllApplicationSubType == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.AllApplicationSubType, "AppSubTypeCode", "AppSubTypeName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "AppSubTypeCodeDropdown", onchange = "BindAppTypeCategories()" })
+                                            @Html.ValidationMessageFor(model => model.applicationSubType.AppSubTypeCode, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label" for="ApplicationTypeCatCode">Ground Water Requirement for</label><span class="text-danger">*</span>
+                                            @Html.DropDownListFor(model => model.applicationTypeCategory.AppTypeCatCode, new SelectList((ViewBag.AllApplicationTypeCategories == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.AllApplicationTypeCategories, "AppTypeCatCode", "AppTypeCatDesc"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "AppTypeCategoriesDropdown", required = "required" })
+                                            @Html.ValidationMessageFor(model => model.applicationTypeCategory.AppTypeCatCode, "", new { @class = "text-danger" })
+                                        </div>
+
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label" for="WaterQualityTypeCode">Water Quality Type</label><span class="text-danger">*</span>
+                                            @Html.DropDownListFor(model => model.waterQualityType.WaterQualityCode, new SelectList(ViewBag.AllWaterQuality, "WaterQualityCode", "WaterQualityDesc"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "WaterQualityCodeDropdown" })
+                                            @Html.ValidationMessageFor(model => model.waterQualityType.WaterQualityCode, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label" for="GWUtilizationPurposeCode">Application For Boring</label><span class="text-danger">*</span>
+                                            @Html.DropDownListFor(model => model.GWUtilizationPurposeCode, new SelectList(ViewBag.AllGroundWaterUtilization, "WeatherGWUtilizationCode", "WeatherGWUtilizationDesc"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "AppGroundWaterUtilizationDropdown", onchange = "AppGroundWaterUtilizationChange()" })
+                                            @Html.ValidationMessageFor(model => model.GWUtilizationPurposeCode, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-6 mb-3">
+                                            <label for="DateOfCommencementExistingNOC" class="form-label">Date of boring</label><span class="text-danger">*</span>
+                                            <div class="col-md-12">
+                                                @Html.EditorFor(model => model.DateOfCommencementExistingNOC, new { htmlAttributes = new { @class = "form-control datepicker", type = "text", name = "DateOfCommencementExistingNOC", id = "DateOfCommencementExistingNOC", placeholder = "dd/mm/yyyy", required = "required" } })
+                                                @Html.HiddenFor(model => model.DateOfCommencementExistingNOC, new { id = "DateOfCommencementExistingNOC" })
+                                                @Html.ValidationMessageFor(model => model.DateOfCommencementExistingNOC, "", new { @class = "text-danger" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+
+                                <fieldset class="FieldSet_Legend">
+                                    <legend class="FieldSet_Legend">Ground Water Usage</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3 form-check ms-2">
+                                            @Html.HiddenFor(model => model.DrinkingDomesticUse, new { id = "hdnDrinkingDomesticUse", data_val = "false" })
+                                            @Html.CheckBoxFor(model => model.DrinkingDomesticUse, new { @class = "form-check-input RequiredCheck", type = "checkbox", id = "drinkingDomesticUse", name = "drinkingDomesticUse" })
+                                            <label class="form-check-label text-dark" for="drinkingDomesticUse"> Drinking Domestic Use </label>
+                                        </div>
+                                        @if (Model.ApplicationTypeCode == 6)
+                                        {
+                                            <div class="col-lg-4 mb-3 form-check ms-2">
+                                                @Html.HiddenFor(model => model.ConstructionUse, new { id = "hdnConstructionUse", data_val = "false" })
+                                                @Html.CheckBoxFor(model => model.ConstructionUse, new { @class = "form-check-input RequiredCheck", type = "checkbox", id = "ConstructionUse", name = "ConstructionUse" })
+                                                <label class="form-check-label text-dark" for="ConstructionUse">  Agriculture Use </label>
+                                            </div>
+                                        }
+                                    </div>
+                                </fieldset>
+                            </div>
+
+
+                            <div class="container">
+                                <h2 class="headingH2">Owner Details</h2>
+                                <fieldset class="FieldSet_Legend">
+                                    <legend class="FieldSet_Legend">Owner Personal Details</legend>
+                                    <div class="row" id="appBasicDetailsFields">
+                                        <div class="table-responsive">
+                                            <div class="row" id="companyDetailsBinding">
+                                                <div class="mb-3 col-md-6">
+                                                    <label for="FirstName" class="form-label">Owner Name</label>
+                                                    @Html.EditorFor(model => model.companyProfile.CompanyName, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+                                                </div>
+                                                <div class="mb-3 col-md-6">
+                                                    <label for="FirstName" class="form-label">Owner Phone Number</label>
+                                                    @Html.EditorFor(model => model.companyProfile.CompanyMobileNo, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+
+                                                </div>
+
+                                                <div class="mb-3 col-md-6">
+                                                    <label for="FirstName" class="form-label">Owner E-mail</label>
+                                                    @Html.EditorFor(model => model.companyProfile.CompanyEmail, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+                                                </div>
+                                                <div class="mb-3 col-md-6">
+                                                    <label for="FirstName" class="form-label">Owner Address</label>
+                                                    @Html.EditorFor(model => model.companyProfile.PostalAddress, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+
+                                                </div>
+                                                <div class="mb-3 col-md-6">
+                                                    <label for="FirstName" class="form-label">Owner State</label>
+                                                    @Html.EditorFor(model => model.companyProfile.StateName, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+                                                </div>
+                                                <div class="mb-3 col-md-6">
+                                                    <label for="FirstName" class="form-label">Owner District</label>
+                                                    @Html.EditorFor(model => model.companyProfile.DistrictName, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+
+                                                </div>
+                                                <div class="mb-3 col-md-6">
+                                                    <label for="FirstName" class="form-label">Owner Pin Code</label>
+                                                    @Html.EditorFor(model => model.companyProfile.PinCode, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                            </div>
+                            @if (Model.ApplicationTypeCode == 5)
+                            {
+                                <div class="container">
+                                    <h2 class="headingH2">Household Details</h2>
+                                    <fieldset class="FieldSet_Legend">
+                                        <legend class="FieldSet_Legend">Household Details</legend>
+                                        <div class="row">
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label" for="StateCode">State</label><span class="text-danger">*</span>
+                                                @Html.DropDownListFor(model => model.states.StateCode, new SelectList(ViewBag.State, "StateCode", "StateName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "StateDropdown", onchange = "BindDistrict()" })
+                                                @Html.ValidationMessageFor(model => model.states.StateCode, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label for="DistrictCode" class="form-label">District</label><span class="text-danger">*</span>
+                                                @Html.DropDownListFor(model => model.districts.DistrictCode, new SelectList((ViewBag.Disticts == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.Disticts, "DistrictCode", "DistrictName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "DistictDropdown", onchange = "BindSubDistrict()" })
+                                                @Html.ValidationMessageFor(model => model.districts.DistrictCode, "", new { @class = "text-danger" })
+                                            </div>
+
+                                            <div class="col-lg-4 mb-3">
+                                                <label for="SubDistrict" class="form-label">Assessment Unit(Block/Tehsil) <span class="text-danger">*</span></label>
+                                                @Html.DropDownListFor(model => model.subDistrictBlocks.BlockCode, new SelectList((ViewBag.SubDisticts == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.SubDisticts, "BlockCode", "BlockName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "SubDistrictDropdown", onchange = "GetLatitudeAndLongitude()" })
+                                                @Html.ValidationMessageFor(model => model.subDistrictBlocks.BlockName, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="Address">Address<span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.Address, new { htmlAttributes = new { @class = "form-control", type = "text", maxlength = "200", placeholder = "Address" } })
+                                                @Html.ValidationMessageFor(model => model.Address, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="pincode">Pincode<span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.Pincode, new { htmlAttributes = new { @class = "form-control", id = "txtPinCode", type = "text", onkeydown = "ValidateIntegerValue(event);", maxlength = "6", minlength = "6", placeholder = "Pincode" } })
+                                                @Html.ValidationMessageFor(model => model.Pincode, "", new { @class = "text-danger" })
+                                                <span id="errorPincode"></span>
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="OldNOC">No. of family member<span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.applicationIndivisualHouseHold.NoOfFamilyMember, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtHouseholdNoOfFamilyMember", } })
+                                                @Html.ValidationMessageFor(model => model.applicationIndivisualHouseHold.NoOfFamilyMember, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="OldNOC">Water Requirement (Ltr/day)<span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.applicationIndivisualHouseHold.WaterRequirementInLtr, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtHouseholdWaterRequirementInLtr", onchange = "CalculateKLD()", } })
+                                                @Html.ValidationMessageFor(model => model.applicationIndivisualHouseHold.WaterRequirementInLtr, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="OldNOC">Water Requirement(KLtr/day)<span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.applicationIndivisualHouseHold.WaterRequirementInKltr, new { htmlAttributes = new { @class = "form-control bggray", id = "txtHouseholdWaterRequirementInKltr", type = "text", disabled = "disabled" } })
+                                                @Html.ValidationMessageFor(model => model.applicationIndivisualHouseHold.WaterRequirementInKltr, "", new { @class = "text-danger" })
+                                                @Html.HiddenFor(model => model.applicationIndivisualHouseHold.WaterRequirementInKltr, new { id = "hdnHouseholdWaterRequirementInKltr" })
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                </div>
+                            }
+                            @if (Model.ApplicationTypeCode == 6)
+                            {
+                                <div class="container">
+                                    <h2 class="headingH2">Agricultural</h2>
+                                    <fieldset class="FieldSet_Legend">
+                                        <legend class="FieldSet_Legend">Agricultural Details</legend>
+                                        <div class="row">
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="StateCode">State</label><span class="text-danger">*</span>
+                                                @Html.DropDownListFor(model => model.states.StateCode, new SelectList(ViewBag.State, "StateCode", "StateName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "StateDropdown", onchange = "BindDistrict()" })
+                                                @Html.ValidationMessageFor(model => model.states.StateCode, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label for="DistrictCode" class="form-label">District</label><span class="text-danger">*</span>
+                                                @Html.DropDownListFor(model => model.districts.DistrictCode, new SelectList((ViewBag.Disticts == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.Disticts, "DistrictCode", "DistrictName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "DistictDropdown", onchange = "BindSubDistrict()" })
+                                                @Html.ValidationMessageFor(model => model.districts.DistrictCode, "", new { @class = "text-danger" })
+                                            </div>
+
+                                            <div class="col-lg-4 mb-3">
+                                                <label for="SubDistrict" class="form-label">Assessment Unit(Block/Tehsil) <span class="text-danger">*</span></label>
+                                                @Html.DropDownListFor(model => model.subDistrictBlocks.BlockCode, new SelectList((ViewBag.SubDisticts == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.SubDisticts, "BlockCode", "BlockName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "SubDistrictDropdown", onchange = "GetLatitudeAndLongitude()" })
+                                                @Html.ValidationMessageFor(model => model.subDistrictBlocks.BlockName, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="Address">Address<span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.Address, new { htmlAttributes = new { @class = "form-control", type = "text", maxlength = "200", placeholder = "Address" } })
+                                                @Html.ValidationMessageFor(model => model.Address, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="pincode">Pincode<span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.Pincode, new { htmlAttributes = new { @class = "form-control", id = "txtPinCode", type = "text", onkeydown = "ValidateIntegerValue(event);", maxlength = "6", minlength = "6", placeholder = "Pincode" } })
+                                                @Html.ValidationMessageFor(model => model.Pincode, "", new { @class = "text-danger" })
+                                                <span id="errorPincode"></span>
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="OldNOC">Land Holding Area (Square/Meter)<span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.applicationAgricultureActivities.LandHoldingArea, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+                                                @Html.ValidationMessageFor(model => model.applicationAgricultureActivities.LandHoldingArea, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="OldNOC">Land Details/Khasra No.<span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.applicationAgricultureActivities.LandDetailsKhasraNo, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+                                                @Html.ValidationMessageFor(model => model.applicationAgricultureActivities.LandDetailsKhasraNo, "", new { @class = "text-danger" })
+                                            </div>
+
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="OldNOC">Gram Panchayat Name <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.applicationAgricultureActivities.GramPanchayatName, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+                                                @Html.ValidationMessageFor(model => model.applicationAgricultureActivities.GramPanchayatName, "", new { @class = "text-danger" })
+                                            </div>
+
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="OldNOC">Water Requirement(Klit/day)<span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.applicationAgricultureActivities.WaterRequirementKltr, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+                                                @Html.ValidationMessageFor(model => model.applicationAgricultureActivities.WaterRequirementKltr, "", new { @class = "text-danger" })
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                </div>
+                            }
+                            <div class="row">
+                                <div>
+                                    @Html.HiddenFor(model => model.applicationPurpose.AppPurposeCode, new { @value = "1" })
+                                    @if (Model.ApplicationCode != 0)
+                                    {
+                                        <div class="my-3 text-end">
+                                            <button type="submit" id="btnDraftAppBasicDetails" class="btnNext btn-draft" name="SaveDraft" value="Save" new { onclick="return confirm('Are you sure want to save application Detail?')" })>Save Draft</button>
+                                            <button type="submit" id="btnSaveAppBasicDetails" class="btnNext btn-next d-none" name="SaveDraft" value="Next">Next</button>
+                                            <button type="button" id="btnSaveAppBasicDetailsNext" class="btnNext btn-next" name="SaveDraft" value="Next" onclick="SaveAppBasicDetailsNextStep();">Next</button>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="my-3 text-end">
+                                            <button type="button" id="btnSaveAppBasicDetailsNext" class="btnNext btn-next" name="SaveDraft" value="Next" onclick="SaveAppBasicDetailsNextStep();">Next</button>
+                                            <button type="submit" id="btnSaveAppBasicDetails" class="btnNext btn-next d-none" name="SaveDraft" value="Next">Submit</button>
+                                        </div>
+                                    }
+
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        var AppCode = @Html.Raw(Model.ApplicationCode);
+        var AppTCode = @Html.Raw(Model.ApplicationTypeCode);
+        if (AppCode != 0 && AppCode != '') {
+            // BindAppSubType();
+        } else {
+            $("#AppTypeCodeDropdown").val(AppTCode);
+            $("#hdnAppTypeCode").val(AppTCode);
+            BindAppSubType();
+        }
+
+        $("#DateOfCommencementExistingNOC").val('');
+        $("#DateOfCommencementExistingNOC").attr("disabled", "disabled").addClass("bggray");
+    });
+
+    $('#Id_FormPost_ApplicationBDetail').on('submit', function (e) {
+        var CheckBoxCount = $(".RequiredCheck:checked").length;
+        if (!CheckBoxCount > 0) {
+            swal('Error!', 'Please Select Ground Water Usage Checkbox', 'error');
+            e.preventDefault();
+            return false;
+        }
+    });
+
+    $("#drinkingDomesticUse").click(function () {
+        if ($("#drinkingDomesticUse").prop("checked") == true) {
+            $("#hdnDrinkingDomesticUse").val(true);
+        } else {
+            $("#hdnDrinkingDomesticUse").val(false);
+        }
+    });
+    $("#ConstructionUse").click(function () {
+        if ($("#ConstructionUse").prop("checked") == true) {
+            $("#hdnConstructionUse").val(true);
+        } else {
+            $("#hdnConstructionUse").val(false);
+        }
+    });
+
+
+    $("#DateOfCommencementExistingNOC").datepicker({
+        dateFormat: 'dd/mm/yy',//check change
+        changeMonth: true,
+        changeYear: true,
+        maxDate: -1,
+    });
+
+    function BindAppSubType() {
+        var ApplicationTypeCode = $("#AppTypeCodeDropdown").val();
+        $("#AppSubTypeCodeDropdown").empty();
+        $("#AppSubTypeCodeDropdown").append($("<option></option>").val("0").html('- - Select - -'));
+        var applicationTypeCode = $("#AppTypeCodeDropdown").val();
+        $.ajax({
+            url: '@Url.Action("GetAllApplicationSubType", "ApplicationBasicDetails")',
+            dataType: "json",
+            type: "POST",
+            data: { AppTypeCode: applicationTypeCode },
+            success: function (response) {
+                let result = response
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#AppSubTypeCodeDropdown').append('<option value="' + state.appSubTypeCode + '">' + state.appSubTypeName + '</option>');
+                    });
+
+                }
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    function BindAppTypeCategories() {
+        var ApplicationTypeCode = $("#AppTypeCodeDropdown").val();
+        var AppSubTypeCodeName = $("#AppSubTypeCodeDropdown").val();
+        var AppSubTypeCode = $("#AppSubTypeCodeDropdown").val();
+        $("#AppTypeCategoriesDropdown").empty();
+        $("#AppTypeCategoriesDropdown").append($("<option></option>").val("0").html('- - Select - -'));
+        $.ajax({
+            url: '@Url.Action("GetAllApplicationTypeCategories", "ApplicationBasicDetails")',
+            dataType: "json",
+            type: "POST",
+            data: { ApplicationSubTypeCode: AppSubTypeCode },
+            success: function (response) {
+                let result = response
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#AppTypeCategoriesDropdown').append('<option value="' + state.appTypeCatCode + '">' + state.appTypeCatDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+    function BindDistrict() {
+        var StateDropdown = $("#StateDropdown").val();
+        $("#DistictDropdown").empty();
+        var stateCode = StateDropdown;
+        let Query = "GWRE";
+        $.ajax({
+            //  url: '../../Common/GetAllDistrict',
+            url: '@Url.Action("GetAllDistrict", "ApplicationBasicDetails")',
+            type: 'POST',
+            dataType: 'json',
+            data: { stateCode: stateCode, Query: Query },
+            success: function (response) {
+                var data = response;
+                if (data != null) {
+                    $('select#DistictDropdown').append('<option value="0">- Select District -</option>');
+                    $.each(data, function (i, district) {
+                        $('select#DistictDropdown').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                    });
+                }
+            },
+            error: function () {
+                swal('Error!', 'Error while Bind District', 'error');
+            }
+        });
+    }
+    function BindSubDistrict() {
+        $('select#SelectWetLandAreaValue').empty()
+            .append('<option  value="">-- Select Wetland Code --</option>');
+        $("#SelectWetLandAreaValue").attr("disabled", "disabled").addClass("bggray");
+        $('select#SubDistrictDropdown').empty()
+            .append('<option  value="">-- Select Sub District --</option>')
+        var stateCode = $("#StateDropdown").val();
+        var districtCode = $("#DistictDropdown").val();
+        $.ajax({
+            // url: '../../Common/GetAllSubDistrictBlocks',
+            url: '@Url.Action("GetAllSubDistrictBlocks", "ApplicationBasicDetails")',
+            type: 'POST',
+            dataType: 'json',
+            data: { stateCode: stateCode, districtCode: districtCode },
+            success: function (response) {
+                var data = response;
+                if (data != null) {
+                    $.each(data, function (i, district) {
+                        $('select#SubDistrictDropdown').append('<option value="' + district.blockCode + '">' + district.blockName + '</option>');
+                    });
+                }
+            },
+            error: function () {
+                swal('Error!', 'Error while Bind Sub District', 'error');
+            }
+        });
+    }
+
+    function AppGroundWaterUtilizationChange() {
+        if ($("#AppGroundWaterUtilizationDropdown").val() == 2) {
+            $("#DateOfCommencementExistingNOC").removeAttr("disabled").removeClass("bggray");
+
+        } else {
+            $("#DateOfCommencementExistingNOC").val('');
+            $("#DateOfCommencementExistingNOC").attr("disabled", "disabled").addClass("bggray");
+        }
+    }
+    function CalculateKLD() {
+        var LD = ($("#txtHouseholdWaterRequirementInLtr").val() === '' || $("#txtHouseholdWaterRequirementInLtr").val() === null) ? 0 : parseInt($("#txtHouseholdWaterRequirementInLtr").val());
+        var KLD = (LD > 0) ? LD / 1000 : 0;
+        $("#txtHouseholdWaterRequirementInKltr").val(parseFloat(KLD));
+        $("#hdnHouseholdWaterRequirementInKltr").val(parseFloat(KLD));
+    }
+
+    function SaveAppBasicDetailsNextStep() {
+        let Msg1 = "Are you sure want to save application Detail and move to next Stage";
+        swal({
+            text: Msg1,
+            imageUrl: '../../images/question.png', // Replace with your own image URL
+            imageWidth: 100,
+            imageHeight: 100,
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Ok',
+            cancelButtonText: "Cancel",
+        }).then(function (isConfirm) {
+            if (isConfirm.value === true) {
+                showLoader();
+                $("#btnSaveAppBasicDetails").click();
+                hideLoader();
+            } else {
+                return false;
+            }
+        }).catch(function (reason) {
+            return false;
+        });
+    }
+</script>
+
+
+
+
+
+
+
+
+
+

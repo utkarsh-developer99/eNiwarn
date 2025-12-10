@@ -1,0 +1,754 @@
+﻿@using eNiwarn.Domain.Entities.PP;
+@inject eNiwarn.Infrastructure.Interface.IUnitOfWork _unitOfWork;
+@model eNiwarn.Domain.Entities.PP.SelfCompliance.SelfInspection;
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var GW_DataBreakup = ViewBag.BreakupGWRquirement as ApplicationWaterRequirements;
+    var Counter = 1;
+    var IsInit = (Model.SelfInspectionID == new Guid()) ? true : false;
+}
+
+<div class="container-xxl mx-100">
+
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+
+
+                        @if (Model != null)
+                        {
+                            @using (Html.BeginForm("UpsertSelfInspection", "SelfInspection", FormMethod.Post, new { id = "Id_FormPost_SIDetail" }))
+                            {
+                                <div class="container">
+                                    <h2 class="headingH2">Self Inspection</h2>
+                                    <fieldset class="FieldSet_Legend mb-3">
+                                        <legend class="FieldSet_Legend">Application Details</legend>
+                                        <div class="row">
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="ProjectName">Project Name</label>
+                                                @Html.EditorFor(model => model.SCDetails.ProjectName, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="AppCode">Previous Application Code</label>
+                                                @{
+                                                    if (Model.SCDetails.IsNoCap == true)
+                                                    {
+                                                                @Html.EditorFor(model => model.SCDetails.NocapApplicationCode, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                                    }
+                                                    else
+                                                    {
+                                                                @Html.EditorFor(model => model.SCDetails.AppCode, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                                    }
+                                                }
+
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="ApplicationNumber">Application Number</label>
+                                                @Html.EditorFor(model => model.SCDetails.ApplicationNumber, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="NOCNumber">NOC Number</label>
+                                                @Html.EditorFor(model => model.SCDetails.NOCNumber, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="NOCNumber">NOC Valid From</label>
+                                                @Html.EditorFor(model => model.SCDetails.NOCStartDate, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="NOCNumber">NOC Valid To</label>
+                                                @Html.EditorFor(model => model.SCDetails.NOCEndDate, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="ApplicationTypeName">Application Type</label>
+                                                @Html.EditorFor(model => model.SCDetails.ApplicationTypeName, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="AppSubTypeName">App SubType</label>
+                                                @Html.EditorFor(model => model.SCDetails.AppSubTypeName, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="StructureCount">No of Structures as per NOC</label>
+                                                @Html.EditorFor(model => model.SCDetails.StructureCount, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="QuantumTotalPerDay">Daily Ground Water Quantum (KLD)</label>
+                                                @Html.EditorFor(model => model.SCDetails.QuantumTotalPerDay, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="AnnualQuantum">Annual Ground Water Quantum (KLY)</label>
+                                                @Html.EditorFor(model => model.SCDetails.AnnualQuantum, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+
+                                        </div>
+                                        @if (Model != null && Model.SCDetails.IsNoCap != true)
+                                        {
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    <table class="table table-bordered">
+                                                        <thead>
+                                                        <th>#</th>
+                                                        <th>Activity</th>
+                                                        <th>NO. OF OPERATIONAL DAYS IN A YEAR </th>
+                                                        <th>EXITING QUANTUM (M3 /DAY) </th>
+                                                        <th>EXITING QUANTUM (M3 /YEAR)</th>
+                                                        <th>PROPOSED QUANTUM (M3 /DAY)</th>
+                                                        <th>PROPOSED QUANTUM (M3 /YEAR)</th>
+                                                        <th>TOTAL QUANTUM (M3 /DAY)</th>
+                                                        <th>TOTAL QUANTUM (M3 /YEAR)</th>
+                                                        </thead>
+
+                                                        <tbody>
+                                                            <tr>
+                                                                <td colspan="9"><h5 class="text-primary mb-0 text-center">Net Ground Water Requirement (C)</h5></td>
+                                                            </tr>
+                                                            @if (GW_DataBreakup != null && GW_DataBreakup.GroundWaterRequirement != null)
+                                                            {
+                                                                @foreach (var item in GW_DataBreakup.GroundWaterRequirement.OrderBy(x => x.SortOrder))
+                                                                {
+                                                                    <tr>
+                                                                        <td>@Counter</td>
+                                                                        <td>
+                                                                            <label class="col-form-label RequirementWaterRequirementActivityName">@item.WaterRequirementActivityName</label>
+                                                                        </td>
+                                                                        <td><input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementNoOfOperationalDays bggray" value="@item.NoOfOperationalDays" disabled></td>
+                                                                        <td>
+                                                                            <input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementExitingQuantumPerDay bggray" value="@item.ExitingQuantumPerDay" id="exis-@item.WaterRequirementActivityCode" disabled>
+                                                                        </td>
+                                                                        <td>
+                                                                            <input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementExitingQuantumPerYear bggray" value="@item.ExitingQuantumPerYear" id="exis-@item.WaterRequirementActivityCode" disabled>
+                                                                        </td>
+                                                                        <td>
+                                                                            <input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementProposedQuantumPerDay bggray" value="@item.ProposedQuantumPerDay" id="prop-@item.WaterRequirementActivityCode">
+                                                                        </td>
+                                                                        <td> <input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementProposedQuantumPerYear bggray" value="@item.ProposedQuantumPerYear" id="prop-@item.WaterRequirementActivityCode" disabled></td>
+                                                                        <td>
+                                                                            <input type="text" onkeydown="ValidateIntegerValue(event);" min="0" class="form-control RequirementQuantumTotalPerDay bggray" value="@item.QuantumTotalPerDay" id="data-@item.WaterRequirementActivityCode" disabled>
+                                                                        </td>
+                                                                        <td><input type="text" onkeydown="ValidateIntegerValue(event);" min="0" class="form-control RequirementAnnualQuantum bggray" placeholder="" value="@item.AnnualQuantum" disabled></td>
+                                                                    </tr>
+                                                                    Counter = Counter + 1;
+                                                                }
+                                                                <tr style="">
+                                                                    <td></td>
+                                                                    <td><label class="col-form-label"><strong>TOTAL (Ground Water Requirement)</strong></label></td>
+                                                                    <td></td>
+                                                                    <td><input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.ExitingQuantumPerDay))" class="form-control  bggray fw-bold" disabled></td>
+                                                                    <td><input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.ExitingQuantumPerYear))" class="form-control  bggray fw-bold" disabled></td>
+                                                                    <td><input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.ProposedQuantumPerDay))" class="form-control  bggray fw-bold" disabled></td>
+                                                                    <td><input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.ProposedQuantumPerYear))" class="form-control  bggray fw-bold" disabled></td>
+                                                                    <td><input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.QuantumTotalPerDay))" class="form-control bggray fw-bold" disabled /></td>
+
+                                                                    <td><input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.AnnualQuantum))" class="form-control bggray fw-bold" disabled /></td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        }
+                                        <div class="row">
+                                            <div class="col-lg-8 form-check d-flex px-2">
+                                                @Html.CheckBoxFor(model => model.VerifyData, new { @class = "form-check-input RequiredCheck mx-2", type = "checkbox", id = "chkVerifyData" })
+                                                @Html.ValidationMessageFor(model => model.VerifyData, "", new { @class = "text-danger" })
+                                                <label class="form-check-label text-dark" for="DewateringUse"><strong>Verify Data</strong>  </label>
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="DateOfInspection">Date Of Inspection</label>
+                                                @Html.EditorFor(model => model.DateOfInspection, new { htmlAttributes = new { @class = "form-control", type = "text", placeholder = "dd/MM/yyyy", id = "txtDateofInspection", @readonly = true, } })
+                                                @Html.ValidationMessageFor(model => model.DateOfInspection, "", new { @class = "text-danger" })
+                                            </div>
+                                        </div>
+                                    </fieldset>
+
+                                    <fieldset class="FieldSet_Legend mb-3">
+                                        <legend class="FieldSet_Legend">Ground Water Withdrawal Details</legend>
+                                        <div class="row">
+                                            <div class="col-lg-12 mb-3">
+                                                <table class="table table-bordered">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="col-6 text-center">AS PER NOC</th>
+                                                            <th class="col-6 text-center">AS PER SELF INSPECTION</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr class="">
+                                                            <td class="col-6">
+                                                                <table class="table table-bordered">
+                                                                    <th></th>
+                                                                    <th>QUANTUM (m3/day)</th>
+                                                                    <th>QUANTUM (m3/year)</th>
+
+                                                                    <tr>
+                                                                        <td>Ground Water Abstration</td>
+                                                                        <td>  @Html.EditorFor(model => model.SCDetails.QuantumKLD_abstraction, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })</td>
+                                                                        <td> @Html.EditorFor(model => model.SCDetails.QuantumKLY_abstraction, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>Dewatering</td>
+                                                                        <td>  @Html.EditorFor(model => model.SCDetails.QuantumKLD_dewatering, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })</td>
+                                                                        <td> @Html.EditorFor(model => model.SCDetails.QuantumKLY_dewatering, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>Total</td>
+                                                                        <td>  @Html.EditorFor(model => model.SCDetails.QuantumKLD_Total, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })</td>
+                                                                        <td>
+                                                                            @Html.EditorFor(model => model.SCDetails.QuantumKLY_Total, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                                                            @Html.HiddenFor(model => model.SCDetails.QuantumKLY_Total)
+                                                                        </td>
+                                                                    </tr>
+
+                                                                </table>
+                                                            </td>
+                                                            <td class="col-6">
+                                                                <table class="table table-bordered">
+
+                                                                    <th>QUANTUM (m3/day)</th>
+                                                                    <th>QUANTUM (m3/year)</th>
+
+                                                                    <tr>
+
+                                                                        <td>
+                                                                            @Html.EditorFor(model => model.DailyGWAbstrationQuantum, new { htmlAttributes = new { @class = "form-control", id = "txtDailyGWAbstrationQuantum", type = "text", onchange = "CalculateDailyQuantum()" } })
+                                                                            @Html.ValidationMessageFor(model => model.DailyGWAbstrationQuantum, "", new { @class = "text-danger" })
+                                                                        </td>
+                                                                        <td>
+                                                                            @Html.EditorFor(model => model.AnnualGWAbstrationQuantum, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtAnnualGWAbstrationQuantum", onchange = "CalculateAnnualQuantum()" } })
+                                                                            @Html.ValidationMessageFor(model => model.AnnualGWAbstrationQuantum, "", new { @class = "text-danger" })
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+
+                                                                        <td>
+                                                                            @Html.EditorFor(model => model.DailyGWDewateringQuantum, new { htmlAttributes = new { @class = "form-control", id = "txtDailyGWDewateringQuantum", type = "text", onchange = "CalculateDailyQuantum()" } })
+                                                                            @Html.ValidationMessageFor(model => model.DailyGWDewateringQuantum, "", new { @class = "text-danger" })
+
+                                                                        </td>
+                                                                        <td>
+                                                                            @Html.EditorFor(model => model.AnnualGWDewateringQuantum, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtAnnualGWDewateringQuantum", onchange = "CalculateAnnualQuantum()" } })
+                                                                            @Html.ValidationMessageFor(model => model.AnnualGWDewateringQuantum, "", new { @class = "text-danger" })
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+
+                                                                        <td>
+                                                                            @Html.EditorFor(model => model.DailyGWQuantumTotal, new { htmlAttributes = new { @class = "form-control bggray", id = "txtDailyGWQuantumTotal", type = "text", disabled = "disabled" } })
+                                                                        </td>
+                                                                        <td>
+                                                                            @Html.EditorFor(model => model.AnnualGWQuantumTotal, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtAnnualGWQuantumTotal", disabled = "disabled" } })
+                                                                            @Html.HiddenFor(model => model.AnnualGWQuantumTotal, new { id = "hdnAnnualGWQuantumTotal" })
+                                                                        </td>
+                                                                    </tr>
+
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                    </fieldset>
+                                    <fieldset class="FieldSet_Legend mb-3" id="FSExcessQuantumWD">
+                                        <legend class="FieldSet_Legend">Excess Quantum Withdrawal Details</legend>
+                                        <p><strong>Note:</strong> <span style="color:#673ab7">Please Provide Excess Quantum. Total Excess Quantum KLY must be equal to Total Self Inspection Quantum KLY minus Total NOC Quantum KLY [C= A-B].  </span></p>
+                                        <div class="row bg-primary py-2 mb-3 mx-1 text-center">
+                                            <div class="col-lg-2">
+                                                <label class="form-label text-white">Sr.No</label>
+                                            </div>
+                                            <div class="col-lg-2">
+                                                <label class="form-label text-white">Period From</label>
+                                            </div>
+                                            <div class="col-lg-2">
+                                                <label class="form-label text-white">Period To</label>
+                                            </div>
+                                            <div class="col-lg-2">
+                                                <label class="form-label text-white">Excess Quantum (KLD)</label>
+                                            </div>
+                                            <div class="col-lg-2">
+                                                <label class="form-label text-white">No Of Days</label>
+                                            </div>
+                                            <div class="col-lg-2">
+                                                <label class="form-label text-white">Excess Quantum (KLY)</label>
+                                            </div>
+                                        </div>
+                                        <div id="divBindExcessQuantumData">
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label d-block text-center" for="ApplicationNumber">Quantum KLY AS PER SELF INSPECTION [A]</label>
+                                                <input type="text" class="form-control bggray text-center" disabled="disabled" id="txtQuantumKLYOfInspection" />
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label d-block text-center" for="ApplicationNumber">Quantum KLY AS PER NOC [B]</label>
+                                                <input type="text" class="form-control bggray text-center" disabled="disabled" id="txtQuantumKLYOfNOC" />
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label d-block text-center" for="ApplicationNumber">Excess Withdrawal (KLY) [C = A-B]</label>
+                                                <input type="text" class="form-control bggray text-center" disabled="disabled" id="txtQuantumKLYOfExcessWidtrawal" />
+                                            </div>
+                                        </div>
+
+                                    </fieldset>
+                                    <fieldset class="FieldSet_Legend mb-3">
+                                        <legend class="FieldSet_Legend">Abstraction Structures / Flowmeter Details</legend>
+                                        <div class="row">
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="InspNoOfStructures">Number Of Structures <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.InspNoOfStructures, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtNoOfStructure" } })
+                                                @Html.ValidationMessageFor(model => model.InspNoOfStructures, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label" for="WFMOutletTypeCode">Water Flow Meter Outlet Type</label><span class="text-danger">*</span>
+                                                @Html.DropDownListFor(model => model.WFMOutletTypeCode, new SelectList(ViewBag.SelfCompWFMOutletType, "WFMOutletTypeCode", "WFMOutletType"), "- -Select- - ", new { @class = "form-select", id = "ddlWFMOutletType" })
+                                                @Html.ValidationMessageFor(model => model.WFMOutletTypeCode, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label" for="CommonOutletValue">Number of Outlets</label><span class="text-danger">*</span>
+                                                @Html.EditorFor(model => model.CommonOutletValue, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtCommonOutletValue", disabled = "disabled", required = "required" } })
+                                                @Html.ValidationMessageFor(model => model.CommonOutletValue, "", new { @class = "text-danger", id = "vldCommonOutletValue" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label for="WhetherWFMInstalled" class="form-label"> Whether water flow Meter Installed <span class="text-danger">*</span></label>
+                                                @Html.DropDownListFor(model => model.WFMInstalled_String, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "ddlWFMInstalled" })
+                                                @Html.ValidationMessageFor(model => model.WFMInstalled_String, "", new { @class = "text-danger" })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label for="WFMInstalledNos" class="form-label"> No Of Flow Meter Installed <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.WFMInstalledNos, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtWFMInstalledNos" } })
+                                                @Html.ValidationMessageFor(model => model.WFMInstalledNos, "", new { @class = "text-danger" })
+                                            </div>
+                                        </div>
+                                    </fieldset>
+
+
+                                    @Html.HiddenFor(model => model.RaiseQuerySelfInspectionId)
+                                    @Html.HiddenFor(model => model.SCDetails.NOCStartDate)
+                                    @Html.HiddenFor(model => model.SCDetails.NOCEndDate)
+                                    @Html.HiddenFor(model => model.SCDetails.AreaTypeCatDesc)
+                                    @Html.HiddenFor(model => model.SelfInspectionID)
+                                    @Html.HiddenFor(model => model.SelfComplianceID)
+                                    @Html.HiddenFor(model => model.AppCode)
+                                    @Html.HiddenFor(model => model.ExcessQuantuamJson, new { id = "hdnExcessQuantumDetails" })
+
+                                    @if (Model.RaiseQuerySelfInspectionId != null && Model.RaiseQuerySelfInspectionId != new Guid())
+                                    {
+                                        <div class="col-lg-12 mb-3">
+                                            <label for="WFMInstalledNos" class="form-label"> Raise Query Response <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.RaiseQueryResponse, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+                                            @Html.ValidationMessageFor(model => model.RaiseQueryResponse, "", new { @class = "text-danger" })
+                                        </div>
+                                    }
+                                    <div class="my-3 d-flex justify-content-end">
+                                        @if (Model.RaiseQuerySelfInspectionId != null && Model.RaiseQuerySelfInspectionId != new Guid())
+                                        {
+                                            <button type="submit" id="btnSaveSelfCmplianceDetails" class="btnNext btn-next" name="SelfComplianceID" value="">Update</button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" id="btnSaveSelfCmplianceDetails" class="btnNext btn-next" name="SelfComplianceID" value="">Next</button>
+                                        }
+
+                                    </div>
+
+                                </div>
+                            }
+                        }
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#FSExcessQuantumWD").hide();
+
+        $("#btnSaveSelfCmplianceDetails").click(function(e){
+            e.preventDefault();
+            let Msg1 = "Are you sure want to submit Self Inspection Detail and move to next Stage";
+            swal({
+                //title: Msg1, //"Apply for Renewal?",
+                text: Msg1,
+                imageUrl: '../../images/question.png', // Replace with your own image URL
+                imageWidth: 100,
+                imageHeight: 100,
+                imageAlt: Msg1,
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Ok',
+                cancelButtonText: "Cancel",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    //  $("#Id_FormPost_ApplicationBDetail").submit();
+                    showLoader();
+                    $("#Id_FormPost_SIDetail").submit();
+                   // hideLoader();
+                } else {
+                    return false;
+                }
+            }).catch(function (reason) {
+                return false;
+            });
+        });
+        $('#Id_FormPost_SIDetail').on('submit', function () {
+            hideLoader(); // You may remove this if the page reloads
+        });
+        $("#txtDateofInspection").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            changeMonth: true,
+            changeYear: true,
+            maxDate: -1,
+        });
+
+        if ('@Html.Raw(IsInit)' == 'True') {
+            $("#txtDateofInspection").val('');
+        }
+
+        if (@Model.WFMOutletTypeCode == 1) {
+            $("#vldCommonOutletValue").hide();
+            $("#txtCommonOutletValue").removeAttr("required");
+            $("#txtCommonOutletValue").attr("disabled", "disabled").addClass("bggray")
+        } else {
+            $("#vldCommonOutletValue").show();
+            $("#txtCommonOutletValue").attr("required", "required");
+            $("#txtCommonOutletValue").removeAttr("disabled").removeClass("bggray");
+        }
+        if ('@Html.Raw(Model.WFMInstalled_String).ToString()' == 'N') {
+            $("#txtWFMInstalledNos").val('');
+            $("#txtWFMInstalledNos").attr("disabled", "disabled").addClass("bggray");
+            $("#VldWFMRemrks").show();
+            $("#txtWFMRemarks_If_No").attr("required", "required");
+        } else {
+            $("#txtWFMInstalledNos").removeAttr("disabled").removeClass("bggray");
+            $("#VldWFMRemrks").hide();
+            $("#txtWFMRemarks_If_No").removeAttr("required");
+        }
+        CalculateDailyQuantum();
+        CalculateAnnualQuantum();
+        $("#txtQuantumKLYOfNOC").val(@Model.SCDetails.QuantumKLY_Total);
+
+    });
+
+    $('#Id_FormPost_SIDetail').on('submit', function (e) {
+        var DataDetailRows = $("#divBindExcessQuantumData").find("input");
+        if (DataDetailRows.length > 0) {
+            if (CollectExecessQuantumWD()) {
+                return true;
+            } else {
+                e.preventDefault();
+                return false;
+            }
+        }
+        if ($("#chkVerifyData").prop('checked') == false) {
+            swal('Error!', 'Please Verify data first', 'error');
+            e.preventDefault();
+            return false;
+        } else {
+            if (ValidateNoOfStructure()) {
+                return true;
+            } else {
+                e.preventDefault();
+                return false;
+            }
+        }
+    });
+
+    function CalculateDailyQuantum() {
+        var txtDailyGWAbstrationQuantum = 0;
+        var txtDailyGWDewateringQuantum = 0;
+        var txtDailyGWQuantumTotal = 0;
+        txtDailyGWAbstrationQuantum = parseFloat($("#txtDailyGWAbstrationQuantum").val());
+        txtDailyGWDewateringQuantum = parseFloat($("#txtDailyGWDewateringQuantum").val());
+        txtDailyGWQuantumTotal = txtDailyGWAbstrationQuantum + txtDailyGWDewateringQuantum;
+        $("#txtDailyGWQuantumTotal").val(txtDailyGWQuantumTotal.toFixed(2));
+        $("#txtQuantumKLYOfInspection").val($("#txtAnnualGWQuantumTotal").val());
+
+        
+    }
+
+    function CalculateAnnualQuantum() {
+        var txtAnnualGWAbstrationQuantum = 0;
+        var txtAnnualGWDewateringQuantum = 0;
+        var txtAnnualGWQuantumTotal = 0;
+        txtAnnualGWAbstrationQuantum = parseFloat($("#txtAnnualGWAbstrationQuantum").val());
+        txtAnnualGWDewateringQuantum = parseFloat($("#txtAnnualGWDewateringQuantum").val());
+        txtAnnualGWQuantumTotal = txtAnnualGWAbstrationQuantum + txtAnnualGWDewateringQuantum;
+        $("#txtAnnualGWQuantumTotal").val(txtAnnualGWQuantumTotal.toFixed(2));
+        $("#hdnAnnualGWQuantumTotal").val(txtAnnualGWQuantumTotal.toFixed(2));
+        $("#txtQuantumKLYOfInspection").val($("#txtAnnualGWQuantumTotal").val());
+        SelfInspAnnualGWQuantumChange();
+    }
+
+    $("#ddlWFMOutletType").change(function () {
+        if (this.value == 1) {
+            $("#txtCommonOutletValue").val('');
+            $("#vldCommonOutletValue").hide();
+            $("#txtCommonOutletValue").removeAttr("required");
+            $("#txtCommonOutletValue").attr("disabled", "disabled").addClass("bggray")
+        } else {
+            $("#txtCommonOutletValue").val('');
+            $("#vldCommonOutletValue").show();
+            $("#txtCommonOutletValue").attr("required", "required");
+            $("#txtCommonOutletValue").removeAttr("disabled").removeClass("bggray");
+        }
+    });
+    $("#ddlWFMInstalled").change(function () {
+        if (this.value == "N") {
+            $("#txtWFMInstalledNos").val('');
+            $("#txtWFMInstalledNos").attr("disabled", "disabled").addClass("bggray");
+            $("#VldWFMRemrks").show();
+            $("#txtWFMRemarks_If_No").attr("required", "required");
+        } else {
+            $("#txtWFMInstalledNos").removeAttr("disabled").removeClass("bggray");
+            $("#VldWFMRemrks").hide();
+            $("#txtWFMRemarks_If_No").removeAttr("required");
+        }
+    });
+
+    $("#txtWFMInstalledNos").change(function () {
+        ValidateNoOfStructure();
+    });
+
+    $("#txtCommonOutletValue").change(function () {
+        ValidateNoOfStructure();
+    });
+
+    function ValidateNoOfStructure() {
+        var OutletTypeCode = $("#ddlWFMOutletType").val(); // 1=Individual 2=Common
+
+        if (OutletTypeCode != "" && OutletTypeCode != null) {
+            var InstalledNo = parseInt($("#txtWFMInstalledNos").val());
+            var OutletValue = parseInt($("#txtCommonOutletValue").val());
+            var StrNo = 0;
+            StrNo = parseInt($("#txtNoOfStructure").val());
+            var ErrorData = "";
+
+            if (OutletTypeCode == 1) {
+                if ($("#ddlWFMInstalled").val() == "Y") {
+                    if (!(StrNo >= InstalledNo)) {
+                        $("#txtWFMInstalledNos").val('');
+                        ErrorData = "Number of Work flow meter Installed should be less than or equal to Number of Structure.";
+                    }
+                }
+            }
+            if (OutletTypeCode == 2) {
+                if ($("#ddlWFMInstalled").val() == "Y") {
+                    if (!(StrNo > InstalledNo)) {
+                        $("#txtWFMInstalledNos").val('');
+                        ErrorData = "Number of Work flow meter Installed should be less than  Number of Structure.";
+                    }
+                }
+                if (!(StrNo > OutletValue)) {
+                    $("#txtCommonOutletValue").val('');
+                    ErrorData = "Number of Outlets should be less than  Number of Structure.";
+                }
+            }
+
+            if (ErrorData == "") {
+                return true;
+            } else {
+                swal('Error!', ErrorData, 'error');
+                return false;
+            }
+        } else {
+            swal('Error!', 'Please Select outlet Type first', 'error');
+            return false;
+        }
+    }
+
+    function SelfInspAnnualGWQuantumChange() {
+        var AreaTypeCatDec = '@Html.Raw(Model.SCDetails.AreaTypeCatDesc)';
+        if (IsOpenExcessQuantumWDPage(AreaTypeCatDec)) {
+            BindExcessQuantum();
+            $("#FSExcessQuantumWD").show();
+        } else {
+            $("#divBindExcessQuantumData").empty();
+            $("#FSExcessQuantumWD").hide();
+        }
+    }
+
+    function IsOpenExcessQuantumWDPage(AreaTypeCatDec) {
+        var SelfInspectionAnnualQuantum = parseFloat($("#txtAnnualGWQuantumTotal").val());
+        if (AreaTypeCatDec == "Safe" || AreaTypeCatDec == "Semi Critical") {
+            // 10 %
+            var NewQuantum = @Model.SCDetails.QuantumKLY_Total + (@Model.SCDetails.QuantumKLY_Total / 100) * 10;
+                                                            if (NewQuantum < SelfInspectionAnnualQuantum) {
+                return true;
+            }
+        }
+        else {
+            // 5 %
+            var NewQuantum = @Model.SCDetails.QuantumKLY_Total + (@Model.SCDetails.QuantumKLY_Total / 100) * 5;
+                                                            if (NewQuantum < SelfInspectionAnnualQuantum) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function BindExcessQuantum() {
+        var DecodeId = '@Html.Raw(_unitOfWork.customIDataProtection.Decode(@Model.AppCode.ToString()))';
+        var TotalExcessWidtrawal = 0;
+        $("#divBindExcessQuantumData").empty();
+        $.ajax({
+
+            url: '@Url.Action("GetExcessQuantumWD", "SelfInspection")',
+            type: 'POST',
+            dataType: 'json',
+            data: { ACode: DecodeId },
+            success: function (response) {
+                if (response.length > 0) {
+                    $.each(response, function (key, value) {
+                        var html = `
+                                                                <div class="row">
+                                                                    <div class="col-lg-2 mb-3">
+                                                                        <input type="text" class="form-control  bggray text-center" value="${key + 1}" disabled />
+                                                                    </div>
+                                                                    <div class="col-lg-2 mb-3">
+                                                                        <input type="text" class="form-control PeriodFrom bggray text-center" name="PeriodFrom" value="${value.StartDate}" disabled />
+                                                                    </div>
+                                                                    <div class="col-lg-2 mb-3">
+                                                                            <input type="text" class="form-control PeriodTo bggray text-center" name="PeriodTo" value="${value.EndDate}" disabled />
+                                                                    </div>
+                                                                    <div class="col-lg-2 mb-3">
+                                                                                    <input type="text" class="form-control ExcessQuantumKLD text-center" id="ExcessQuantumKLD_${key}" name="ExcessQuantumKLD" value="${value.ExcessQuantumKLD}"  onchange = "CalculateKLYQuantum(this)"/>
+                                                                    </div>
+                                                                    <div class="col-lg-2 mb-3">
+                                                                                <input type="text" class="form-control NoOfDays text-center" name="NoOfDays" id="NoOfDays_${key}" value="${value.NoOfDays}" onchange="CheckNoOfDays(this,${value.ApplyedValidDays})"; />
+                                                                    </div>
+                                                                         <div class="col-lg-2 mb-3">
+                                                                                       <input type="text" class="form-control ExcessQuantumKLY bggray text-center" id="ExcessQuantumKLY_${key}" name="ExcessQuantumKLY" value="${value.ExcessQuantumKLD * value.NoOfDays}" disabled/>
+                                                                        </div>
+                                                                </div>
+                                                        `;
+                        TotalExcessWidtrawal = TotalExcessWidtrawal + (value.ExcessQuantumKLD * value.NoOfDays);
+                        $("#divBindExcessQuantumData").append(html);
+                       
+                    });
+                    $("#txtQuantumKLYOfExcessWidtrawal").val(TotalExcessWidtrawal);
+                } else {
+                    swal('Error!', 'Error on finding Excess Quantum Withdrawal Details', 'error');
+                }
+            },
+            error: function (xhr) {
+                var msg = 'Request Status: ' + xhr.status + ' Status Text: ' + xhr.statusText + 'Response Text:' + xhr.responseText;
+                swal('Error!', msg, 'error');
+            }
+        });
+    }
+    function CheckNoOfDays(e, AppliedDays) {
+        if (e.value > 0) {
+            if (e.value > 365) {
+                $("#" + e.id).val(0);
+                swal('Error!', `Maximum allowed value is 365 days`, 'error');
+                return false;
+            }
+            if (e.value > AppliedDays) {
+                $("#" + e.id).val(0);
+                swal('Error!', `Can not add more than ${AppliedDays}`, 'error');
+                return false;
+            }
+        }
+        // Calculate KLY
+        var KeyId = e.id.split("_")[1];
+        var KLD = $("#ExcessQuantumKLD_" + KeyId).val();
+        var NoOfDays = e.value;
+        var KLY = KLD * NoOfDays;
+        $("#ExcessQuantumKLY_" + KeyId).val(KLY);
+        CalculateTotalOfExcessQuantum();
+    }
+
+    function CollectExecessQuantumWD() {
+        var Error = "";
+        var ExcessQuantumWDDetail = [];
+        var DataDetailRows = $("#divBindExcessQuantumData").find(".row");
+        var Counter = 0;
+        $.each(DataDetailRows, function (key, value) {
+
+            var ExcessQuantumDetail = {};
+            ExcessQuantumDetail["AppCode"] = @Model.AppCode;
+            ExcessQuantumDetail["StartDate"] = $(this).find(".PeriodFrom").val();
+            ExcessQuantumDetail["EndDate"] = $(this).find(".PeriodTo").val();
+            ExcessQuantumDetail["ExcessQuantumKLD"] = ($(this).find(".ExcessQuantumKLD").val() === "" || $(this).find(".ExcessQuantumKLD").val() === undefined || $(this).find(".ExcessQuantumKLD").val() === null) ? 0 : parseFloat($(this).find(".ExcessQuantumKLD").val());
+            ExcessQuantumDetail["NoOfDays"] = ($(this).find(".NoOfDays").val() === "" || $(this).find(".NoOfDays").val() === undefined || $(this).find(".NoOfDays").val() === null) ? 0 : parseInt($(this).find(".NoOfDays").val());
+            if (ExcessQuantumDetail.ExcessQuantumKLD > 0) {
+                if (!(ExcessQuantumDetail.NoOfDays > 0)) {
+                    Error = "If Excess Quantum KLD Is greater Than Zero then No of Days also greater than Zero.";
+                    return false;
+                }
+            }
+            if (ExcessQuantumDetail.ExcessQuantumKLD == 0) {
+                Counter = Counter + 1;
+            }
+            ExcessQuantumWDDetail.push(ExcessQuantumDetail);
+        });
+        if (Error != "") {
+            swal('Error!', Error, 'error')
+            return false;
+        }
+        if (Counter == DataDetailRows.length) {
+            swal('Error!', "Please Fill atleast one Row of Excess Quantum Withdrawal", 'error')
+            return false;
+        }
+        var TotalKLY = parseFloat($("#txtQuantumKLYOfExcessWidtrawal").val());
+       
+        var NOCKLY = parseFloat(@Model.SCDetails.QuantumKLY_Total);
+        var SelfInsp = parseFloat($("#txtAnnualGWQuantumTotal").val());
+        var FinalTotalKly = SelfInsp - NOCKLY;  
+        if (!(FinalTotalKly.toFixed(2) == TotalKLY.toFixed(2))) {
+            swal('Error!', "Total Excess Quantum KLY must be equal to Total Self Inspeection KLY minus Total NOC KLY [C= A-B ]", 'error');
+            $("#txtQuantumKLYOfExcessWidtrawal").val(0);
+            return false;
+        } 
+        if (ExcessQuantumWDDetail != null) {
+            $("#hdnExcessQuantumDetails").val(JSON.stringify(ExcessQuantumWDDetail));
+        } 
+        return true;
+    }
+
+    function CalculateKLYQuantum(arg) {
+        var KLD = arg.value;
+        var KeyId = arg.id.split("_")[1];
+        var NoOfDays = $("#NoOfDays_" + KeyId).val();
+        var KLY = KLD * NoOfDays;
+        $("#ExcessQuantumKLY_" + KeyId).val(KLY);
+        CalculateTotalOfExcessQuantum();
+
+    }
+    function CalculateTotalOfExcessQuantum() {
+        var ExcessQuantumWDDetail = [];
+        var DataDetailRows = $("#divBindExcessQuantumData").find(".row");
+        var TotalKLY = 0;
+        $.each(DataDetailRows, function (key, value) {
+
+            var ExcessQuantumDetail = {};
+            ExcessQuantumDetail["ExcessQuantumKLD"] = ($(this).find(".ExcessQuantumKLD").val() === "" || $(this).find(".ExcessQuantumKLD").val() === undefined || $(this).find(".ExcessQuantumKLD").val() === null) ? 0 : parseFloat($(this).find(".ExcessQuantumKLD").val());
+            ExcessQuantumDetail["NoOfDays"] = ($(this).find(".NoOfDays").val() === "" || $(this).find(".NoOfDays").val() === undefined || $(this).find(".NoOfDays").val() === null) ? 0 : parseInt($(this).find(".NoOfDays").val());
+
+            TotalKLY = TotalKLY + (ExcessQuantumDetail.ExcessQuantumKLD * ExcessQuantumDetail.NoOfDays)
+        });
+        $("#txtQuantumKLYOfExcessWidtrawal").val(TotalKLY.toFixed(2));
+        var NOCKLY = parseFloat(@Model.SCDetails.QuantumKLY_Total);
+        var SelfInsp = parseFloat($("#txtAnnualGWQuantumTotal").val());
+        var FinalTotalKly = SelfInsp - NOCKLY;
+        $("#txtQuantumKLYOfNOC").val(NOCKLY);
+        $("#txtQuantumKLYOfInspection").val(SelfInsp);
+        // if (!(FinalTotalKly.toFixed(2) == TotalKLY.toFixed(2))) {
+        //     swal('Error!', "Total Excess Quantum KLY must be equal to Total Self Inspeection KLY minus Total NOC KLY [C= A-B ]", 'error');
+        //     $("#txtQuantumKLYOfExcessWidtrawal").val(0);
+        // }
+
+    }
+
+</script>

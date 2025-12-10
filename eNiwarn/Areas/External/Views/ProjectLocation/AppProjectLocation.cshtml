@@ -1,0 +1,245 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+
+}
+
+<style>
+    nav#layout-navbar {
+        box-shadow: none;
+        background-color: transparent !important;
+        margin-top: 0;
+    }
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Application Form</h2>
+</div>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+
+                        <div>
+                            @await Html.PartialAsync("~/Areas/External/Views/AppBasicDetails/_PartialTopMenuIcons.cshtml")
+                            @*     @await Html.PartialAsync("../../_PartialTopMenuIcons.cshtml") *@
+                        </div>
+
+                        <div class="partialView">
+
+                            <div class="container-xxl" id="appBasicDetailsDiv">
+                                <div class="form-group">
+                                    @{
+                                        @if (@TempData["ReturnValue"] != null)
+                                        {
+                                            int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                            @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                            {
+                                                <p style="color:green">@TempData["ReturnMessage"]</p>
+                                            }
+                                            else
+                                            {
+                                                <p style="color:red">@TempData["ReturnMessage"]</p>
+                                            }
+                                        }
+                                    }
+                                </div>
+                                <!-- Basic Layout & Basic with Icons -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="card card-success mb-0">
+
+                                            <div class="card-body">
+                                                <div class="" id="appBasicDetails">
+
+                                                    <!-- Basic Layout -->
+                                                    <div class="row bg-f9">
+                                                        <div class="col-xl">
+                                                            <div class="mb-4">
+                                                                <div class="container">
+                                                                    @* <h2 class="headingH2">Project Details</h2> *@
+                                                                    <form class="scroll-y" action="AppProjectLocation" method="post">
+                                                                        <div class="row" id="appBasicDetailsFields">
+
+                                                                            @*   <div class="col-md-6 mb-3">
+                                                                            <label class="form-label" for="ProjectName">Project Name</label><span class="text-danger">*</span>
+                                                                            @Html.EditorFor(model => model.ProjectName, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+                                                                            @Html.ValidationMessageFor(model => model.ProjectName, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                            <label class="form-label" for="StateCode">State</label><span class="text-danger">*</span>
+                                                                            @Html.DropDownListFor(model => model.states.StateCode, new SelectList(ViewBag.State, "StateCode", "StateName"), "- -Select- - ", htmlAttributes: new { @class = "form-control", id = "StateDropdown", onchange = "BindDistrict()" })
+                                                                            @Html.ValidationMessageFor(model => model.states.StateCode, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                            <label for="DistrictCode" class="form-label">District</label><span class="text-danger">*</span>
+                                                                            @Html.DropDownListFor(model => model.districts.DistrictCode, new SelectList(ViewBag.Disticts, "DistrictCode", "DistrictName"), "- -Select- - ", htmlAttributes: new { @class = "form-control", id = "DistictDropdown", onchange = "BindSubDistrict()" })
+                                                                            @Html.ValidationMessageFor(model => model.districts.DistrictCode, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                            <label for="isWetLandArea" class="form-label"> PROJECTS FALL WITH IN 500M IN THE PERIPHERY OF WETLAND AREAS <span class="text-danger">*</span></label>
+                                                                            @Html.DropDownListFor(model => model.isWetLandArea, new SelectList(ViewBag.WetLandArea, "Value", "Name"), new { @class = "form-select" })
+                                                                            @Html.ValidationMessageFor(model => model.isWetLandArea, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                            <label for="SubDistrict" class="form-label">Assessment Unit(Block/Tehsil) <span class="text-danger">*</span></label>
+                                                                            @Html.DropDownListFor(model => model.subDistrictBlocks.BlockCode, new SelectList(ViewBag.SubDisticts, "BlockCode", "BlockName"), "- -Select- - ", htmlAttributes: new { @class = "form-control", id = "SubDistrictDropdown" })
+                                                                            @Html.ValidationMessageFor(model => model.subDistrictBlocks.BlockName, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                            <label class="form-label" for="Address">Address<span class="text-danger">*</span></label>
+                                                                            @Html.EditorFor(model => model.Address, new { htmlAttributes = new { @class = "form-control", type = "text", maxlength = "200" } })
+                                                                            @Html.ValidationMessageFor(model => model.Address, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                            <label class="form-label" for="pincode">Pincode<span class="text-danger">*</span></label>
+                                                                            @Html.EditorFor(model => model.Pincode, new { htmlAttributes = new { @class = "form-control", type = "text", onkeydown = "ValidateIntegerValue(event);", maxlength = "6" } })
+                                                                            @Html.ValidationMessageFor(model => model.Pincode, "", new { @class = "text-danger" })
+
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                            <label class="form-label" for="Latitude">Latitude<span class="text-danger">*</span></label>
+                                                                            @Html.EditorFor(model => model.Latitude, new { htmlAttributes = new { @class = "form-control", type = "text", onkeydown = "ValidateIntegerValue(event);", onkeyup = "ValidateLatitude();", value = "0.0", placeholder = "Latitude" } })
+                                                                            @Html.ValidationMessageFor(model => model.Latitude, "", new { @class = "text-danger" })
+                                                                            <span id="errorLatitude"></span>
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                            <label class="form-label" for="Longitude">Longitude<span class="text-danger">*</span></label>
+                                                                            @Html.EditorFor(model => model.Longitude, new { htmlAttributes = new { @class = "form-control", type = "text", onkeydown = "ValidateIntegerValue(event);", onkeyup = "ValidateLongitude();", value = "0.0", placeholder = "Longitude" } })
+                                                                            @Html.ValidationMessageFor(model => model.Longitude, "", new { @class = "text-danger" })
+                                                                            <span id="errorLongitude"></span>
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                            <label class="form-label" for="GreenBeltArea">Green Belt Area(sq meter)  <span class="text-danger">*</span></label>
+                                                                            @Html.EditorFor(model => model.GreenBeltArea, new { htmlAttributes = new { @class = "form-control", type = "text", onkeydown = "ValidateIntegerValue(event);", onkeyup = "latlongFunc('#GreenBeltArea', '#greenBeltNot' , 'Please Enter a positive value');", value = "0", placeholder = "Green Belt Area" } })
+                                                                            @Html.ValidationMessageFor(model => model.GreenBeltArea, "", new { @class = "text-danger" })
+                                                                            <span id="greenBeltNot"></span>
+                                                                            </div>   *@
+                                                                            <div class="table-responsive">
+                                                                                <div class="">
+                                                                                    <h2 class="headingH2">
+                                                                                      Communication / Company Details
+                                                                                    </h2>
+                                                                                </div>
+                                                                                <div class="row" id="companyDetailsBinding">
+                                                                                    <div class="mb-3 col-md-6">
+                                                                                        <label for="FirstName" class="form-label">Company Name</label>
+                                                                                        @*  <input class="form-control bggray" type="text" value="' + item.companyName + '"> *@
+                                                                                        @Html.EditorFor(model => model.companyProfile.CompanyName, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+                                                                                    </div>
+                                                                                    <div class="mb-3 col-md-6">
+                                                                                        <label for="FirstName" class="form-label">Company Phone Number</label>
+                                                                                        @Html.EditorFor(model => model.companyProfile.CompanyMobileNo, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+
+                                                                                    </div>
+                                                                                    <div class="mb-3 col-md-6">
+                                                                                        <label for="FirstName" class="form-label">Company GST No</label>
+                                                                                        @Html.EditorFor(model => model.companyProfile.CompanyGSTNo, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+
+                                                                                    </div><div class="mb-3 col-md-6">
+                                                                                        <label for="FirstName" class="form-label">Company PAN Card No</label>
+                                                                                        @Html.EditorFor(model => model.companyProfile.CompanyPANCardNo, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+                                                                                    </div>
+                                                                                    <div class="mb-3 col-md-6">
+                                                                                        <label for="FirstName" class="form-label">Company E-mail</label>
+                                                                                        @Html.EditorFor(model => model.companyProfile.CompanyEmail, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+                                                                                    </div>
+                                                                                    <div class="mb-3 col-md-6">
+                                                                                        <label for="FirstName" class="form-label">Company Postal Address</label>
+                                                                                        @Html.EditorFor(model => model.companyProfile.PostalAddress, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+
+                                                                                    </div>
+                                                                                    <div class="mb-3 col-md-6">
+                                                                                        <label for="FirstName" class="form-label">Company State</label>
+                                                                                        @Html.EditorFor(model => model.companyProfile.StateName, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+                                                                                    </div>
+                                                                                    <div class="mb-3 col-md-6">
+                                                                                        <label for="FirstName" class="form-label">Company District</label>
+                                                                                        @Html.EditorFor(model => model.companyProfile.DistrictName, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+
+                                                                                    </div>
+                                                                                    <div class="mb-3 col-md-6">
+                                                                                        <label for="FirstName" class="form-label">Company Pin Code</label>
+                                                                                        @Html.EditorFor(model => model.companyProfile.PinCode, new { htmlAttributes = new { @class = "form-control bggray", type = "text", @readonly = "readonly" } })
+
+                                                                                    </div>
+                                                                                </div>
+
+                                                                            </div>
+
+                                                                        </div>
+                                                                        <div class="row">
+                                                                            <div>
+                                                                                @if (Model != null)
+                                                                                {
+                                                                                    
+                                                                                    <input type="hidden" name="DecodeId" id="DecodeId" value="@Model.DecodeId" />
+                                                                                    <div class="my-3 text-end">
+                                                                                        @if (Model.applicationPurpose.AppPurposeCode == 1)
+                                                                                        {
+                                                                                        <a href="@Url.Action("AppBasicDetails", "ApplicationBasicDetails" ,new { Area = "External" , appCode = Model.DecodeId })" title="Widget View" class="btnNext btn-prev">
+                                                                                            Prev
+                                                                                        </a>
+                                                                                        }
+                                                                                        else
+                                                                                        {
+                                                                                            <a href="@Url.Action("RenewalApplication", "Renew" ,new { Area = "External" , appCode = Model.DecodeId })" title="Widget View" class="btnNext btn-prev">
+                                                                                                Prev
+                                                                                            </a>
+                                                                                        }
+                                                                                        <button type="submit" id="btnDraftAppLocationDetails" class="btnNext btn-draft" name="SaveDraft" value="Save" onclick="appLocationDetailsDraft();">Save Draft</button>
+                                                                                        <button type="submit" id="btnSaveAppLocationDetails" class="btnNext btn-next" name="SaveDraft" value="Next" onclick="appLocationDetailsNext();">Next</button>
+                                                                                    </div>
+                                                                                }
+
+                                                                            </div>
+
+                                                                        </div>
+
+                                                                    </form>
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+<script>
+    localStorage.setItem("RemarkForErrorWaterRequirement", "");
+    localStorage.setItem("StatusForErrorWaterRequirement", "");
+</script>

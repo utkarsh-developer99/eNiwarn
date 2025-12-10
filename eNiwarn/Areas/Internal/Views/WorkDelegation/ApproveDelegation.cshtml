@@ -1,0 +1,139 @@
+﻿@model eNiwarn.Domain.Entities.Internal.WorkDelegation.WorkDelegation
+@using eNiwarn.Domain.Entities.Internal.UsersAndRole;
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    Model.QueryType = "APPROVAL";
+}
+<div class="container-xxl mx-100">
+
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            @using (Html.BeginForm("ApproveDelegation", "WorkDelegation", FormMethod.Post, new { id = "Id_FormPost_SCDetail", enctype = "multipart/form-data" }))
+            {
+                <h2 class="headingH2">Approve Work Delegation</h2>
+                <div>
+                    <table class="table table-bordered table-design2 mb-3">
+                        <thead class="bg-primary">
+                            <tr>
+                                <td class="text-white text-center" colspan="6">Request Work Delegation</td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong> <label for="UserName" class="form-label fw-bold">User</label></strong></td>
+                                <td>
+                                    @Html.EditorFor(model => model.UserName, new { htmlAttributes = new { @class = "form-control inputFields", type = "text", disabled = "disabled" } })
+                                </td>
+                                <td><strong><label for="Email" class="form-label fw-bold">Email</label></strong></td>
+                                <td>
+                                    @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control inputFields", type = "text", disabled = "disabled" } })
+                                </td>
+                                <td><strong><label for="Mobile" class="form-label fw-bold">Mobile</label></strong></td>
+                                <td>
+                                    @Html.EditorFor(model => model.Mobile, new { htmlAttributes = new { @class = "form-control inputFields", type = "text", disabled = "disabled" } })
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong> <label for="Designation" class="form-label fw-bold">Designation</label></strong></td>
+                                <td>
+                                    @Html.EditorFor(model => model.Designation, new { htmlAttributes = new { @class = "form-control inputFields", type = "text", disabled = "disabled" } })
+                                </td>
+                                <td><strong><label for="FromDate" class="form-label fw-bold">From Date</label></strong></td>
+                                <td>
+                                    @Html.EditorFor(model => model.FromDate, new { htmlAttributes = new { @class = "form-control inputFields", type = "text", disabled = "disabled" } })
+                                </td>
+                                <td><strong><label for="ToDate" class="form-label fw-bold">To Date</label></strong></td>
+                                <td>
+                                    @Html.EditorFor(model => model.ToDate, new { htmlAttributes = new { @class = "form-control inputFields", type = "text", disabled = "disabled" } })
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong> <label for="Remarks" class="form-label fw-bold">Remarks</label></strong></td>
+                                <td>
+                                    @Html.EditorFor(model => model.Remarks, new { htmlAttributes = new { @class = "form-control inputFields", type = "text", disabled = "disabled" } })
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="row">
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label" for="ApprovalRemarks">Action</label><span class="text-danger">*</span>
+                        @Html.DropDownListFor(model => model.IsApproved, new SelectList((ViewBag.WetApprovalData == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.WetApprovalData, "B_Value", "Name"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "IsApprovedAction", onchange = "BindUserForAssign(this);" })
+                        @Html.ValidationMessageFor(model => model.IsApproved, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label" for="ApprovalRemarks">User To Assign</label>
+                        @Html.DropDownListFor(model => model.AssignUserId, new SelectList((ViewBag.UserList == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.UserList, "UserID", "UserDetails"), "- -Select- - ", htmlAttributes: new { @class = "form-select bggray", id = "DropAssignUserId", disabled = "disabled", })
+                        @Html.ValidationMessageFor(model => model.AssignUserId, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="ApprovalRemarks">Description</label><span class="text-danger">*</span>
+                        @Html.EditorFor(model => model.ApprovalRemarks, new { htmlAttributes = new { @class = "form-control", type = "text", } })
+                        @Html.ValidationMessageFor(model => model.ApprovalRemarks, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-12 mb-3 text-end ">
+                        <button type="submit" class="btn btn-primary mt-4" > Submit</button> 
+                        @Html.HiddenFor(model => model.QueryType)
+                        @Html.HiddenFor(model => model.Id)
+                        @Html.HiddenFor(model => model.FromDate)
+                        @Html.HiddenFor(model => model.ToDate)
+                    </div>
+                </div>
+            }
+
+
+        </div>
+    </div>
+    <!-- / Content -->
+</div>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $("#dtpFromDate").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            changeMonth: true,
+            changeYear: true,
+            minDate: 1,
+
+        });
+        $("#dtpToDate").datepicker({
+            dateFormat: 'dd/mm/yy',//check change
+            changeMonth: true,
+            changeYear: true,
+            minDate: 2,
+        });
+        $('#example').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap", // full_numbers
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false, //hide pagination
+            "bFilter": false, //hide Search bar
+            "bInfo": false,// hide showing entries
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+            //"order": [[4, "desc"]]
+        });
+        $("#dtpFromDate").val('');
+        $("#dtpToDate").val('');
+
+    });
+
+    function BindUserForAssign(arg) {
+        if (arg.value == 'True') {
+            $("#DropAssignUserId").removeAttr("disabled").removeClass("bggray");
+        } else {
+            $("#DropAssignUserId").attr("disabled", "disabled").addClass("bggray");
+        }
+    }
+
+</script>
+

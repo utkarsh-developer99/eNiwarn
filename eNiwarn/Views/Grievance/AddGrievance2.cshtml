@@ -1,0 +1,253 @@
+﻿@model eNiwarn.Domain.Entities.Grievance.Grievance
+
+@{
+    Layout = "~/Views/Shared/_Website_Layout_Home.cshtml";
+    ViewData["Title"] = "Grievance";
+    var isDisabled = true;
+    var applicantName = TempData["ApplicantName"] as string;
+    if (applicantName == "undefined" || applicantName == null)
+    {
+        isDisabled = false;
+        applicantName = "";
+    }
+
+
+    //isDisabled = !string.IsNullOrEmpty(applicantName);
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link href="~/jquery/jquery-ui.css" rel="stylesheet" />
+<script src="~/jquery/jquery-ui.js"></script>
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+
+    input#datePikByForm::-webkit-calendar-picker-indicator {
+        display: none;
+    }
+</style>
+
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <div class="row">
+            <div class="col-12">
+                <div class="card card-success mb-0">
+                    <div class="card-body">
+                        <form id="grievance-form" method="post">
+                            <input type="hidden" name="Mobile" id="Mobile" value="@TempData["Mobile"]" />
+                            <input asp-for="DecodeId" type="hidden" />
+                            <input asp-for="ErrorMessage" type="hidden" />
+                            <div class="form-group">
+                                <label for="ApplicantName">Applicant Name</label>
+                                <input asp-for="ApplicantName" class="form-control" value="@applicantName" readonly="@isDisabled" />
+
+                                <span asp-validation-for="ApplicantName" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="Email">Email</label>
+                                <input asp-for="Email" class="form-control" />
+                            </div>
+                            @*  <div class="form-group">         <label for="Mobile">Mobile</label>    <input asp-for="Mobile" class="form-control" />     </div>*@
+                            <div class="form-group">
+                                <label for="Address">Address</label>
+                                <input asp-for="Address" class="form-control" />
+                            </div>
+                            <div class="form-group">
+                                <label for="GrievanceDetails">Grievance Details</label>
+                                <textarea asp-for="GrievanceDetails" class="form-control"></textarea>
+                            </div>
+                            <label for="StateCode">State</label>
+                            <select asp-for="StateCode" asp-items="ViewBag.State" class="form-control"></select>
+                            <label for="GrievanceCatCode">Grievance Category</label>
+                            <select asp-for="GrievanceCatCode" asp-items="ViewBag.GrievanceCat" class="form-control"></select>
+
+                            <div class="form-group">
+
+                                <div class="divImgas8375027451" id="ImageSourceWaterAvailability"></div>
+                                <label for="GrievanceCatCode">File</label>
+                                <span class="d-none" id="Size"></span>
+                                <input class="form-control" type="file" id="@TempData["Mobile"]" name="@TempData["Mobile"]">
+
+                                <div class="text-end">
+                                    <button type="button" id="btnUpload"
+                                            onclick="btnUploadAffidavitFun('@TempData["Mobile"]','25')"
+                                            class="btn btn-success btn-sm">
+                                        Upload
+                                    </button>
+                                </div>
+                                <p class="p+@TempData["Mobile"]"></p>
+
+
+                            </div>
+
+                            <button type="submit" class="btn btn-success" id="AllGrievance">Back</button>
+
+                            <button type="submit" class="btn btn-success">Submit</button>
+
+                        </form>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+<script type="text/javascript">
+     $(document).ready(function () {
+        document.getElementById('AllGrievance').addEventListener('click', function (e) {
+            e.preventDefault();
+            window.location.href = '@Url.Action("Grievance", "Grievance")';
+        });
+
+            $(document).on('submit', '#grievance-form', function (e) {
+            e.preventDefault();
+            const form = $(this);
+
+            $.ajax({
+                url: '/Grievance/SubmitGrievance',
+                //url: '@Url.Action("SubmitGrievance", "Grievance")',
+                type: 'POST',
+                data: form.serialize(),
+                success: function (response) {
+                    if (response.success) {
+
+                          swal({
+                                    text: response.message,
+                                    imageUrl: '../../images/success.png',
+                                    imageWidth: 100,
+                                    imageHeight: 100,
+                                    imageAlt: response.message,
+                                    showCancelButton: false,
+                                    confirmButtonColor: '#DD6B55',
+                                    confirmButtonText: 'Ok',})
+                           .then(function (isConfirm) {
+                                                        if (isConfirm.value === true) {//location.reload();
+                                                            window.location.href = response.redirectUrl;
+                                                       }
+                              });
+
+                    } else {
+                          swal({
+                                text: response.message,
+                                imageUrl: '../../images/icon/Failed.png',
+                                imageWidth: 100,
+                                imageHeight: 100,
+                                imageAlt: response.message,
+                                showCancelButton: false,
+                                confirmButtonColor: '#DD6B55',
+                                cancelButtonText: "Cancel",})
+
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while submitting the grievance.');
+                }
+            });
+        });
+    });
+    function btnUploadAffidavitFun(id,GrieRefNumber) {
+               id = id.trim();
+
+           //     var tr = document.getElementById(id).closest('div');
+
+           //     var hiddenTd = tr.querySelector('td.d-none');
+           //     if (hiddenTd) {
+           //         var required = hiddenTd.textContent.trim();
+           //     } else {
+           //         console.error("Hidden <td>with class 'd-none' not found in the <tr>.");
+           // }
+
+           let oldPathData ="oldPath8375027451"; //$("#OldPath" + id).val();
+         //  alert(oldPathData)
+           //let SizeFile = $("#Size" + id).text();
+          // alert(SizeFile)
+           let files = $("#" + id).prop('files');
+               alert(files)
+           const kb = 1024
+           const FileSizeAdd = files[0].size
+
+           const checkSize = parseFloat(SizeFile) * parseFloat(kb) * parseFloat(kb);
+
+           if (FileSizeAdd <= checkSize) {
+           let FileNameCheck = '';
+
+          // var attachment = new FormData();
+          // for (var i = 0; i < files.length; i++) {
+          // attachment.append("FileName", files[i]);
+         //  FileNameCheck = files[i];
+          // }
+           //var appCode = $('#Mobile').val();
+
+          // var AttachmentTypeCode = $(`#${id}`)[0].id;//.replace('btnUpload', '');
+          // attachment.append('DecodeId', appCode);
+          // attachment.append('AttachmentTypeCode', AttachmentTypeCode);
+          // attachment.append('OldPath', oldPathData);
+          // attachment.append('StateCode', StateCode);
+
+           //if (FileNameCheck != '') {
+          // var X = files[0]['name'].split('.').pop();
+          // let Y = X.toUpperCase();
+           //if (Y === 'PDF') {
+          // $(".divImgas" + id).empty();
+          // uploadImageNewBy(attachment, "Grievance/AppAttachment", "POST", id, required);
+           // $(".p" + id).empty();
+           // }
+           // else {
+           // $(".p" + id).html("Please Attached PDF Files Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+           // }
+           // }
+           // else {
+           // $(".p" + id).html("Please Attached PDF file to upload file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+           // }
+           // }
+           // else {
+           // $(".p" + id).html("Please Attached PDF and Files LessThen Size " + SizeFile + " MB Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+           // }
+           }
+
+        //    function uploadImageNewBy(attachment, newUrl, methodType, id, required) {
+        //     var appCode = $('#Mobile').val();
+        //     $.ajax({
+        //         url: newUrl,
+        //         type: methodType,
+        //         data: attachment,
+        //         processData: false,
+        //         contentType: false,
+        //         success: function (response) {
+        //             let oldpath = 'OldPath' + id;
+        //             var imageUrl = '../../AppBasicDetails/ViewFile?fileName=' + encodeURIComponent(response);
+        //             $("#OldPath" + id).val(response);
+        //             $(".divImgas" + id).empty();
+
+        //             if (imageUrl !== '') {
+        //                 if (required == 'Y') {
+        //                     $(`.divImgas${id}`).html(`<p><a target="_blank" href="${imageUrl}"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span><a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${id}','${appCode}','${response}')" ><i class="bx bx-trash text-danger fs-2"></i></a></p>`);
+        //                     $(`.p${id}`).html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+        //                 }
+        //                 else {
+        //                     $(`.divImgas${id}`).html(`<p><a target="_blank" href="${imageUrl}"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span><a href="javascript:void(0)" id="hrfBeforeSubmit1" onclick="DeleteUrl('${id}','${appCode}','${response}')"><i class="bx bx-trash text-danger fs-2"></i></a></p>`);
+        //                     $(`.p${id}`).html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+        //                 }
+        //             }
+        //             else if (imageUrl === '' || imageUrl === '') {
+        //                 $(".p" + id).html("Please attached pdf file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+        //             }
+        //             else {
+        //                 $(".p" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+        //             }
+        //         },
+        //         error: function (xhr, status, error) {
+        //             $(".p" + id).html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+        //         }
+        //     });
+        // }
+</script>

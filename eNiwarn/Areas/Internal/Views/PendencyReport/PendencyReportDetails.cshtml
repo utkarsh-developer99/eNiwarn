@@ -1,0 +1,166 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@* @model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails> *@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<head>
+    @* <link href="~/jquery/jquery-ui.css" rel="stylesheet" />
+    <script src="~/jquery/jquery-ui.js"></script> *@
+    <style>
+        .card .table thead th {
+            white-space: normal;
+        }
+
+        .acard {
+            line-height: 80px;
+            display: block;
+            font-size: 24px;
+        }
+
+        input#datePikByForm::-webkit-calendar-picker-indicator {
+            display: none;
+        }
+    </style>
+</head>
+<script type="text/javascript">
+    $(document).ready(function () {
+        var year = (new Date).getFullYear();
+
+        $("#FromDate").datepicker({
+            //minDate: 0,
+            // minDate: new Date(year, 0, 1),
+            changeMonth: true,
+            changeYear: true,
+            dateFormat: 'dd/mm/yy',//check change
+        });
+        $("#ToDate").datepicker({
+            maxDate: 0,
+            dateFormat: 'dd/mm/yy',//check change
+        });
+    });
+</script>
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h2 class="headingH2 mt-3 mb-5">Pendency Report</h2>
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-3 mb-3">
+                                <label class="form-label text-dark">From</label>
+                                <input type="text" value="" class="form-control datepicker" name="FromDate" id="FromDate" readonly />
+
+                            </div>
+                            <div class="col-lg-3 mb-3">
+                                <label class="form-label text-dark">To</label>
+                                <input type="text" value="" class="form-control datepicker" name="ToDate" id="ToDate" readonly />
+
+                            </div>
+                            <div class="col-lg-3 mb-3">
+                                <label class="form-label" for="AppType">App Type <span class="text-danger">*</span></label>
+                                <select class="form-select" data-val="true" data-val-required="The MSMETypeCode field is required." id="AppType" name="AppType">
+                                    <option value="">- -Select- - </option>
+                                    <option value="1">AppType 1</option>
+                                    <option value="2">AppType 2</option>
+                                    <option value="3">AppType 3</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-3 mb-3">
+                                <label class="form-label" for="AppType"></label>
+                                <div class="form-check mt-2">
+                                    <input name="ShowApplicationWiseBreakup" class="form-check-input" type="radio" value="" id="ShowApplicationWiseBreakup">
+                                    <label class="form-check-label" for="ShowApplicationWiseBreakup"> Show Application Wise Breakup </label>
+                                </div>
+                            </div>
+                        </div>
+                       
+                        <div class="row">
+                            <div class="col-lg-12 mb-5">
+                                <div class="table-responsive1">
+                                    <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                                        <thead>
+                                            <tr class="bg-primary">
+                                                <th class="text-white">Opening Bal</th>
+                                                <th class="text-white">Application<br />Received</th>
+                                                <th class="text-white">NOC<br />Issued</th>
+                                                <th class="text-white">Application<br />Rejected</th>
+                                                <th class="text-white">Application<br />Exempted</th>
+                                                <th class="text-white">Under <br />Process</th>
+                                                <th class="text-white">Office <br />Name</th>
+                                            </tr>
+                                            <tr>
+                                                <th></th>
+                                                <th>A</th>
+                                                <th>B</th>
+                                                <th>C</th>
+                                                <th>D</th>
+                                                <th>E</th>
+                                                <th>F</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>CGWA</td>
+                                                <td>
+                                                    <a class="btn bg-danger mb-1 bg-danger text-white"><span>TOTAL</span><span class="count2">10</span></a>
+                                                    <a class="btn btn-infra mb-1 text-white"><span>BWS</span> <span class="count2">3</span></a>
+                                                    <a class="btn mb-1 bg-primary text-white"><span>IND</span> <span class="count2">5</span></a>
+                                                    <a class="btn mb-1 btn-domestic text-white"><span>INF</span> <span class="count2">7</span></a>
+                                                    <a class="btn mb-1 btn-industry text-white"><span>MIN</span> <span class="count2">5</span></a>
+                                                </td>
+                                                <td>
+                                                    <a class="btn bg-danger mb-1 bg-danger text-white"><span>TOTAL</span><span class="count2">10</span></a>
+                                                    <a class="btn btn-infra mb-1 text-white"><span>BWS</span> <span class="count2">3</span></a>
+                                                    <a class="btn mb-1 bg-primary text-white"><span>IND</span> <span class="count2">5</span></a>
+                                                    <a class="btn mb-1 btn-domestic text-white"><span>INF</span> <span class="count2">7</span></a>
+                                                    <a class="btn mb-1 btn-industry text-white"><span>MIN</span> <span class="count2">5</span></a>
+                                                </td>
+                                                <td>
+                                                    <a class="btn bg-danger mb-1 bg-danger text-white"><span>TOTAL</span><span class="count2">10</span></a>
+                                                    <a class="btn btn-infra mb-1 text-white"><span>BWS</span> <span class="count2">3</span></a>
+                                                    <a class="btn mb-1 bg-primary text-white"><span>IND</span> <span class="count2">5</span></a>
+                                                    <a class="btn mb-1 btn-domestic text-white"><span>INF</span> <span class="count2">7</span></a>
+                                                    <a class="btn mb-1 btn-industry text-white"><span>MIN</span> <span class="count2">5</span></a>
+                                                </td>
+                                                <td>
+                                                    <a class="btn bg-danger mb-1 bg-danger text-white"><span>TOTAL</span><span class="count2">10</span></a>
+                                                    <a class="btn btn-infra mb-1 text-white"><span>BWS</span> <span class="count2">3</span></a>
+                                                    <a class="btn mb-1 bg-primary text-white"><span>IND</span> <span class="count2">5</span></a>
+                                                    <a class="btn mb-1 btn-domestic text-white"><span>INF</span> <span class="count2">7</span></a>
+                                                    <a class="btn mb-1 btn-industry text-white"><span>MIN</span> <span class="count2">5</span></a>
+                                                </td>
+                                                <td>
+                                                    <a class="btn bg-danger mb-1 bg-danger text-white"><span>TOTAL</span><span class="count2">10</span></a>
+                                                    <a class="btn btn-infra mb-1 text-white"><span>BWS</span> <span class="count2">3</span></a>
+                                                    <a class="btn mb-1 bg-primary text-white"><span>IND</span> <span class="count2">5</span></a>
+                                                    <a class="btn mb-1 btn-domestic text-white"><span>INF</span> <span class="count2">7</span></a>
+                                                    <a class="btn mb-1 btn-industry text-white"><span>MIN</span> <span class="count2">5</span></a>
+                                                </td>
+                                                <td>
+                                                    <a class="btn bg-danger mb-1 bg-danger text-white"><span>TOTAL</span><span class="count2">10</span></a>
+                                                    <a class="btn btn-infra mb-1 text-white"><span>BWS</span> <span class="count2">3</span></a>
+                                                    <a class="btn mb-1 bg-primary text-white"><span>IND</span> <span class="count2">5</span></a>
+                                                    <a class="btn mb-1 btn-domestic text-white"><span>INF</span> <span class="count2">7</span></a>
+                                                    <a class="btn mb-1 btn-industry text-white"><span>MIN</span> <span class="count2">5</span></a>
+                                                </td>
+
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

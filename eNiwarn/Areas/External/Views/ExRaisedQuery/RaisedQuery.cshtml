@@ -1,0 +1,296 @@
+﻿@model eNiwarn.Domain.Entities.PP.FinalSubmissionViewModel
+@inject IHttpContextAccessor Accessor
+
+@{
+    // Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+
+<!-- Basic Layout -->
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-6 px-0" style="border-right:1px solid #ddd;">
+                    <div class="">
+                        @*<h2 class="headingH2">Check Application Eligibility</h2>*@
+
+                        <form id="formProcessingIndustry">
+                            <input id="inputProcessing" type="hidden" value="infraProcessingField" />
+                        </form>
+                        <form class="scroll-y" action="EvaluationProcess" method="post" id="formProcessingInfra">
+                            <table class="table table-bordered tbl-pawan">
+
+                                <tr>
+                                    <td> <label for="ApplicationCode" class="form-label">Application Code</label></td>
+                                    <td>
+                                        @if (Model.applicationBasicDetails.ApplicationCode != null)
+                                        {
+                                            @Html.HiddenFor(Model => Model.applicationBasicDetails.ApplicationCode)
+                                            <span id="PApplicationCode">@Model.applicationBasicDetails.ApplicationCode</span>
+                                        }
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td> <label for="PApplicationNumber" class="form-label">Application Number</label></td>
+                                    <td>
+                                        @if (Model.applicationBasicDetails.ApplicationNumber != null)
+                                        {
+                                            <span id="ApplicationCode">@Model.applicationBasicDetails.ApplicationNumber</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+
+                                    @* <td><label for="PMandatoryDocumnets">Mandatory Attachments Documnets</label></td> *@
+
+                                    <td colspan="2">
+
+
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered">
+                                                <thead></thead>
+                                                <tbody>
+                                                    <tr class="table-active">
+                                                        <th colspan="4">Mandatory Documnets</th>
+                                                    </tr>
+
+                                                    <tr>
+                                                        <td>Attachment Name</td>
+                                                        <td>Link</td>
+                                                        <td>Is Valid</td>
+                                                        <td>Is Raised Query</td>
+                                                        <td>EV Remarks</td>
+                                                    </tr>
+                                                </tbody>
+                                                <tbody id="tbdyEOAttachment">
+                                                    @{
+                                                        if (Model.attachments != null)
+                                                        {
+                                                            for (int i = 0; i < Model.applicationBasicDetails.EOAttachment.Count; i++)
+                                                            {
+                                                                <tr>
+                                                                    <td>
+                                                                        @Model.applicationBasicDetails.EOAttachment[i].AttachmentName
+
+                                                                    </td>
+                                                                    <td>
+                                                                        <ul class="ulBasic" id="PMandatoryDocumnets">
+                                                                            <li>
+
+                                                                                <a class="text-danger pdfFileLink" href="/@Model.applicationBasicDetails.EOAttachment[i].FilePath" target="iframe_a"><i class="bx bxs-file-pdf text-danger fs-2"></i> </a>
+                                                                            </li>
+                                                                        </ul>
+                                                                    </td>
+                                                                    <td>
+                                                                        @Html.DropDownListFor(model => model.applicationBasicDetails.EOAttachment[i].EO_IsValidAndRaiseQuery, new SelectList(ViewBag.AcceptOrRaiseQuery, "Value", "Text"), new { @class = "EO_IsValid form-select" })
+                                                                    </td>
+                                                                    <td>
+                                                                        @Html.CheckBoxFor(model => model.applicationBasicDetails.EOAttachment[i].EO_IsRaisedQuery, new { @onclick = "SetActionDetail()", htmlAttributes = new { @class = "w-100 IsLatestDoc" } })
+                                                                        @Html.HiddenFor(model => model.applicationBasicDetails.EOAttachment[i].AttachmentID)
+                                                                        @Html.HiddenFor(model => model.applicationBasicDetails.EOAttachment[i].ApplicationCode)
+                                                                    </td>
+                                                                    <td>
+                                                                        @Html.TextAreaFor(model => model.applicationBasicDetails.EOAttachment[i].EO_Remarks, new { htmlAttributes = new { @class = "w-100 EO_Remarks" } })
+                                                                    </td>
+                                                                </tr>
+
+                                                            }
+                                                        }
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr id="trRaiseQuery">
+                                    <td><label for="NotingOfTheOfficer">Raised Query To PP</label></td>
+                                    <td>
+                                        @Html.TextAreaFor(model => model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.ActionComment, new { htmlAttributes = new { @class = "w-100" } })
+                                        @Html.ValidationMessageFor(model => model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.ActionComment, "", new { @class = "text-danger" })
+                                    </td>
+                                </tr>
+
+                                <tr id="trActionComment">
+
+                                    <td><label for="PActionComment">Action Comment (Visible To Applicant)</label></td>
+                                    <td>
+                                        @Html.TextAreaFor(model => model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.ActionComment, new { htmlAttributes = new { @class = "w-100" } })
+                                        @Html.ValidationMessageFor(model => model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.ActionComment, "", new { @class = "text-danger" })
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3"><button class="btn btn-primary btn-sm" action="EvaluationProcess" id="BtnSubmit" formaction="EvaluationProcess" formmethod="post" type="submit">Submit</button></td>
+                                </tr>
+                                @{
+                                    if (Model.applicationBasicDetails.iN_EvaluationOfficerActionDetailsS != null)
+                                    {
+                                        int index23 = 1;
+                                        if (Model.applicationBasicDetails.iN_EvaluationOfficerActionDetailsS[0].ActionStatus != 0)
+                                        {
+                                            <tr class="indusProcessingField">
+                                                <td colspan="2">
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered">
+                                                            <tbody>
+                                                                <tr class="table-active">
+                                                                    <th colspan="6">Evaluation Officer Action Details</th>
+                                                                </tr>
+
+                                                                <tr>
+                                                                    <td>Sr No.</td>
+                                                                    <td>Action By</td>
+                                                                    <td>Action Comment</td>
+                                                                    <td>Noting Officer</td>
+                                                                    <td>Status</td>
+                                                                    <td>Date</td>
+
+                                                                </tr>
+                                                            </tbody>
+                                                            <tbody id="GroundwaterAbstractionStructureProposed_TableData">
+                                                                @foreach (var item in Model.applicationBasicDetails.iN_EvaluationOfficerActionDetailsS)
+                                                                {
+                                                                    <tr>
+                                                                        <td style="width:10%">@index23</td>
+                                                                        <td style="width:15%">@item.EvaluationOfficerName</td>
+                                                                        <td style="width:25%">@item.ActionComment</td>
+                                                                        <td style="width:25%">@item.NotingOfficer</td>
+                                                                        <td style="width:15%">@item.StatusName</td>
+                                                                        <td style="width:10%"> @Convert.ToDateTime(@item.CreatedOn).ToString("dd-MM-yyyy")</td>
+
+
+                                                                    </tr>
+                                                                    index23++;
+                                                                }
+
+
+
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </table>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<style type="text/css">
+    .processingIndex .layout-page {
+        /* padding-left: 0 !important; */
+        margin-left: 0;
+    }
+</style>
+<script type="text/javascript">
+
+    let inputProcessing = $("#inputProcessing").val();
+    if (inputProcessing == 'indusProcessingField') {
+        $(".indusProcessingField").show();
+        $(".infraProcessingField, .minProcessingField").hide();
+    }
+    if (inputProcessing == 'infraProcessingField') {
+        $("indusProcessingField, .infraProcessingField").show();
+        $(".minProcessingField").hide();
+    }
+    if (inputProcessing == 'minProcessingField') {
+        $(".minProcessingField,.indusProcessingField").show();
+        $(".infraProcessingField").hide();
+    }
+    $(document).ready(function () {
+        $('.chk').change(function () {
+            if (this.checked)
+                showDetail(this.value);
+            else
+                just_hide(this.value);
+        });
+        finalSubmit();
+        $("table.table").parent().addClass("table-responsive");
+    });
+    function SetActionDetail() {
+        var rowCount = $('#tbdyEOAttachment tr').length;
+        var IsValidate = 0;
+        for (var i = 0; i <= rowCount; i++) {
+            if ($("#applicationBasicDetails_EOAttachment_" + i + "__IsLatestDoc").is(":checked") == true) {
+                IsValidate = 1;
+            }
+            if (IsValidate == 1) {
+                $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val(5);
+
+                // $("#trRaiseQuery").show();
+                $("#trActionComment").hide();
+                $("#trNotingOfficer").hide();
+            }
+            else {
+                $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val("");
+                // $("#trRaiseQuery").hide();
+                $("#trActionComment").show();
+                $("#trNotingOfficer").show();
+            }
+        }
+
+    }
+
+    $("#a").click(function () {
+        $("#comp").load("/External/PP/ProcessingNewIndustry");
+
+    })
+    $("#b").click(function () {
+        $("#comp").load("/External/PP/PPUser");
+    })
+
+    // $("#trRaiseQuery").hide();
+    $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").on("change", function () {
+        if ($("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val() == "5") {
+            // $("#trRaiseQuery").show();
+            $("#trActionComment").hide();
+            $("#trNotingOfficer").hide();
+
+        }
+        else {
+            // $("#trRaiseQuery").hide();
+            $("#trActionComment").show();
+            $("#trNotingOfficer").show();
+
+        }
+    })
+
+
+    $("#BtnSubmit").click(function () {
+        var rowCount = $('#tbdyEOAttachment tr').length;
+        for (var i = 0; i <= rowCount; i++) {
+            if ($("#applicationBasicDetails_EOAttachment_" + i + "__IsLatestDoc").is(":checked") == true) {
+                var ActionStatus = $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val(5);
+                $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").prop("disabled", true);
+
+                // $("#trRaiseQuery").show();
+                $("#trActionComment").hide();
+                $("#trNotingOfficer").hide();
+
+
+                if ($("#applicationBasicDetails_EOAttachment_" + i + "__EO_Remarks").val() == "") {
+                    alert("Raised Query Enter must");
+                    var ActionStatus1 = $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus option:selected").val();
+                    if (ActionStatus1 != 5) {
+                        alert("Please Select Action Status Raised Query");
+                    }
+
+                    // $("#applicationBasicDetails_EOAttachment_" + i + "__EO_Remarks").focus();
+                    // $("#applicationBasicDetails_EOAttachment_" + i + "__EO_Remarks").style.border = "1px solid red";
+                    return false;
+                }
+                else {
+                    //$("#applicationBasicDetails_EOAttachment_" + i + "__EO_Remarks").style.border = "1px solid #d9dee3";
+                }
+            }
+        }
+
+    });
+</script>

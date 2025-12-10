@@ -1,0 +1,61 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IConfiguration _configuration;
+@{
+    Layout = "_Website_Layout_Home";
+    TempData["_Page"] = "SignIn";
+    var Close_Modal = TempData["Close_Modal"];
+}
+<div class="container py-5 h-100">
+    <div class="row d-flex justify-content-center align-items-center h-100">
+        <div class="col-12 col-md-10 col-lg-7 col-xl-6">
+            <div class="card text-black login-card">
+                <div class="card-body p-3 text-center">
+                    <div class="mt-md-2">
+                        <div class="login_header">
+                            <div class="row">
+                                <div class="col-12 col-md-12">
+                                    <h4 class="text-uppercase text-center">External User Login</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <form role="form" class="mx-4" asp-action="SignIn" asp-controller="Login" method="post">
+                            <div class="form-outline form-white mb-4">
+                                <input type="text" name="Email" id="Email" placeholder="Enter User Email/Moblile/PAN Card No" value="chirag@gmail.com" class="form-control form-control-lg" required />
+                            </div>
+                            <div class="form-outline form-white mb-2">
+                                <input type="password" name="password" id="password" placeholder="Enter User Password" value="SUnic@Bhu#2311" class="form-control form-control-lg" maxlength="14" required />
+                            </div>
+                            <br />
+                            <div class="form-outline form-white mb-2">
+                                <div class="input-group mb-3">
+                                    <span class="form-control" name="CaptureCode" id="CaptureCode">@TempData["Capture"]</span>
+                                    <a class="btn btn-success" id="btnload" href="@Url.Action("RandomNoGenrate","Home")">
+                                        <i class="bx bx-refresh" style="font-size:30px;color:white"></i>
+                                    </a>
+                                    <input type="number" name="capture" id="capture" maxlength="6" class="form-control" value="@TempData["Capture"]" placeholder="Please Enter Capture" required oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);" />
+                                </div>
+                            </div>
+                            <button class="btn btn-lg px-5 mt-13" id="btnSubmit" type="submit">External Login</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="row pb-3 px-3 logreglink mt-4">
+                    <div class="col-12 col-md-12 d-flex flex-wrap justify-content-between">
+                        <a class="btn bg-primary mx-1 mb-2" asp-action="Register" asp-controller="Login">New External User (Register)</a>
+                        <a class="btn bg-primary mx-1 mb-2" asp-action="Login_InternalUser" asp-controller="Login">Department User Login</a>
+                        <a class="btn bg-primary mx-1 mb-2" asp-action="ForgetPassword" asp-controller="Login" asp-route-id="0">Forget Password</a>
+
+
+                    </div>
+                   @*  @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:Grievance").Value) == true)
+                    {
+                        <div class="col-12 col-md-12 d-flex flex-wrap justify-content-between">
+                            <a class="btn bg-primary mx-1 mb-2" asp-action="SendOTP" asp-controller="Grievance">Grievance</a>
+                            <a class="btn bg-primary mx-1 mb-2" asp-action="TrackGrievance" asp-controller="Grievance">Track Your Grievance</a>
+                        </div>
+                    } *@
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

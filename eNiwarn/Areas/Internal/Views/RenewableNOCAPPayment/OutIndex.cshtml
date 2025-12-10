@@ -1,0 +1,246 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@model IEnumerable<eNiwarn.Domain.Entities.Internal.NoCapRenewDetail>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Renewable Cap Payment";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+
+    var dataList = ViewBag.ListOfRenewableCapPaymentList as List<NoCapRenewDetail> ?? new List<NoCapRenewDetail>();
+    var Counter = 1;
+}
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+
+    table#example td, table#example th {
+        padding: 4px 4px;
+    }
+</style>
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl mt-3">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <h2 class="headingH2">Applications for NOCAP Charges OutBox</h2>
+                <div class="header-elements mb-3 topFilter">
+                    <div class="basicBorderBox filterBox">
+                        <div>
+                            <div class="basicBorderBox filterBox">
+                                <div class="topDivName">Filter</div>
+                                <div>
+                                    <a href="@Url.Action("Index","RenewableNOCAPPayment")" class="bg-danger lg-box-app text-white" data-id="Total"><span>Inbox</span><span class="quantityInd appCount"> @ViewBag.VerifyNoCapRenewListCount </span></a>
+
+                                    <a href="@Url.Action("OutIndex","RenewableNOCAPPayment")" class="lg-box-app btn-domestic text-white" data-id="Infrastructure"><span>Out Box</span> <span class="quantityDom appCount">@ViewBag.CompletedListCount </span></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card px-1 py-4">
+                        <div class="form-group">
+                            @{
+                                @if (@ViewData["ReturnValue"] != null)
+                                {
+                                    int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                    @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 0)
+                                    {
+                                        <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                    }
+                                }
+                            }
+                        </div>
+
+                        <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <th class="text-white">Sr No.</th>
+                                    <th class="text-white">App Code<br />App Number</th>
+                                    <th class="text-white">NOC Number</th>
+                                    <th class="text-white">Project Name</th>
+                                    <th class="text-white">App Type<br />App Purpose</th>
+
+                                    <th class="text-white">Receipt Date</th>
+                                    <th class="text-white">Old NOC Uploaded</th>
+                                    <th class="text-white">EO Action Date</th>
+                                    <th class="text-white">HOD Action Date</th>
+                                 
+                                  
+
+                                    <th class="text-white">Total Charges(Rs.)</th>
+                                    <th class="text-white">Payment made by PP(Rs.)</th>
+                                    <th class="text-white">Pending Charges(Rs.)</th>
+                                   
+
+                                    <th class="text-white">Action / (Status)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in dataList)
+                                {
+                                    var TotalChargeAmount = "TotalChargeAmount" + Counter;
+                                    var TotalPaymentAmount = "TotalPaymentAmount" + Counter;
+                                    var UpdateButton = "UpdateButton" + Counter;
+                                    var RemainingAmount = item.TotalChargeAmount - item.TotalPaymentAmount;
+                                    <tr>
+                                        <td>@Counter</td>
+                                        <td>@item.ApplicationCode<br />@item.ApplicationNumber</td>
+                                        <td>@item.NOCNumber</td>
+                                        <td>@item.ProjectName</td>
+                                        <td>@item.AppTypeDesc<br />@item.AppPurposeDesc</td>
+                                        <td>
+                                            @if (@item.CreatedOn.ToString("dd/MM/yy") != "01/01/01")
+                                            {
+                                                <span>@item.CreatedOn.ToString("dd/MM/yyyy")</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a href="javascript:void(0)" class="cursor-pointer" id="hrfBeforeSubmit"  onclick="OpenPdf('@item.NocapNOCFilePathName')">
+                                                <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            @if (@item.EO_CreateDate.ToString("dd/MM/yy") != "01/01/01")
+                                            {
+                                                <span>@item.EO_CreateDate.ToString("dd/MM/yyyy")</span>
+                                            }
+                                            <br />
+                                            <span>@item.EO_Name</span>
+                                        </td>
+                                        <td>
+                                            @if (@item.HOD_ApprovedDate.ToString("dd/MM/yy") != "01/01/01")
+                                            {
+                                                <span>@item.HOD_ApprovedDate.ToString("dd/MM/yyyy")</span>
+                                            }
+                                            <br />
+                                            <span>@item.HOD_Name</span>
+                                        </td>
+                                       
+
+                                        <td>@item.TotalChargeAmount</td>
+                                        <td>@item.TotalPaymentAmount</td>
+                                        <td>@item.RemainingAmount</td>
+                                      
+
+                                        <td>
+                                        @if(item.ActionId == 3)
+                                        {
+                                                <a class="text-primary font-icon" asp-controller="RenewableNOCAPPayment" target="_blank" asp-action="PendingChargeVerificationView" asp-route-AppCode="@item.ApplicationCode" title="View Pending Charge Verification">View</a>
+                                                <br />
+                                                <span class="badge bg-submitted text-white">Approved</span>
+                                        }
+                                        else
+                                          {
+                                                <a class="text-primary font-icon" asp-controller="RenewableNOCAPPayment" target="_blank" asp-action="PendingChargeVerificationView" asp-route-AppCode="@item.ApplicationCode" title="View Pending Charge Verification">View</a>
+                                                <br />
+                                                <span class="badge bg-warning">Pending for Approval</span>
+                                          }
+                                        
+                                        </td>
+                                    </tr>
+                                    Counter++;  
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+    function updatePaymentDetail(applicationCode, buttonId) {
+        // Get the values from the textboxes
+        var totalChargeAmount = document.getElementById('TotalChargeAmount_' + applicationCode).value;
+        var totalPaymentAmount = document.getElementById('TotalPaymentAmount_' + applicationCode).value;
+        $("#" + buttonId).addClass('disabled');
+
+        swal({
+            title: "Are you sure?",
+            text: "Do you want to proceed with the update?",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Yes, I am sure!',
+            cancelButtonText: "No, cancel it!",
+        }).then(function (isConfirm) {
+            if (isConfirm.value === true) {
+                var url = '@Url.Action("UpdatePaymentDetail", "RenewableNOCAPPayment")'
+                    + '?AppCode=' + applicationCode
+                    + '&TotalChargeAmount=' + encodeURIComponent(totalChargeAmount)
+                    + '&TotalPaymentAmount=' + encodeURIComponent(totalPaymentAmount);
+
+                // Redirect to the constructed URL
+                $.ajax({
+                    url: url,
+                    type: 'POST', // or 'GET' depending on your controller action method
+                    success: function (response) {
+                        if (response.success) {
+                            // Show success message using SweetAlert
+                            swal('Success', 'Your record has been updated successfully.', 'success');
+                            $("#" + buttonId).addClass('disabled');
+                            var TotalChargeAmount = "#TotalChargeAmount_" + applicationCode;
+                            var TotalPaymentAmount = "#TotalPaymentAmount_" + applicationCode;
+                            // Disable the input textbox using jQuery
+                            $(TotalChargeAmount).prop('disabled', true);
+                            $(TotalPaymentAmount).prop('disabled', true);
+                            // Optionally, you can reload the page or update UI as needed
+                            // window.location.reload(); // Example: Reload the page
+                        } else {
+                            // Show error message using SweetAlert
+                            swal('Error', 'Failed to update record.', 'error');
+                        }
+                    },
+                    error: function () {
+                        // Show error message using SweetAlert
+                        swal('Error', 'An error occurred while processing your request.', 'error');
+                    }
+                });
+            } else {
+                swal('Cancelled', 'Your update has been cancelled.', 'error');
+                $("#" + buttonId).removeClass('disabled');
+            }
+        }).catch(function (reason) {
+            // Handle any errors that occur in the SweetAlert promise chain
+            swal('Error', 'An error occurred: ' + reason, 'error');
+            $("#" + buttonId).removeClass('disabled');
+        });
+    }
+
+    function ShowRemainingAmt(type, applicationCode) {
+        var a = $("#TotalChargeAmount_" + applicationCode).val();
+        var b = $("#TotalPaymentAmount_" + applicationCode).val();
+        var c = 0;
+        if (type == 'TotalChargeAmount') {
+            c = a - b;
+            $("#RemainingAmount_" + applicationCode).text(c.toFixed(2));
+        }
+
+        if (type == 'TotalPaymentAmount') {
+            c = a - b;
+            $("#RemainingAmount_" + applicationCode).text(c.toFixed(2));
+        }
+    }
+    function OpenPdf(fullPath, attachmentID) {
+        var url = "../RenewableNOCAPPayment/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        // document.getElementById(attachmentID).href = url;
+        window.open(url);
+    }
+
+      function OpenPdf(fullPath, attachmentID) {
+        var url = "../RenewableNOCAPPayment/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        // document.getElementById(attachmentID).href = url;
+        window.open(url);
+    }
+</script>

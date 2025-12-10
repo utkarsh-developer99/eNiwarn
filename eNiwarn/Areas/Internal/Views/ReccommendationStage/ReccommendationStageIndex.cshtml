@@ -1,0 +1,209 @@
+﻿ @using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    var ApplicationMovementCounter = ViewData["ApplicationMovementCounter"] as CountApplicationMovementHistory;
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var AppCount = ViewData["InternalApplicationMovementCounter"] as eNiwarn.Domain.Entities.Internal.CountApplicationMovementHistory;
+}
+
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+</style>
+
+
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <h2 class="headingH2 mb-3">Applications for Recommendation Stage</h2>
+
+                <div class="basicBorderBox filterBox">
+                    <div class="topDivName">Filter</div>
+                    <div>
+                        <a asp-area="Internal" asp-action="ReccommendationStageIndex" asp-route-ActionId="1" asp-controller="ReccommendationStage" class="lg-box-app bg-draft text-white">
+                            <span data-i18n="EvaluationStage">Inbox <span class="appCount">@ApplicationMovementCounter.Inbox</span></span>
+                        </a>
+
+                        <a asp-area="Internal" asp-action="ReccommendationStageIndex" asp-route-ActionId="2" asp-controller="ReccommendationStage" class="lg-box-app bg-submitted text-white">
+                            <span data-i18n="EvaluationStage">Sent <span class="appCount">@ApplicationMovementCounter.OutBox</span></span>
+                        </a>
+                        <a asp-area="Internal" asp-action="ReccommendationStageIndex" asp-route-ActionId="3" asp-controller="ReccommendationStage" class="lg-box-app btn-prev text-white">
+                            <span data-i18n="EvaluationStage">Approved  <span class="appCount">@ApplicationMovementCounter.Approve</span></span>
+                        </a>
+                        <a asp-area="Internal" asp-action="ReccommendationStageIndex" asp-route-ActionId="4" asp-controller="ReccommendationStage" class="lg-box-app btn-next text-white">
+                            <span data-i18n="EvaluationStage">Reject  <span class="appCount">@ApplicationMovementCounter.Reject</span></span>
+                        </a>
+                    </div>
+                </div>
+                <div class="card p-4">
+                    <div class="form-group">
+                        @{
+                            @if (@ViewData["ReturnValue"] != null)
+                            {
+                                int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+                                @if (Convert.ToInt64(@ViewData["ReturnValue"]) == 1)
+                                {
+                                    <p style="color:green">@ViewData["ReturnMessage"]</p>
+                                }
+                                else
+                                {
+                                    <p style="color:red">@ViewData["ReturnMessage"]</p>
+                                }
+                            }
+                        }
+                    </div>
+                    <h3 class="text-dark">@ViewBag.EvaluationProcessHeader </h3>
+
+
+
+
+                    <div>
+                        <div class="basicBorderBox filterBox">
+                            <div class="topDivName">Filter</div>
+                            <div>
+                                <a href="@Url.Action("ReccommendationStageIndex")?ActionId=null&AppTypeCode=0" class="lg-box-app btn-primary text-white" data-id="">
+                                    <span>All</span> <span class="quantityDom appCount" id="quantityDom">
+                                        @AppCount.AllCount
+                                    </span>
+                                </a>
+                                <a href="@Url.Action("ReccommendationStageIndex")?ActionId=null&AppTypeCode=1" class="lg-box-app btn-domestic text-white" data-id="Bulk Water Supply"><span>Bulk Water Supply</span> <span class="quantityDom appCount" id="quantityDom">@AppCount.BulkWaterSupplyCount</span></a>
+                                <a href="@Url.Action("ReccommendationStageIndex")?ActionId=null&AppTypeCode=2" class="lg-box-app btn-industry text-white" data-id="Industry"><span>Industry</span> <span class="quantityInd appCount" id="quantityInd">@AppCount.IndustryCount</span></a>
+                                <a href="@Url.Action("ReccommendationStageIndex")?ActionId=null&AppTypeCode=3" class="lg-box-app btn-infra text-white" data-id="Infrastructure"><span>Infrastructure</span> <span class="quantityInd appCount" id="quantityInd">@AppCount.InfrastructureCount</span></a>
+                                <a href="@Url.Action("ReccommendationStageIndex")?ActionId=null&AppTypeCode=4" class="lg-box-app btn-mining text-white" data-id="Mining"><span>Mining</span> <span class="quantityInd appCount" id="quantityInd">@AppCount.MiningCount</span></a>
+
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                        <thead>
+                            <tr class="bg-primary">
+                                <th class="text-white">Sr No.</th>
+                                <th class="text-white">App Code <br /> App Number</th>
+                                <th class="text-white">Project Name</th>
+                                <th class="text-white">App Type<br />App Purpose</th>
+                                <th class="text-white">District<br />Block<br />Category</th>
+                                <th class="text-white">Quantum (KLD)</th>
+                                <th class="text-white">Submit Date</th>                                                                
+                                <th class="text-white">From User<br />Received Date</th>
+                                
+                                
+                                
+                                <th class="text-white">Action</th>
+
+
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+                            @{
+                                int J = 1;
+                            }
+                            @foreach (var item in Model)
+                            {
+                                <tr class="odd">
+                                    <td> @J</td> @{
+                                        J++;
+                                    }
+                                    <td class="sorting_1">
+                                        <i class="bx bxs-square-rounded draft"></i>
+                                        @Html.DisplayFor(modelItem => item.ApplicationCode) <br /> @Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                    </td>
+                                    <td> @Html.DisplayFor(modelItem => item.ProjectName)</td>
+                                    @if (@item.AppTypeDesc == "Industry")
+                                    {
+                                        <td class="text-white btn-industry">@Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)
+                                            @if (!string.IsNullOrEmpty(item.WeatherGWUtilizationDesc))
+                                            {
+                                                @($"({item.WeatherGWUtilizationDesc})")
+                                            }
+                                        </td>
+                                    }
+                                    else if (@item.AppTypeDesc == "Infrastructure")
+                                    {
+                                        <td class="text-white btn-infra">@Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)
+                                            @if (!string.IsNullOrEmpty(item.WeatherGWUtilizationDesc))
+                                            {
+                                                @($"({item.WeatherGWUtilizationDesc})")
+                                            }
+                                        </td>
+                                    }
+                                    else if (@item.AppTypeDesc == "Mining")
+                                    {
+                                        <td class="text-white btn-mining">@Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)
+                                            @if (!string.IsNullOrEmpty(item.WeatherGWUtilizationDesc))
+                                            {
+                                                @($"({item.WeatherGWUtilizationDesc})")
+                                            }
+                                        </td>
+                                    }
+                                    else if (@item.AppTypeDesc == "Bulk Water Supply")
+                                    {
+                                        <td class="text-white btn-domestic">@Html.DisplayFor(modelItem => item.AppTypeDesc)<br />@Html.DisplayFor(modelItem => item.AppPurposeDesc)
+                                            @if (!string.IsNullOrEmpty(item.WeatherGWUtilizationDesc))
+                                            {
+                                                @($"({item.WeatherGWUtilizationDesc})")
+                                            }
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td>&nbsp;</td>
+                                    }
+                                    <td> @Html.DisplayFor(modelItem => item.DistrictName)<br /> @Html.DisplayFor(modelItem => item.BlockName)<br /> @Html.DisplayFor(modelItem => item.AreaTypeCatDesc) </td>
+                                    <td> @Html.DisplayFor(modelItem => item.QuantumKLD)</td>
+                                    <td> @Convert.ToDateTime(item.SubmittedDate).ToString("dd-MM-yyyy")</td>
+
+                                    <td> @Html.DisplayFor(modelItem => item.InternalFromUserName)<br /> @Convert.ToDateTime(item.ActionDate).ToString("dd-MM-yyyy")</td>                        
+
+                                     
+                                    <td>
+                                        @{
+                                            if (item.ActionId == 1 || item.ActionId == 0 || item.ActionId == 2 || item.ActionId == 7 || (item.ActionId == 4 && item.InternalToUserID != item.InternalFromUserId))  
+                                            {
+                                                if (item.ApplicationStatus1 != 8 && item.ApplicationStatus1 != 7)
+                                                {
+                                                    @Html.ActionLink("Process", "ReccommendationStage", new { ApplicationCode = item.ApplicationCode })
+                                                }
+                                                else 
+                                                {
+                                                    @Html.ActionLink("View", "EAC_View", "EACNEW", new { ApplicationCode = item.ApplicationCode })
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @Html.ActionLink("View", "EAC_View", "EACNEW", new { ApplicationCode = item.ApplicationCode })
+                                            }
+                                        }
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

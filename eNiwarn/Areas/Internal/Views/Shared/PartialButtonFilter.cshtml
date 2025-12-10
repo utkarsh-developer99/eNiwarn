@@ -1,0 +1,38 @@
+﻿ @using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@{
+    var AppCount = ViewData["InternalApplicationMovementCounter"] as eNiwarn.Domain.Entities.Internal.CountApplicationMovementHistory;
+}
+
+
+@{
+    <div class="basicBorderBox filterBox">
+        <div class="topDivName">@AppCount.FilterName Filter</div>
+        <div>
+            @if (AppCount != null)
+            {
+                <a href="@Url.Action("EvaluationProcessIndex")?ActionId=null&AppTypeCode=0" class="btn-primary lg-box-app text-white" data-id="Total"><span>TOTAL</span><span class="quantityInd appCount">@AppCount.AllCount</span></a>
+                <a href="@Url.Action("EvaluationProcessIndex")?ActionId=null&AppTypeCode=1" class="btn-domestic lg-box-app text-white" data-id="Bulk Water Supply"><span>BWS</span> <span class="quantityInd appCount">@AppCount.BulkWaterSupplyCount</span></a>
+                <a href="@Url.Action("EvaluationProcessIndex")?ActionId=null&AppTypeCode=2" class="lg-box-app btn-industry text-white" data-id="Industry"><span>IND</span> <span class="quantityDom appCount">@AppCount.IndustryCount</span></a>
+                <a href="@Url.Action("EvaluationProcessIndex")?ActionId=null&AppTypeCode=3" class="lg-box-app btn-infra text-white" data-id="Infrastructure"><span>INF</span> <span class="quantityDom appCount">@AppCount.InfrastructureCount</span></a>
+                <a href="@Url.Action("EvaluationProcessIndex")?ActionId=null&AppTypeCode=4" class="lg-box-app btn-mining text-white" data-id="Mining"><span>MIN</span> <span class="quantityInd appCount">@AppCount.MiningCount</span></a>
+            }
+            </div>
+    </div>
+}
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var table = $('#example').DataTable();
+
+        $("#filterApptype").change(function () {
+            subCate1 = $(this).val();
+            table.column(4).search(subCate1).draw();
+        });
+        $(".layoutUserHeader1 a").click(function () {
+            subCate1 = $(this).attr("data-id");
+            table.column(4).search(subCate1).draw();
+        });
+    });
+</script>

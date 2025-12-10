@@ -1,0 +1,38 @@
+﻿@model eNiwarn.Domain.Entities.Company.CompanyCategory
+
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <h1>Create Company Category</h1>
+        <hr />
+        <div class="row">
+            <div class="col-md-4">
+                <form asp-action="Create" method="post">
+                    <div class="form-group">
+                        <label asp-for="CompanyCategoryName" class="control-label"></label>
+                        <input asp-for="CompanyCategoryName" class="form-control" />
+                        <span asp-validation-for="CompanyCategoryName" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="isActive" class="control-label"></label>
+                        <input asp-for="isActive" class="form-control" />
+                        <span asp-validation-for="isActive" class="text-danger"></span>
+                    </div>
+                    @* <div class="form-group">
+                    <label asp-for="CreateBy" class="control-label"></label>
+                    <input asp-for="CreateBy" class="form-control" />
+                    <span asp-validation-for="CreateBy" class="text-danger"></span>
+                    </div>*@
+                    <div class="form-group">
+                        <input type="submit" value="Create" class="btn btn-primary" />
+                        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

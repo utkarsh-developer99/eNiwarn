@@ -1,0 +1,96 @@
+﻿@model List<eNiwarn.Domain.Entities.Grievance.GrievanceAction>
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <div class="row">
+            <div class="col-12">
+                <div class="card card-success mb-0">
+                    <div class="card-body">
+
+                        @*    <div class="row bg-f9"> *@
+
+                        <div class="card card-success mb-0">
+                            <h4 class="text-uppercase text-center">Pending Grievances</h4>
+
+                            <div class="row">
+
+                                <table id="tblGrievance" class="table table-bordered display dataTable" style="width:100%">
+                                    <thead>
+                                        <tr class="bg-primary">
+                                            <th class="text-white" style="width:min-content;">Sr No.</th>
+                                            <th class="text-white">Grievance Ref Number</th>
+                                            <th class="text-white">Grievance Details</th>
+                                            <th class="text-white search_ALL">Category</th>
+                                            <th class="text-white">Sub Category</th>
+                                            <th class="text-white">Received On</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model != null)
+                                        {
+                                            int Counter = 0;
+                                            foreach (var item in Model)
+                                            {
+                                                <tr>
+                                                    <input type="hidden" name="ActionHistoryID" value="@item.ActionHistoryID" />
+
+                                                    <td>@(++Counter)</td>
+                                                    <td>
+                                                        @item.Grievance.GrievanceRefNumber
+                                                        <br />
+                                                        @if (item.Action==eNiwarn.Domain.Entities.Common.EnumComman.GrievanceAction.NotDefined)
+                                                        {
+                                                            <a href="@Url.Action("AddGrievanceResponse", "GrievanceResponse", new { GrievRefNumber = item.Grievance.GrievanceRefNumber, ActionHistoryID = item.ActionHistoryID })">
+                                                                Process
+                                                        </a>}
+                                                        else
+                                                        {
+                                                            <span class="text-muted">Action Taken</span> 
+                                                        } 
+                                                    </td>
+                                                    <td>@item.Grievance.GrievanceDetails</td>
+                                                    <td>@item.Grievance.GrievanceCatName</td>
+                                                    <td>@item.Grievance.GrievanceSubCatName</td>
+                                                    <td>@Convert.ToDateTime(@item.CreatedOn).ToString("dd-MM-yyyy")</td>
+                                                </tr>
+                                            }
+
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+
+
+
+                        </div>
+                       
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+
+             $('#tblGrievance').DataTable({
+            paging: true,          // Enable pagination
+            searching: true,       // Enable search box
+            ordering: true,        // Enable column sorting
+            pageLength: 10,        // Number of records per page
+            lengthChange: true,    // Allow user to change the page size
+            info: true             // Display table information (e.g., "Showing 1 to 10 of 50 entries")
+        });
+         });
+
+
+
+
+    </script>
+}

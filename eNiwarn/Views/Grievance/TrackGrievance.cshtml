@@ -1,0 +1,177 @@
+﻿@{
+    Layout = "~/Views/Shared/_Website_Layout_Home.cshtml";
+    ViewData["Title"] = "Track Grievance";
+
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- DataTables CSS -->
+
+<link href="~/datatable/datatables.min.css" rel="stylesheet" />
+<!-- DataTables JavaScript -->
+
+<script src="~/datatable/datatables.min.js"></script>
+
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <div class="row">
+            <div class="col-12">
+                <div class="card card-success mb-0">
+                    <div class="card-body">
+                        <div class="" id="GrievanceDetails">
+                            <div class="row bg-f9">
+                                <div class="col-xl">
+                                    <div class="mb-12">
+                                        <div class="row" id="appBasicDetailsFields">
+
+                                            <input id="GrievanceRefNumber" class="form-control" maxlength="17" placeholder="Enter grievance reference number" />
+
+                                            @if (Model != null)
+                                            {
+                                                <table id="tblGrievance" class="table table-bordered display dataTable" style="width:100%">
+                                                    <thead>
+                                                        <tr class="bg-primary">
+                                                            <th class="text-white" style="width:min-content;">Sr No.</th>
+                                                            <th class="text-white">Grievance Reference Number</th>
+                                                            @*    <th class="text-white">Applicant Name</th> 
+                                                            <th class="text-white">Email</th>
+                                                            <th class="text-white">Mobile</th> 
+                                                            <th class="text-white">Address</th>*@
+                                                            <th class="text-white search_ALL">Category</th>
+                                                            <th class="text-white">State Name</th>
+                                                            <th class="text-white">Grievance</th>
+                                                            <th class="text-white">Status</th>
+                                                            <th class="text-white">Submitted On</th>
+
+
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @if (Model != null)
+                                                        {
+                                                            var Status = "";
+                                                            int Counter = 0;
+                                                            foreach (var item in Model)
+                                                            {
+
+                                                                <tr>
+                                                                    <td>@(++Counter)</td>
+
+                                                                    <td>
+                                                                        @item.GrievanceRefNumber
+                                                                        <br />
+                                                                        <a href="@Url.Action("GetGrievanceDetail", "Grievance", new { GrievRefNumber = item.GrievanceRefNumber,FileData= @TempData["FileData"]})">
+                                                                            View
+                                                                        </a>
+
+                                                                       @*  @if (@item.IsOpened != 0)
+                                                                        {
+                                                                            <br />
+                                                                            <a href="@Url.Action("AddAgainGrievance", "Grievance", new { GrievRefNumber = item.GrievanceRefNumber,FileData= @TempData["FileData"]})">
+                                                                                Re-Submit
+                                                                            </a>
+                                                                        } *@
+                                                                        
+
+                                                                    </td>
+                                                                    @*   <td>@item.Email</td>
+                                                                       <td>@item.Mobile</td> 
+                                                                    <td>@item.Address</td>*@
+                                                                    <td>@item.GrievanceCatName</td>
+                                                                    <td>@item.StateName</td>
+                                                                    <td>@item.GrievanceDetails</td>
+                                                                    @{
+                                                                        switch (@item.Status)
+                                                                        {
+                                                                            case eNiwarn.Domain.Entities.Common.EnumComman.GrievanceStatus.Submitted:
+                                                                                Status = "Submitted";
+                                                                                break;
+                                                                            case eNiwarn.Domain.Entities.Common.EnumComman.GrievanceStatus.Closed:
+                                                                                Status = "Closed";
+                                                                                break;
+                                                                            case eNiwarn.Domain.Entities.Common.EnumComman.GrievanceStatus.Inprocess:
+                                                                                Status = "Inprocess";
+                                                                                break;
+                                                                            default:
+                                                                                Status = "Submitted";
+                                                                                break;
+                                                                        }
+                                                                    }
+                                                                    <td>
+                                                                        @Status
+                                                                       </td>
+                                                                   
+                                                                    <td>  @Convert.ToDateTime(@item.CreatedOn).ToString("dd-MM-yyyy")</td>
+
+                                                                </tr>
+                                                            }
+                                                            @if (Counter == 0)
+                                                            {
+                                                                <tr>
+                                                                    <td colspan="8" class="text-center">No records found</td>
+                                                                    <td style="display:none"></td>
+                                                                    <td style="display:none"></td>
+                                                                    <td style="display:none"></td>
+                                                                    <td style="display:none"></td>
+                                                                    <td style="display:none"></td>
+                                                                    @*       <td style="display:none"></td> *@
+                                                                    <td style="display:none"></td>
+
+                                                                </tr>
+
+                                                            }
+                                                        }
+
+                                                    </tbody>
+                                                </table>
+                                            }
+                                            else
+                                            {
+
+                                            }
+                                        </div>
+
+                                        <button class="btn btn-success" id="Search-button">Search</button>
+
+                                        <button class="btn btn-success" id="Home-button">Home</button>
+
+
+
+
+                                    </div>
+                                </div>
+
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+
+             $('#Search-button').click(function () {
+
+                    window.location.href = '@Url.Action("TrackGrievance", "Grievance")'+ '?GrievRefNumber=' + $('#GrievanceRefNumber').val();
+            });
+             $('#Home-button').click(function () {
+
+                    window.location.href = '@Url.Action("Website", "Home")'//'https://cgwa-bhuneer.mowr.gov.in/'
+
+
+            });
+        });
+
+
+    </script>
+}
+
+
+

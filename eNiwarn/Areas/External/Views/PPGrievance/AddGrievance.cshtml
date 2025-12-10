@@ -1,0 +1,490 @@
+﻿
+@model eNiwarn.Domain.Entities.Grievance.Grievance;
+
+@{
+
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+
+
+}
+
+<!-- ✅ Must be first -->
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Grievance Form</h2>
+</div>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+
+
+                        <div class="partialView">
+                            <div class="form-group">
+                                @{
+                                    @if (@TempData["ReturnValue"] != null)
+                                    {
+                                        int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                        @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                        {
+                                            <p style="color:green">@TempData["ReturnMessage"]</p>
+                                        }
+                                        else
+                                        {
+                                            <p style="color:red">@TempData["ReturnMessage"]</p>
+                                        }
+                                    }
+                                }
+                            </div>
+                            <div class="container-xxl" id="appBasicDetailsDiv">
+
+                                <!-- Basic Layout & Basic with Icons -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="card card-success mb-0">
+
+                                            <div class="card-body">
+                                                <div class="" id="appBasicDetails">
+
+                                                    <!-- Basic Layout -->
+                                                    <div class="row bg-f9">
+                                                        <div class="col-xl">
+                                                            <div class="mb-4">
+
+                                                                @using (Html.BeginForm("AddUpdateGrievance", "PPGrievance", FormMethod.Post, new { enctype = "multipart/form-data", id = "Id_FormPost_ApplicationBDetail" }))
+                                                                {
+                                                                    <div class="container">
+                                                                        <h2 class="headingH2">Contact Details</h2>
+                                                                        <div class="row">
+                                                                            <div class="col-md-6 mb-3">
+                                                                                @{
+                                                                                    bool isChecked = true;
+                                                                                    if (TempData["chkAppNumberGene"] != null)
+                                                                                    {
+                                                                                        Boolean.TryParse(TempData["chkAppNumberGene"].ToString(), out isChecked);
+                                                                                    }
+                                                                                    if (TempData["GrievanceRefNumber"] != null)
+                                                                                    {
+                                                                                        @Html.HiddenFor(model => model.GrievanceRefNumber, new { id = "hdnGrievanceRefNumber" })
+
+                                                                                    }
+
+
+                                                                                }
+
+                                                                                <label class="form-label">
+
+                                                                                    @Html.CheckBox("chkAppNumberGene", isChecked, htmlAttributes: new { id = "chkAppNumberGene" })Application Number Generated
+                                                                                </label>
+
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label">Application Number</label><span class="text-danger">*</span>
+
+                                                                                @Html.DropDownListFor(model => model.ApplicationCode,
+                                                                                         ViewBag.AllApplicationNumber as SelectList,
+
+                                                                                         "- -Select- - ", new { @class = "form-select bggray DisableFiled", id = "AppNumberDropdown", onchange = "BindAppAndUserDetails()" })
+
+                                                                                @Html.ValidationMessageFor(model => model.ApplicationCode, "", new { @class = "text-danger" })
+
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row">
+
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label class="form-label">Name<span class="text-danger">*</span></label>
+                                                                                @Html.TextBoxFor(model => model.ApplicantName, new
+                                                                                    {
+                                                                                        @class = "form-control bggray DisableFiled",
+                                                                                        type = "text",
+                                                                                        id = "txtName",
+                                                                                        placeholder = "Name"
+
+                                                                                    })
+
+                                                                                @Html.ValidationMessageFor(model => model.ApplicantName, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label class="form-label">Mobile<span class="text-danger">*</span></label>
+                                                                                @Html.TextBoxFor(model => model.Mobile, new
+                                                                                    {
+                                                                                        @class = "form-control bggray DisableFiled",
+                                                                                        type = "text",
+                                                                                        id = "txtMobile",
+                                                                                        // pattern = @"^(?:(?:\+|0{0,2})91(\s*[\-]\s*)?|[0]?)?[6789]\d{9}$", pattern="^[0-9]{10}$",                        maxlength = 10,
+                                                                                        placeholder = "Mobile"
+                                                                                    })
+                                                                                @Html.ValidationMessageFor(model => model.Mobile, "", new { @class = "text-danger" })
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row">
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label class="form-label">Email<span class="text-danger">*</span></label>
+                                                                                @Html.TextBoxFor(model => model.Email, new
+                                                                                    {
+                                                                                        @class = "form-control bggray DisableFiled",
+                                                                                        type = "text",
+                                                                                        id = "txtEmail",
+                                                                                        placeholder = "Email"
+                                                                                    })
+                                                                                @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                                                                            </div>
+
+
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label">State</label><span class="text-danger">*</span>
+                                                                                @Html.DropDownListFor(model => model.StateCode, new SelectList(ViewBag.State, "StateCode", "StateName"), "- -Select- - ",
+                                                                                         new
+                                                                                         {
+                                                                                             @class = "form-select bggray DisableDDFiled",
+                                                                                             id = "StateDropdown"
+
+                                                                                         }
+                                                                                         )
+                                                                                @Html.ValidationMessageFor(model => model.StateCode, "", new { @class = "text-danger" })
+                                                                                @Html.HiddenFor(model => model.StateCode)
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row">
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label">District</label><span class="text-danger">*</span>
+                                                                                @Html.DropDownListFor(
+                                                                                         model => model.DistrictCode,
+                                                                                         (IEnumerable<SelectListItem>)ViewBag.Districts ?? Enumerable.Empty<SelectListItem>(),
+                                                                                         "- - Select - -",
+                                                                                         new
+                                                                                         {
+                                                                                             @class = "form-select bggray DisableDDFiled",
+                                                                                             id = "DistrictDropdown"
+                                                                                         }
+                                                                                         )
+
+                                                                                @Html.ValidationMessageFor(model => model.DistrictCode, "", new { @class = "text-danger" })
+                                                                                @Html.HiddenFor(model => model.DistrictCode)
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label">Sub District/Block</label><span class="text-danger">*</span>
+                                                                                @Html.DropDownListFor(
+                                                                                         model => model.BlockCode,
+                                                                                         (IEnumerable<SelectListItem>)ViewBag.SubDistricts ?? Enumerable.Empty<SelectListItem>(),
+                                                                                         "- - Select - -",
+                                                                                         new
+                                                                                         {
+                                                                                             @class = "form-select bggray DisableDDFiled",
+                                                                                             id = "SubDistrictDropdown"
+                                                                                         }
+                                                                                         )
+
+
+                                                                                @Html.ValidationMessageFor(model => model.BlockCode, "", new { @class = "text-danger" })
+                                                                                @Html.HiddenFor(model => model.BlockCode)
+                                                                            </div>
+
+                                                                        </div>
+                                                                    </div>
+
+
+
+
+                                                                    <div class="row">
+                                                                        <div class="col-md-6 mb-3">
+
+
+                                                                            <label class="form-label">
+                                                                                @Html.CheckBox("chkVerifyInfo", isChecked: true,
+                                                                                         htmlAttributes: new { @disabled = "disabled" })Verify The Details
+                                                                            </label>
+
+                                                                        </div>
+                                                                        <div>
+
+
+                                                                            <div class="row">
+                                                                                <div>
+                                                                                    @Html.Hidden("saveAsDraftFlag", "true")
+
+                                                                                    @if (Model.ApplicationCode > 0)
+                                                                                    {
+                                                                                        <div class="my-3 text-end">
+                                                                                            <button type="submit" id="btnDraftAppBasicDetails" class="btnNext btn-draft" name="action" value="Save" new { onclick="return confirm('Are you sure want to save application Detail?')" } onclick="SaveAsDraft();" )>Save Draft</button>
+                                                                                            <button type="submit" id="btnSaveAppBasicDetails" class="btnNext btn-next d-none" name="action" value="Next">Next</button>
+                                                                                            <button type="button" class="btnNext btn-next" name="action" value="Next" onclick="SaveGrievanceDetailsNextStep();">Next</button>
+
+                                                                                        </div>
+                                                                                    }
+
+                                                                                    else
+                                                                                    {
+                                                                                        <div class="my-3 text-end">
+                                                                                            <button type="submit" id="btnSaveAppBasicDetails" class="btnNext btn-next d-none" name="action" value="Next">Next</button>
+                                                                                            <button type="button" class="btnNext btn-next" name="action" value="Next" onclick="SaveGrievanceDetailsNextStep();">Next</button>
+                                                                                        </div>
+                                                                                    }
+                                                                                </div>
+
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            // On checkbox change
+            $('#chkAppNumberGene').change(function () {
+                // Define which fields to toggle—adjust selectors as needed
+                let filedsRatherthanAppNumber = $('.DisableFiled');
+                let StateDistSubdistDropDown = $('.DisableDDFiled');
+
+
+                let targetsAppNumber = $('#AppNumberDropdown');
+                // let a=document.getElementById('AppNumberDropdown');
+
+                if ($(this).is(':checked')) {
+                    filedsRatherthanAppNumber.prop('readonly', true);
+                    StateDistSubdistDropDown.prop('disabled', true);
+                    targetsAppNumber.prop('disabled', false);
+                    targetsAppNumber.attr("required", "required");
+
+                    // Enable unobtrusive validation by re-parsing
+                    targetsAppNumber.attr("data-val", "true");
+                    targetsAppNumber.attr("data-val-required", "Application Number is required.");
+                    $.validator.unobtrusive.parse(targetsAppNumber.closest('form'));
+                }
+                else {
+                    filedsRatherthanAppNumber.prop('readonly', false);
+                    // StateDistSubdistDropDown.prop('readonly', false);
+                    StateDistSubdistDropDown.prop('disabled', false);
+
+                    var grievanceRefNumberElem = document.getElementById("hdnGrievanceRefNumber");
+                    var grievanceRefNumber = grievanceRefNumberElem ? grievanceRefNumberElem.value : "";
+                    if (grievanceRefNumber === '') {
+                        targetsAppNumber.prop('selectedIndex', 0);
+                    }
+                    //  a.removeAttribute("required")
+                    // alert(a)
+                    //console.log(a)
+                    // Disable dropdown
+                    targetsAppNumber.prop('disabled', true);
+                    targetsAppNumber.removeAttr("required");
+
+                    // Remove validation attributes
+                    targetsAppNumber.removeAttr("data-val");
+                    targetsAppNumber.removeAttr("data-val-required");
+
+                    // Re-parse form to remove validation rules
+                    $.validator.unobtrusive.parse(targetsAppNumber.closest('form'));
+
+                    // Clear validation error and styling
+                    targetsAppNumber.removeClass("input-validation-error");
+                    //$("span[data-valmsg-for='ApplicationCode']").text("");
+
+
+                }
+            }).change(); // trigger on page load to sync initial state
+            //End checkbox code
+
+
+
+            $("#StateDropdown").change(function () {
+
+                BindDistricts();
+            });
+
+            $("#DistrictDropdown").change(function () {
+                BindSubDistricts();
+            });
+
+
+
+        });
+
+        function SaveGrievanceDetailsNextStep() {
+
+            let Msg1 = "Are you sure want to save grievance Detail and move to next?";
+            swal({
+                text: Msg1,
+                imageUrl: '../../images/question.png',
+                imageWidth: 100,
+                imageHeight: 100,
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Ok',
+                cancelButtonText: "Cancel",
+            }).then(function (isConfirm) {
+                if (isConfirm.value === true) {
+                    $('#saveAsDraftFlag').val('false');
+                    showLoader();
+                    $("#btnSaveAppBasicDetails").click();
+                    hideLoader();
+                } else {
+                    return false;
+                }
+            }).catch(function (reason) {
+                return false;
+            });
+        }
+
+        function SaveAsDraft() {
+            $('#saveAsDraftFlag').val('true');
+        }
+
+        function BindDistricts(callback) {
+            $("#DistrictDropdown").empty();
+            $("#DistrictDropdown").append($("<option></option>").val("0").html('- - Select - -'));
+            $("#SubDistrictDropdown").empty();
+            $("#SubDistrictDropdown").append($("<option></option>").val("0").html('- - Select - -'));
+            var stateCode = $("#StateDropdown").val();
+
+            $.ajax({
+                url: '@Url.Action("GetAllDistrict", "PPGrievance")',
+                dataType: "json",
+                type: "GET",
+                data: { stateCode: stateCode, Query: "GWRE" },
+                success: function (response) {
+                    if (response != null) {
+                        // console.log("Districts returned:", response);
+                        $.each(response, function (index, item) {
+
+                            $('#DistrictDropdown').append($('<option>', {
+                                value: item.value,
+                                text: item.text
+                            }));
+                        });
+                    }
+                    //  console.log("Options now present:", $("#DistrictDropdown option").map((_,o) => o.value).get());
+                    if (typeof callback === "function") callback();
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+        function BindSubDistricts(callback) {
+
+            $("#SubDistrictDropdown").empty();
+            $("#SubDistrictDropdown").append($("<option></option>").val("0").html('- - Select - -'));
+            var stateCode = $("#StateDropdown").val();
+            var districtCode = $("#DistrictDropdown").val();
+
+
+            $.ajax({
+
+                url: '@Url.Action("GetAllSubDistrictBlocks", "PPGrievance")',
+                dataType: "json",
+                type: "GET",
+                data: { stateCode: stateCode, DistrictCode: districtCode },
+                success: function (response) {
+                    if (response != null) {
+                        $.each(response, function (index, item) {
+
+                            $('#SubDistrictDropdown').append($('<option>', {
+                                value: item.value,
+                                text: item.text
+                            }));
+                        });
+                    }
+                    if (typeof callback === "function") callback();
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+        function BindAppAndUserDetails() {
+            var appCode = $("#AppNumberDropdown").val();
+            let DisableDDFiled = $('.DisableDDFiled');
+            if (appCode == "0") {
+                // DisableDDFiled.prop('disabled', false);
+                return;
+            }
+            else {
+
+
+                $.ajax({
+                    url: '/PPGrievance/GetAppAndUserDetails',
+                    type: 'GET',
+                    data: { applicationCode: appCode },
+                    success: function (response) {
+
+                        if (response.success) {
+                            // 1. Set state and bind districts
+                            $("#StateDropdown").val(response.application.stateCode);
+
+
+                            $('input[name="StateCode"]').val(response.application.stateCode);
+
+                            // 2. Pass a callback to BindDistricts
+                            BindDistricts(function () {
+
+                                // 3. Once districts are bound, set the selected district
+                                $("#DistrictDropdown").val(response.application.districtCode);
+                                $('input[name="DistrictCode"]').val(response.application.districtCode);
+                                // 4. Now call BindSubDistricts (manually or by .change())
+                                BindSubDistricts(function () {
+                                    // 5. Set subdistrict after district is set (can be in a separate AJAX as well)
+
+
+                                    $("#SubDistrictDropdown").val(response.application.blockCode);
+                                    $('input[name="BlockCode"]').val(response.application.blockCode);
+                                }); // or $("#DistrictDropdown").change();
+                            });
+
+                            $("#txtName").val(response.user.userName);
+                            $("#txtEmail").val(response.user.userEmail);
+                            $("#txtMobile").val(response.user.userMobile);
+
+                        } else {
+                            alert("Details not found.");
+                        }
+                    },
+                    error: function () {
+                        alert("Failed to fetch details.");
+                    }
+                });
+                //   DisableDDFiled.prop('disabled', true);
+                // Copy selected value to hidden field
+                $('#StateDropdown').trigger('change');
+                $('#DistrictDropdown').trigger('change');
+                $('#SubDistrictDropdown').trigger('change');
+
+
+
+
+            }
+        }
+
+
+
+    </script>
+}

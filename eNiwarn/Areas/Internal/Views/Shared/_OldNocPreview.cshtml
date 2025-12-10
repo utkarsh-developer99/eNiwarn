@@ -1,0 +1,33 @@
+﻿@using System.Globalization;
+@using System.Web
+@using eNiwarn.Domain.Entities.Internal;
+
+@{
+    var pdfPath = ViewBag.NOCAP_NocapNOCFilePathID as string;
+}
+
+@if (pdfPath != null)
+{
+    var url = Url.Action("ViewFile", "AllFile") + "?fileName=" + HttpUtility.UrlEncode(pdfPath);
+    <iframe height="500px" width="100%" id="iframe" src="@url"></iframe>
+    @* <iframe height="500px" width="100%" id="iframe"> </iframe> *@
+    @*     <a class="text-danger pdfFileLink" href="javascript:void(0)" onclick="openPDF('@pdfPath')">
+        Open PDF
+    </a> *@
+}
+else
+{
+    <p>No PDF available.</p>
+}
+
+@* <script>
+     $(document).ready(function(){
+         openPDF("@pdfPath");
+     });
+    function openPDF(fullPath)
+    {
+        var url = "@Url.Action("ViewFilePage", "EvaluationProcessStage")?fileName=" + encodeURIComponent(fullPath);
+        window.open(url, '_blank');
+    }
+</script>
+ *@

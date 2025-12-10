@@ -1,0 +1,182 @@
+﻿@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IHttpContextAccessor Accessor
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<head>
+    <style>
+        .p-man {
+            padding: 8px 3px;
+        }
+
+        select#TimeslotList {
+            border: 1px solid #000;
+        }
+
+        select.text-dark {
+            color: #000 !important;
+            border: 1px solid;
+        }
+        .mf-5{
+            margin-bottom: 1rem 16px !important;
+        }
+        
+    </style>
+</head>
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+
+                        <form class="scroll-y" action="ByPassEAC" method="post" id="formProcessingInfra" enctype="multipart/form-data">
+                            <div class="container">
+                                <h2 class="headingH2 mt-3 mb-2">EAC ByPass</h2>
+                                <fieldset class="FieldSet_Legend">
+                                    <legend class="FieldSet_Legend">EAC ByPass</legend>
+                                    <div class="row">
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Code</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ApplicationCode</span>
+                                                @Html.HiddenFor(@Model => Model.ApplicationCode)
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Number</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ApplicationNumber</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Application Type</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.applicationType.AppTypeDesc</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Project Name</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.ProjectName</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Quantum (KLD)</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.QuantumKLD</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Area Type Category</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.AreaTypeCatDesc</span>
+                                            </div>
+
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">Proposal is for</label>
+                                                <span id="PApplicationCode" class="inputFields">@Model.applicationPurpose.AppPurposeDesc</span>
+                                            </div>
+                                            <div class="col-lg-3 mb-3">
+                                                <label for="ApplicationCode" class="form-label">EAC Type</label>
+                                                @Html.HiddenFor(@Model => Model.EAC_Details.EAC_ID)
+
+                                                <span id="PApplicationCode" class="inputFields">@Model.EAC_Types.EAC_Type</span>
+                                            </div>
+                                        <div class="col-lg-6 mb-3">
+                                           <label for="BypassFilePdf" class="form-label"> File Upload <span class="text-danger">*</span></label>
+                                           <div class="input-group">
+                                                @Html.TextBoxFor(model => model.Attachment, "", new { @class = "form-control", type = "file", id = "ByPassFilePath", onchange = "return OnPdfFileUpload(this); " })
+                                                @if (Model.FilePath != null && Model.FilePath != "")
+                                                {
+                                                    <a target="_blank" href="javascript:void(0)" onclick="ByPassOpenPdf('@Model.FilePath','FilePath_1')" id="FilePath_1">
+                                                        <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-6 mb-3">
+                                                <label for="ByPassRemarks" class="form-label">Remarks <span class="text-danger">*</span></label>
+                                                @Html.TextAreaFor(model => model.EAC_Details.EAC_Observations, new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(model => model.EAC_Details.EAC_Observations, "", new { @class = "text-danger" })
+                                            </div>
+                                         <div class="col-lg-12 mb-3">
+                                               <button type="submit" class="btnNext btn bg-decision text-white fr" onclick="handleSubmit()">Submit</button>
+                                        </div> 
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </form>
+                    </div>
+                  
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    function handleSubmit() {
+		event.preventDefault();
+        const file = document.getElementById("ByPassFilePath").value;
+        if (!file) {
+            swal("Validation Error", "Please Upload File", "error");
+            return;
+        }
+		swal({
+			title: 'Are you sure you want to ByPass?',
+			type: 'warning',
+			showCancelButton: true,
+			confirmButtonColor: '#DD6B55',
+			confirmButtonText: 'Yes, submit it!',
+			cancelButtonText: 'No, cancel',
+		}).then(function (isConfirm) {
+			if (isConfirm.value === true) {
+            var validator = $("#formProcessingInfra").validate();
+            if (validator.form() == true) {
+                    showLoader();
+                    document.getElementById("formProcessingInfra").submit();
+                   hideLoader();
+		   }}	
+		});
+        return false; 
+    }
+
+    function OnPdfFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedPDF", "EACNEW")',  
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.mesg, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+
+    function ByPassOpenPdf(fullPath, attachmentID) {
+        var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(attachmentID).href = url;
+    }
+</script>
+
+
+

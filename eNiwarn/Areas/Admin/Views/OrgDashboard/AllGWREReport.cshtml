@@ -1,0 +1,107 @@
+﻿@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+@* @model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails> *@
+@using eNiwarn.Domain.Entities.User;
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+    var gwre = ViewData["GwreReport"] as IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>;
+}
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <div class="card p-4">
+                    <h2 class="headingH2">GWRE Report </h2>
+                    <form method="post">
+                        <div class="row">
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label" for="StateCode">State</label><span class="text-danger">*</span>
+                                @Html.DropDownListFor(model => model.StateCode, new SelectList(ViewBag.State, "StateCode", "StateName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "StateDropdown", onchange = "BindDistrict()" })
+                                @Html.ValidationMessageFor(model => model.StateCode, "", new { @class = "text-danger" })
+                                @Html.HiddenFor(model => model.StateCode)
+                            </div>
+
+                            <div class="col-md-3 mb-2">
+                                <label for="DistrictCode" class="form-label">District</label><span class="text-danger">*</span>
+                                @Html.DropDownListFor(model => model.DistrictCode, new SelectList((ViewBag.Disticts == null) ? Enumerable.Empty<SelectListItem>() : ViewBag.Disticts, "DistrictCode", "DistrictName"), "- -Select- - ", htmlAttributes: new { @class = "form-select", id = "DistictDropdown", onchange = "BindSubDistrict()" })
+                                @Html.ValidationMessageFor(model => model.DistrictCode, "", new { @class = "text-danger" })
+                                @Html.HiddenFor(model => model.DistrictCode)
+                            </div>
+
+                            <div class="col-md-2 mb-2" style="margin-top: 1.4rem;">
+                                <button class="btn btn-primary fr" type="submit">Search</button>
+                            </div>
+                        </div>
+                    </form>
+                     <div class="table-responsive">
+                        <table id="example" class="table table-bordered table-striped display" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Sr No.</th>
+                                    <th>State</th>
+                                    <th>District</th>
+                                    <th>Assessment Unit</th>
+                                    <th>GWRE 2024</th>
+                                    <th>GWRE 2023</th>
+                                    <th>GWRE 2022</th>
+                                    <th>GWRE 2020</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    if (gwre != null)
+                                    {
+                                        int Counter = 1;
+                                         foreach (var item in gwre)
+                                        {
+                                            <tr>
+                                                <td>@(Counter++)</td>
+                                                <td>@item.StateName</td>
+                                                <td>@item.DistrictName</td>
+                                                <td>@item.BlockName</td>
+                                                <td>@item.gwrequirement.GWRE24</td>
+                                                <td>@item.gwrequirement.GWRE23</td>
+                                                <td>@item.gwrequirement.GWRE22</td>
+                                                <td>@item.gwrequirement.GWRE20</td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div> 
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+      function BindDistrict() {
+        var StateDropdown = $("#StateDropdown").val();
+        $('select#DistictDropdown').empty()
+            .append('<option  value="">-- Select Distict --</option>');
+        var stateCode = StateDropdown;
+        let Query = "GWRE";
+        $.ajax({
+        url: '@Url.Action("GetAllDistrict", "Form")',
+    type: 'POST',
+        dataType: 'json',
+        data: { stateCode: stateCode, Query: Query },
+        success: function (response) {
+            var data = response;
+            if (data != null) {
+               
+                $.each(data, function (i, district) {
+                    $('select#DistictDropdown').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                });
+            }
+        },
+        error: function () {
+            swal('Error!', 'Error while Bind District', 'error');
+            }
+        });
+    }
+</script> 

@@ -1,0 +1,121 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+<head>
+    <link href="~/jquery/jquery-ui.css" rel="stylesheet" asp-append-version="true" />
+    <script src="~/jquery/jquery-ui.js" asp-append-version="true"></script>
+    <style>
+        .card .table thead th {
+            white-space: normal;
+        }
+
+        .acard {
+            line-height: 80px;
+            display: block;
+            font-size: 24px;
+        }
+
+        input#datePikByForm::-webkit-calendar-picker-indicator {
+            display: none;
+        }
+    </style>
+
+</head>
+
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+
+        <div class="col-lg-12 mb-4 order-0">
+
+            <div class="card p-4">
+
+                <h2 class="text-dark">Recommended Change Quantum Movement History</h2>
+
+                <div class="form-group">
+                    @{
+                        {
+                            int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                            @if (Convert.ToInt64(@TempData["ReturnValue"]) != 1)
+                            {
+                                <p style="color:red">@TempData["ReturnMessage"]</p>
+                            }
+                        }
+                    }
+                </div>
+                <form action="RecommendedChangeQuantumReport" method="post">
+                    <div class="row">
+                        @await Html.PartialAsync("~/Views/Shared/_Searchingfilter.cshtml")
+                        <button class="btn btn-primary fr btn-pos-right" type="submit">Search</button>
+
+                    </div>
+
+                </form>
+                <div class="row mt-3">
+                    <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                        <thead>
+                            <tr class="bg-primary">
+                                <th class="text-white">Sr No.</th>
+                                <th class="text-white">App Code</th>
+                                <th class="text-white">EO Name</th>
+                                <th class="text-white">HOD Name</th>
+                                <th class="text-white">Action Name</th>
+                                <th class="text-white">Date</th>
+
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+                            @{
+                                int J = 1;
+                            }
+                            @if (@ViewBag.dataList != null)
+                            {
+                                @foreach (var item in @ViewBag.dataList as List<dynamic>)
+                                {
+                                    <tr class="odd">
+                                        <td> @J</td>
+                                        @{
+                                            J++;
+                                        }
+                                        <td class="sorting_1">
+                                            @item.ApplicationCode<br />
+                                            @item.ApplicationNumber
+                                        </td>
+                                        <td>@item.EO_Name</td>
+                                        <td>@item.HOD_Name</td>
+                                        <td>@item.ActionName</td>
+                                        <td>  @Convert.ToDateTime(item.ActionDate).ToString("dd-MM-yyyy")</td>
+
+                                    </tr>
+                                }
+                            }
+
+
+                        </tbody>
+
+
+                    </table>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+
+<script>
+    $(document).ready(function () {
+        $('#PARTIAL_OFFICE_ID').hide();
+    })
+    $(function () {
+        $("#FromDate").datepicker({ dateFormat: 'dd/mm/yy' });
+        $("#ToDate").datepicker({ dateFormat: 'dd/mm/yy' });
+    });
+</script>

@@ -1,0 +1,142 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers;
+@{
+    ViewBag.Title = "Payment Details";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+
+}
+
+
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-lg-12 mb-4 order-0">
+                                    <div class="card p-4">
+                                        <h2 class="headingH2">Application Payment Details </h2>
+                                        <table id="example" class="dt-table table table-bordered">
+                                            <thead>
+                                                <tr class="bg-primary">
+
+                                                    <th>Sr No.</th>
+                                                    <th>App Code / Application Number</th>
+                                                    <th>Invoice No</th>
+                                                    <th>Invoice Date</th>
+                                                    <th>Total Amount (Rs.)</th>
+                                                    <th>Amount Adjust(Rs.)</th>
+                                                    <th>Amount to be Paid(Rs.)</th>
+                                                    <th>Amount Paid(Rs.)</th>
+                                                    <th>Receipt No</th>
+                                                    <th>Receipt Date</th>
+                                                    <th>Payment Details</th>
+
+                                                </tr>
+                                            </thead>
+
+
+                                            <tbody>
+                                                @{
+
+                                                    if (ViewBag.PaymentDetailsRecord != null)
+                                                    {
+                                                        int Counter = 1;
+                                                        foreach (var item in ViewBag.PaymentDetailsRecord)
+                                                        {
+
+                                                            <tr>
+                                                                <td>@(Counter++)</td>
+                                                                <td>
+                                                                    <i class="bx bxs-square-rounded draft"></i>
+                                                                    <span> @item.ApplicationCode </span>
+                                                                    <span>@item.ApplicationNumber</span>
+                                                                </td>
+                                                                <td>@item.InvoiceId</td>
+                                                                <td>
+                                                                    @(item.InvoiceDate != null ? item.InvoiceDate.ToString("dd-MM-yyyy") : "")
+                                                                </td>
+                                                                <td>@item.TotalAmount</td>
+                                                                <td>
+                                                                    @(item.TotalAmount - item.FinalPaidAmount)
+                                                                </td>
+                                                                <td>@item.FinalPaidAmount</td>
+                                                                <td>@item.PaymentAmount</td>
+                                                                <td>@item.ReceiptNo</td>
+                                                                @if (@item.ReceiptNo != 0)
+                                                                {
+                                                                    <td>
+                                                                        @(item.ReceiptDate != null ? item.ReceiptDate.ToString("dd-MM-yyyy") : "")
+                                                                    </td>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <td>&nbsp;</td>
+                                                                }
+                                                                @if (@item.IsPaymentComplete == true)
+                                                                {
+                                                                    <td>
+                                                                        @if (@item.FullFilePath != "RdifI6kUDtqkVK2apRBo8g==" && @item.FullFilePath != "" && @item.FullFilePath != null)
+                                                                        {
+                                                                            <a id="PdfLink" class="btn btn-primary text-white mt-1" href="javascript:void(0)" onclick="OpenPdf('@item.FullFilePath')">
+                                                                                View Receipt
+                                                                            </a>
+                                                                        }
+                                                                        <a id="PdfLink1" class="btn btn-primary text-white mt-1" href="javascript:void(0)" onclick="OpenPdf('@item.InvoiceFilePath')">
+                                                                            View Invoice
+                                                                        </a>
+                                                                    </td>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <td>
+                                                                        @Html.ActionLink("Payment", "ApplicationChargePayment", "AppBasicDetails", new { ApplicationCode = @ViewBag.ApplicationCode, InvoiceId = item.InvoiceId }, new { @class = "btn btn-primary text-white mt-1" })
+                                                                        <a id="PdfLink1" class="btn btn-primary text-white mt-1" href="javascript:void(0)" onclick="OpenPdf('@item.InvoiceFilePath')">
+                                                                            View Invoice
+                                                                        </a>
+                                                                    </td>
+                                                                }
+
+
+                                                            </tr>
+
+                                                        }
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- / Content -->
+</div>
+<script type="text/javascript">
+    //initialise DataTransfer table
+
+
+    function OpenPdf(fullPath) {
+        var url = "../AppBasicDetails/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        window.open(url);
+    }
+
+
+
+</script>
+
+

@@ -1,0 +1,1567 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var data = ViewData["UserData"] as Users;
+
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+
+}
+
+<style>
+    nav#layout-navbar {
+        box-shadow: none;
+        background-color: transparent !important;
+        margin-top: 0;
+    }
+</style>
+
+<link href="~/chosen/chosen.css" rel="stylesheet" />
+<link href="~/chosen/prism.css" rel="stylesheet" />
+<script src="~/chosen/chosen.jquery.js"></script>
+<script src="~/chosen/prism.js"></script>
+
+<div class="ppFormHeadingMainOne">
+    <h2 class="">Application Form</h2>
+</div>
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+
+                        <div>
+                            @await Html.PartialAsync("_PartialTopMenuIcons.cshtml")
+                        </div>
+
+                        <div class="partialView">
+                            <div class="form-group">
+                                @{
+                                                @if (@TempData["ReturnValue"] != null)
+                                    {
+                                        int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                                                    @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                                        {
+                                                        <p style="color:green">@TempData["ReturnMessage"]</p>
+                                        }
+                                        else
+                                        {
+                                                        <p style="color:red">@TempData["ReturnMessage"]</p>
+                                        }
+                                    }
+                                }
+                            </div>
+                            <div class="container-xxl" id="appBasicDetailsDiv">
+
+                                <!-- Basic Layout & Basic with Icons -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="card card-success mb-0">
+
+                                            <div class="card-body">
+                                                <div class="" id="appBasicDetails">
+
+                                                    <!-- Basic Layout -->
+                                                    <div class="row bg-f9">
+                                                        <div class="col-xl">
+                                                            <div class="mb-4">
+                                                                <div class="container">
+                                                                    <h2 class="headingH2">Application Type</h2>
+                                                                    <form id="FormSerialize">
+                                                                        <div class="row" id="appBasicDetailsFields">
+
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="ApplicationTypeCode">Application Type</label><span class="text-danger">*</span>
+                                                                                <select id="ApplicationTypeCode" name="ApplicationTypeCode" class="select2 form-select" required>
+                                                                                    <option value="">-- Select --</option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="AppSubTypeCode">Application Sub Type</label><span class="text-danger">*</span>
+                                                                                <select id="AppSubTypeCode" name="AppSubTypeCode" class="select2 form-select" required>
+                                                                                    <option value="0">-- Select --</option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="ApplicationTypeCatCode">Project Type</label><span class="text-danger">*</span>
+                                                                                <select id="ApplicationTypeCatCode" name="ApplicationTypeCatCode" class="select2 form-select" required>
+                                                                                    <option value="">-- Select --</option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="GWUtilizationPurposeCode">Whether Ground Water Utilization For</label><span class="text-danger">*</span>
+                                                                                <select id="GWUtilizationPurposeCode" name="GWUtilizationPurposeCode" class="select2 form-select" required>
+                                                                                    <option value="0">-- Select --</option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="WaterQualityTypeCode">Water Quality Type</label><span class="text-danger">*</span>
+                                                                                <select id="WaterQualityTypeCode" name="WaterQualityTypeCode" class="select2 form-select" required>
+                                                                                    <option value="">-- Select --</option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                @* @{
+                                                                                var cdate = DateTime.Now.ToString("yyyy-MM-dd");
+                                                                                } *@
+                                                                                <label for="DateOfCommencementExistingNOC" class="form-label">Date of Commencement</label><span class="text-danger">*</span>
+                                                                                <div class="col-md-12">
+                                                                                    <input class="form-control" type="date" name="DateOfCommencementExistingNOC" id="DateOfCommencementExistingNOC">
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label for="isExistingNOC" class="form-label"> Whether NOC Obtained for Existing Usage of GW <span class="text-danger">*</span></label>
+                                                                                <select class="form-select" name="isExistingNOC" id="isExistingNOC" aria-label=" Wheather NOC Obtained for Existing Usage of Groundwater" required>
+                                                                                    <option value="0">--Select--</option>
+                                                                                    <option value="Y">YES</option>
+                                                                                    <option value="N">NO</option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label class="form-label" for="OldNOC">Old NOC No.<span class="text-danger">*</span></label>
+                                                                                <input type="text" class="form-control" name="OldNOC" id="OldNOC" placeholder="Enter Old NOC No.">
+                                                                            </div>
+                                                                            <div class="col-lg-6">
+                                                                                <div class="table-responshive">
+                                                                                    <table class="table">
+                                                                                        <tbody>
+                                                                                            <tr id="OldNOCAttatchmentTr">
+                                                                                                <td><label for="OldNOCAttatchment" class="form-label">Old NOC Attatchment <span class="text-danger">*</span></label></td>
+                                                                                                <td>
+                                                                                                    <input class="form-control" type="file" id="OldNOCAttatchment" name="OldNOCAttatchment">
+                                                                                                    <input type="hidden" id="oldPathOldNOCAttatchment" name="oldPathOldNOCAttatchment">
+                                                                                                    <div class="text-end">
+                                                                                                        <button type="button" id="btnUploadOldNOCAttatchment" onclick="btnUploadAffidavitFunBasicDetails(0)" class="d-none btn btn-success btn-sm"><i class="bx bx-upload"></i></button>
+                                                                                                    </div>
+                                                                                                    <p id="RequiredfileOldNOCAttatchment"></p>
+                                                                                                </td>
+                                                                                                <td class="tdOldNOCAttatchment d-none">
+                                                                                                    <div class="divImgas" id="ImageSourceOldNOCAttatchment">
+                                                                                                    </div>
+                                                                                                </td>
+                                                                                            </tr>
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3">
+                                                                                <label for="WhetherIndustryIsMSME" class="form-label">Whether industry is MSME <span class="text-danger">*</span></label>
+                                                                                <select class="form-select" name="WhetherIndustryIsMSME" id="WhetherIndustryIsMSME" aria-label="Whether industry is MSME" required>
+                                                                                    <option value="">--Select--</option>
+                                                                                    <option value="Y">YES</option>
+                                                                                    <option value="N">NO</option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="MSMETypeCode">MSME Type</label><span class="text-danger">*</span>
+                                                                                <select id="MSMETypeCode" name="MSMETypeCode" class="form-select select2">
+                                                                                    <option value="0">-- Select --</option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="col-lg-6 mb-3 px-0 mt-3">
+                                                                                @* <div class="form-check mt-3">
+                                                                                <input class="form-check-input" type="checkbox" value="0" id="ConstructionUse" name="ConstructionUse">
+                                                                                <label class="form-check-label text-dark" for="ConstructionUse"> Construction Use </label>
+                                                                                </div> *@
+                                                                                <div class="form-check mt-0">
+                                                                                    <input class="form-check-input" type="checkbox" value="0" id="CommercialUse" name="CommercialUse">
+                                                                                    <label class="form-check-label text-dark" for="CommercialUse"> Commercial Use </label>
+                                                                                </div>
+                                                                                <div class="form-check mt-0">
+                                                                                    <input class="form-check-input" type="checkbox" value="0" id="drinkingDomesticUse" name="drinkingDomesticUse">
+                                                                                    <label class="form-check-label text-dark" for="drinkingDomesticUse"> Drinking Domestic Use </label>
+                                                                                </div>
+
+                                                                                <div class="form-check mt-0">
+                                                                                    <input class="form-check-input" type="checkbox" value="0" id="DewateringUse" name="DewateringUse" disabled>
+                                                                                    <label class="form-check-label text-dark" for="DewateringUse"> Dewatering </label>
+                                                                                </div>
+                                                                                <div class="form-check mt-0">
+                                                                                    <p class="mb-0" id="checkboxMsg"> </p>
+                                                                                </div>
+                                                                            </div>
+
+
+                                                                        </div>
+                                                                        <div class="row">
+                                                                            <div>
+                                                                                @if (itemdata != null)
+                                                                                {
+                                                                                    <input type="hidden" name="ApplicationCode" id="ApplicationCode" value="@itemdata.ApplicationCode" />
+                                                                                    <input type="hidden" name="xyz" id="xyz" value="0" />
+                                                                                    <input type="hidden" name="xyzdraft" id="xyzdraft" value="0" />
+                                                                                    <input type="hidden" name="CompanyNameCode" id="CompanyNameCode" value="0" />
+                                                                                    <input type="hidden" name="UserID" id="UserID" value="@data.UserID" />
+
+                                                                                    <div class="col-lg-12">
+                                                                                        <p id="messageForErrorAppBasic" style="color:forestgreen"></p>
+                                                                                        <p id="p_CompanyProfileMsg"></p>
+                                                                                    </div>
+
+                                                                                    <div class="my-3 text-end">
+
+                                                                                        <button type="button" id="btnDraftAppBasicDetails" class="btnNext btn-draft" onclick="appBasicDetailsDraft();">Save Draft</button>
+                                                                                        <button type="button" id="btnSaveAppBasicDetails" class="btnNext btn-next" onclick="appBasicDetailsNext();">Next</button>
+                                                                                    </div>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <input type="hidden" name="ApplicationCode" id="ApplicationCode" value="0" />
+                                                                                    <input type="hidden" name="CompanyNameCode" id="CompanyNameCode" value="0" />
+                                                                                    <input type="hidden" name="ApplicationPurposeCode" id="ApplicationPurposeCode" value="1" />
+                                                                                    <p id="p_CompanyProfileMsg"></p>
+                                                                                    <input type="hidden" name="UserID" id="UserID" value="@data.UserID" />
+
+                                                                                    <div class="col-lg-12">
+                                                                                        <p id="messageForErrorAppBasic" style="color:forestgreen"></p>
+                                                                                    </div>
+
+                                                                                    <div class="my-3 text-end">
+                                                                                        <button type="button" id="btnSaveAppBasicDetails" class="btnNext btn-next" onclick="appBasicDetails(0);">Submit</button>
+
+                                                                                        @* <button type="button" class="btnNext btn-next" onclick="AppBasic();">Save</button> *@
+
+                                                                                    </div>
+                                                                                }
+
+                                                                            </div>
+
+                                                                        </div>
+
+                                                                    </form>
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+
+
+
+@section Scripts {
+    @*     <script src="~/custom/appbasicdetailsscript.js"></script> *@
+
+    <script type="text/javascript">
+        let val1 = null;
+        let val2 = null;
+        let counterNumber = 0;
+
+        let PdfCheckedCode = 0;
+        let pageUrlw = window.location.href;
+        let pageUrlwNew = pageUrlw.split("?");
+
+        // let pageUrlw = window.location.href;
+        // pageUrlw = pageUrlw.split("?");
+        // let InvestorSWSId = pageUrlw[1].split("=")[1];
+        // let InvestorRequestId = pageUrlw[2].split("=")[1];
+        // let ApprovalId = pageUrlw[3].split("=")[1];
+        let appTypeCodeApps = null;
+
+        let InvestorSwsId = null;
+        let InvestorSws = null;
+
+        let InvestorReqId = null;
+        let InvestorReq = null;
+
+        let ProjectId = null;
+        let Project = null;
+
+        let ApprovalId = null;
+        let ApprovalIdsText = null;
+
+        $(document).ready(function () {
+            modalCommunicationDetails();
+            GroundWaterUtilizationFun();
+            appTypeNameFun();
+            WaterQualityTypeFun();
+            MSMETypeFun();
+            
+            if (pageUrlwNew != null) {
+                
+                if (pageUrlwNew[1] != undefined) {
+                    InvestorSws = pageUrlwNew[1].split("&")[0];
+                    if ("AppCode" != InvestorSws.split("=")[0]) {
+                        if (pageUrlwNew[1] != null) {
+
+                            InvestorSws = pageUrlwNew[1].split("&")[0];
+                            InvestorSwsId = InvestorSws.split("=")[1];
+
+                            InvestorReq = pageUrlwNew[1].split("&")[1];
+                            InvestorReqId = InvestorReq.split("=")[1];
+
+                            ApprovalIdsText = pageUrlwNew[1].split("&")[2];
+                            ApprovalId = ApprovalIdsText.split("=")[1];
+
+                            Project = pageUrlwNew[1].split("&")[3];
+                            ProjectId = Project.split("=")[1];
+                        }
+                        if (ApprovalId == "M023-D001-A065") {
+                            appTypeCodeApps = 1;
+                        }
+                        else if (ApprovalId == "M023-D001-A063") {
+                            appTypeCodeApps = 2;
+                        }
+                        else if (ApprovalId == "M023-D001-A062") {
+                            appTypeCodeApps = 3;
+                        }
+                        else if (ApprovalId == "M023-D001-A064") {
+                            appTypeCodeApps = 4;
+                        }
+
+                        if (ApprovalId != undefined) {
+                            appSubTypeNameFun(appTypeCodeApps);
+                            setTimeout(() => {
+                                AppFieldsVal(appTypeCodeApps, "#ApplicationTypeCode");
+                                if (appTypeCodeApps == 1) {
+                                    ApplicationTypeShowUses("Bulk Water Supply");
+                                } else if (appTypeCodeApps == 2) {
+                                    ApplicationTypeShowUses("Industry");
+                                } else if (appTypeCodeApps == 3) {
+                                    ApplicationTypeShowUses("Infrastructure");
+                                } else if (appTypeCodeApps == 4) {
+                                    ApplicationTypeShowUses("Mining");
+                                }
+
+                                // AppFieldsVal(appData[0].AppSubTypeCode, "#AppSubTypeCode");
+                                // AppFieldsVal(appData[0].ApplicationTypeCatCode, "#ApplicationTypeCatCode");
+                                // AppFieldsVal(appData[0].GWUtilizationPurposeCode, "#GWUtilizationPurposeCode");
+                                //$("#GWUtilizationPurposeCode").change();
+                            }, 500);
+                        }
+                    }
+                }
+            }
+            const todayDate1 = new Date().toISOString().slice(0, 10);
+
+            $("input#DateOfCommencementExistingNOC").change(function () {
+                let dateC = $(this).val();
+                DateOfCommencementFunc(dateC, todayDate1);
+            });
+
+
+            $("#ApplicationTypeCode").change(function () {
+
+                let ApplicationTypeCode = $("#ApplicationTypeCode").val();
+
+                if (ApplicationTypeCode != 0) {
+
+                    //  AppliationTypeCategoryFun(ApplicationTypeCode);
+                    appSubTypeNameFun(ApplicationTypeCode);
+
+                }
+                // let ApplicationTypeCodeVal = $('#ApplicationTypeCode').find(":selected").text();
+                // if (ApplicationTypeCodeVal == 'Industry') {
+                //     $("select#WhetherIndustryIsMSME,select#MSMETypeCode").removeAttr("disabled").removeClass("bggray");
+                // } else {
+                //     $("select#WhetherIndustryIsMSME,select#MSMETypeCode").attr("disabled", "true").addClass("bggray");
+                //     $("select#WhetherIndustryIsMSME").val("");
+                //     $("select#MSMETypeCode").val("0");
+                // }
+
+                // if (ApplicationTypeCodeVal == 'Infrastructure') {
+                //     // alert(x);
+                //     $("#drinkingDomesticUse,#ConstructionUse,#CommercialUse,#DewateringUse").removeAttr("disabled").removeClass("bggray");
+                // }
+                // else if (ApplicationTypeCodeVal == 'Mining') {
+                //     // $("#drinkingDomesticUse").removeAttr("disabled").removeClass("bggray");
+                //     $("#drinkingDomesticUse, #ConstructionUse,#CommercialUse,#DewateringUse").attr("disabled", "true").addClass("bggray");
+                // }
+                // else if (ApplicationTypeCodeVal == 'Bulk Water Supply') {
+                //     // $("#drinkingDomesticUse").removeAttr("disabled").removeClass("bggray");
+                //     $("#drinkingDomesticUse, #ConstructionUse,#CommercialUse,#DewateringUse").attr("disabled", "true").addClass("bggray");
+                // } else {
+                //     $("#drinkingDomesticUse,#ConstructionUse,#CommercialUse,#DewateringUse").attr("disabled", "true").addClass("bggray");
+                // }
+                let ApplicationTypeCodeVal = $('#ApplicationTypeCode').find(":selected").text();
+
+                if (ApplicationTypeCodeVal == 'Industry') {
+                    $("select#WhetherIndustryIsMSME,select#MSMETypeCode").removeAttr("disabled").removeClass("bggray");
+                    $("select#WhetherIndustryIsMSME").parents(".col-lg-6").show();
+                    $("select#MSMETypeCode").parents(".col-md-6").show();
+                } else {
+                    $("select#WhetherIndustryIsMSME,select#MSMETypeCode").attr("disabled", "true").addClass("bggray");
+                    $("select#WhetherIndustryIsMSME").parents(".col-lg-6").hide();
+                    $("select#MSMETypeCode").parents(".col-md-6").hide();
+                    $("select#WhetherIndustryIsMSME").val("");
+                    $("select#MSMETypeCode").val("0");
+                }
+                ApplicationTypeShowUses(ApplicationTypeCodeVal);
+
+            });
+
+            $("#AppSubTypeCode").change(function () {
+
+                let AppSubTypeCode = $("#AppSubTypeCode").val();
+
+                if (AppSubTypeCode != 0) {
+
+                    AppliationTypeCategoryFun(AppSubTypeCode);
+
+
+                }
+            });
+
+            // alert($("#ApplicationCode").val());
+            EditBindApplicationDetail($("#ApplicationCode").val());
+
+            $("#OldNOCAttatchment:file").change(function () {
+                //Here is where you will make your AJAX call
+
+
+
+                let files = $('#OldNOCAttatchment').prop('files');
+
+                let FileNameCheck = '';
+
+                var attachment = new FormData();
+                for (var i = 0; i < files.length; i++) {
+                    attachment.append("FileName", files[i]);
+                    FileNameCheck = files[i];
+                }
+
+
+
+                if (FileNameCheck != '') {
+                    var X = $('#OldNOCAttatchment').prop('files')[0].name.split('.').pop();
+                    let Y = X.toUpperCase();
+                    if (Y === 'PDF' || Y === 'pdf') {
+
+                        $.ajax({
+                            // url: "../../PP/ApplicationBasicAttachmentsCheckedPDF",
+                            url: '@Url.Action("ApplicationBasicAttachmentsCheckedPDF", "AppBasicDetails")',
+                            type: "POST",
+                            data: attachment,
+                            processData: false,
+                            contentType: false,
+                            success: function (response) {
+                                if (response == 'true') {
+                                    PdfCheckedCode = 1;
+                                    $('#RequiredfileOldNOCAttatchment').html("SuccessFully pdf ").css({ "color": "green", "margin-bottom": "0px", "font-size": "14px" });
+                                    //  alert("123");
+                                }
+                                else {
+                                    PdfCheckedCode = 0;
+                                    $('#RequiredfileOldNOCAttatchment').html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                                }
+
+
+                            },
+                            error: function (xhr, status, error) {
+                                alert('Something went wrong');
+                            }
+                        });
+                        $('#RequiredfileOldNOCAttatchment').parent().siblings("p").empty();
+                    }
+                    else {
+                        PdfCheckedCode = 0;
+                        $('#RequiredfileOldNOCAttatchment').html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                    }
+                }
+
+                else {
+                    $('#RequiredfileOldNOCAttatchment').html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                    // alert("Please Attached PDF file to upload file");
+                }
+
+
+            });
+
+            $('#WhetherIndustryIsMSME').on('change', function (e) {
+
+                var optionSelected = $("option:selected", this);
+                var valueSelected = this.value;
+                if (valueSelected === "N" || valueSelected === "") {
+                    $("#MSMETypeCode").attr('disabled', "true").addClass("bggray");
+                    $("#MSMETypeCode").val(0);
+
+                }
+                else {
+                    $("#MSMETypeCode").removeAttr('disabled').removeClass("bggray");
+                    $("#MSMETypeCode").attr('required', 'yes');
+
+                }
+
+
+            });
+
+            hideData();
+            $("#drinkingDomesticUse,#DewateringUse,#CommercialUse,#ConstructionUse").parents(".form-check").hide();
+            //  $("#drinkingDomesticUse").parents(".col-lg-6").hide();
+
+            //  $("#drinkingDomesticUse,#ConstructionUse,#CommercialUse,#DewateringUse").attr("disabled", "true").addClass("bggray");
+
+
+
+            $("#GWUtilizationPurposeCode").change(function () {
+                if ($(this).val() == 2) {
+                    val1 = 'Renew';
+                } else {
+                    val1 = null;
+                    //  hideData();
+                }
+                showData();
+            });
+
+            $("#isExistingNOC").change(function () {
+                if ($(this).val() == 'Y') {
+                    val2 = 'YES';
+                } else {
+                    val2 = null;
+                    //hideData();
+                }
+                showData();
+            });
+
+            let inpFieldVal = 0;
+            $("#appBasicDetailsFields .form-check .form-check-input, #appBasicDetailsFields .form-check .form-check-label").change(function () {
+                // var ischecked = $(this).is(':checked');
+                let valgg = $(this).val();
+                if (valgg == 0) {
+                    $(this).val(1)
+                } else {
+                    $(this).val(0)
+                }
+
+            });
+
+        });
+        function AppFieldsVal(fieldVal, id) {
+            //$(id).val(fieldVal);
+            $(id).val(fieldVal).attr("disabled", "disabled").addClass("bggray");
+        }
+        function DateOfCommencementFunc(dateC, todayDate1) {
+            if (todayDate1 < dateC) {
+                alert("Please change date less then current date");
+                $("input#DateOfCommencementExistingNOC").val("");
+            } else if (todayDate1 > dateC) {
+                //console.log("date1 is later than date2");
+            } else {
+                alert("Please change date less then current date");
+                $("input#DateOfCommencementExistingNOC").val("");
+            }
+        }
+        function ApplicationTypeShowUses(itemVal) {
+            if (itemVal == 'Industry') {
+                $("#drinkingDomesticUse,#CommercialUse").parents(".form-check").show();
+                $("#DewateringUse").parents(".form-check").hide();
+                $('label[for="CommercialUse"]').text("Commercial/Industrial");
+                //  $("#drinkingDomesticUse").parents(".col-lg-6").show();
+                //$("#drinkingDomesticUse,#ConstructionUse,#CommercialUse,#DewateringUse").removeAttr("disabled").removeClass("bggray");
+            }
+            if (itemVal == 'Infrastructure') {
+                $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+                //  $("#CommercialUse").parents(".form-check").hide();
+                $('label[for="CommercialUse"]').text("Commercial/Construction");
+                $("#DewateringUse").prop("disabled", "true");
+                $('#CommercialUse').change(function () {
+                    if (this.checked) {
+                        $("#DewateringUse").removeAttr("disabled")
+                    } else {
+                        $("#DewateringUse").attr("disabled", "true");
+                        $("#DewateringUse").prop('checked', false);
+                        $("#DewateringUse").val(0);
+                    }
+                });
+            }
+            if (itemVal == 'Mining') {
+                $("#DewateringUse").removeAttr("disabled");
+                $("#drinkingDomesticUse,#DewateringUse,#CommercialUse").parents(".form-check").show();
+                $('label[for="CommercialUse"]').text("Commercial/Mining");
+                // $("#ConstructionUse").parents(".form-check").hide();
+            }
+            if (itemVal == 'Bulk Water Supply') {
+                // $("#drinkingDomesticUse,#ConstructionUse,#CommercialUse,#DewateringUse").attr("disabled", "true").addClass("bggray");
+                $("#drinkingDomesticUse,#DewateringUse,#CommercialUse,#ConstructionUse").parents(".form-check").hide();
+            }
+        }
+        //#region DropDown Select Option data
+        function GroundWaterUtilizationFun() {
+            $.ajax({
+                //url: '../../Common/GetAllGroundWaterUtilization',
+                url: '@Url.Action("GetAllGroundWaterUtilization", "Common")',
+                dataType: "json",
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                async: true,
+                success: function (response) {
+                    let result = response
+                    //  alert(response);
+                    //console.table(result);
+
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#GWUtilizationPurposeCode').append('<option value="' + state.weatherGWUtilizationCode + '">' + state.weatherGWUtilizationDesc + '</option>');
+                        });
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+        function appTypeNameFun() {
+            $.ajax({
+                // url: '../../Common/GetAllAppTypeName',
+                url: '@Url.Action("GetAllAppTypeName", "Common")',
+                dataType: "json",
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                async: true,
+                success: function (response) {
+                    let result = response
+                    //  alert(response);
+                    //  console.table(result);
+
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#ApplicationTypeCode').append('<option value="' + state.appTypeCode + '">' + state.appTypeDesc + '</option>');
+                        });
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+        function AppliationTypeCategoryFun(AppSubTypeCode) {
+            $.ajax({
+                // url: '../../Common/GetAllApplicationTypeCategories',
+                url: '@Url.Action("GetAllApplicationTypeCategories", "Common")',
+                dataType: "json",
+                type: "POST",
+                data: { ApplicationSubTypeCode: AppSubTypeCode },
+                // contentType: "application/json; charset=utf-8",
+                //async: true,
+                success: function (response) {
+                    let result = response
+                    //  alert(response);
+                    //  console.table(result);
+                    $("#ApplicationTypeCatCode").empty();
+                    $("#ApplicationTypeCatCode").append($("<option></option>").val("0").html('- - Select - -'));
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#ApplicationTypeCatCode').append('<option value="' + state.appTypeCatCode + '">' + state.appTypeCatDesc + '</option>');
+                        });
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+        function appSubTypeNameFun(applicationTypeCode) {
+            $.ajax({
+                // url: '../../Common/GetAllApplicationSubType',
+                url: '@Url.Action("GetAllApplicationSubType", "Common")',
+                dataType: "json",
+                type: "POST",
+                data: { AppTypeCode: applicationTypeCode },
+                // contentType: "application/json; charset=utf-8",
+                //async: true,
+                success: function (response) {
+                    let result = response
+                    //  alert(response);
+                    //  console.table(result);
+                    $("#AppSubTypeCode").empty();
+                    $("#AppSubTypeCode").append($("<option></option>").val("0").html('- - Select - -'));
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#AppSubTypeCode').append('<option value="' + state.appSubTypeCode + '">' + state.appSubTypeName + '</option>');
+                        });
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+        function WaterQualityTypeFun() {
+            $.ajax({
+                //  url: '../../Common/GetAllWaterQuality',
+                url: '@Url.Action("GetAllWaterQuality", "Common")',
+                dataType: "json",
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                async: true,
+                success: function (response) {
+                    let result = response
+                    //  alert(response);
+                    //  console.table(result);
+
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#WaterQualityTypeCode').append('<option value="' + state.waterQualityCode + '">' + state.waterQualityDesc + '</option>');
+                        });
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+        function MSMETypeFun() {
+            $.ajax({
+                // url: '../../Common/GetAllMSMEType',
+                url: '@Url.Action("GetAllMSMEType", "Common")',
+                dataType: "json",
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                async: true,
+                success: function (response) {
+                    let result = response
+                    //  alert(response);
+                    //  console.table(result);
+
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#MSMETypeCode').append('<option value="' + state.msmeTypeCode + '">' + state.msmeTypeDesc + '</option>');
+                        });
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+        //#endregion
+
+
+
+
+        function hideData() {
+            $("#isExistingNOC").attr("disabled", "true").addClass("bggray");
+            $("#OldNOC").attr("disabled", "true").addClass("bggray");
+            $("#OldNOCAttatchment").attr("disabled", "true").addClass("bggray");
+            $("#DateOfCommencementExistingNOC").val("");
+            $("#DateOfCommencementExistingNOC").attr("disabled", "true").addClass("bggray");
+
+        }
+        function showData() {
+            if ($("select#GWUtilizationPurposeCode").val() == '2') {
+                // setCurrentDate();
+                $("#isExistingNOC").removeAttr("disabled").removeClass("bggray");
+                // let cDateVal = new Date().toISOString().split('T')[0];
+                // $("input#DateOfCommencementExistingNOC").val(cDateVal);
+                $("input#DateOfCommencementExistingNOC").removeAttr("disabled").removeClass("bggray");
+                if ($("#isExistingNOC").val() == 'Y') {
+                    $("#OldNOC").removeAttr("disabled").removeClass("bggray");
+                    $("#OldNOCAttatchment").removeAttr("disabled").removeClass("bggray");
+                }
+                if ($("#isExistingNOC").val() == 'N') {
+                    $("#OldNOC").attr("disabled", "true").addClass("bggray");
+                    $("#OldNOCAttatchment").attr("disabled", "true").addClass("bggray");
+                    $("#OldNOC").val("");
+                    $("#OldNOCAttatchment").val("");
+                }
+                if ($("#isExistingNOC").val() == '0') {
+                    $("#OldNOC").attr("disabled", "true").addClass("bggray");
+                    $("#OldNOCAttatchment").attr("disabled", "true").addClass("bggray");
+                    $("#OldNOC").val("");
+                    $("#OldNOCAttatchment").val("");
+                }
+            } else {
+                $("#isExistingNOC").val('0');
+                $("#DateOfCommencementExistingNOC").val('');
+                $("#isExistingNOC").attr("disabled", "true").addClass("bggray");
+                $("#DateOfCommencementExistingNOC").attr("disabled", "true").addClass("bggray");
+                $("#OldNOC").attr("disabled", "true").addClass("bggray");
+                $("#OldNOCAttatchment").attr("disabled", "true").addClass("bggray");
+                // alert("id");
+                $("#OldNOC").val("");
+                $("#OldNOCAttatchment").val("");
+                $("input#OldNOCAttatchment").val('');
+            }
+        }
+
+        //#region Next and darf Buttom used fun
+
+        function appBasicDetailsDraft() {
+            let AppCode = $('#ApplicationCode').val();
+            appBasicDetails(AppCode);
+            //$('#xyzdraft').val(1);
+        }
+        function appBasicDetailsNext() {
+            appBasicDetails();
+
+        }
+
+        //#endregion
+
+        //#region Edit water Requirement form fun
+
+        const dProgress = `<div class="spinnerGrow">
+                                                                                                         <div class="demo-inline-spacing" id="spinnerGrow">
+                                                                                                                        <div class="spinner-border spinner-border-lg" role="status">
+                                                                                                                          <span class="visually-hidden">Loading...</span>
+                                                                                                                        </div>
+                                                                                                                      </div>
+                                                                                                                      <style>
+                                                                                                                         div#appBasicDetailsDiv {
+                                                                                                        opacity: .1;
+                                                                                                    }
+
+                                                                                                      #spinnerGrow {
+                                                                                                            opacity: 1 !important;
+                                                                                                     }
+                                                                                                                      </style>
+                                                                                                     </div>
+                                                                                                                  `;
+        // alert(dProgress);
+        function funcUse(id, valUse) {
+            if (valUse == 0) {
+                $(id).val(0);
+                $(id).removeAttr('checked', 0);
+            }
+            else {
+                $(id).val(1);
+                $(id).attr('checked', 1);
+
+            }
+        }
+        function EditBindApplicationDetail(appCode) {
+            // alert(appCode);
+            if (appCode > 0) {
+
+                $("#appBasicDetailsDiv").parents(".partialItem").append(dProgress);
+
+                $.ajax({
+                    //url: '../../PP/EditApplicationBasicDetail',
+                    url: '@Url.Action("EditApplicationBasicDetail", "AppBasicDetails")',
+                    type: 'POST',
+                    dataType: "json",
+                    data: { AppCode: appCode },
+                    success: function (response) {
+                        $("#ApplicationTypeCode").prop("disabled", true);
+                        $("#ApplicationTypeCode").addClass("bggray");
+
+                        if (response.gwUtilizationPurposeCode == 2) {
+                            $("#DateOfCommencementExistingNOC").removeAttr("disabled").removeClass("bggray");
+                            $("#DateOfCommencementExistingNOC").val(response.dateOfCommencementExistingNOC.slice(0, 10));
+                            $("#isExistingNOC").removeAttr("disabled").removeClass("bggray");
+                            if ($("#isExistingNOC").val() == 'N' || $("#isExistingNOC").val() == '0') {
+                                $("#OldNOC").attr("disabled", "true").addClass("bggray");
+                                $("#OldNOCAttatchment").attr("disabled", "true").addClass("bggray");
+                            }
+                            if (response.isExistingNOC == "Y") {
+
+                                $("#OldNOC").removeAttr("disabled").removeClass("bggray");
+                                $("#OldNOCAttatchment").removeAttr("disabled").removeClass("bggray");
+                                $(".tdOldNOCAttatchment").removeClass("d-none");
+
+                                $("#oldPathOldNOCAttatchment").val(response.existingNOCFilePath);
+                                var oldpathRoot = response.existingNOCFilePath;
+                                $(`#oldPathOldNOCAttatchment`).parents("td").siblings().find(".divImgas").html(`<p><a target="_blank"  href="../../${oldpathRoot}"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span></p>`);
+                                $("#OldNOC").val(response.existingNOCNumber);
+                            }
+
+
+
+                        }
+                        else {
+                            $("#isExistingNOC").attr("disabled", "true").addClass("bggray");
+                            $("input#DateOfCommencementExistingNOC").val('');
+                            $("input#DateOfCommencementExistingNOC").attr("disabled", "true").addClass("bggray");
+                            $("#OldNOC").attr("disabled", "true").addClass("bggray");
+                            $("#OldNOCAttatchment").attr("disabled", "true").addClass("bggray");
+                        }
+
+
+                        $('#btnSaveAppBasicDetails').hide();
+                        $('#btnDraftAppBasicDetails').hide();
+                        // showData();
+
+                        //  BindDistrict(response.states.stateCode);
+                        //   BindSubDistrict(response.states.stateCode, response.districts.districtCode);
+
+                        AppliationTypeCategoryFun(response.applicationSubType.appSubTypeCode);
+                        appSubTypeNameFun(response.applicationType.appTypeCode);
+
+                        $("#isExistingNOC").val(response.isExistingNOC);
+
+                        // $("#DateOfCommencementExistingNOC").val(response.dateOfCommencementExistingNOC.slice(0, 10));
+
+                        $("#WhetherIndustryIsMSME").val(response.whetherIndustryIsMSME);
+
+                        // if (response.applicationPurpose.appPurposeCode == 1) {
+
+                        // }
+                        // else {
+                        //     $("#GWUtilizationPurposeCode").val("0");
+                        //     $("#GWUtilizationPurposeCode").attr("disabled", "true").addClass("bggray");
+                        // }
+
+                        if (response.applicationType.appTypeCode == 2) {
+                            funcUse("#drinkingDomesticUse", response.drinkingDomesticUse);
+                            funcUse("#CommercialUse", response.commercialUse);
+                            ApplicationTypeShowUses(response.applicationType.appTypeDesc);
+                        }
+                        if (response.applicationType.appTypeCode == 3) {
+                            $("select#WhetherIndustryIsMSME").parents(".col-lg-6").hide();
+                            $("select#MSMETypeCode").parents(".col-md-6").hide();
+                            // $("#drinkingDomesticUse").parents(".col-lg-6").show();
+                            funcUse("#drinkingDomesticUse", response.drinkingDomesticUse);
+                            funcUse("#CommercialUse", response.commercialUse);
+                            funcUse("#DewateringUse", response.dewateringUse);
+                            ApplicationTypeShowUses(response.applicationType.appTypeDesc);
+                            if (response.commercialUse == 0) {
+                                $("#DewateringUse").prop('checked', false);
+                                $("#DewateringUse").val(0);
+                            }
+                            else {
+                                $("#CommercialUse").attr('checked', 1);
+                                $("#DewateringUse").removeAttr("disabled");
+                            }
+                        }
+                        if (response.applicationType.appTypeCode == 4) {
+                            funcUse("#drinkingDomesticUse", response.drinkingDomesticUse);
+                            funcUse("#CommercialUse", response.commercialUse);
+                            funcUse("#DewateringUse", response.dewateringUse);
+                            ApplicationTypeShowUses(response.applicationType.appTypeDesc);
+                        }
+                        //  $("#drinkingDomesticUse,#ConstructionUse,#CommercialUse").removeAttr("disabled").removeClass("bggray");
+
+
+                        setTimeout(function () {
+                            $('#CompanyNameCode').val(response.companyProfile.companyID);
+
+                            // $('select#QuantumCode').val(response.quantum.quantumCode);
+                            // $('select#StateCode').val(response.states.stateCode);
+                            // $('select#DistrictCode').val(response.districts.districtCode);
+                            // $('select#SubDistrict').val(response.subDistrictBlocks.blockCode);
+
+                            $('#ApplicationPurposeCode').val(response.applicationPurpose.appPurposeCode);
+                            //  $("select#ApplicationTypeCode").attr("disabled", "disabled");
+                            $('select#WaterQualityTypeCode').val(response.waterQualityType.waterQualityCode);
+                            $('select#ApplicationTypeCatCode').val(response.applicationTypeCategory.appTypeCatCode);
+                            // $('#ApplicationPurposeCode').val(response.applicationPurpose.appPurposeCode);
+                            $('select#AppSubTypeCode').val(response.applicationSubType.appSubTypeCode);
+
+                            $('select#ApplicationTypeCode').val(response.applicationType.appTypeCode);
+
+
+
+                            if (response.whetherIndustryIsMSME == "Y") {
+                                $('select#MSMETypeCode').val(response.msmeTypeCode);
+                                $("#MSMETypeCode").removeAttr('disabled').removeClass("bggray");
+                                $("#MSMETypeCode").attr('required', 'yes');
+                            } else if (response.whetherIndustryIsMSME == "N") {
+
+                                $("#MSMETypeCode").attr('disabled', "true").addClass("bggray");
+                                $("#MSMETypeCode").val(0);
+                            }
+                            else {
+                                $("#MSMETypeCode").attr('disabled', "true").addClass("bggray");
+                                $("#MSMETypeCode").val(0);
+                                $("#WhetherIndustryIsMSME").attr('disabled', "true").addClass("bggray");
+                                $("#WhetherIndustryIsMSME").val("");
+                            }
+                            $('select#GWUtilizationPurposeCode').val(response.gwUtilizationPurposeCode);
+                            $('#btnSaveAppBasicDetails').show();
+                            $('#btnDraftAppBasicDetails').show();
+                            $(".spinnerGrow").remove();
+                        }, 500)
+                    },
+                    error: function (errormessage) {
+                        result = errormessage;
+                    }
+                });
+            }
+        }
+
+
+        function BindAppliationTypeCategory(applicationTypeCode) {
+            $.ajax({
+                //   url: '../../Common/GetAllApplicationTypeCategories',
+                url: '@Url.Action("GetAllApplicationTypeCategories", "Common")',
+                dataType: "json",
+                type: "POST",
+                data: { AppTypeCode: applicationTypeCode },
+                // contentType: "application/json; charset=utf-8",
+                //async: true,
+                success: function (response) {
+                    let result = response
+
+                    $("#ApplicationTypeCatCode").empty();
+                    $("#ApplicationTypeCatCode").append($("<option></option>").val("0").html('- - Select - -'));
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#ApplicationTypeCatCode').append('<option value="' + state.appTypeCatCode + '">' + state.appTypeCatDesc + '</option>');
+                        });
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+        //#endregion
+
+        //#region Add And Update For Wate Requirement Details Used Fun
+
+        function appBasicDetails(AppCode) {
+
+            var applicationBasicDetails1 = $("#FormSerialize").serialize();
+            var Latitude = $("#Latitude").val();
+            var Longitude = $("#Longitude").val();
+            if (Latitude == "") {
+                Latitude = '0.0';
+            }
+            else {
+                Latitude = $("#Latitude").val();
+            }
+            if (Longitude == "") {
+                Longitude = '0.0';
+            }
+            else {
+                Longitude = $("#Longitude").val();
+            }
+            if ($("#GreenBeltArea").val() == "") {
+                $("#GreenBeltArea").val(0);
+            }
+            if ($("#EC").val() == "") {
+                $("#EC").val(0);
+            }
+
+            let files = $('#OldNOCAttatchment').prop('files');
+            let oldPathData = $("#ImageSourceOldNOCAttatchment").val();
+            let FileNameCheck = '';
+
+            var attachment = new FormData();
+            for (var i = 0; i < files.length; i++) {
+                attachment.append("FileName", files[i]);
+                FileNameCheck = files[i];
+            }
+            var appCode = $('#ApplicationCode').val();
+            attachment.append('ApplicationCode', appCode);
+            attachment.append('OldPath', oldPathData);
+
+
+
+            let applicationBasicDetails = {
+                ApplicationCode: $('#ApplicationCode').val(),
+                companyProfile: {
+                    CompanyID: $('#CompanyNameCode').val(),
+                },
+                applicationPurpose: {
+                    AppPurposeCode: $('#ApplicationPurposeCode').val(),
+                },
+                applicationSubType: {
+                    AppSubTypeCode: $('#AppSubTypeCode').val(),
+                },
+                applicationType: {
+                    AppTypeCode: $('select#ApplicationTypeCode').val(),
+                },
+                applicationTypeCategory: {
+                    AppTypeCatCode: $('select#ApplicationTypeCatCode').val(),
+                },
+                waterQualityType: {
+                    WaterQualityCode: $('select#WaterQualityTypeCode').val(),
+                },
+                drinkingDomesticUse: $('#drinkingDomesticUse').val(),
+                constructionUse: $('#ConstructionUse').val(),
+                commercialUse: $('#CommercialUse').val(),
+                dewateringUse: $('#DewateringUse').val(),
+
+                userID: $("#UserID").val(),
+                WhetherIndustryIsMSME: $("#WhetherIndustryIsMSME").val(),
+                MSMETypeCode: $("#MSMETypeCode").val(),
+
+                GWUtilizationPurposeCode: $("#GWUtilizationPurposeCode").val(),
+                isExistingNOC: $("#isExistingNOC").val(),
+
+                ExistingNOCNumber: $("#OldNOC").val(),
+                ExistingNOCFilePath: $("#oldPathOldNOCAttatchment").val(),
+                DateOfCommencementExistingNOC: $("#DateOfCommencementExistingNOC").val(),
+            }
+
+            let CompanyNameCode = $('#CompanyNameCode').val();
+            let AppSubTypeCode = $('select#AppSubTypeCode').val();
+            let ApplicationTypeCode = $('select#ApplicationTypeCode').val();
+            let WaterQualityTypeCode = $('select#WaterQualityTypeCode').val();
+
+            let ApplicationTypeCatCode = $('select#ApplicationTypeCatCode').val();
+            let WhetherIndustryIsMSME = $('select#WhetherIndustryIsMSME').val();
+
+            let MSMETypeCode = $('select#MSMETypeCode').val();
+            let GWUtilizationPurposeCode = $('select#GWUtilizationPurposeCode').val();
+
+            let isExistingNOC = $('#isExistingNOC').val();
+            let ExistingNOCNumber = $('#OldNOC').val();
+            let ExistingNOCFilePath = $('#OldNOCAttatchment').val();
+            let oldPathOldNOCAttatchment = $('#oldPathOldNOCAttatchment').val();
+
+
+            if (GWUtilizationPurposeCode != 0 && AppSubTypeCode != 0 && ApplicationTypeCode != '' && WaterQualityTypeCode != '' && ApplicationTypeCatCode != 0) {
+
+                $('#ApplicationTypeCode').css("border", "1px solid #d9dee3");
+                $('#WaterQualityTypeCode').css("border", "1px solid #d9dee3");
+                $('#ApplicationTypeCatCode').css("border", "1px solid #d9dee3");
+                $('#GWUtilizationPurposeCode').css("border", "1px solid #d9dee3");
+                $('#isExistingNOC').css("border", "1px solid #d9dee3");
+                $('#AppSubTypeCode').css("border", "1px solid #d9dee3");
+                var NewData = JSON.stringify(applicationBasicDetails);
+
+                if (CompanyNameCode == 0) {
+                    //  $('#p_CompanyProfileMsg').html('Please Add Company Profile Details.  <a asp-area="" asp-action="CompanyProfile" asp-controller="ProfileDashboard" class="menu - link"><div data - i18n=""> Go To</div></a>').css("color", "red");
+                    $('#p_CompanyProfileMsg').html('Please Add Company Profile Details.  <a href="@Url.Action("CompanyProfile", "ProfileDashboard", new { Area = "" })" class="menu - link"><div data - i18n=""> Go To</div></a>').css("color", "red");
+                    return false;
+                }
+                else {
+                    $('#p_CompanyProfileMsg').empty();
+                }
+                if (ApplicationTypeCode == 2) {
+                    if (WhetherIndustryIsMSME == "") {
+                        $('#WhetherIndustryIsMSME').css("border", "1px solid red");
+                        $('#MSMETypeCode').css("border", "1px solid red");
+                        counterNumber = 1;
+                        return false;
+                    }
+                    else if (WhetherIndustryIsMSME == 'Y') {
+
+                        $('#MSMETypeCode').css("border", "1px solid #d9dee3");
+                    } else if (WhetherIndustryIsMSME == 'N') {
+                        $('#MSMETypeCode').css("border", "1px solid #d9dee3");
+                    }
+                }
+
+                // console.log(NewData);
+                if (ApplicationTypeCode == 3) {
+                    if ($('#drinkingDomesticUse').val() == '0' && $('#ConstructionUse').val() == '0' && $('#CommercialUse').val() == '0' && $('#DewateringUse').val() == '0') {
+                        $('#checkboxMsg').html('Please check One of these check box').css("color", " red");
+                        return false;
+                    }
+                    else {
+                        $('#checkboxMsg').empty();
+                    }
+
+                }
+                if (GWUtilizationPurposeCode == 2) {
+                    if ($("#DateOfCommencementExistingNOC").val() == '') {
+                        $("#DateOfCommencementExistingNOC").css("border", "1px solid red");
+                        return false;
+                    } else {
+                        $("#DateOfCommencementExistingNOC").css("border", "1px solid #d9dee3");
+                    }
+                }
+                if (WhetherIndustryIsMSME == 'Y') {
+                    if (MSMETypeCode == '0') {
+                        $('#MSMETypeCode').css("border", "1px solid red");
+                        counterNumber = 1;
+                        return false;
+                    }
+                    else {
+                        $('#MSMETypeCode').css("border", "1px solid #d9dee3");
+                    }
+                }
+                else {
+                    $('#MSMETypeCode').css("border", "1px solid #d9dee3");
+                }
+
+                // counterNumber = 0;
+                // errorClear();
+
+                //
+                if (isExistingNOC == 'Y') {
+                    if (ExistingNOCNumber !== '' && (ExistingNOCFilePath !== '' || oldPathOldNOCAttatchment !== '')) {
+                        if (PdfCheckedCode == 1 || oldPathOldNOCAttatchment !== '') {
+                            $('#OldNOCAttatchment').css("border", "1px solid #d9dee3");
+                            counterNumber = 0;
+                            AddData(AppCode, NewData, true);
+                            $('#RequiredfileOldNOCAttatchment').empty();
+                            return false;
+                            // alert('else oldPathOldNOCAttatchment ');
+                        }
+                        else {
+                            $('#OldNOCAttatchment').css("border", "1px solid red");
+                            return false;
+                        }
+
+                    }
+                    else {
+                        counterNumber = 1;
+                        if (ExistingNOCNumber === '') {
+                            $('#OldNOC').css("border", "1px solid red");
+                        }
+                        else {
+                            $('#OldNOC').css("border", "1px solid #d9dee3");
+                        }
+                        if (ExistingNOCFilePath === '') {
+                            $('#OldNOCAttatchment').css("border", "1px solid red");
+                            return false;
+                        }
+                        else {
+                            $('#OldNOCAttatchment').css("border", "1px solid #d9dee3");
+                        }
+                    }
+
+
+                }
+                if (isExistingNOC == 'N') {
+                    $('#OldNOC').css("border", "1px solid d9dee3");
+                    $('#OldNOCAttatchment').css("border", "1px solid d9dee3");
+
+
+                    counterNumber = 0;
+                    AddData(AppCode, NewData, false);
+                    //alert('else isExistingNOC == N ');
+                    return false;
+                }
+                else if (isExistingNOC == '0') {
+                    $('#OldNOC').css("border", "1px solid d9dee3");
+                    $('#OldNOCAttatchment').css("border", "1px solid d9dee3");
+
+                    // alert("GWUtilizationPurposeCode == 0 ");
+                    // alert('else GWUtilizationPurposeCode == 1 ');
+                    counterNumber = 0;
+                    AddData(AppCode, NewData, false);
+
+                    // if (GWUtilizationPurposeCode == 1) {
+                    //     counterNumber = 0;
+                    //     errorClear();
+                    //     AddData(AppCode, NewData);
+                    //     //   alert('else GWUtilizationPurposeCode == 1 ');
+                    //     return false;
+                    // }
+                    // else if (GWUtilizationPurposeCode == 2) {
+                    //     $('#isExistingNOC').css("border", "1px solid red");
+                    // }
+
+                    // else if (GWUtilizationPurposeCode == '0') {
+                    //     if (ApplicationPurposeCode == 2) {
+                    //         errorClear();
+                    //         counterNumber = 0;
+                    //         AddData(AppCode, NewData);
+                    //         //  alert("Hii else");
+                    //         return false;
+                    //     }
+
+                    // }
+
+                }
+
+            }
+            else {
+                counterNumber = 1;
+
+                if (ApplicationTypeCode === '') {
+                    $('#ApplicationTypeCode').css("border", "1px solid red");
+                } else {
+                    $('#ApplicationTypeCode').css("border", "1px solid #d9dee3");
+                }
+                if (WaterQualityTypeCode === '') {
+                    $('#WaterQualityTypeCode').css("border", "1px solid red");
+                }
+                else {
+                    $('#WaterQualityTypeCode').css("border", "1px solid #d9dee3");
+                }
+                if (ApplicationTypeCatCode == 0) {
+                    $('#ApplicationTypeCatCode').css("border", "1px solid red");
+                }
+                else {
+                    $('#ApplicationTypeCatCode').css("border", "1px solid #d9dee3");
+                }
+
+                if (GWUtilizationPurposeCode == 0) {
+                    $('#GWUtilizationPurposeCode').css("border", "1px solid red");
+
+                }
+                else {
+                    $('#GWUtilizationPurposeCode').css("border", "1px solid #d9dee3");
+                }
+
+                if (isExistingNOC === 0) {
+                    $('#isExistingNOC').css("border", "1px solid red");
+                }
+                else {
+                    $('#isExistingNOC').css("border", "1px solid #d9dee3");
+                }
+                if (AppSubTypeCode == 0) {
+                    $('#AppSubTypeCode').css("border", "1px solid red");
+                }
+                else {
+                    $('#AppSubTypeCode').css("border", "1px solid #d9dee3");
+                }
+
+            }
+
+        }
+
+        function AddData(AppCode, NewData, attachment1) {
+            if (AppCode == 0) {
+                //  let data1 = { 'attachment': attachment1, 'usersJson': NewData }
+                let text = "Are you sure to proceed further with " + $('#ApplicationTypeCode').find(":selected").text() + " application type ?\nOnce submitted, you will not be able to modify application type.";
+                if (confirm(text) == true) {
+                    $.ajax({
+                        // url: '../../AppBasicDetails/AddApplicationBasicDetails',
+                        url: '@Url.Action("AddApplicationBasicDetails", "AppBasicDetails")',
+                        type: "POST",
+                        data: { "usersJson": NewData, "sInvestorSwsId": InvestorSwsId, "sInvestorReqId": InvestorReqId, "sProjectId": ProjectId, "sApprovalId": ApprovalId },
+                        contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+
+                        success: function (data) {
+                            if (data != null) {
+                                // console.log(data);
+                                if (attachment1 == true) {
+                                    btnUploadAffidavitFunBasicDetails(data.modal.outputID);
+                                }
+
+                                if (data.result = 'Redirect') {
+                                    window.location = data.url;
+                                }
+
+                                return false;
+                            }
+                        },
+                        error: function (XMLHttpRequest, textStatus, errorThrown) {
+                            counterNumber = 1;
+                            $("#messageForErrorAppBasic").html('Property does not match').css({ "color": "red" });
+                        }
+                    });
+                } else {
+
+                }
+                // document.getElementById("demo").innerHTML = text;
+
+
+            }
+            else {
+                //alert("Application Modify Detail");
+                $.ajax({
+                    //url: '../../AppBasicDetails/UpdateApplicationBasicDetails',
+                    url: '@Url.Action("UpdateApplicationBasicDetails", "AppBasicDetails")',
+                    type: "POST",
+                    data: { "usersJson": NewData },
+                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                    success: function (data) {
+
+                        if (data != null) {
+                            //alert("Record Add Succesfully !");
+                            //   btnUploadAffidavitFunBasicDetails(data.modal.outputID);
+                            if (attachment1 == true) {
+                                btnUploadAffidavitFunBasicDetails(data.modal.outputID);
+                            }
+
+                            $("#messageForErrorAppBasic").html(data.errorMessage);
+                            $("#ApplicationCode").val(data.applicationCode);
+                            // EditBindApplicationDetail(data.applicationCode);
+                            if (data.result = 'Redirect') {
+                                window.location = data.url;
+                            }
+                            return false;
+                        }
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        counterNumber = 1;
+                        $("#messageForErrorAppBasic").html('Property does not match').css({ "color": "red" });
+                    }
+                });
+            }
+        }
+
+        //#endregion
+
+
+        function AppBasic() {
+            let id = $('#ApplicationCode').val();
+
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("ApplicationBasicDetails", "AppBasicDetails")',
+                // url: '../Home/TestApp',
+                data: { "appCode": id },
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (data) {
+                    //  alert("success");
+                    //  var url = '@Url.Action("TestGWReq", "Home")?AppCode' +id   //"../Home/TestGWReq";
+                    // var url = '@Url.Action("TestGWReq", "Home")';   //"../Home/TestGWReq";
+                    // var url_redirect = '@Url.Action("TestGWReq", "Home", new { AppCode = "00replace00" })';
+
+                    // url_redirect = url_redirect.replace("00replace00", id);
+                    // window.location.href = url_redirect;
+                    if (data.result = 'Redirect') {
+                        window.location = data.url;
+                    }
+
+
+                    // url = url + '?Appcode=' + id;
+                    // window.location.href = url;
+                    return false;
+
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(errorThrown);
+                    // $("#messageForErrorAppBasic").html('error');
+                }
+            });
+        }
+
+        function btnUploadAffidavitFunBasicDetails(OutputAppCode) {
+            //console.log(id);
+            //   alert(OutputAppCode);
+            $('#ApplicationCode').val(parseInt(OutputAppCode));
+            // let oldPathData = $(`#${id}`).parent().siblings('input[type="hidden"]').val();
+            // let files = $(`#${id}`).parent().siblings('input[type="file"]').get(0).files;
+            let oldPathData = $("#oldPathOldNOCAttatchment").val();
+            let files = $("#OldNOCAttatchment").prop('files');;
+            // var files = $("#AffidavitRegardingNonAvailability").get(0).files;
+            let FileNameCheck = '';
+            let SizeFile = '2MB';
+            const kb = 1024
+            const FileSizeAdd = files[0].size
+            const checkSize = parseFloat(SizeFile) * parseFloat(kb) * parseFloat(kb);
+
+            if (FileSizeAdd <= checkSize) {
+
+                var attachment = new FormData();
+                for (var i = 0; i < files.length; i++) {
+                    attachment.append("FileName", files[i]);
+                    FileNameCheck = files[i];
+                }
+                var appCode = $('#ApplicationCode').val();
+                attachment.append('ApplicationCode', appCode);
+                attachment.append('OldPath', oldPathData);
+
+                if (FileNameCheck != '') {
+                    var X = files[0]['name'].split('.').pop();
+                    let Y = X.toUpperCase();
+
+                    if (Y === 'PDF' || Y === 'pdf') {
+                        $(".divImgas").empty();
+                        $.ajax({
+                            // url: "../../PP/AppAttachmentBasicDetails",
+                            url: '@Url.Action("AppAttachmentBasicDetails", "AppBasicDetails")',
+                            type: "POST",
+                            data: attachment,
+                            processData: false,
+                            contentType: false,
+                            success: function (response) {
+                                //let aara = response.replaceAll("\", "'//'");
+                                console.log(response);
+                                var imageUrl = 'UsersDocuments/' + response;
+                                $("#oldPathOldNOCAttatchment").val(imageUrl);
+
+                                var UpperCase = response.split('.').pop();
+                                let extension = UpperCase.toUpperCase();
+                                $(".divImgas").empty();
+
+                                if (extension === 'PDF') {
+                                    $("#ImageSourceOldNOCAttatchment").html(' <p><a target="_blank" href="' + imageUrl + '"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span></p>');
+                                    //  alert('Uploaded Successfully');
+                                    $("#RequiredfileOldNOCAttatchment").html("Uploaded Successfully").css({ "color": "#5cb85c", "margin-bottom": "0px", "font-size": "14px" });
+                                } else if (extension === '' || extension === '') {
+                                    // alert("Please attached pdf file if");
+                                    $("#RequiredfileOldNOCAttatchment").html("Please attached pdf file").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                                } else {
+                                    // alert("Please attached pdf only else");
+                                    $("#RequiredfileOldNOCAttatchment").html("Please attached pdf only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+                                }
+
+                            },
+                            error: function (xhr, status, error) {
+                                alert('Something went wrong');
+                            }
+                        });
+                        $("#RequiredfileOldNOCAttatchment").empty();
+                    }
+                    else {
+                        $("#RequiredfileOldNOCAttatchment").html(`Please Attached PDF Files Only`);
+                        $("#RequiredfileOldNOCAttatchment").css({
+                            'color': 'red',
+                            'font-size': '14px'
+                        });
+                    }
+                }
+                else {
+                    $("#RequiredfileOldNOCAttatchment").html(`Please Attached PDF Files Only`);
+                    $("#RequiredfileOldNOCAttatchment").css({
+                        'color': 'red',
+                        'font-size': '14px'
+                    });
+                    // alert("Please Attached PDF file to upload file");
+                }
+            }
+            else {
+                $("#RequiredfileOldNOCAttatchment").html("Please Attached PDF and Files LessThen Size " + SizeFile + " MB Only").css({ "color": "red", "margin-bottom": "0px", "font-size": "14px" });
+            }
+        }
+
+        function modalCommunicationDetails() {
+            $.ajax({
+                //  url: '../ProfileDashboard/GetAllCompanyProfileList',
+                url: '@Url.Action("GetAllCompanyProfileList", "ProfileDashboard")',
+                type: 'POST',
+                dataType: "json",
+                data: {},
+                success: function (response) {
+                    //  console.log(response.responseJSON);
+                    $("#CompanyNameCode").val(response.companyID);
+                    //  for (const item of response) {
+
+                    //     const dateTime = item.createdOn;
+                    //     let days = dateTime.substring(0, dateTime.indexOf('T'));
+                    //     const parts = days.split(/[- :]/);
+                    //     const wanted = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                    //     //fd = fd + item.createdOn.toString("dd-MM-yyyy");
+                    //     $("#trCompanyTableList").append(`  <tr>
+
+                    //                                         <td>${item.companyName}</td>
+                    //                                           <td>${item.companyMobileNo}</td>
+                    //                                            <td>${item.companyPANCardNo}</td>
+                    //                                             <td>${item.companyGSTNo}</td>
+                    //                                                <td>${item.companyEmail}</td>
+                    //                                                   <td>${item.postalAddress}</td>
+                    //                                                     <td>${item.stateName}</td>
+                    //                                                       <td>${item.districtName}</td>
+                    //                                                          <td>${item.pinCode}</td>
+
+                    //                                      </tr>
+
+                    //                                     `);
+                    //     break;
+                    // }
+                    //  }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+    </script>
+}

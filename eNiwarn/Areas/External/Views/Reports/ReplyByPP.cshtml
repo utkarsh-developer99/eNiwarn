@@ -1,0 +1,177 @@
+﻿@model eNiwarn.Domain.Entities.PP.UserHelpDesk
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+
+                        @using (Html.BeginForm("InsertReplyByPP", "Reports", FormMethod.Post, new { id = "Id_FormPost_ApplicationBDetail", enctype = "multipart/form-data" }))
+                        {
+                            <div class="container">
+
+                                <h2 class="headingH2">Issue Details </h2>
+                                <fieldset class="FieldSet_Legend">
+                                    <legend class="FieldSet_Legend">Issue Details Response</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="AppCode">Application Code </label>
+                                            @Html.EditorFor(model => model.ApplicationCode, new { htmlAttributes = new { @class = "form-control bggray DisableOnNo", type = "text", disabled = "disabled" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="Ticket">Ticket </label>
+                                            @Html.EditorFor(model => model.IssueTicketId, new { htmlAttributes = new { @class = "form-control bggray DisableOnNo", type = "text", disabled = "disabled" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="Issue Name">Issue name </label>
+                                            @Html.EditorFor(model => model.IssueName, new { htmlAttributes = new { @class = "form-control bggray DisableOnNo", type = "text", disabled = "disabled" } })
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="IssueLink">Issue Link </label>
+                                            @Html.EditorFor(model => model.IssueLink, new { htmlAttributes = new { @class = "form-control bggray DisableOnNo", type = "text", disabled = "disabled" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3" id="NumberContainer">
+                                            <label class="form-label" for="Remarks">Remarks</label>
+                                            @Html.TextAreaFor(model => Model.UserHelpDeskDetails.FirstOrDefault().Remark, new { @class = "form-control  bggray DisableOnNo", disabled = "disabled", id = "Remark", rows = "4", required = "required", style = "height: 90%; padding: 10px;" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="IssueFilePdf2" class="form-label">File Updated</label>
+                                            <div class="input-group">
+                                                @if (Model.UserHelpDeskDetails.FirstOrDefault().FilePath != null && Model.UserHelpDeskDetails.FirstOrDefault().FilePath != "")
+                                                {
+                                                    <a target="_blank" href="javascript:void(0)" onclick="IssueOpenPdf('@Model.UserHelpDeskDetails.FirstOrDefault().FilePath','TelFilePdfPath_1')" id="TelFilePdfPath_1">
+                                                        <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="row">
+                                        <div class="col-lg-6 mb-3">
+                                            <label for="IssueFilePdf" class="form-label"> File Upload<span class="text-danger">*(Only 1 MB PDF OR JPEG)</span></label>
+                                            <div class="input-group">
+                                                @Html.TextBoxFor(model => model.Attachment, "", new { @class = "form-control", type = "file", id = "IssueFilePdf", onchange = "return OnPdfFileUpload(this); " })
+                                                @if (Model.NICFilePath != null && Model.NICFilePath != "")
+                                                {
+                                                    <a target="_blank" href="javascript:void(0)" onclick="IssueOpenPdf('@Model.NICFilePath','TelFilePdfPath_1')" id="TelFilePdfPath_1">
+                                                        <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-6 mb-3" id="NumberContainer">
+                                            @Html.HiddenFor(model => model.Id)
+                                            @Html.HiddenFor(model => model.ApplicationCode)
+                                            @Html.HiddenFor(model => model.IssueTicketId)
+                                            @{
+                                                var iit = @Html.HiddenFor(model => model.UserHelpDeskDetails.FirstOrDefault().FromUserType);
+                                            }
+                                            @Html.HiddenFor(model => model.UserHelpDeskDetails.FirstOrDefault().FromUserType)
+                                            <label class="form-label" for="Remarks">Remarks </label><span class="text-danger">*</span>
+                                            @Html.TextAreaFor(model => model.NICRemarks, new { @class = "form-control", id = "Remarkid", rows = "4", required = "required", style = "height: 90%; padding: 10px;" })
+                                            @Html.ValidationMessageFor(model => model.NICRemarks, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="my-3 text-end">
+                                            <button type="button" id="btnIssueDetails" class="btnNext btn-next" onclick="validateAndSubmit()">Submit</button>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    function validateAndSubmit() {
+        const remarks = document.getElementById("Remarkid").value.trim();
+        const file = document.getElementById("IssueFilePdf").value;
+        if (!file) {
+            swal("Validation Error", "Please Upload File", "error");
+            return;
+        }
+        if (remarks === "") {
+            swal("Validation Error", "Remarks are required.", "error");
+            return;
+        }
+        let Msg1 = "Are you sure you want to send issue details?";
+        swal({
+            text: Msg1,
+            imageUrl: '@Url.Content("~/images/question.png")',
+            imageWidth: 100,
+            imageHeight: 100,
+            imageAlt: Msg1,
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Ok!',
+            cancelButtonText: "Cancel!",
+        }).then(function (isConfirm) {
+            if (isConfirm.value === true) {
+                showLoader();
+                $("#Id_FormPost_ApplicationBDetail").submit();
+                return true;
+            } else {
+                return false;
+            }
+        }).catch(function (reason) {
+            return false;
+        });
+
+    }
+
+    function OnPdfFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedPDFJPEG", "UserHelpDesk", new { area = "Admin" })',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.mesg, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', response.mesg, 'error');
+            return false;
+        }
+    };
+
+    function IssueOpenPdf(fullPath, attachmentID) {
+        var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(attachmentID).href = url;
+    }
+</script>

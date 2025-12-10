@@ -1,0 +1,97 @@
+﻿@using System.Globalization;
+@model eNiwarn.Domain.Entities.Internal.CountApplicationMovementHistory
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+</style>
+<div class="container-xxl" id="DeWateringProposedDiv">
+
+    <!-- Basic Layout & Basic with Icons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-primary mb-0">
+
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-sm-6 col-md-4 my-2">
+                            <div class="card bg-success text-white mb-3">
+                                <div class="text-center">
+                                    <a asp-area="Internal" asp-action="EvaluationProcessIndex" asp-route-ActionId="0" asp-controller="EvaluationProcessStage" class="menu-link text-white acard">
+                                        <div data-i18n="EvaluationStage">Fresh Application (@Model.Received)</div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 my-2">
+                            <div class="card bg-warning text-white mb-3">
+                                <div class="text-center">
+                                    <a asp-area="Internal" asp-action="RaiseQueryIndex" asp-route-ActionId="5" asp-controller="RaiseQuery" class="menu-link text-white acard">
+                                        <div data-i18n="EvaluationStage">Application Raise Query (@Model.RaiseQuery)</div>
+                                    </a>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 col-md-4 my-2">
+                            <div class="card bg-warning text-white mb-3">
+                                <div class="text-center">
+                                    <a asp-area="Internal" asp-action="EvaluationProcessIndex" asp-route-ActionId="2" asp-controller="EvaluationProcessStage" class="menu-link text-white acard">
+                                        <div data-i18n="EvaluationStage">Application Return (@Model.Return)</div>
+                                    </a>
+                                   
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 my-2">
+                            <div class="card bg-warning text-white mb-3">
+                                <div class="text-center">
+                                    <a asp-area="Internal" asp-action="EvaluationProcessIndex" asp-route-ActionId="3" asp-controller="EvaluationProcessStage" class="menu-link text-white acard">
+                                        <div data-i18n="EvaluationStage">Application Approve (@Model.Approve)</div>
+                                    </a>
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 my-2">
+                            <div class="card bg-primary text-white mb-3">
+                                <div class="text-center">
+                                    <a asp-area="Internal" asp-action="HOD_RD_Index" asp-route-ActionId="1" asp-controller="HOD_RD_Approval" class="menu-link text-white acard">
+                                        <div data-i18n="EvaluationStage">Application Forward (@Model.Forward)</div>
+                                    </a> 
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4 my-2">
+                            <div class="card bg-info text-white mb-3">
+                                <div class="text-center">
+                                    <a asp-area="Internal" asp-action="EvaluationProcessIndex" asp-route-ActionId="4" asp-controller="EvaluationProcessStage" class="menu-link text-white acard">
+                                        <div data-i18n="EvaluationStage">Application Reject (@Model.Reject)</div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                   
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

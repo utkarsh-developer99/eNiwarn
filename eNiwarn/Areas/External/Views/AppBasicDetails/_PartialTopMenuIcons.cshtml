@@ -1,0 +1,281 @@
+﻿@using eNiwarn.Domain.Entities.Common
+@using eNiwarn.Domain.Entities.PP
+@using eNiwarn.Domain.Entities.User
+@{
+    // Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    // var data = ViewData["UserData"] as Users;
+
+    var itemdata = ViewData["AppBasicDetails"] as ApplicationBasicDetails;
+
+    var ActiveLink = ViewData["LinkActiveClass"] as FormLinkActionClassProp;
+    //  var g = ViewBag.Parameter;
+}
+<input id="pageLink" type="hidden" value="@ViewBag.Parameter" />
+<div class="imgbelowline"></div>
+<div class="imgbelowline2"></div>
+<ul id="progressbar">
+    @if (itemdata != null && ActiveLink != null)
+    {
+
+        if (ActiveLink.AppBasicDetails == true)
+        {
+            <li class="active" data-menu="AppBasicDetails">
+                <strong>
+                    @*   <a href="@Url.Action("AppBasicDetails", "ApplicationBasicDetails" ,new { Area = "External" , appCode = itemdata.ApplicationCode })" title="Widget View" class="links">
+            <img alt="plan details" src="@Url.Content("~/images/icon/plan-detail.png")">
+            Application Type
+            </a> *@
+                    <a href="#" title="Widget View" class="links">
+                        <img alt="plan details" src="@Url.Content("~/images/icon/plan-detail.png")">
+                        Application Type
+                    </a>
+                </strong>
+
+            </li>
+        }
+        else
+        {
+            <li class="active" data-menu="AppBasicDetails">
+                <img src="~/images/icon/plan-detail.png" alt="plan details" />
+                <strong>Application Type</strong>
+            </li>
+        }
+        if (ActiveLink.AppBasicDetails == true)
+        {
+            <li class="active" data-menu="AppProjectLocation">
+                <strong>
+                    @* <a href="@Url.Action("AppProjectLocation", "ProjectLocation" ,new { Area = "External" , appCode = itemdata.ApplicationCode })" title="Widget View" class="links"> *@
+                    <a href="#" title="Widget View" class="links">
+                        <img alt="plan details" src="@Url.Content("~/images/icon/plan-detail.png")">
+                        Project Details
+                    </a>
+                </strong>
+
+            </li>
+        }
+        else
+        {
+            <li data-menu="AppProjectLocation">
+                <img src="~/images/icon/plan-detail.png" alt="plan details" />
+                <strong> Project Details</strong>
+            </li>
+        }
+
+        if (itemdata.DrinkingDomesticUse == true)
+        {
+            if (ActiveLink.NBCDetail == true)
+            {
+                <li class="active" data-menu="AppNBCDetails">
+                    <strong>
+                        @*  <a href="@Url.Action("AppNBCDetails", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.ApplicationCode })" title="Widget View" class="links"> *@
+                        <a href="#" title="Widget View" class="links">
+                            <img alt="plan details" src="@Url.Content("~/images/icon/buildings.png")">
+                            Drinking Domestic Use
+                        </a>
+                    </strong>
+                </li>
+            }
+            else
+            {
+                <li data-menu="AppNBCDetails">
+                    <img src="~/images/icon/buildings.png" alt="plan details" />
+                    <strong>Drinking Domestic Use </strong>
+                </li>
+            }
+        }
+
+        if (ActiveLink.WaterRequirement == true)
+        {
+            <li class="active" data-menu="BreakupWaterRequirements">
+                <strong>
+                    @*  <a href="@Url.Action("BreakupWaterRequirements", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.ApplicationCode })" title="Widget View" class="links"> *@
+                    <a href="#" title="Widget View" class="links">
+                        <img alt="plan details" src="@Url.Content("~/images/icon/buildings.png")">
+                        Water Requirement
+                    </a>
+
+                </strong>
+            </li>
+        }
+        else
+        {
+            <li data-menu="BreakupWaterRequirements">
+                <img src="~/images/icon/recycling-water.png" alt="plan details" />
+                <strong>Water Requirement</strong>
+            </li>
+        }
+        if (ActiveLink.GWStructureExisting == true || ActiveLink.GWStructureProposed == true)
+        {
+            <li class="active" data-menu="GroundWaterAbstractionStructureExisting">
+                <strong>
+
+                    @*   <a href="@Url.Action("GroundWaterAbstractionStructureExisting", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.ApplicationCode })" title="Widget View" class="links"> *@
+                    <a href="#" title="Widget View" class="links">
+                        <img alt="plan details" src="@Url.Content("~/images/icon/water.png")">
+                        Groundwater Structures
+                    </a>
+                </strong>
+            </li>
+        }
+        else
+        {
+            <li id="" data-menu="GroundWaterAbstractionStructureExisting">
+                <img src="~/images/icon/water.png" alt="plan details" />
+                <strong> Groundwater Structures  </strong>
+            </li>
+        }
+
+        if (itemdata.applicationType.AppTypeDesc == "Infrastructure" || itemdata.applicationType.AppTypeDesc == "Mining")
+        {
+            if (ActiveLink.ApplicationInfraDewateringDetails == true)
+            {
+                <li id="DeWateringExistingLi" class="active" data-menu="ApplicationInfraDewateringDetails">
+
+                    <strong>
+
+                        @* <a href="@Url.Action("AppDeWateringExisting", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.ApplicationCode })" title="Widget View" class="links"> *@
+                        <a href="#" title="Widget View" class="links">
+                            <img alt="plan details" src="@Url.Content("~/images/icon/water-bill.png")">
+                            Dewatering Details
+                        </a>
+                    </strong>
+                </li>
+            }
+            else
+            {
+                <li id="" data-menu="ApplicationInfraDewateringDetails">
+                    <img src="~/images/icon/water-bill.png" alt="plan details" />
+                    <strong>Dewatering Details </strong>
+                </li>
+            }
+
+        }
+
+        if (ActiveLink.Attachments == true)
+        {
+            <li class="active" data-menu="AppAttachement">
+
+                <strong>
+
+                    @* <a href="@Url.Action("AppAttachement", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.ApplicationCode })" title="Widget View" class="links"> *@
+                    <a href="#" title="Widget View" class="links">
+                        <img alt="plan details" src="@Url.Content("~/images/icon/pdf.png")">
+                        Attachments
+                    </a>
+                </strong>
+            </li>
+        }
+        else
+        {
+            <li data-menu="AppAttachement">
+                <img src="~/images/icon/pdf.png" alt="plan details" />
+                <strong>Attachments </strong>
+            </li>
+        }
+        if (ActiveLink.RateCalculation == true)
+        @* if (ActiveLink.RateCalculation != null) *@
+        {
+            <li class="active" data-menu="ApplicationRateCalculated">
+
+                <strong>
+
+                    @* <a href="@Url.Action("ApplicationRateCalculated", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.ApplicationCode })" title="Widget View" class="links"> *@
+                    <a href="#" title="Widget View" class="links">
+                        <img alt="plan details" src="@Url.Content("~/images/icon/calculator.png")">
+                        GW Charges
+                    </a>
+
+                </strong>
+            </li>
+        }
+        else
+        {
+            <li data-menu="ApplicationRateCalculated">
+                <img src="~/images/icon/calculator.png" alt="plan details" />
+                <strong>GW Charges </strong>
+
+            </li>
+        }
+        if (ActiveLink.Final == true)
+        {
+            <li class="active" data-menu="AppFinalSubmission">
+
+                <strong>
+
+                    @* <a href="@Url.Action("AppFinalSubmission", "AppBasicDetails" ,new { Area = "External" , appCode = itemdata.ApplicationCode })" title="Widget View" class="links"> *@
+                    <a href="#" title="Widget View" class="links">
+                        <img alt="plan details" src="@Url.Content("~/images/icon/finish.jpeg")">
+                        Final
+                    </a>
+
+                </strong>
+            </li>
+        }
+        else
+        {
+            <li id="" data-menu="AppFinalSubmission">
+                <img src="~/images/icon/finish.jpeg" alt="plan details" />
+                <strong>Final</strong>
+            </li>
+        }
+    }
+    else
+    {
+
+        <li id="active firstOnlyBar" class="active" data-menu="ApplicationBasicDetails">
+            <img src="~/images/icon/plan-detail.png" alt="plan details" />
+            <strong>Application Type</strong>
+        </li>
+
+
+        <li>
+            <img src="~/images/icon/recycling-water.png" alt="plan details" />
+            <strong> Project Details</strong>
+        </li>
+        <li>
+            <img src="~/images/icon/recycling-water.png" alt="plan details" />
+            <strong>Water Requirement</strong>
+        </li>
+        <li id="">
+            <img src="~/images/icon/water.png" alt="plan details" />
+            <strong>G.W. Structure Existing  </strong>
+        </li>
+        <li id="">
+            <img src="~/images/icon/water.png" alt="plan details" />
+            <strong>G.W. Structure Proposed</strong>
+        </li>
+        @* @if (itemdata.applicationType.AppTypeDesc == "Infrastructure")
+    {
+    <li id="">
+    <img src="~/images/icon/buildings.png" alt="plan details" />
+    <strong> G.W. Requirement </strong>
+    </li>
+
+    <li id="">
+    <img src="~/images/icon/water-bill.png" alt="plan details" />
+    <strong>De-Watering Existing/Proposed </strong>
+    </li>
+    @*   <li id="">
+    <img src="~/images/icon/water-bill.png" alt="plan details" />
+    <strong>De-Watering Proposed  </strong>
+    </li>
+    } *@
+        <li id="">
+            <img src="~/images/icon/pdf.png" alt="plan details" />
+            <strong>Attachments </strong>
+        </li>
+        <li id="">
+            <img src="~/images/icon/calculator.png" alt="plan details" />
+            <strong> GW Charges </strong>
+        </li>
+        <li id="">
+            <img src="~/images/icon/finish.jpeg" alt="plan details" />
+            <strong>Final</strong>
+        </li>
+
+    }
+</ul>
+<div class="progress" id="progressbarId">
+    <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="greenBar"></div>
+    <div class="progress-bar bg-secondary" id="grayBar"></div>
+</div>

@@ -1,0 +1,131 @@
+﻿body {
+    /* Header Row */
+    .pivot-header
+
+{
+    display: grid;
+    grid-template-columns: 230px repeat(6, 1fr);
+    background: #e5e7eb;
+    border-radius: 10px;
+    padding: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-align: center;
+    color: #374151;
+}
+
+/* Row Container */
+.pivot-row {
+    display: grid;
+    grid-template-columns: 230px repeat(6, 1fr);
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    align-items: center;
+    transition: 0.2s;
+    gap:8px;
+}
+
+    .pivot-row:hover {
+        transform: scale(1.01);
+        box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+
+.app-type {
+    font-weight: 600;
+    color: #1f2937;
+    text-align: left;
+    padding-left: 10px;
+}
+
+.pivot-value {
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #fff;
+    border-radius: 8px;
+    padding: 6px 0;
+}
+
+/* Color tags */
+.blue {
+    background: #3b82f6;
+}
+
+.green {
+    background: #10b981;
+}
+
+.red {
+    background: #ef4444;
+}
+
+.orange {
+    background: #f59e0b;
+}
+
+.gray {
+    background: #6b7280;
+}
+
+.cyan {
+    background: #06b6d4;
+}
+
+.pink {
+    background: #ec4899;
+}
+
+/* Totals Row */
+.pivot-total {
+    display: grid;
+    grid-template-columns: 230px repeat(6, 1fr);
+    background: #f3f4f6;
+    border-radius: 10px;
+    padding: 10px;
+    font-weight: 700;
+    color: #111827;
+    text-align: center;
+    margin-top: 12px;
+}
+
+    .pivot-total .app-type {
+        color: #111827;
+    }
+
+@media (max-width: 992px) {
+    .pivot-header, .pivot-row, .pivot-total {
+        grid-template-columns: 150px repeat(6, 1fr);
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .pivot-header {
+        display: none;
+    }
+
+    .pivot-row {
+        grid-template-columns: 1fr 1fr;
+        grid-gap: 8px;
+        padding: 15px;
+        text-align: left;
+    }
+
+        .pivot-row .app-type {
+            grid-column: span 2;
+            font-size: 1rem;
+        }
+
+    .pivot-value {
+        border-radius: 6px;
+        padding: 8px;
+    }
+
+    .pivot-total {
+        display: none;
+    }
+}
+}

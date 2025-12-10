@@ -1,0 +1,122 @@
+﻿@model eNiwarn.Domain.Entities.Internal.WorkDelegation.WorkDelegation
+@{
+    var ListOfData = ViewBag.WorkDelegationList as List<eNiwarn.Domain.Entities.Internal.WorkDelegation.WorkDelegation>;
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+
+}
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            <h2 class="headingH2"> Work Delegation Requests</h2>
+            <div class="row">
+                <div class="col-md-12">
+                    <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                        <thead class="bg-primary">
+                            <tr>
+                                <th class="text-white">#</th>
+                                <th class="text-white">User</th>
+                                <th class="text-white">Contact</th>
+                                <th class="text-white">From-To</th>
+                                <th class="text-white">Remarks</th>
+                                <th class="text-white">Applied On</th>
+                                <th class="text-white">Status</th>
+                                <th class="text-white">Response</th>
+                                <th class="text-white">Assign To</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                if (ListOfData != null)
+                                {
+                                    int Counter = 1;
+                                    foreach (var item in ListOfData)
+                                    {
+
+                                        <tr>
+                                            <td>@(Counter++)</td>
+                                            <td>@item.UserName<br />@item.Designation</td>
+                                            <td>@item.Email<br />@item.Mobile</td>
+                                            <td>@item.FromDate.ToString("dd-MM-yyyy") - @item.ToDate.ToString("dd-MM-yyyy")</td>
+                                            <td>@item.Remarks </td>
+                                            <td>@item.CreationOn.ToString("dd-MM-yyyy") </td>
+                                            <td>
+                                                @{
+                                                    if (item.IsApproved == null)
+                                                    {
+                                                        <span class="badge bg-warning text-white">Requested</span> 
+                                                        <br /> 
+                                                        @Html.ActionLink("Action", "ApproveDelegation", "WorkDelegation", new { DelegationId = @item.Id}, new { @class = "btn btn-info mt-1" })
+                                                         
+                                                    }
+                                                    else if (item.IsApproved == true)
+                                                    {
+                                                        <span class="badge bg-success text-white">Approved</span>
+                                                        <br />
+                                                        @item.ToDate.ToString("dd-MM-yyyy")
+                                                    }
+                                                    else if (item.IsApproved == false)
+                                                    {
+                                                        <span class="badge bg-danger text-white">Rejected</span>
+                                                        <br />
+                                                        @item.ToDate.ToString("dd-MM-yyyy")
+                                                    }
+
+                                                }
+                                            </td>
+                                            <td>@item.ApprovalRemarks</td>
+                                            <td>@item.AssignUserEmail<br />@item.AssignUserMobile</td>
+                                        </tr>
+                                    }
+                                }
+                            }
+
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- / Content -->
+</div>
+
+<script type="text/javascript">
+    $("#dtpFromDate").datepicker({
+        dateFormat: 'dd/mm/yy',//check change
+        changeMonth: true,
+        changeYear: true,
+        // maxDate: -2,
+        minDate: 0,
+    });
+    $("#dtpToDate").datepicker({
+        dateFormat: 'dd/mm/yy',//check change
+        changeMonth: true,
+        changeYear: true,
+        // maxDate: -2,
+    });
+    $(document).ready(function () {
+        // $('#example').dataTable({
+        //     "bProcessing": true,
+        //     "sAutoWidth": false,
+        //     "bDestroy": true,
+        //     "sPaginationType": "bootstrap", // full_numbers
+        //     "iDisplayStart ": 10,
+        //     "iDisplayLength": 10,
+        //     "bPaginate": false, //hide pagination
+        //     "bFilter": false, //hide Search bar
+        //     "bInfo": false,// hide showing entries
+        //     "targets": 'no-sort',
+        //     "bSort": false,
+        //     "order": []
+        //     //"order": [[4, "desc"]]
+        // });
+
+    });
+    $("#dtpFromDate").val('');
+    $("#dtpToDate").val('');
+
+
+</script>
+

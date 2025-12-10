@@ -1,0 +1,57 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.Internal.ApplicationInvoiceAdjustAmount>
+@{
+	ViewData["Title"] = "GetApplicationInvoiceAdjustAmount";
+}
+@{
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+		<div class="col-lg-12 mb-4 order-0">
+			<div class="card p-4">
+				<h2 class="text-dark">Application Invoice Adjust Amount</h2>
+				
+				<br />
+				<div class="row mt-3">
+					<table id="example" class="dt-table table table-bordered display" style="width:100%">
+						<thead>
+							<tr class="bg-primary">
+								<th class="text-white">Sr No.</th>
+								<th class="text-white">Ref Application Code</th>
+								<th class="text-white">Ref Noc Number</th>
+								<th class="text-white" style="display:none">Ref InvoiceId</th>
+								<th class="text-white">Payment Head</th>
+								<th class="text-white">Adjustable Amount</th>
+								<th class="text-white" style="display:none">Adjust By</th>
+								<th class="text-white">Adjust On</th>
+								<th class="text-white" style="display:none">Adjust System IP</th>
+							</tr>
+						</thead>
+						<tbody>
+							@{
+								int J = 1;
+							}
+							@foreach (var item in Model)
+							{
+								<tr class="odd">
+									<td>@J</td>
+									@{
+										J++;
+									}
+									<td>@Html.DisplayFor(m => item.RefApplicationCode)</td>
+									<td>@Html.DisplayFor(m => item.RefNocNumber)</td>
+									<td style="display:none">@Html.DisplayFor(m => item.RefInvoiceId)</td>
+									<td>@Html.DisplayFor(m => item.PaymentHead)</td>
+									<td>@Html.DisplayFor(m => item.AdjustableAmount)</td>
+									<td style="display:none">@Html.DisplayFor(m => item.AdjustBy)</td>
+									<td>@Html.DisplayFor(m => item.AdjustOn)</td>
+									<td style="display:none">@Html.DisplayFor(m => item.AdjustSystemIP)</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

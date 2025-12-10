@@ -1,0 +1,138 @@
+﻿@model eNiwarn.Domain.Entities.PP.UserHelpDesk
+
+@{
+	Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<div class="container-fluid">
+	<div class="row justify-content-center">
+		<div class="col-md-12">
+			<div class="card p-4 shadow-sm">
+				<div class="d-flex justify-content-center align-items-center mb-3">
+					<h2 class="headingH2 m-0 text-center">Issue Reporting (Reply To Internal)</h2>
+				</div>
+
+				<div class="form-group">
+					<label class="fw-bold" for="modalNewRemark">New Remark</label>
+					<textarea id="modalNewRemark_@Model.Id" name="NewRemark" rows="6"
+							  class="form-control" style="height: 250px; max-height: 400px; resize: vertical;"></textarea>
+				</div>
+
+				<div class="mb-3">
+					<label class="form-label" for="Attachment">
+						Attachment
+						<span class="text-danger"> (Please upload only 1 MB PDF)</span>
+					</label>
+					<input type="file" id="Attachment" name="Attachment" class="form-control" onchange="validateFile()" />
+					@Html.ValidationMessageFor(model => model.Attachment, "", new { @class = "text-danger" })
+				</div>
+
+				<div class="d-flex justify-content-between mt-3">
+					<button type="button" class="btn btn-primary" onclick="submitReply(@Model.Id)">Submit</button>
+					<a href="@Url.Action("GetUserHelp", "Reports")" class="btn btn-primary">Back</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+
+
+<script type="text/javascript">
+
+			function submitReply(id) {
+		var newRemark = document.getElementById("modalNewRemark_" + id).value.trim();
+		var fileInput = document.getElementById("Attachment");
+		var file = fileInput.files[0];
+
+		if (newRemark === "") {
+			alert("Please enter a remark before submitting.");
+			return;
+		}
+
+		Swal.fire({
+			text: "Are you sure you want to save issue details?",
+			imageUrl: '/images/question.png',
+			imageWidth: 100,
+			imageHeight: 100,
+			showCancelButton: true,
+			confirmButtonColor: '#DD6B55',
+			confirmButtonText: 'Ok',
+			cancelButtonText: "Cancel",
+		}).then((result) => {
+			if (result.isConfirmed) {
+				var formData = new FormData();
+				formData.append("Id", id);
+				formData.append("Remark", newRemark);
+				if (file) {
+					formData.append("Attachment", file);
+				}
+
+				$.ajax({
+					url: '@Url.Action("ReplyintnewRemarkAtt", "Reports")',
+					type: "POST",
+					data: formData,
+					processData: false,
+					contentType: false,
+					success: function (response) {
+						if (response.redirectTo) {
+							window.location.href = response.redirectTo; // Redirecting to GetUserHelp
+						} else {
+							alert("An unexpected error occurred.");
+						}
+					},
+					error: function () {
+						alert("An error occurred while submitting the reply.");
+					}
+				});
+			}
+		}); // <-- Closing for .then() function
+	} // <-- Closing for submitReply function
+
+
+
+
+	function validateFile() {
+		const attachment = document.getElementById("Attachment").files[0];
+
+		if (!attachment) return;
+
+
+		const fileExtension = attachment.name.split('.').pop().toLowerCase();
+		if (fileExtension !== 'pdf') {
+			swal("Invalid File Format", "Only PDF files are allowed.", "error");
+			document.getElementById("Attachment").value = "";
+			return;
+		}
+
+
+		const maxSize = 1048576;
+		if (attachment.size > maxSize) {
+			swal("File Too Large", "File size should not exceed 1MB.", "error");
+			document.getElementById("Attachment").value = "";
+			return;
+		}
+	}
+
+	function validateAndSubmit() {
+		swal({
+			text: "Are you sure you want to save issue details?",
+			imageUrl: '../../images/question.png',
+			imageWidth: 100,
+			imageHeight: 100,
+			showCancelButton: true,
+			confirmButtonColor: '#DD6B55',
+			confirmButtonText: 'Ok',
+			cancelButtonText: "Cancel",
+		}).then(function (result) {
+			if (result.value) {
+				showLoader();
+				document.getElementById("Id_FormPost_ApplicationBDetail").submit();
+				hideLoader();
+			}
+		}).catch(function (reason) {
+			console.error("SweetAlert error:", reason);
+		});
+	}
+</script>

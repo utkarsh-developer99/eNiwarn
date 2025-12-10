@@ -1,0 +1,275 @@
+﻿@model eNiwarn.Domain.Entities.PP.PendingActionCount
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    eNiwarn.Domain.Entities.Common.ApplicationCount ExternalApplicationCount = new eNiwarn.Domain.Entities.Common.ApplicationCount();
+    ExternalApplicationCount = ViewBag.ExternalApplication_Count as eNiwarn.Domain.Entities.Common.ApplicationCount;
+    var PendingActionCountData = ViewData["PendingActionCount"] as eNiwarn.Domain.Entities.PP.PendingActionCount;
+    var EACList = ViewBag.EAC_PP_ViewDetail as List<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>;
+}
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row btn-cards internalCards header-elements topFilter ">
+            <div class="col-lg-3">
+                <div class="card bg-draft text-white mb-3">
+                    <div class="text-center">
+                        <a href="@Url.Action("Index")?FilterType=Drafts&AppTypeCode=0" class="text-white acard cursor-pointer" data-id="Draft" id="Drafts">
+                            Drafts <i class="float-end countIcon" id="DraftsApp">@ExternalApplicationCount.Draft.ToString()</i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="card bg-submitted text-white mb-3">
+                    <div class="text-center">
+                        <a href="@Url.Action("Index")?FilterType=Submitted&AppTypeCode=0" class="text-white acard cursor-pointer" data-id="Submitted" id="Submitted">
+                            Submitted  <i class="float-end countIcon" id="SubmittedApp">@ExternalApplicationCount.Submitted.ToString()</i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="card bg-pending text-white mb-3">
+                    <div class="text-center">
+                        <a class="text-white acard cursor-pointer" data-id="Pending Action" asp-action="PendingActionDashboard" asp-controller="ProfileDashboard" asp-area="">
+                            Pending Action
+                            <i class="float-end countIcon" id="PendingAction">
+                                @PendingActionCountData.Total.ToString()
+                            </i>
+                            @{
+                                if (PendingActionCountData.Total != 0)
+                                {
+                                    <i class='si bx bxs-bell'></i>
+                                }
+                            }
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="card bg-completed btn-next text-white mb-3">
+                    <div class="text-center">
+                        <a href="@Url.Action("Index")?FilterType=Completed&AppTypeCode=0" class="text-white acard cursor-pointer" data-id="Completed" id="Completed">
+                            Completed <i class="float-end countIcon" id="CompletedApp">@ExternalApplicationCount.CompletedApplication.ToString()</i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
+            <div>
+                <div class="row">
+                    <div class="col-lg-12 mb-4 order-0">
+
+
+                        <div class="card p-4">
+                            <h2 class="headingH2">Pending Action</h2>
+
+                            <div class="row btn-cards internalCards">
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="card bg-4 text-white mb-3">
+                                        <div class="text-center">
+                                            <a class="text-white acard d-flex justify-content-between" asp-action="RaisedQueryEo" asp-controller="ExRaisedQuery" asp-area="External">
+                                                Query Raised
+                                                @if (@Model.RaisedCount > 0)
+                                                {
+                                                    <i class='si bx bxs-bell'></i>
+                                                }
+                                                <span class="count-stage">@Model.RaisedCount.ToString()</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="card bg-5 text-white mb-3">
+                                        <div class="text-center">
+                                            <a class="text-white acard d-flex justify-content-between" asp-action="External_Schedule_EAC_Grid" asp-controller="InternalResponse" asp-area="External">
+                                                EAC Schedule
+                                                @if (@Model.ScheduleCount > 0)
+                                                {
+                                                    <i class='si bx bxs-bell'></i>
+                                                }
+                                                <span class="count-stage">@Model.ScheduleCount.ToString()</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="card bg-6 text-white mb-3">
+                                        <div class="text-center">
+                                            <a class="text-white acard d-flex justify-content-between" asp-action="External_EAC_Revise_Report" asp-controller="InternalResponse" asp-area="External">
+                                                EAC Revise Report
+                                                @if (@Model.RevisedCount > 0)
+                                                {
+                                                    <i class='si bx bxs-bell'></i>
+                                                }
+                                                <span class="count-stage">@Model.RevisedCount.ToString()</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4 d-none">
+                                    <div class="card bg-6 text-white mb-3">
+                                        <div class="text-center">
+                                            <a class="text-white acard d-flex justify-content-between" asp-action="External_EAC_RAD_Report" asp-controller="InternalResponse" asp-area="External">
+                                                Request for Aditional Document
+                                                @if (@Model.RADCount > 0)
+                                                {
+                                                    <i class='si bx bxs-bell'></i>
+                                                }
+                                                <span class="count-stage">@Model.RADCount.ToString()</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="card bg-6 text-white mb-3">
+                                        <div class="text-center">
+                                            <a class="text-white acard d-flex justify-content-between" asp-action="External_Payment_Details" asp-controller="AppBasicDetails" asp-area="External">
+                                                Pending Payment & Details
+                                                @if (@Model.PaymentDetailsCount > 0)
+                                                {
+                                                    <i class='si bx bxs-bell'></i>
+                                                }
+                                                <span class="count-stage">@Model.PaymentDetailsCount.ToString()</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="row">
+                    <div class="col-lg-12 mb-4 order-0">
+                        <div class="card p-4">
+                            <h2 class="headingH2">EAC View</h2>
+                            <div class="col-sm-12 col-md-12">
+                                <div class="text-center">
+                                    <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                                        <thead>
+                                            <tr class="bg-primary">
+                                                <th class="text-white">Sr No.</th>
+                                                <th class="text-white">App Code <br />App Number</th>
+
+                                                <th class="text-white">Project Name <br /> Proposal</th>
+                                                <th class="text-white">App Type <br />Quantam (KLD)</th>
+
+
+                                                <th class="text-white">Area Type Category <br />EAC Type</th>
+
+                                                <th class="text-white"> Stage <br />EAC Date</th>
+
+
+                                                <th class="text-white">Action</th>
+                                                <th class="text-white">EAC MOM File</th>
+
+
+                                            </tr>
+                                        </thead>
+
+
+                                        <tbody>
+                                            @{
+                                                int J = 1;
+                                            }
+                                            @foreach (var item in EACList)
+                                            {
+                                                <tr class="odd">
+                                                    <td> @J</td> @{
+                                                        J++;
+                                                    }
+                                                    <td class="sorting_1">
+                                                        <i class="bx bxs-square-rounded draft"></i>
+                                                        @Html.DisplayFor(modelItem => item.ApplicationCode)<br />
+                                                        @Html.HiddenFor(modelItem => item.DecodeId)
+                                                        @Html.HiddenFor(modelItem => item.EAC_ActionHistory.Remarks)
+                                                        @Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                                    </td>
+                                                    <td> @Html.DisplayFor(modelItem => item.ProjectName) <br />@Html.DisplayFor(modelItem => item.applicationPurpose.AppPurposeDesc)</td>
+
+
+                                                    <td> @Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc) <br />@Html.DisplayFor(modelItem => item.QuantumKLD) </td>
+
+
+                                                    <td> @Html.DisplayFor(modelItem => item.AreaTypeCatDesc) <br />@Html.DisplayFor(modelItem => item.EAC_Types.EAC_Type)</td>
+
+                                                    <td>
+                                                        @{
+                                                            if (item.EAC_Details.Actions != null)
+                                                            {
+                                                                if (item.EAC_Details.Actions.ToUpper() == "New".ToUpper())
+                                                                {
+                                                                    <span class="bg-draft text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                                }
+                                                                else if (item.EAC_Details.Actions.ToUpper() == "Scheduled".ToUpper())
+                                                                {
+                                                                    <span class="bg-scheduled text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                                }
+                                                                else if (item.EAC_Details.Actions.ToUpper() == "Rescheduled".ToUpper())
+                                                                {
+                                                                    <span class="btn-prev text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                                }
+                                                                else if (item.EAC_Details.Actions.ToUpper() == "Decision".ToUpper())
+                                                                {
+                                                                    <span class="bg-decision text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                                }
+                                                                else if (item.EAC_Details.Actions.ToUpper() == "ReviseReport".ToUpper())
+                                                                {
+                                                                    <span class="bg-revise-report text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                                }
+                                                                else if (item.EAC_Details.Actions.ToUpper() == "EAC Reject".ToUpper())
+                                                                {
+                                                                    <span class="bg-danger text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                                }
+                                                                else if (item.EAC_Details.Actions.ToUpper() == "EAC Approve".ToUpper())
+                                                                {
+                                                                    <span class="bg-submitted text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                                }
+                                                            }
+                                                        }
+                                                        <br />
+                                                        @if (@Convert.ToDateTime(item.EAC_Schedule.EAC_Date).ToString("dd-MM-yyyy") != "01-01-0001")
+                                                        {
+                                                            @Convert.ToDateTime(item.EAC_Schedule.EAC_Date).ToString("dd-MM-yyyy")
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        @Html.ActionLink("View", "EACSummary", "ProfileDashboard", new { ApplicationCode = item.DecodeId })
+                                                    </td>
+                                                    <td>
+                                                        @if (@item.EAC_Details.EAC_MoM_FilePath != null)
+                                                        { 
+                                                            <a id="@item.ApplicationCode" target="_blank" href="javascript:void(0)" onclick="OpenPdf1('@item.EAC_Details.EAC_MoM_FilePath','@item.ApplicationCode')">
+                                                                <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                                            </a> 
+                                                        }
+                                                    </td>
+
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+
+   
+    function OpenPdf1(fullPath, attachmentID) {
+        var url = "../../AppBasicDetails/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(attachmentID).href = url;
+    }
+</script>

@@ -1,0 +1,145 @@
+﻿@using eNiwarn.Domain.Entities.PP
+@using eNiwarn.Domain.Entities.User;
+@model eNiwarn.Models.CommonForPartial;
+@inject eNiwarn.Infrastructure.Interface.Internal.IApplicationInvoiceAdjustAmount _internal;
+
+@{
+    var result = await _internal.GetInvoiceAdjustAmount(Model.ApplicationCode);
+    var adjustAmount = result.Item1;
+}
+<style>
+    .adjusttext {
+        text-align: center;
+    }
+</style>
+<div class="col-md-12 my-3 text-end printicon">
+    <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+</div>
+<div class="col-md-12 reportFormData tablePrint PdfDivSection" id="tblFinalSubmission">
+    <div class="mt-2 table-responsive p-3">
+        <table id="example" class="table table-bordered w-100">
+            <thead>
+                <tr class="bg-primary">
+                    <td class="text-white">Sr No.</td>
+                    <td class="text-white">Invoice No</td>
+                    <td class="text-white">Invoice Date</td>
+                    <td class="text-white">Amount</td>
+                    <td class="text-white">Receipt No</td>
+                    <td class="text-white">Payment Amount</td>
+                    <td class="text-white">Receipt Date</td>
+                    <td class="text-white">View File</td>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    if (ViewBag.PaymentDetailsRecord != null)
+                    {
+                        int Counter = 1;
+                        foreach (var item in ViewBag.PaymentDetailsRecord)
+                        {
+                            <tr>
+                                <td>@(Counter++)</td>
+                                <td>@item.InvoiceId</td>
+                                <td>@(item.InvoiceDate != null ? item.InvoiceDate.ToString("dd-MM-yyyy") : "")</td>
+                                <td>@item.TotalAmount</td>
+                                <td>@item.ReceiptNo</td>
+                                <td>@item.PaymentAmount</td>
+                                @if (@item.IsPaymentComplete == true || @item.IsPaymentDone == true)
+                                {
+                                    DateTime PayMentD = Convert.ToDateTime(item.ReceiptDate);
+                                    <td>@((PayMentD.Year == 1900) || (PayMentD.Year == 0001) ? "" : PayMentD.ToString("dd-MM-yyyy"))</td>
+                                    <td>
+                                        @if (@item.ReceiptNo != 0)
+                                        {
+                                            <a id="PdfLink" class="btn btn-primary text-white mt-1" href="javascript:void(0)" onclick="openPDFReceipt('@item.FullFilePath')">
+                                                View Receipt
+                                            </a>
+                                        }
+                                        <a id="PdfLink1" class="btn btn-primary text-white mt-1" href="javascript:void(0)" onclick="openPDFReceipt('@item.InvoiceFilePath')">
+                                            View Invoice
+                                        </a>
+
+                                    </td>
+                                }
+                                else
+                                {
+                                    <td></td>
+                                    <td>
+
+                                        <a id="PdfLink1" class="btn btn-primary text-white mt-1" href="javascript:void(0)" onclick="openPDFReceipt('@item.InvoiceFilePath')">
+                                            View Invoice
+                                        </a>
+
+                                        @if (@ViewBag.ApplicationCode != null)
+                                        {
+                                            @Html.ActionLink("Payment", "ApplicationChargePayment", "AppBasicDetails", new { ApplicationCode = @ViewBag.ApplicationCode }, new { @class = "btn btn-primary text-white mt-1" })
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (adjustAmount.Count > 0)
+    {
+        <fieldset>
+            <legend>Charge Adjustment Details</legend>
+            <div class="mt-2 table-responsive p-3">
+                <table id="example" class="tablet table-bordered adjusttext w-100">
+                    <thead>
+                        <tr class="bg-primary">
+                            <td class="text-white">Sr No.</td>
+                            <td class="text-white">Payment Head</td>
+                            <td class="text-white">Credit Amount</td>
+                            <td class="text-white">Credited On</td>
+                            <th class="text-white">Reference Invoice <br /> Old App Code</th>
+                            <td class="text-white">Adjustment Status</td>
+                            <td class="text-white">Payment Amount</td>
+                            <td class="text-white">Balance Amount</td>
+                            <td class="text-white">Payment Date</td>
+                            <th class="text-white">New Reference Invoice <br /> New App Code</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int Counter = 1;
+                            foreach (var item in adjustAmount)
+                            {
+                                <tr>
+                                    <td>@(Counter++)</td>
+                                    <td>@item.PaymentHead</td>
+                                    <td>@item.AdjustableAmount</td>
+                                    <td>@item.AdjustOn.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        @item.RefInvoiceId<br />
+                                        @item.RefApplicationCode
+                                    </td>
+                                    <td>@item.AdjustmentStatus</td>
+                                    <td>@item.PaidAmount</td>
+                                    <td>@item.PendingAmount</td>
+                                    <td>
+                                        @(item.PaymentDate != new DateTime(1900, 1, 1) ? item.PaymentDate.ToString("dd/MM/yyyy") : "")
+                                    </td>
+                                    <td>
+                                        @item.NewInvoiceId<br />
+                                        @item.NewApplicationCode
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+    }
+</div>
+
+<script type="text/javascript">
+    function openPDFReceipt(fullPath) {
+        var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        window.open(url, '_blank');
+    }
+</script>

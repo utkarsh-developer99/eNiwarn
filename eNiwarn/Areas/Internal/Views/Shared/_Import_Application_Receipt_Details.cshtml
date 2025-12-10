@@ -1,0 +1,80 @@
+﻿@model eNiwarn.Models.CommonForPartial;
+@using eNiwarn.Models;
+@inject eNiwarn.Infrastructure.Interface.Internal.IApplicationInvoiceAdjustAmount _internal;
+
+
+@{
+    var result = await _internal.InvoicePaymentDetails_Import(Model.ApplicationCode);
+    var import_AppReciept = result.Item1;
+}
+
+<div class="col-md-12 reportFormData" id="tblFinalSubmission">
+    <div class="mt-2 table-responsive p-3">
+        <table id="example" class="table table-bordered w-100">
+            <thead>
+                <tr class="bg-primary">
+                    <td class="text-white">Sr No.</td>
+                    <th class="text-white">App Code / Application Number</th>
+                    <td class="text-white">Invoice No</td>
+                    <td class="text-white">Invoice Date</td>
+                    <td class="text-white">Receipt No</td>
+                    <td class="text-white">Total Amount</td>
+                    <td class="text-white">Receipt Date</td>
+                    <td class="text-white">View File</td>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    if (import_AppReciept != null)
+                    {
+                        int Counter = 1;
+                        foreach (var item in import_AppReciept)
+                        {
+                            <tr>
+                                <td>@(Counter++)</td>
+                                <td>
+                                    <i class="bx bxs-square-rounded draft"></i>
+                                    <span> @item.ApplicationCode </span><br />
+                                    <span>@item.ApplicationNumber</span>
+                                </td>
+                                <td>@item.InvoiceId</td>
+                                <td>@(item.InvoiceDate != null ? item.InvoiceDate.ToString("dd-MM-yyyy") : "")</td>
+                                <td>@item.ReceiptNo</td>
+                                <td>@item.TotalAmount</td>
+                                @if (@item.IsPaymentComplete == true || @item.IsPaymentDone == true)
+                                {
+                                    DateTime PayMentD = Convert.ToDateTime(item.ReceiptDate);
+                                    <td>@((PayMentD.Year == 1900) || (PayMentD.Year == 0001) ?"": PayMentD.ToString("dd-MM-yyyy") )</td>
+                                    <td>
+                                            @if (item.FullFilePath != null)
+                                            {
+                                                item.FullFilePath = CheckFile.Encrypt((string)item.FullFilePath);
+                                            <a id="PdfLink" class="btn btn-primary text-white mt-1" href="javascript:void(0)" onclick="openPDFReceipt1('@item.FullFilePath')">
+                                                View Receipt
+                                            </a>
+                                            }
+                                            @if (item.InvoiceFilePath != null)
+                                            {
+                                                item.InvoiceFilePath = CheckFile.Encrypt((string)item.InvoiceFilePath);
+                                            <a id="PdfLink1" class="btn btn-primary text-white mt-1" href="javascript:void(0)" onclick="openPDFReceipt1('@item.InvoiceFilePath')">
+                                                View Invoice
+                                            </a>
+                                            }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    function openPDFReceipt1(fullPath) {
+        var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        window.open(url, '_blank');
+    }
+</script>
+

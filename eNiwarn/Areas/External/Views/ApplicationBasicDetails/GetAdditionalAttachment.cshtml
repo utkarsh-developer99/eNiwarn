@@ -1,0 +1,234 @@
+﻿@using eNiwarn.Domain.Entities.PP
+@model List<AdditionalAttachments>
+@inject eNiwarn.Infrastructure.Interface.IUnitOfWork _unitOfWork;
+
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var actionlist = ViewBag.DocumentCategory as List<AddDocumentCategory>;
+    var formModel = ViewBag.FormModel as AdditionalAttachments;
+    var datalist = ViewBag.GetAdditionAttach as List<AdditionalAttachments>;
+    var appCode = ViewBag.AppCode;
+}
+
+<style>
+    .remark-cell {
+        max-width: 250px;
+        white-space: normal;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+</style>
+
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+                        @using (Html.BeginForm("GetAdditionalAttachment", "ApplicationBasicDetails", FormMethod.Post, new { area = "Admin", id = "Id_FormAdditional", enctype = "multipart/form-data" }))
+                        {
+                            <div class="container">
+                                <h2 class="headingH2">Additional Attachment</h2>
+                                <fieldset class="FieldSet_Legend">
+                                    <legend class="FieldSet_Legend">Additional Details</legend>
+                                    <div class="row">
+                                        @* @Html.HiddenFor(m => appCode) *@
+                                        <input type="hidden" name="appCode" value="@appCode" />
+                                        @* @Html.HiddenFor(m => AdditionId)  *@
+                                        <div class="col-lg-6 mb-3">
+                                            <label for="ActionCommonId" class="form-label">Document Category</label><span class="text-danger">*</span>
+                                            @Html.DropDownList("AdditionalDocumentCategoryId", new SelectList(actionlist, "AdditionalId", "Name"), "--Select--", new { @class = "form-select", id = "ActionCommonId", required = "required" })
+                                        </div>
+
+                                        <div class="col-lg-6 mb-3">
+                                            <label for="AdditionAttachementId" class="form-label">File Upload <span class="text-danger">*</span></label>
+                                            <div class="input-group">
+                                                <input type="file" class="form-control" name="AdditionAttachement" id="AdditionAttachementId" onchange="return OnPdfFileUpload(this);" />
+                                                @if (!string.IsNullOrEmpty(formModel?.FilePath))
+                                                {
+                                                    <a target="_blank" href="javascript:void(0)" onclick="IssueOpenPdf('@formModel.FilePath','TelFilePdfPath_1')" id="TelFilePdfPath_1">
+                                                        <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label" for="Remarks">Remarks</label><span class="text-danger">*</span>
+                                            @Html.TextArea("Remarks", formModel?.Remarks, new { @class = "form-control", id = "Remarkid", rows = "4", required = "required", style = "height: 90%; padding: 10px;" })
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="my-3 text-end">
+                                            <button type="button" id="btnIssueDetails" class="btnNext btn-next" onclick="validateAndSubmit()">Submit</button>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                            </div>
+                        }
+
+                        <div class="row mt-3 table-responsive">
+                            <table id="example" class="dt-table table table-bordered display w-100">
+                                <thead>
+                                    <tr class="bg-primary text-white">
+                                        <th style="display:none;">ID</th>
+                                        <th>Sr No.</th>
+                                        <th>Application Code</th>
+                                        <th>Document Category Name</th>
+                                        <th>Remark</th>
+                                        <th>Created Date</th>
+                                        <th>Attachment</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        int J = 1;
+                                    }
+                                    @foreach (var item in datalist)
+                                    {
+                                        <tr>
+                                            <td style="display:none;"></td>
+                                            <td>@J</td>
+                                            @{
+                                                J++;
+                                                var Btn_id = "btnUpload" + J;
+                                            }
+                                            <td>@item.ApplicationCode</td>
+                                            <td>@item.AdditionalDocumentCategoryName</td>
+                                            <td class="remark-cell">@item.Remarks</td>
+                                            <td>@item.CreatedOn.ToString("dd-MM-yyyy")</td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(item.FilePath))
+                                                {
+                                                    <a target="_blank" id="@Btn_id" href="javascript:void(0)" onclick="OpenPdf('@item.FilePath', '@Btn_id')">
+                                                        <i class="bx bxs-file-pdf" style="font-size: 46px; color: red"></i>
+                                                    </a>
+                                                }@{
+                                                    string DecodeId = "";
+                                                    DecodeId = _unitOfWork.customIDataProtection.Decode(@item.ApplicationCode.ToString());
+                                                }
+                                                @* @Html.ActionLink("Delete", "DeleteAdditionalAttach", new { AdditionalAttachmentId = item.AdditionalAttachmentId, appCode = DecodeId }, new { @class = "btn btn-danger mt-1" }) *@
+                                                <a href="javascript:void(0);" class="btn btn-danger mt-1" onclick="confirmDelete('@Url.Action("DeleteAdditionalAttach", "ApplicationBasicDetails", new { AdditionalAttachmentId = item.AdditionalAttachmentId, appCode = DecodeId })')">
+                                                    Delete
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+
+    function validateAndSubmit() {
+        const remarks = document.getElementById("Remarkid").value.trim();
+        const file = document.getElementById("AdditionAttachementId").value;
+
+        if (remarks === "") {
+            swal("Validation Error", "Remarks are required.", "error");
+            return;
+        }
+        if (!file) {
+            swal("Validation Error", "Please Upload File", "error");
+            return;
+        }
+        let Msg1 = "Are you sure you want to submit additional  details?";
+        swal({
+            text: Msg1,
+            imageUrl: '@Url.Content("~/images/question.png")',
+            imageWidth: 100,
+            imageHeight: 100,
+            imageAlt: Msg1,
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Ok',
+            cancelButtonText: "Cancel!",
+        }).then(function (isConfirm) {
+            if (isConfirm.value === true) {
+                showLoader();
+                $("#Id_FormAdditional").submit();
+                return true;
+            } else {
+                return false;
+            }
+        }).catch(function (reason) {
+            return false;
+        });
+
+    }
+
+    function OnPdfFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedPDF", "ApplicationBasicDetails")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.mesg, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+    function OpenPdf(filePath,attachmentID) {
+        var baseUrl = '@Url.Action("ViewFile", "AllFile")';
+        var url = baseUrl + "?fileName=" + encodeURIComponent(filePath);
+        document.getElementById(attachmentID).href = url; 
+    }
+
+    function confirmDelete(deleteUrl) {
+        let Msg1 = "Are you sure you want to delete?";
+        swal({
+            text: Msg1,
+            imageUrl: '@Url.Content("~/images/question.png")',
+            imageWidth: 100,
+            imageHeight: 100,
+            imageAlt: Msg1,
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Yes, delete!',
+            cancelButtonText: "Cancel"
+        }).then(function (result) {
+            if (result.value === true) {
+                window.location.href = deleteUrl;
+                return true;
+            }
+        }).catch(function () {
+            return false;
+        });
+    }
+
+
+</script>
+

@@ -1,0 +1,295 @@
+﻿@model eNiwarn.Domain.Entities.Common.AreaTypeCategory
+@{
+    ViewData["Title"] = "AreaTypeCategory";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+
+}
+
+<style type="text/css">
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Button trigger modal -->
+            <button type="button" class="btn btn-primary Create" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                Add Area Type Category
+            </button>
+        </div>
+    </div>
+    <hr />
+
+    <div class="row">
+        <div class="card p-4">
+            <div class="col-md-12">
+                <div class="header-elements">
+                    <h1>
+                        Area Type Category
+                    </h1>
+                </div>
+                <div>
+                    <table id="tdAreaTypeCategory" class="table table-bordered table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Area Type Category Name</th>
+                                <th>Area Type Name</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                      @*  <tbody id="tdAreaTypeCategory">
+                        </tbody>*@
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staticBackdropLabel">Area Type Category</h5>
+                        @*<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>*@
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <form id="formAreaTypeCategory">
+                                    <input type="hidden" value="" name="AreaTypeCatCode" id="AreaTypeCatCode" />
+
+                                    <div class="form-group mt-3">
+                                        <label for="lblAreaTypeCode">Area Type</label>
+                                        @*<input type="text" class="form-control" name="AreaTypeCode" id="AreaTypeCode" />*@
+                                        <select class="form-control" name="AreaTypeCode" id="AreaTypeCode" oninput="validationhide();">
+                                            <option value="">--Select--</option>
+                                        </select>
+                                        <span id="errorMsg1" style="color:red"></span>
+                                    </div>
+                                    <div class="form-group mt-3">
+                                        <label for="txtAreaTypeCatDesc">Area Type Category Description</label>
+                                        <input type="text" class="form-control" name="AreaTypeCatDesc" id="AreaTypeCatDesc" oninput="validationhide();" />
+                                        <span id="errorMsg" style="color:red"></span>
+                                    </div>
+
+
+                                    <div class="row gy-3">
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-primary" id="btnsave" onclick="myFunctionApplication();">Create</button>
+                                            <button type="button" class="btn btn-secondary" id="btnclose" onclick="validationhide();" data-bs-dismiss="modal">Close</button>
+                                        </div>
+
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        //$('#btnsave').click(function(){
+        //    alert('you are ok');
+        //});
+        //$('#btnUpdate').hide();
+        AreaType();
+        GetAllApplicantTypeList();
+
+    })
+
+    function AreaType() {
+        $.ajax({
+            url: '../../Form/GetAreaTypeList',
+            dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            async: true,
+            success: function (response) {
+                let result = response
+
+                if (result != null) {
+                    $.each(result, function (i, state) {
+                        $('#AreaTypeCode').append('<option value="' + state.areaTypeCode + '">' + state.areaTypeDesc + '</option>');
+                    });
+                }
+
+            },
+            error: function (errormessage) {
+                result = errormessage;
+            }
+        });
+    }
+
+    $("#btnclose").click(function () {
+        $('#btnsave').html('Create');
+        $('#AreaTypeCatCode').val("");
+        $('#AreaTypeCatDesc').val("");
+        $('#AreaTypeCode').val("");
+        $("#errorMsg").text('');
+        $("#errorMsg1").text('');
+    });
+
+    function GetAllApplicantTypeList() {
+
+        $.ajax({
+            url: '../../Form/GetAreaTypeCategoryList',
+            type: "POST",
+            //data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {
+                if (data != null) {
+                    console.log(data);
+
+                    if ($.fn.DataTable.isDataTable('#tdAreaTypeCategory')) {
+                        $('#tdAreaTypeCategory').DataTable().destroy();
+                    }
+
+                    $('#tdAreaTypeCategory').DataTable({
+                        data: data,
+                        columns: [
+                            { 'data': 'areaTypeCatCode' },
+                            { 'data': 'areaTypeCatDesc' },
+                            { 'data': 'areaTypeDescription' },
+                            {
+                                'data': 'areaTypeCatCode',
+                                'searchable': false,
+                                'sortable': false,
+                                'render': function (areaTypeCatCode) {
+                                    return '<button class="btn btn-primary" onclick="btnEdit(' + areaTypeCatCode + ')"><i class="bx bx-edit-alt"></i></button> | <button class="btn btn-danger" onclick="btnDelete(' + areaTypeCatCode + ')"><i class="bx bx-trash-alt" ></i></button>'
+                                }
+
+
+                            }
+
+                        ]
+                    });
+                    //let index = 1;
+                    //$("#tdAreaTypeCategory").empty();
+                    //for (const item of data) {
+                    //    $("#tdAreaTypeCategory").append(`
+                    //                                            <tr>
+                    //                                                <td>${index}</td>
+                    //                                                    <td>${item.areaTypeCatDesc}</td>
+                    //                                                            <td>${item.areaTypeDescription}</td>
+                    //                                                         <td><button class="btn btn-primary" onclick="btnEdit(${item.areaTypeCatCode})"><i class='bx bx-edit-alt'></i></button> |
+                    //                                                         <button class="btn btn-danger" onclick="btnDelete(${item.areaTypeCatCode})"><i class='bx bx-trash-alt'></i></button> </td>
+
+                    //                                            </tr>
+
+                    //                                            `);
+                    //    index++;
+                    //}
+                }
+            },
+            //error: function (XMLHttpRequest, textStatus, errorThrown) {
+            //    alert('error');
+            //}
+        });
+    }
+    function btnEdit(AppCode) {
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/GetAreaTypeCategoryList',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: {
+                AppCode: AppCode
+            },
+            //data: ApplicantTypeCode,
+            success: function (result) {
+                $('#btnsave').html('Update');
+                $('.Create').click();
+                $('#AreaTypeCatCode').val(result.areaTypeCatCode)
+                $('#AreaTypeCatDesc').val(result.areaTypeCatDesc)
+                $('#AreaTypeCode').val(result.areaTypeCode)
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+            }
+        });
+
+        //alert(AppCode);
+    }
+    function btnDelete(AppCode) {
+        if (confirm("Do you want to delete this Record?")) {
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/DeleteAreaTypeCategoryByID',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: {
+                    AppCode: AppCode
+                },
+                //data: ApplicantTypeCode,
+                success: function (result) {
+                    alert("Record Delete Successfully");
+                    GetAllApplicantTypeList();
+                },
+                error: function () {
+                    GetAllApplicantTypeList();
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+        //alert(AppCode);
+    }
+
+    function myFunctionApplication() {
+        let AreaCategory = $("#AreaTypeCatDesc").val();
+        let AreaCode = $("#AreaTypeCode").val();
+
+        let isValid = true;
+
+        if (AreaCategory === "" || AreaCategory === null) {
+            $("#errorMsg").text('Enter the Area Type Category Description');
+            isValid = false;
+        }
+
+        if (AreaCode === '' || AreaCode === null) {
+            $("#errorMsg1").text('Select Area Code');
+            isValid = false;
+        }
+
+        if (isValid) {
+            let areaTypeCategory = $('#formAreaTypeCategory').serialize();
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/AreaTypeCategoryCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: areaTypeCategory,
+                success: function (result) {
+                    GetAllApplicantTypeList();
+                    $('#btnsave').html('Create');
+                    $('#btnclose').click();
+                    GetAllApplicantTypeList();
+                },
+                error: function () {
+                    GetAllApplicantTypeList();
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+    }
+
+    function validationhide() {
+        $("#errorMsg").text('');
+        $("#errorMsg1").text('');
+    }
+
+</script>
+

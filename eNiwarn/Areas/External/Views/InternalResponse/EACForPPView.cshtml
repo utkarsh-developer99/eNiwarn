@@ -1,0 +1,148 @@
+﻿@using eNiwarn.Domain.Entities.Common;
+@using eNiwarn.Domain.Entities.PP;
+﻿@using eNiwarn.Domain.Entities.User;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var EACList = ViewBag.EAC_PP_ViewDetail as List<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>;
+}
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div>
+            <div class="row">
+                <div class="col-lg-12 mb-4 order-0">
+                    <div class="card p-4">
+                        <h2 class="headingH2">Application Scheduled for EAC </h2>
+                        <div class="col-sm-12 col-md-12">
+                            <div class="text-center">
+                                <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                                    <thead>
+                                        <tr class="bg-primary">
+                                            <th class="text-white">Sr No.</th>
+                                            <th class="text-white">App Code <br />App Number</th>
+
+                                            <th class="text-white">Project Name <br /> Proposal</th>
+                                            <th class="text-white">App Type <br />Quantam (KLD)</th>
+
+
+                                            <th class="text-white">Area Type Category <br />EAC Type</th>
+
+                                            <th class="text-white"> Stage <br />EAC Date</th>
+
+
+                                            <th class="text-white">Action</th>
+                                            <th class="text-white">EAC MOM File</th>
+
+
+                                        </tr>
+                                    </thead>
+
+
+                                    <tbody>
+                                        @{
+                                            int J = 1;
+                                        }
+                                        @foreach (var item in EACList)
+                                        {
+                                            <tr class="odd">
+                                                <td> @J</td> @{
+                                                    J++;
+                                                }
+                                                <td class="sorting_1">
+                                                    <i class="bx bxs-square-rounded draft"></i>
+                                                    @Html.DisplayFor(modelItem => item.ApplicationCode)<br />
+                                                    @Html.HiddenFor(modelItem => item.DecodeId)
+                                                    @Html.HiddenFor(modelItem => item.EAC_ActionHistory.Remarks)
+                                                    @Html.DisplayFor(modelItem => item.ApplicationNumber)
+                                                </td>
+                                                <td> @Html.DisplayFor(modelItem => item.ProjectName) <br />@Html.DisplayFor(modelItem => item.applicationPurpose.AppPurposeDesc)</td>
+
+
+                                                <td> @Html.DisplayFor(modelItem => item.applicationType.AppTypeDesc) <br />@Html.DisplayFor(modelItem => item.QuantumKLD) </td>
+
+
+                                                <td> @Html.DisplayFor(modelItem => item.AreaTypeCatDesc) <br />@Html.DisplayFor(modelItem => item.EAC_Types.EAC_Type)</td>
+
+                                                <td>
+                                                    @{
+                                                        if (item.EAC_Details.Actions != null)
+                                                        {
+                                                            if (item.EAC_Details.Actions.ToUpper() == "New".ToUpper())
+                                                            {
+                                                                <span class="bg-draft text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Details.Actions.ToUpper() == "Scheduled".ToUpper())
+                                                            {
+                                                                <span class="bg-scheduled text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Details.Actions.ToUpper() == "Rescheduled".ToUpper())
+                                                            {
+                                                                <span class="btn-prev text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Details.Actions.ToUpper() == "Decision".ToUpper())
+                                                            {
+                                                                <span class="bg-decision text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Details.Actions.ToUpper() == "ReviseReport".ToUpper())
+                                                            {
+                                                                <span class="bg-revise-report text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Details.Actions.ToUpper() == "EAC Reject".ToUpper())
+                                                            {
+                                                                <span class="bg-danger text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                            else if (item.EAC_Details.Actions.ToUpper() == "EAC Approve".ToUpper())
+                                                            {
+                                                                <span class="bg-submitted text-white p-1 rounded"> @Convert.ToString(item.EAC_Details.Actions) </span>
+                                                            }
+                                                        }
+                                                    }
+                                                    <br />
+                                                    @if (@Convert.ToDateTime(item.EAC_Schedule.EAC_Date).ToString("dd-MM-yyyy") != "01-01-0001")
+                                                    {
+                                                        @Convert.ToDateTime(item.EAC_Schedule.EAC_Date).ToString("dd-MM-yyyy")
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if ((item.EAC_ActionHistory.EAC_StageID == 2 && item.EAC_Action == 1) || (item.EAC_ActionHistory.EAC_StageID == 3 && item.EAC_Action == 3) || (item.EAC_ActionHistory.EAC_StageID == 2 && item.EAC_Action != 3))
+                                                    {
+                                                        string ButonText = "Accept / Reschedule";
+                                                        if (item.EAC_Details.EAC_Count == 0)
+                                                        {
+                                                            ButonText = "Accept / Regret";
+                                                        }
+                                                        @Html.ActionLink(ButonText, "EACScheduleResponse", new { ApplicationCode = item.DecodeId })
+                                                    }
+                                                  <br />
+                                                    <a href="@Url.Action("EACSummary", "ProfileDashboard", new { Area="",ApplicationCode = item.DecodeId  })">View</a>
+                                                </td>
+                                                <td>
+                                                    @if (@item.EAC_Details.EAC_MoM_FilePath != null)
+                                                    {
+                                                        <a id="@item.ApplicationCode" target="_blank" href="javascript:void(0)" onclick="OpenPdf1('@item.EAC_Details.EAC_MoM_FilePath','@item.ApplicationCode')">
+                                                            <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                                        </a>
+                                                    }
+                                                </td>
+
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    function OpenPdf1(fullPath, attachmentID) {
+        var url = "../../AppBasicDetails/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(attachmentID).href = url;
+    }
+</script>

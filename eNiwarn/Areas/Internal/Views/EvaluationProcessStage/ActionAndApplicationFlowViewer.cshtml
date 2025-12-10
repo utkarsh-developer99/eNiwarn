@@ -1,0 +1,422 @@
+﻿@model eNiwarn.Domain.Entities.PP.ApplicationBasicDetails
+@using eNiwarn.Domain.Entities.Internal
+@inject IHttpContextAccessor Accessor
+@inject eNiwarn.Infrastructure.Interface.Admin.Form.IFormApplicationBasicDetails _formApplicationBasicDetails;
+@inject eNiwarn.Infrastructure.Interface.Internal.IUnitOfinternal _internal;
+@inject eNiwarn.Infrastructure.Interface.Internal.IApplicationInvoiceAdjustAmount _internalAmout;
+
+@{
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+    if (Model != null)
+    {
+        ViewBag.ApplicationCode_ForPartial = Model.ApplicationCode;
+    }
+    var IsImposedPenality = false;
+    if (ViewBag.PenaltiesDatasIsImposed != null)
+    {
+        IsImposedPenality = ViewBag.PenaltiesDatasIsImposed;
+    }
+
+    var IsImposedExcessWD = Model.ExcessQuantumWDByAppCodes.Exists(x => x.ExcessQuantumKLD > 0);
+
+    var datas = ViewData["AppBasicDetails"] as eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+    var ModifiedOndata = datas.applicationProposedGWStructure?.StrModifiedOn ?? "";
+    var RecommendedChangeQuantum = ViewData["RecommendedChangeQuantumListReport"] as List<RecommendedQuantumKLD>;
+    bool IsRCQuantum = RecommendedChangeQuantum?.FirstOrDefault()?.IsQuantumChange ?? false;
+    var PenalityApplied = IsImposedPenality.ToString().ToLower();
+    var ExcessWD = IsImposedExcessWD.ToString().ToLower();
+    var countData = 0;
+    long appcode = datas.ApplicationCode;
+    var EAClog = await _formApplicationBasicDetails.EAC_Modification_Log(appcode, "EAC_LOGS");
+    var EAE = EAClog.ToList();
+    var ApplicationCode = ViewBag.ApplicationCode_ForPartial;
+    List<eNiwarn.Domain.Entities.Report.RaiseQueryReport> raiseQueries = new List<eNiwarn.Domain.Entities.Report.RaiseQueryReport>();
+    var result = await _internal.raiseQuery.GetRaiseQueryReportByAppCode(ApplicationCode);
+    raiseQueries = result.Item1;
+    var importReceipt = await _internalAmout.InvoicePaymentDetails_Import(Model.ApplicationCode);
+    var importAppRecipt = importReceipt.Item1.Count();
+}
+<link href="~/css/common.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/PdfDownloadSections.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/internaldashboard.css" rel="stylesheet" asp-append-version="true" />
+<style>
+    .accordion-none::after {
+        display: none;
+    }
+</style>
+
+<div class="my-3" id="mh100">
+    <div class="container-xxl">
+        @* <h2 class="text-dark px-4 mt-2">Application Evaluation Form</h2> *@
+        <div class="card">
+            <div class="card-body">
+                <div class="container">
+                    <h2 class="headingH2">Application Details</h2>
+                </div>
+            </div>
+            <div class="row card-body py-2">
+                <div class="col-lg-12 showR px-0 pb-3">
+                    <div class="accordion mt-3 mx-3" id="accordionExample">
+                        <div class="card accordion-item">
+                            @if (Model != null)
+                            {
+                                <div class="row d-flex justify-content-between">
+                                    <div class="col-md-auto col-sm-4 col-6">
+                                        <label class="accordion-button collapsed accordion-none">Application Code : <span class="fw-600">@Model.ApplicationCode</span></label>
+                                    </div>
+                                    <div class="col-md-auto col-sm-4 col-6 text-end">
+                                        <label class="accordion-button collapsed accordion-none">Application Number : <span class="fw-600">@Model.ApplicationNumber</span></label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        @{
+                            if (Model.ApplicationStatus1 != 4)
+                            {
+                                <div class="card accordion-item outAccordian">
+                                    <h2 class="accordion-header" id="headingOne">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionOne" aria-expanded="true" aria-controls="accordionOne">
+                                            Application Summary
+                                        </button>
+                                    </h2>
+                                    <div id="accordionOne" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body p-0">
+                                            <div class="processingIndex" id="procesiingIndexDiv">
+                                                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/ProcessingIndex.cshtml")
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card accordion-item outAccordian">
+                                    <h2 class="accordion-header">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionPdf" aria-expanded="true" aria-controls="accordionPdf">
+                                            Attachments
+                                        </button>
+                                    </h2>
+
+                                    <div id="accordionPdf" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body p-0">
+                                            <div class="processingIndex" id="AttachmentsDiv">
+                                                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/Attachments.cshtml")
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card accordion-item outAccordian">
+                                    <h2 class="accordion-header" id="headingFour">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionFour" aria-expanded="false" aria-controls="accordionFour">
+                                            Application Movement History
+                                        </button>
+                                    </h2>
+                                    <div id="accordionFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            @await Html.PartialAsync("~/Areas/Internal/Views/Shared/ApplicationMovementHistory.cshtml")
+                                        </div>
+                                    </div>
+                                </div>
+                                @if (ViewBag.EACDatasummaryListCount > 0)
+                                {
+
+                                    <div class="card accordion-item outAccordian">
+                                        <h2 class="accordion-header" id="headingThree">
+                                            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionThree" aria-expanded="false" aria-controls="accordionThree">
+                                                EAC Summary
+                                            </button>
+                                        </h2>
+                                        <div id="accordionThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                                            <div class="accordion-body">
+                                                <div class="ApplicationRateCalculated" id="ApplicationRateCalculated">
+                                                    @await Html.PartialAsync("~/areas/internal/views/EACNEW/_EACSummary.cshtml")
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                @if (EAE.Count > 0)
+                                {
+                                    <div class="card accordion-item outAccordian">
+                                        <h2 class="accordion-header" id="headingThree">
+                                            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionThree" aria-expanded="false" aria-controls="accordionThree">
+                                                EAC Modification Log
+                                            </button>
+                                        </h2>
+                                        <div id="accordionThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionThree">
+                                            <div class="accordion-body">
+                                                <div class="ApplicationRateCalculated" id="ApplicationRateCalculated">
+                                                    @await Html.PartialAsync("~/areas/internal/views/EACNEW/_EACLogDetails.cshtml", new eNiwarn.Models.CommonForPartial { ApplicationCode = Model.ApplicationCode })
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                @if (raiseQueries != null)
+                                {
+                                    <div class="card accordion-item outAccordian">
+                                        <h2 class="accordion-header" id="headingFive">
+                                            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionFive" aria-expanded="false" aria-controls="accordionFive">
+                                                Raise Query
+                                            </button>
+                                        </h2>
+                                        <div id="accordionFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#accordionExample">
+                                            <div class="accordion-body">
+                                                @await Html.PartialAsync("~/Views/Shared/_RaiseQueryForReport.cshtml")
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                @if (PenalityApplied == "true" || ExcessWD == "true" || IsRCQuantum == true || (!string.IsNullOrWhiteSpace(ModifiedOndata)))
+                                {
+                                    <div class="card accordion-item outAccordian">
+                                        <h2 class="accordion-header" id="headingTwoSix">
+                                            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwoSix" aria-expanded="false" aria-controls="accordionTwoSix">
+                                                Evaluation Form Details
+                                            </button>
+                                        </h2>
+                                        <div id="accordionTwoSix" class="accordion-collapse collapse" aria-labelledby="headingTwoSix" data-bs-parent="#accordionExample">
+                                            <div class="accordion-body">
+                                                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_partialViewFormEvaluvationOfficerDetails.cshtml")
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+
+                                <div class="card accordion-item outAccordian">
+                                    <h2 class="accordion-header" id="headingGenerateNOC">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionGenerateNOC" aria-expanded="false" aria-controls="accordionGenerateNOC">
+                                            NOC Preview
+                                        </button>
+                                    </h2>
+                                    <div id="accordionGenerateNOC" class="accordion-collapse collapse" aria-labelledby="headingGenerateNOC" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body table-responsive">
+                                            @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_Generate_NOCView.cshtml")
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @if (Model.ApplicationPurposeCode == 2)
+                                {
+                                    <div class="card accordion-item outAccordian">
+                                        <h2 class="accordion-header" id="headingEight">
+                                            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionEight" aria-expanded="false" aria-controls="accordionEight">
+                                                Self Inspection
+                                            </button>
+                                        </h2>
+                                        <div id="accordionEight" class="accordion-collapse collapse" aria-labelledby="headingEight" data-bs-parent="#accordionExample">
+                                            <div class="accordion-body p-0">
+                                                <div class="ptable2">
+                                                    @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_PartialViewSelfInspection.cshtml")
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    // @if (ViewBag.NOCAPChangeHistoryForOfficeChangeListCount != null && ViewBag.NOCAPChangeHistoryForOfficeChangeListCount != 0)
+                                    //                                {
+
+                                    //                                    <div class="card accordion-item outerDiv">
+                                    //                                        <h2 class="accordion-header" id="headingTwoNine">
+                                    //                                            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwoNine" aria-expanded="false" aria-controls="accordionTwoNine">
+                                    //                                                NOCAP Change Verification History For Office Change Details
+                                    //                                            </button>
+                                    //                                        </h2>
+                                    //                                        <div id="accordionTwoNine" class="accordion-collapse collapse" aria-labelledby="headingTwoNine" data-bs-parent="#accordionExample">
+                                    //                                            <div class="accordion-body p-0">
+                                    //                                                <div class="ptable2">
+                                    //                                                    @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_partialViewNOCAPChangeVerificationHistory.cshtml")
+
+                                    //                                                </div>
+                                    //                                            </div>
+                                    //                                        </div>
+                                    //                                    </div>
+
+
+                                    //                                }
+                                    @if (ViewBag.NOCAP_NocapNOCFilePathID != null)
+                                    {
+                                        <div class="card accordion-item outAccordian">
+                                            <h2 class="accordion-header" id="headingSeven1">
+                                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionSeven1" aria-expanded="false" aria-controls="accordionSeven1">
+                                                    Old NOC Uploaded By PP
+                                                </button>
+                                            </h2>
+                                            <div id="accordionSeven1" class="accordion-collapse collapse" aria-labelledby="headingSeven1" data-bs-parent="#accordionExample">
+                                                <div class="accordion-body">
+                                                    @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_OldNocPreview.cshtml")
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                    @if (@Model.RefNOCNumber != "" && @Model.RefNOCNumber != null)
+                                    {
+                                        <div class="card accordion-item outAccordian">
+
+                                            <h2 class="accordion-header" id="headingNineTwo">
+                                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionNineTwo" aria-expanded="false" aria-controls="accordionNineTwo">
+                                                    NOCAP Pending Charges
+                                                </button>
+                                            </h2>
+                                            <div id="accordionNineTwo" class="accordion-collapse collapse" aria-labelledby="headingNineTwo" data-bs-parent="#accordionExample">
+                                                <div class="accordion-body p-0">
+                                                    <div class="ptable2">
+                                                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_PartialViewNOCAPPendingCharge.cshtml")
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        @if (@Model.IsAvailRebate == true)
+                                        {
+                                            <div class="card accordion-item outAccordian">
+                                                <h2 class="accordion-header" id="headingNineOne">
+                                                    <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionNineOne" aria-expanded="false" aria-controls="accordionNineOne">
+                                                        Site Inspection
+                                                    </button>
+                                                </h2>
+                                                <div id="accordionNineOne" class="accordion-collapse collapse" aria-labelledby="headingNineOne" data-bs-parent="#accordionExample">
+                                                    <div class="accordion-body p-0">
+                                                        <div class="ptable2 siteInsParent">
+                                                            @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_PartialViewSiteInspection.cshtml")
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+
+                                    }
+
+                                }
+                                else
+                                {
+                                    // @if (ViewBag.raisequerydetailCount > 0)
+                                    // {
+                                    //     <div class="card accordion-item">
+                                    //         <h2 class="accordion-header" id="headingFive">
+                                    //             <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionFive" aria-expanded="false" aria-controls="accordionFive">
+                                    //                 Raise Query History
+                                    //             </button>
+                                    //         </h2>
+                                    //         <div id="accordionFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#accordionExample">
+                                    //             <div class="accordion-body">
+                                    //                 @await Html.PartialAsync("~/Areas/Internal/Views/Shared/RaiseQueryResponse.cshtml")
+                                    //             </div>
+                                    //         </div>
+                                    //     </div>
+                                    // }
+                                }
+
+                                @if (ViewBag.PaymentDetailsRecord != null && ViewBag.PaymentDetailsRecord.Count > 0)
+                                {
+                                    <div class="card accordion-item outAccordian">
+                                        <h2 class="accordion-header">
+                                            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#applicationReceiptsPdf" aria-expanded="false" aria-controls="applicationReceiptsPdf">
+                                                Application Invoice & Receipt Details
+                                            </button>
+                                        </h2>
+                                       
+                                        <div id="applicationReceiptsPdf" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                                            <div class="accordion-body p-0">
+                                                <div class="processingIndex" id="AttachmentsDiv">
+                                                    @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_Application_Receipt_Details.cshtml", new eNiwarn.Models.CommonForPartial { ApplicationCode = Model.ApplicationCode })
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                @*   <div class="card accordion-item outAccordian">
+                        <h2 class="accordion-header" id="headingSev">
+                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionSev" aria-expanded="false" aria-controls="accordionSev">
+                        NOCAP Charge Verification Movement History
+                        </button>
+                        </h2>
+                        <div id="accordionSev" class="accordion-collapse collapse" aria-labelledby="headingSev" data-bs-parent="#accordionExample">
+                        <div class="accordion-body" id="NOCAP_chargeVerification">
+                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_NocapChargeVerification.cshtml")
+                        </div>
+                        </div>
+                        </div>*@
+                            }
+                            else
+                            {
+                                <div class="card accordion-item outAccordian">
+                                    <h2 class="accordion-header" id="headingSix">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionSix" aria-expanded="false" aria-controls="accordionSix">
+                                            Exemption Certificate Preview
+                                        </button>
+                                    </h2>
+                                    <div id="accordionSix" class="accordion-collapse collapse" aria-labelledby="headingSix" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body table-responsive">
+                                            @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_Generate_ExemptionCertificate.cshtml")
+                                        </div>
+                                    </div>
+                                </div>
+                                @* // <div class="card accordion-item outAccordian">
+                        //     <h2 class="accordion-header" id="headingSev">
+                        //         <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionSev" aria-expanded="false" aria-controls="accordionSev">
+                        //             NOCAP Charge Verification Movement History
+                        //         </button>
+                        //     </h2>
+                        //     <div id="accordionSev" class="accordion-collapse collapse" aria-labelledby="headingSev" data-bs-parent="#accordionExample">
+                        //         <div class="accordion-body" id="NOCAP_chargeVerification">
+                        //             @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_NocapChargeVerification.cshtml")
+                        //         </div>
+                        //     </div>
+                        // </div>*@
+                            }
+                            @if (countData != 0)
+                            {
+                                <div class="card accordion-item outAccordian">
+                                    <h2 class="accordion-header">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#additionalAttId" aria-expanded="false" aria-controls="applicationReceiptsPdf">
+                                            Additional Attachment
+                                        </button>
+                                    </h2>
+
+                                    <div id="additionalAttId" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body p-0">
+                                            <div class="processingIndex" id="AdditinalId">
+                                                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_Additional_Attachment.cshtml")
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            @if (importAppRecipt > 0)
+                            {
+                                <div class="card accordion-item outAccordian">
+                                    <h2 class="accordion-header">
+                                        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#applicationImport" aria-expanded="false" aria-controls="applicationImport">
+                                            Rejected Import Application Invoice & Receipt Details
+                                        </button>
+                                    </h2>
+
+                                    <div id="applicationImport" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body p-0">
+                                            <div class="processingIndex" id="ImportApplication">
+                                                @await Html.PartialAsync("~/Areas/Internal/Views/Shared/_Import_Application_Receipt_Details.cshtml", new eNiwarn.Models.CommonForPartial { ApplicationCode = Model.ApplicationCode })
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                      
+                    </div>
+                    <iframe class="my-2" src="" name="iframe_a" id="iframe_a" height="100%" width="100%" title="Iframe Example"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/lib/pdf/html2pdf.bundle.min.js"></script>
+<script src="~/lib/pdf/jspdf.umd.min.js"></script>
+<script src="~/lib/pdf/html2canvas.min.js"></script>
+<script src="~/js/pdfdownloadsections.js"></script>

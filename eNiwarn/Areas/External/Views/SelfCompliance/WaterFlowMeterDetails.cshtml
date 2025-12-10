@@ -1,0 +1,445 @@
+﻿ @model eNiwarn.Domain.Entities.PP.SelfCompliance.WorkFlowMeterDetails
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var WFM_Data = ViewBag.ListOfWorkFlowDetail as List<eNiwarn.Domain.Entities.PP.SelfCompliance.WorkFlowMeterDetails>;
+    var IsDisabledCon = (Model.Mode == "VIEW") ? "disableInput" : "";
+    var IsDisabledbtn = (Model.Mode == "VIEW") ? "disabled" : "";
+
+    var BgGrayClass = (Model.Mode == "VIEW") ? "bggray" : "";
+    var ButtonDisable = (Model.WFMInstalledNos == null || Model.WFMInstalledNos == WFM_Data.Count()) ? "disabled" : "";
+    var NextButtonDisable = (Model.WFMInstalledNos == WFM_Data.Count()) ? true : false;
+    if (Model.WFMInstalledNos == null)
+    {
+        ButtonDisable = "disabled";
+        NextButtonDisable = false;
+    }
+
+}
+<style>
+    .disableInput {
+        pointer-events: none;
+    }
+
+    .icon-container {
+        margin-top: 0px; /* Adjust margin as needed */
+    }
+</style>
+
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+
+                        <div class="container">
+                            @using (Html.BeginForm("UpsertWorkFlowMeterDetails", "SelfCompliance", FormMethod.Post, new { id = "Id_FormPost_SCDetail", enctype = "multipart/form-data" }))
+                            {
+                                <h2 class="headingH2">Water Flow Meter Details</h2> 
+                                <p><strong>Note:</strong> <span style="color:#673ab7">Please Enter the Detail of all the Water Flow Meter. <a href="~/pdf/steps_geotagged_photos.pdf" target="_blank" class="menu-link"> For information regarding GeoTag Photos please refer Help Menu.</a></span></p>
+                                
+                                <div class="row">
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="MeterID">NUMBER OF FLOW METER INSTALLED </label>
+                                        @Html.EditorFor(model => model.WFMInstalledNos, new { htmlAttributes = new { @class = "form-control bggray", type = "text", disabled = "disabled" } })
+                                    </div>
+
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="MeterID">Station Code/Meter Id <span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.MeterID, new { htmlAttributes = new { @class = "form-control ", type = "text" } })
+                                        @Html.ValidationMessageFor(model => model.MeterID, "", new { @class = "text-danger" })
+                                    </div>
+                                    @Html.HiddenFor(model => model.WellPurpose, new { id = "hdnWellPurpose" })
+
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label" for="TypeOfAbstStructCode">Well Type</label><span class="text-danger">*</span>
+                                        @Html.DropDownListFor(model => model.TypeOfAbstStructCode, new SelectList(ViewBag.AllTypeOfAbstractionStructure, "TypeOfAbstStructCode", "TypeOfAbstStructDesc"), "- -Select- - ", new { @class = "form-select" })
+                                        @Html.ValidationMessageFor(model => model.TypeOfAbstStructCode, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label" for="LiftingDeviceCode">Lifting Device</label><span class="text-danger">*</span>
+                                        @Html.DropDownListFor(model => model.LiftingDeviceCode, new SelectList(ViewBag.AllLiftingDevice, "LiftingDeviceCode", "LiftingDeviceDesc"), "- -Select- - ", new { @class = "form-select" })
+                                        @Html.ValidationMessageFor(model => model.LiftingDeviceCode, "", new { @class = "text-danger" })
+                                    </div>
+
+
+
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label" for="AquiferTypeCode">Aquifer Type</label><span class="text-danger">*</span> <a href="~/pdf/aquifer_atlas.pdf" target="_blank"><i class='bx bx-info-circle'></i></a>
+                                        @Html.DropDownListFor(model => model.AquiferTypeCode, new SelectList(ViewBag.AllAquiferType, "AquiferTypeCode", "AquiferType"), "- -Select- - ", new { @class = "form-select" })
+                                        @Html.ValidationMessageFor(model => model.AquiferTypeCode, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label" for="PrincipalAquiferCode">Principal Aquifer</label><span class="text-danger">*</span> <a href="~/pdf/aquifer_atlas.pdf" target="_blank"><i class='bx bx-info-circle'></i></a>
+                                        @Html.DropDownListFor(model => model.PrincipalAquiferCode, new SelectList(ViewBag.AllPrincipalAquifer, "PrincipalAquiferCode", "PrincipalAquifer"), "- -Select- - ", new { @class = "form-select" })
+                                        @Html.ValidationMessageFor(model => model.PrincipalAquiferCode, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label" for="MajorAquiferCode">Major Aquifer</label><span class="text-danger">*</span> <a href="~/pdf/aquifer_atlas.pdf" target="_blank"><i class='bx bx-info-circle'></i></a>
+                                        @Html.DropDownListFor(model => model.MajorAquiferCode, new SelectList(ViewBag.AllMajorAquifer, "MajorAquiferCode", "MajorAquifer"), "- -Select- - ", new { @class = "form-select", })
+                                        @Html.ValidationMessageFor(model => model.MajorAquiferCode, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label for="DrillingAgencyDetails" class="form-label"> Drilling Agency Details <span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.DrillingAgencyDetails, new { htmlAttributes = new { @class = "form-control", type = "text", } })
+                                        @Html.ValidationMessageFor(model => model.DrillingAgencyDetails, "", new { @class = "text-danger" })
+                                    </div>
+
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="DataLoggerID">Data Logger Id <span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.DataLoggerID, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+                                        @Html.ValidationMessageFor(model => model.DataLoggerID, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="WFMInstallationDate">Installation Date <span class="text-danger">*</span></label>
+                                        @Html.EditorFor(model => model.WFMInstallationDate, new { htmlAttributes = new { @class = "form-control datepicker", type = "text", placeholder = "dd/mm/yyyy", id = "dtpWFMInstallationDate", } })
+                                        @Html.HiddenFor(model => model.WFMInstallationDate, new { id = "dtpWFMInstallationDate" })
+                                        @Html.ValidationMessageFor(model => model.WFMInstallationDate, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label for="GeoTaggedPhoto" class="form-label"> Geotagged Photo  <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            @Html.TextBoxFor(model => model.GeoTaggedPhoto, "", new { @class = "form-control", type = "file", id = "GeoTaggedPhoto", onchange = "return OnGeoTaggedFileUpload(this);" })
+                                            @if (Model.WFMID != new Guid())
+                                            {
+                                                <a id="GeotaggedPhoto_Icon" target="_blank" onclick="OpenPdf('@Model.GeoTaggedPhotoPath','GeotaggedPhoto_Icon')">
+                                                    <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                        @Html.ValidationMessageFor(model => model.GeoTaggedPhoto, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label for="DataFilePdf" class="form-label">Data File (Pdf) <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            @Html.TextBoxFor(model => model.DataFilePdf, "", new { @class = "form-control", type = "file", id = "DataFilePdf", onchange = "return OnPdfFileUpload(this);" })
+                                            @if (Model.WFMID != new Guid() && Model.DataFilePdfPath != null && Model.DataFilePdfPath != "")
+                                            {
+                                                <a target="_blank" href="javascript:void(0)" onclick="OpenPdf('@Model.DataFilePdfPath','DataFilePdfPath_1')" id="DataFilePdfPath_1">
+                                                    <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                        @Html.ValidationMessageFor(model => model.DataFilePdf, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label for="DataFileExcel" class="form-label">Data File (Excel or Csv) <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            @Html.TextBoxFor(model => model.DataFileExcel, "", new { @class = "form-control", id = "DataFileExcel", type = "file", onchange = "return OnExcelFileUpload(this);" })
+                                            @if (Model.WFMID != new Guid() && Model.DataFileExcelPath != null && Model.DataFileExcelPath != "")
+                                            {
+                                                <a target="_blank" href="javascript:void(0)" onclick="OpenPdf('@Model.DataFileExcelPath','DataFileExcelPath_1')" id="DataFileExcelPath_1">
+                                                    <i class="bx bxs-file" style="font-size: 30px;color:red"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                        @Html.ValidationMessageFor(model => model.DataFileExcel, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <label class="form-label" for="Remarks">Remarks</label>
+                                        @Html.EditorFor(model => model.Remarks, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+                                        @*   @Html.ValidationMessageFor(model => model.Remarks, "", new { @class = "text-danger" }) *@
+                                    </div>
+                                    <div class="col-lg-4 mb-3">
+                                        <button type="submit" class="btn btn-primary mt-4" name="SaveDraft" value="Submit" @ButtonDisable @IsDisabledbtn> Add To List</button>
+                                        <a href="@Url.Action("WaterFlowMeterDetails", "SelfCompliance" ,new { Area = "External" , ACode = Model.DecodeId })" title="View record" class="btn btn-danger mt-4" id="btnReset">
+                                            Reset
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Meter ID</th>
+                                                    <th>Well Type</th>
+                                                    <th>WFMInstallationDate</th>
+                                                    <th>GeoTagged Image</th>
+                                                    <th>Latitude</th>
+                                                    <th>Longitude</th>
+                                                    <th>View</th>
+                                                    <th>Delete</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @{
+                                                    if (WFM_Data != null)
+                                                    {
+                                                        int Counter = 1;
+                                                        foreach (var item in WFM_Data)
+                                                        {
+                                                            <tr>
+                                                                <td>@(Counter++)</td>
+                                                                <td>@item.MeterID</td>
+                                                                <td>@item.TypeOfAbstStructDesc</td>
+                                                                <td>@item.WFMInstallationDate.ToString("dd-MM-yyyy") </td>
+                                                                <td>
+                                                                    @{
+                                                                        var GTPhoto = "groundWaterPhoto" + Counter;
+                                                                    }
+                                                                    @if (item.GeoTaggedPhotoPath != null && item.GeoTaggedPhotoPath != "")
+                                                                    {
+                                                                        <a id="@GTPhoto" href="javascript:void(0)" target="_blank"
+                                                                           onclick="OpenPdf('@item.GeoTaggedPhotoPath','@GTPhoto')">
+                                                                            <i class="bx bxs-file-image" style="font-size: 30px;color:red"></i>
+                                                                        </a>
+                                                                        <span class="d-block text-dark"></span>
+                                                                    }
+                                                                </td>
+                                                                <td>@item.Latitude</td>
+                                                                <td>@item.Longitude</td>
+                                                                <td>
+                                                                    <a href="@Url.Action("WaterFlowMeterDetails", "SelfCompliance" ,new { Area = "External" , ACode = item.DecodeId,WFMID=item.WFMID,Mode="VIEW" })" title="View record" class="btn btn-warning">
+                                                                        View
+                                                                    </a>
+                                                                </td>
+                                                                <td>
+                                                                    <a href="@Url.Action("DeleteWorkFlowMeterDetails", "SelfCompliance" ,new { Area = "External" ,WFMID=item.WFMID,AppCode=item.AppCode })" title="Delete record" class="btn btn-danger" new { onclick="return confirm('Are you sure want to delete this data?')" }">
+                                                                        Delete
+                                                                    </a>
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                }
+
+                                            </tbody>
+
+                                        </table>
+                                    </div>
+                                </div>
+
+                                @Html.HiddenFor(model => model.WFMID)
+                                @Html.HiddenFor(model => model.SelfComplianceID)
+                                @Html.HiddenFor(model => model.AppCode)
+                                @Html.HiddenFor(model => model.StateCode)
+                            }
+                            <div class="row">
+                                <div>
+                                    @if (Model.SelfComplianceID != new Guid())
+                                    {
+
+                                        @using (Html.BeginForm("GoToNextPageFromWFM", "SelfCompliance", FormMethod.Post, new { id = "Id_FormPostSubmit" }))
+                                        {
+                                            @Html.HiddenFor(model => model.WFMID)
+                                            @Html.HiddenFor(model => model.SelfComplianceID)
+                                            @Html.HiddenFor(model => model.AppCode)
+                                            @Html.HiddenFor(model => model.StateCode)
+                                            <div class="my-3 text-end">
+                                                <button type="submit" class="btnNext btn-prev" name="SaveDraft" value="Prev" id="btnPrevious">Prev</button>
+                                                <button type="submit" class="btnNext btn-draft" name="SaveDraft" value="Save">Save Draft</button>
+                                                <button type="submit" class="btnNext btn-next" name="SaveDraft" value="Next">Next</button>
+                                            </div>
+                                        }
+
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- / Content -->
+</div>
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        if ('@Html.Raw(Model.Mode)' == 'VIEW') {
+            swal('Info!', 'View Details on Fields', 'info');
+
+        }
+        if ('@Html.Raw(Model.WFMID)' == '00000000-0000-0000-0000-000000000000') {
+            $("#btnReset").hide();
+        } else {
+            $("#btnReset").show();
+        }
+
+
+        $('#example').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap", // full_numbers
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false, //hide pagination
+            "bFilter": false, //hide Search bar
+            "bInfo": false,// hide showing entries
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+            //"order": [[4, "desc"]]
+        });
+        $("#hdnWellPurpose").val("GW Extraction");
+        $("#txtWellPurpose").val("GW Extraction");
+
+        // swal.close();
+
+    });
+
+    $("#dtpWFMInstallationDate").datepicker({
+        dateFormat: 'dd/mm/yy',//check change
+        changeMonth: true,
+        changeYear: true,
+        maxDate: -1,
+    });
+
+    var WFMID_D = '@Html.Raw(Model.WFMID)';
+    if (WFMID_D == '' || WFMID_D == null || WFMID_D == '00000000-0000-0000-0000-000000000000') {
+        $("#dtpWFMInstallationDate").val('');
+    } else {
+
+    }
+
+    function OnGeoTaggedFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedGeoTaggedPhoto", "SelfInspection")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.messsageD, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+
+    function OnPdfFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckedPDF", "SelfInspection")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.messsageD, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+
+    function OnExcelFileUpload(e) {
+        let files = $("#" + e.id).prop('files');
+        let FileNameCheck = '';
+        var attachment = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            attachment.append("FileName", files[i]);
+            FileNameCheck = files[i];
+        }
+        if (FileNameCheck != '') {
+            $.ajax({
+                url: '@Url.Action("CheckExcelOrCsv", "SelfInspection")',
+                type: "POST",
+                data: attachment,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.result == 'false') {
+                        $("#" + e.id).val('');
+                        swal('Error!', response.messsageD, 'error');
+                        return false;
+                    } else {
+                        return true;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#" + e.id).val('');
+                    swal('Error!', "Something went wrong" + status, 'error');
+                    return false;
+                }
+            });
+        }
+        else {
+            $("#" + e.id).val('');
+            swal('Error!', "File not found", 'error');
+            return false;
+        }
+    };
+
+    var IsButtonClick = false;
+    $('#btnPrevious').on('click', function (e) {
+        IsButtonClick = true;
+    });
+
+    $('#Id_FormPostSubmit').on('submit', function (e) {
+        if (!IsButtonClick) {
+            if ($("#WFMInstalledNos").val() == null || $("#WFMInstalledNos").val() == "" || $("#WFMInstalledNos").val() == 0) {
+                swal('Error!', "Please Provide Number of Flow Meter Installed First.", 'error');
+                e.preventDefault();
+                return false;
+            } else {
+                if ('@Html.Raw(NextButtonDisable)'.toLowerCase() === "false") {
+                    swal('Error!', "Fill Details of all Installed Flow Meter.", 'error');
+                    e.preventDefault();
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        }
+    });
+
+
+    function OpenPdf(fullPath, attachmentID) {
+        var url = "../../SelfCompliance/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(attachmentID).href = url;
+    }
+
+</script>

@@ -1,0 +1,148 @@
+﻿@using eNiwarn.Domain.Entities.User;
+@inject eNiwarn.Infrastructure.Interface.IUnitOfWork _unitOfWork;
+@model IEnumerable<eNiwarn.Domain.Entities.PP.UserHelpDesk>
+@{
+	ViewBag.Title = "Home";
+	Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+	var Query = ViewBag.PageView;
+}
+<style>
+	.MutilneHeight {
+		height: 100%;
+	}
+
+	.card .table thead th {
+		max-width: none;
+	}
+</style>
+<div class="content-wrapper">
+	<div class="container-xxl flex-grow-1 container-p-y">
+		<div class="row">
+			<div class="col-lg-12 mb-4 order-0">
+
+				<div class="card p-4">
+					<h2 class="headingH2">Issue Reporting Dashboard</h2>
+					<div class="header-elements layoutUserHeader1 mb-3">
+						<div class="row btn-cards internalCards header-elements topFilter ">
+							<div class="col-lg-3">
+								<div class="card bg-primary text-white mb-3">
+									<div class="text-center">
+										<a href="@Url.Action("UserQueryCreate", "Reports")" class="text-white acard cursor-pointer">
+											Create Ticket <i class="float-end countIcon"></i>
+										</a>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-3">
+								<div class="card bg-draft text-white mb-3">
+									<div class="text-center">
+										<a href="@Url.Action("GetAllApplication", "Reports", new { Query = "PP_INBOX" })" class="text-white acard cursor-pointer">
+											Inbox <i class="float-end countIcon" id="DraftsApp">@ViewData["PPInbox"]</i>
+											@{
+												int issueCount = Convert.ToInt32(ViewData["PPInbox"]);
+												if (issueCount != 0)
+												{
+													<i class='si bx bxs-bell'></i>
+												}
+											}
+										</a>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-3">
+								<div class="card bg-submitted text-white mb-3">
+									<div class="text-center">
+										<a href="@Url.Action("GetAllApplication", "Reports", new { Query = "PP_OUTBOX" })" class="text-white acard cursor-pointer">
+											Outbox  <i class="float-end countIcon">@ViewData["PPOutbox"]</i>
+										</a>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-3">
+								<div class="card bg-completed btn-next text-white mb-3">
+									<div class="text-center">
+										<a href="@Url.Action("GetAllApplication", "Reports", new { Query = "PP_Resolved" })" class="text-white acard cursor-pointer">
+											Resolved <i class="float-end countIcon">@ViewData["PP_Resolved"]</i>
+										</a>
+									</div>
+								</div>
+							</div>
+						</div>
+
+
+						<div class="table-responsive">
+							<table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+								<h2 class="headingH2">
+									@(Query == "PP_OUTBOX" ? "Outbox"
+															: Query == "PP_Resolved" ? "Resolved"
+																		: "Inbox")
+								</h2>
+								<thead>
+									<tr class="bg-primary">
+										<th class="text-white" style="width: 5%;">Sr No.</th>
+										<th class="text-white" style="width: 15%;">Application Code<br />Ticket <br /> Issue Name</th>
+										<th class="text-white" style="width: 10%;">Query Date</th>
+										<th class="text-white" style="width: 65%;">Remark</th>
+										<th class="text-white" style="width: 3%;"> Attachment<br /> View</th>
+										<th class="text-white" style="width: 2%;">Action</th>
+									</tr>
+								</thead>
+								<tbody>
+									@{
+										int J = 1;
+									}
+									@foreach (var item in Model)
+									{
+										<tr>
+											<td>@J</td>
+											@{
+												J++;
+											}
+											<td>
+												AppCode:<strong>@Html.DisplayFor(m => item.ApplicationCode)</strong>
+												<br />Ticket: <strong> @Html.DisplayFor(m => item.IssueTicketId)</strong>
+												<br />Query:<strong>@Html.DisplayFor(m => item.IssueName)</strong>
+											</td>
+											<td>@Convert.ToDateTime(item.QueryDate).ToString("dd-MM-yyyy")</td>
+											<td>@Html.TextAreaFor(model => item.Remark, new { @class = "form-control  bggray DisableOnNo MutilneHeight", rows = "6", disabled = "disabled", required = "required" })</td>
+											<td>
+												@if (!string.IsNullOrEmpty(item.FilePath))
+												{
+													<a id="@item.Id" target="_blank" href="javascript:void(0)" onclick="OpenPdf('@item.FilePath','@item.Id')">
+														<i class="bx bxs-file-pdf" style="font-size: 46px; color: red"></i>
+													</a>
+												}
+											  <br />
+												<a target="_blank"  href="@Url.Action("ViewUserdetailPP", "Reports", new { id = item.Id,CategoryId=item.CategoryId })" class="btn btn-sm btn-primary me-2">View</a>
+											</td>
+											@if (item.ActionId == 3 || item.ActionId == 4)
+											{
+												<td>
+													<div class="d-flex">
+														<a href="@Url.Action("ReplyByPP", "Reports", new { id = item.Id })" class="btn btn-sm btn-primary me-2">Process</a>
+													</div>
+												</td>
+											}
+											else
+											{
+												<td>@Html.DisplayFor(m => item.Status)</td>
+											}
+
+										</tr>
+									}
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div>
+			</div>
+		</div>
+		<script type="text/javascript">
+			function OpenPdf(filePath,id) {
+				var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(filePath);
+				document.getElementById(id).href = url;
+			}
+		</script>
+

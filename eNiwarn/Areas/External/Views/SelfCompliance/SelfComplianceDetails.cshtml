@@ -1,0 +1,388 @@
+﻿@using eNiwarn.Domain.Entities.PP;
+@model eNiwarn.Domain.Entities.PP.SelfCompliance.SelfComplianceDetail
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var RdiobuttonData = ViewBag.WhetherWFMInstalledData as List<eNiwarn.Domain.Entities.Common.CommonChar>;
+    var GW_DataBreakup = ViewBag.BreakupGWRquirement as ApplicationWaterRequirements;
+    var Counter = 1;
+}
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <div class="card-body">
+            <!-- Basic Layout & Basic with Icons -->
+            <div class="row bg-f9">
+                <div class="col-xl">
+                    <div class="mb-4">
+                        @using (Html.BeginForm("UpsertSelfCompliance", "SelfCompliance", FormMethod.Post, new { id = "Id_FormPost_SCDetail" }))
+                        {
+                            <div class="container">
+                                <h2 class="headingH2">Self Compliance for NOC Conditions (Phase-1)</h2>
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Application Details</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="ProjectName">Project Name</label>
+                                            @Html.EditorFor(model => model.ProjectName, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="AppCode">Application Code</label>
+                                            @Html.EditorFor(model => model.AppCode, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="ApplicationNumber">Application Number</label>
+                                            @Html.EditorFor(model => model.ApplicationNumber, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="NOCNumber">NOC Number</label>
+                                            @Html.EditorFor(model => model.NOCNumber, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="NOCNumber">NOC Valid From</label>
+                                            @Html.EditorFor(model => model.NOCStartDate, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="NOCNumber">NOC Valid To</label>
+                                            @Html.EditorFor(model => model.NOCEndDate, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="ApplicationTypeName">Application Type</label>
+                                            @Html.EditorFor(model => model.ApplicationTypeName, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="AppSubTypeName">App SubType</label>
+                                            @Html.EditorFor(model => model.AppSubTypeName, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="ExistingGWStructureCount">Existing Structures as per NOC</label>
+                                            @Html.EditorFor(model => model.ExistingGWStructureCount, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="ProposedGWStructureCount">Proposed Structures as per NOC</label>
+                                            @Html.EditorFor(model => model.ProposedGWStructureCount, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="StructureCount">Total Structures as per NOC</label>
+                                            @Html.EditorFor(model => model.StructureCount, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+                                        @if (Model.ApplicationTypeCode == 4)
+                                        {
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="NoOfMinePitsExisting">Existing No Of Mine Pits as per NOC</label>
+                                                @Html.EditorFor(model => model.NoOfMinePitsExisting, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="NoOfMinePitsProposed">Proposed No Of Mine Pits as per NOC</label>
+                                                @Html.EditorFor(model => model.NoOfMinePitsProposed, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+                                            <div class="col-lg-4 mb-3">
+                                                <label class="form-label" for="TotalNoOfMinePits">Total No Of Mine Pits as per NOC</label>
+                                                @Html.EditorFor(model => model.TotalNoOfMinePits, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                            </div>
+                                        }
+
+
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="QuantumTotalPerDay">Daily Ground Water Quantum (KLD)</label>
+                                            @Html.EditorFor(model => model.QuantumTotalPerDay, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="AnnualQuantum">Annual Ground Water Quantum (KLY)</label>
+                                            @Html.EditorFor(model => model.AnnualQuantum, new { htmlAttributes = new { @class = "form-control bggray", disabled = "disabled", type = "text" } })
+                                        </div>
+
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12">
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                <th>#</th>
+                                                <th>Activity</th>
+                                                <th>NO. OF OPERATIONAL DAYS IN A YEAR </th>
+                                                <th>EXITING QUANTUM (M3 /DAY) </th>
+                                                <th>EXITING QUANTUM (M3 /YEAR)</th>
+                                                <th>PROPOSED QUANTUM (M3 /DAY)</th>
+                                                <th>PROPOSED QUANTUM (M3 /YEAR)</th>
+                                                <th>TOTAL QUANTUM (M3 /DAY)</th>
+                                                <th>TOTAL QUANTUM (M3 /YEAR)</th>
+                                                </thead>
+
+                                                <tbody>
+                                                    <tr>
+                                                        <td colspan="9"><h5 class="text-primary mb-0 text-center">Net Ground Water Requirement (C)</h5></td>
+                                                    </tr>
+                                                    @if (GW_DataBreakup != null)
+                                                    {
+                                                        @foreach (var item in GW_DataBreakup.GroundWaterRequirement.OrderBy(x => x.SortOrder))
+                                                        {
+                                                            <tr>
+                                                                <td>@Counter</td>
+                                                                <td>
+                                                                    <label class="col-form-label RequirementWaterRequirementActivityName">@item.WaterRequirementActivityName</label>
+                                                                </td>
+                                                                <td><input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementNoOfOperationalDays bggray" value="@item.NoOfOperationalDays" disabled></td>
+                                                                <td>
+                                                                    <input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementExitingQuantumPerDay bggray" value="@item.ExitingQuantumPerDay" id="exis-@item.WaterRequirementActivityCode" disabled>
+                                                                </td>
+                                                                <td>
+                                                                    <input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementExitingQuantumPerYear bggray" value="@item.ExitingQuantumPerYear" id="exis-@item.WaterRequirementActivityCode" disabled>
+                                                                </td>
+                                                                <td>
+                                                                    <input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementProposedQuantumPerDay bggray" value="@item.ProposedQuantumPerDay" id="prop-@item.WaterRequirementActivityCode">
+                                                                </td>
+                                                                <td> <input type="text" min="0" onkeydown="ValidateIntegerValue(event);" class="form-control RequirementProposedQuantumPerYear bggray" value="@item.ProposedQuantumPerYear" id="prop-@item.WaterRequirementActivityCode" disabled></td>
+                                                                <td>
+                                                                    <input type="text" onkeydown="ValidateIntegerValue(event);" min="0" class="form-control RequirementQuantumTotalPerDay bggray" value="@item.QuantumTotalPerDay" id="data-@item.WaterRequirementActivityCode" disabled>
+                                                                </td>
+                                                                <td><input type="text" onkeydown="ValidateIntegerValue(event);" min="0" class="form-control RequirementAnnualQuantum bggray" placeholder="" value="@item.AnnualQuantum" disabled></td>
+                                                            </tr>
+                                                            Counter = Counter + 1;
+                                                        }
+                                                        <tr style="">
+                                                            <td></td>
+                                                            <td><label class="col-form-label"><strong>TOTAL (Ground Water Requirement)</strong></label></td>
+                                                            <td></td>
+                                                            <td><input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.ExitingQuantumPerDay))" class="form-control  bggray fw-bold" disabled></td>
+                                                            <td><input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.ExitingQuantumPerYear))" class="form-control  bggray fw-bold" disabled></td>
+                                                            <td><input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.ProposedQuantumPerDay))" class="form-control  bggray fw-bold" disabled></td>
+                                                            <td><input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.ProposedQuantumPerYear))" class="form-control  bggray fw-bold" disabled></td>
+                                                            <td><input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.QuantumTotalPerDay))" class="form-control bggray fw-bold" disabled /></td>
+
+                                                            <td><input type="text" value="@(GW_DataBreakup.GroundWaterRequirement.Sum(x=>x.AnnualQuantum))" class="form-control bggray fw-bold" disabled /></td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="form-check d-flex px-2">
+                                            @Html.CheckBoxFor(model => model.VerifyData, new { @class = "form-check-input RequiredCheck mx-2", type = "checkbox", id = "chkVerifyData" })
+                                            <label class="form-check-label text-dark" for="DewateringUse"><strong>Verify Data</strong>  </label>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="FieldSet_Legend mb-3">
+                                    <legend class="FieldSet_Legend">Water Flow Meter</legend>
+                                    <div class="row">
+                                        <div class="col-lg-4 mb-3">
+                                            <label class="form-label" for="GWAbstractionStructuresNos">Number Of Structures <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.GWAbstractionStructuresNos, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtNoOfStructure" } })
+                                            @Html.ValidationMessageFor(model => model.GWAbstractionStructuresNos, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label" for="WFMOutletTypeCode">Water Flow Meter Outlet Type</label><span class="text-danger">*</span>
+                                            @Html.DropDownListFor(model => model.WFMOutletTypeCode, new SelectList(ViewBag.SelfCompWFMOutletType, "WFMOutletTypeCode", "WFMOutletType"), "- -Select- - ", new { @class = "form-select", id = "ddlWFMOutletType" })
+                                            @Html.ValidationMessageFor(model => model.WFMOutletTypeCode, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label" for="CommonOutletValue">Number of Outlets</label><span class="text-danger">*</span>
+                                            @Html.EditorFor(model => model.CommonOutletValue, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtCommonOutletValue", disabled = "disabled", required = "required" } })
+                                            @Html.ValidationMessageFor(model => model.CommonOutletValue, "", new { @class = "text-danger", id = "vldCommonOutletValue" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="WhetherWFMInstalled" class="form-label"> Whether water flow Meter Installed <span class="text-danger">*</span></label>
+                                            @Html.DropDownListFor(model => model.WhetherWFMInstalled, new SelectList(ViewBag.WhetherWFMInstalledData, "Value", "Name"), " - -Select - -", new { @class = "form-select", id = "ddlWFMInstalled" })
+                                            @Html.ValidationMessageFor(model => model.WhetherWFMInstalled, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="WFMInstalledNos" class="form-label"> Number Of Flow Meter Installed <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.WFMInstalledNos, new { htmlAttributes = new { @class = "form-control bggray", type = "text", id = "txtWFMInstalledNos", disabled = "disabled" } })
+                                            @Html.ValidationMessageFor(model => model.WFMInstalledNos, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-lg-4 mb-3">
+                                            <label for="WFMRemarks" class="form-label"> Remarks</label>
+                                            @Html.EditorFor(model => model.WFMRemarks, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtWFMRemarks_If_No", required = "required" } })
+                                            @Html.ValidationMessageFor(model => model.WFMRemarks, "", new { @class = "text-danger", id = "VldWFMRemrks" })
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <div class="row">
+                                    <div class="col-lg-12 mb-3">
+                                        <p class="text-danger">
+                                            <span class="fw-bold">Disclaimer:</span>
+                                            <span>In case of violation of any conditions, the applicant shall be liable to pay the penalties as per EPA Section 1986, Section 15A & Table 16.1 & 16.2 of CGWA guidelines dated 24.09.2020 and subsequesnt ammendments thereto</span>
+                                        </p>
+                                    </div>
+                                    <div>
+                                        @if (Model.SelfComplianceID != new Guid())
+                                        {
+                                            @Html.HiddenFor(model => model.SelfComplianceID)
+                                            @Html.HiddenFor(model => model.AppCode)
+                                            <div class="my-3 d-flex justify-content-end">
+                                                <button type="submit" id="btnSaveSelfCmplianceDetails" class="btnNext btn-next" name="SelfComplianceID" value="@Model.SelfComplianceID">Next</button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+    <!-- / Content -->
+</div>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        if ('@Html.Raw(Model.VerifyData)'.toLowerCase() === "true") {
+            if ('@Html.Raw(Model.WhetherWFMInstalled).ToString()' == 'N') {
+                $("#txtWFMInstalledNos").val('');
+                $("#txtWFMInstalledNos").attr("disabled", "disabled").addClass("bggray");
+                $("#VldWFMRemrks").show();
+                $("#txtWFMRemarks_If_No").attr("required", "required");
+            } else {
+                $("#txtWFMInstalledNos").removeAttr("disabled").removeClass("bggray");
+                $("#VldWFMRemrks").hide();
+                $("#txtWFMRemarks_If_No").removeAttr("required");
+            }
+            var outLet = $("#ddlWFMOutletType").val();
+            if (outLet != null && outLet != "" && outLet !=undefined) {
+                if (outLet == 1) {
+                    $("#vldCommonOutletValue").hide();
+                    $("#txtCommonOutletValue").removeAttr("required");
+                    $("#txtCommonOutletValue").attr("disabled", "disabled").addClass("bggray")
+                } else {
+                    $("#vldCommonOutletValue").show();
+                    $("#txtCommonOutletValue").attr("required", "required");
+                    $("#txtCommonOutletValue").removeAttr("disabled").removeClass("bggray");
+                }
+            }
+        }
+
+    });
+    $('#Id_FormPost_SCDetail').on('submit', function (e) {
+        e.preventDefault(); // Prevent default form submission
+
+        if ($("#chkVerifyData").prop('checked') === false) {
+            swal('Error!', 'Please Verify data first', 'error');
+            hideLoader();
+            return false;
+        } else {
+            let Msg1 = "Are you sure you want to submit self compliance Detail?";
+            swal({
+                text: Msg1,
+                imageUrl: '../../images/question.png', // Replace with your own image URL
+                imageWidth: 100,
+                imageHeight: 100,
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Ok',
+                cancelButtonText: "Cancel",
+            }).then(function (isConfirm) {
+                if (isConfirm.value) {
+                    if ($('#Id_FormPost_SCDetail').valid()) {
+                        showLoader();
+
+            if (ValidateNoOfStructure()) {
+                            $('#Id_FormPost_SCDetail').off('submit').submit(); // Submit the form if all validations pass
+                        } else {
+                            hideLoader();
+                            return false;
+                        }
+                    } else {
+                        hideLoader();
+                        return false;
+                    }
+            } else {
+                    hideLoader();
+                return false;
+            }
+            }).catch(function (reason) {
+                hideLoader();
+                return false;
+            });
+        }
+    });
+
+   
+    $("#ddlWFMInstalled").change(function () {
+        if (this.value == "N") {
+            $("#txtWFMInstalledNos").val('');
+            $("#txtWFMInstalledNos").attr("disabled", "disabled").addClass("bggray");
+            $("#VldWFMRemrks").show();
+            $("#txtWFMRemarks_If_No").attr("required", "required");
+            var WFI_N_Date ='@Html.Raw(Model.WFM_Not_Installed_Date?.ToString("dd/MM/yyyy"))';
+            var ErrMsg='Flow meter is not installed, hence Self-Compliance stage can not be Completed. It shall be complied by '+WFI_N_Date;
+            swal('Warning!',ErrMsg , 'warning');
+        } else {
+            $("#txtWFMInstalledNos").removeAttr("disabled").removeClass("bggray");
+            $("#VldWFMRemrks").hide();
+            $("#txtWFMRemarks_If_No").removeAttr("required");
+        }
+    });
+    $("#ddlWFMOutletType").change(function () {
+        if (this.value == 1) {
+            $("#txtCommonOutletValue").val('');
+            $("#vldCommonOutletValue").hide();
+            $("#txtCommonOutletValue").removeAttr("required");
+            $("#txtCommonOutletValue").attr("disabled", "disabled").addClass("bggray")
+        } else {
+            $("#txtCommonOutletValue").val('');
+            $("#vldCommonOutletValue").show();
+            $("#txtCommonOutletValue").attr("required", "required");
+            $("#txtCommonOutletValue").removeAttr("disabled").removeClass("bggray");
+        }
+    });
+    $("#txtWFMInstalledNos").change(function () {
+        ValidateNoOfStructure();
+    });
+
+    $("#txtCommonOutletValue").change(function () {
+        ValidateNoOfStructure();
+    });
+
+    function ValidateNoOfStructure() {
+        var OutletTypeCode = $("#ddlWFMOutletType").val(); // 1=Individual 2=Common
+
+        if (OutletTypeCode != "" && OutletTypeCode != null) {
+            var InstalledNo = parseInt($("#txtWFMInstalledNos").val());
+            var OutletValue = parseInt($("#txtCommonOutletValue").val());
+            var StrNo = 0;
+            StrNo = parseInt($("#txtNoOfStructure").val());
+            var ErrorData = "";
+
+            if (OutletTypeCode == 1) {
+                if ($("#ddlWFMInstalled").val() == "Y") {
+                    if (!(StrNo >= InstalledNo)) {
+                        $("#txtWFMInstalledNos").val('');
+                        ErrorData = "Number of Work flow meter Installed should be less than or equal to Number of Structure.";
+                    }
+                }
+            }
+            if (OutletTypeCode == 2) {
+                if ($("#ddlWFMInstalled").val() == "Y") {
+                    if (!(StrNo > InstalledNo)) {
+                        $("#txtWFMInstalledNos").val('');
+                        ErrorData = "Number of Work flow meter Installed should be less than  Number of Structure.";
+                    }
+                }
+                if (!(StrNo > OutletValue)) {
+                    $("#txtCommonOutletValue").val('');
+                    ErrorData = "Number of Outlets should be less than  Number of Structure.";
+                }
+            }
+
+            if (ErrorData == "") {
+                return true;
+            } else { 
+                swal('Error!', ErrorData, 'error');
+                return false;
+            }
+        } else {
+            swal('Error!', 'Please Select outlet Type first', 'error');
+            return false;
+        }
+    }
+
+    
+
+
+</script>

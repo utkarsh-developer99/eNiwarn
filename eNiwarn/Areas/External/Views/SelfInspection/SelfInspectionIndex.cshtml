@@ -1,0 +1,194 @@
+﻿﻿@using eNiwarn.Domain.Entities.User;
+@model List<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@inject IHttpContextAccessor Accessor
+
+@{
+    var data = ViewData["UserData"] as Users;
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var RejectedNoc = ViewData["NOCRejected"] as IEnumerable<eNiwarn.Domain.Entities.Payment.NOCAP_Charge_Verification>;
+
+}
+<div class="content-wrapper">
+    <!-- Content -->
+    <form method="post" id="myform">
+        <div class="container-xxl flex-grow-1 container-p-y">
+            <div class="row btn-cards internalCards header-elements topFilter ">
+                <div class="row">
+                    <div class="col-lg-12 mb-3">
+                        <p class="text-danger h4">
+                            <span class="fw-bold">Note:</span>
+                            <span>For NOC obtained from NOCAP portal, first Import your Application from NOCAP by clicking the on Button below.</span>
+                        </p>
+                        <div class="text-end mb-2">
+
+                            <a href="@Url.Action("RenewNocapApplication", "Renew", new { Area = "External" })" class="btn btn-primary">
+                                Import Application from NOCAP
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-12 mb-4 order-0">
+                        <div class="card p-4">
+                            <h2 class="headingH2">Applications for Renewal</h2>
+                            @*  <div class="text-end mb-2">
+
+                            <a href="@Url.Action("RenewNocapApplication", "Renew", new { Area = "External" })" class="btn btn-primary">
+                            Import Application from NOCAP
+                            </a>
+                            </div> *@
+                            <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Sr No.</th>
+                                        <th>App Code/App Number</th>
+                                        <th>NOC Number/Date</th>
+                                        <th>Self Inspection</th>
+                                        <th>Status</th>
+
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        if (Model != null)
+                                        {
+                                            int Counter = 1;
+                                            foreach (var item in Model)
+                                            {
+                                                <tr>
+                                                    <td>@(Counter++)</td>
+                                                    <td>@item.ApplicationCode <br /><b>@item.ApplicationNumber</b></td>
+                                                    <td><b>@item.NocNumber</b> <br />@item.SubmittedDate?.ToString("dd-MM-yyyy") - @item.NOC_ValidUpto?.ToString("dd-MM-yyyy")</td>
+
+                                                    <td>
+                                                        @{
+                                                            var HrefInpe3 = Url.Action("SelfInspection", "SelfInspection", new { Area = "External", ACode = item.DecodeId });
+                                                            <a href="@HrefInpe3" title="Process Self Inspection" class="btn btn-warning">
+                                                                Process
+                                                            </a>
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        @{
+                                                            if (@item.ApplicationStatus == "SELF_INSPECTION_DRAFT" || @item.ApplicationStatus == "PAYMENT IS PENDING")
+                                                            {
+                                                                var HrefPayDetail = Url.Action("ApplicationPaymentDetails", "AppBasicDetails", new { Area = "External", ApplicationCode = item.DecodeId });
+
+                                                                <a href="@HrefPayDetail" title="Payment Detail" class="btn btn-info">
+                                                                    Payment Details
+                                                                </a>
+                                                            }
+
+
+                                                        }
+                                                        <br />
+
+                                                        <b>@item.ApplicationStatus</b>
+                                                    </td>
+
+
+                                                </tr>
+                                            }
+                                        }
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-----Rejected NOC Charges Verification--->
+                @if (RejectedNoc != null && RejectedNoc.Any())
+                {
+                    <div class="row">
+                        <div class="col-lg-12 mb-4 order-0">
+                            <h2 class="headingH2">NOCAP Charges Verification Rejected</h2>
+                            <div class="header-elements mb-3 topFilter">
+                                <div class="card p-4">
+                                    <table id="example1" class="dt-table table table-bordered display" style="width:100%">
+                                        <thead>
+                                            <tr class="bg-primary">
+                                                <th class="text-white">Sr No.</th>
+                                                <th class="text-white">App Code<br />App Number</th>
+                                                <th class="text-white">NOC Number</th>
+                                                <th class="text-white">Project Name</th>
+                                                <th class="text-white">App Type<br />App Purpose</th>
+                                                <th class="text-white">Receipt Date</th>
+                                                <th class="text-white">EO Action Date / EO Name</th>
+                                                <th class="text-white">HOD Action Date / HOD Name</th>
+
+                                                <th class="text-white">Total Charges(Rs.)</th>
+                                                <th class="text-white">Total Payment(Rs.)</th>
+                                                <th class="text-white">Pending Charges(Rs.)</th>
+
+                                                <th class="text-white">Action / (Status)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in RejectedNoc)
+                                            {
+
+                                                <tr>
+                                                    <td>@(RejectedNoc.ToList().IndexOf(item) + 1)</td>
+                                                    <td>@item.ApplicationCode<br />@item.ApplicationNumber</td>
+                                                    <td>@item.NOCNumber</td>
+                                                    <td>@item.ProjectName</td>
+                                                    <td>@item.AppTypeDesc<br />@item.AppPurposeDesc</td>
+
+                                                    <td>@item.CreatedOn.ToString("dd/MM/yyyy")</td>
+                                                    <td>@item.EO_CreateDate.ToString("dd/MM/yyyy") <br /> @item.EO_Name</td>
+                                                    <td>@item.HOD_ApprovedDate?.ToString("dd/MM/yyyy") <br /> @item.HOD_Name</td>
+
+                                                    <td>@item.TotalCharge</td>
+                                                    <td>@item.TotalPaymentCharge</td>
+                                                    <td>@item.TotalPendingCharge</td>
+
+                                                    <td>
+                                                        @if (item.ActionId == 5)
+                                                        {
+                                                            <span class="badge bg-danger text-white" title="@(item.Remarks)">Rejected <i class='bx bx-message-rounded-dots me-2'></i></span>
+                                                        }
+                                                    </td>
+                                                </tr>
+
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </form>
+</div>
+<script type="text/javascript">
+    // function OnClick(Condition) {
+    //     if (Condition != undefined || Condition!= "") {
+    //         swal('Warning!', Condition, 'warning');
+    //     }
+    // }
+    $(document).ready(function () {
+        $('#example').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap", // full_numbers
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false, //hide pagination
+            "bFilter": false, //hide Search bar
+            "bInfo": false,// hide showing entries
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+            //"order": [[4, "desc"]]
+        });
+
+
+    });
+</script> 

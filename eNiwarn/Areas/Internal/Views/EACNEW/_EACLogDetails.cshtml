@@ -1,0 +1,86 @@
+﻿ @using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@model eNiwarn.Models.CommonForPartial;
+@inject eNiwarn.Infrastructure.Interface.Admin.Form.IFormApplicationBasicDetails _formApplicationBasicDetails;
+
+@{
+    var EAClog = await _formApplicationBasicDetails.EAC_Modification_Log(Model.ApplicationCode, "EAC_LOGS");
+    var EAE = EAClog.ToList();
+    EAE.Where(x => x.FilePath != null).ToList().ForEach(x => x.FilePath = eNiwarn.Models.CheckFile.Encrypt(x.FilePath));
+
+}
+<div class="container-xxl mt-0 py-3" id="FinalSubmissionDiv1">
+    <div class="col-lg-12 mb-4 order-0">
+        <h2 class="headingH2">EAC Modification Log</h2>
+        <div class="table-responsive">
+            <h5 class="text-dark text-center d-flex justify-content-between">
+                <p class="mb-0">Application Code : @EAE.FirstOrDefault().ApplicationCode</p>
+                <p class="mb-0">Application Number: @EAE.FirstOrDefault().ApplicationNumber</p>
+            </h5>
+
+            <table id="example" class="table table-bordered display" style="width:100%">
+                <thead>
+                    <tr class="bg-primary">
+                        <th class="text-white">Sr No.</th>
+                        <th class="text-white">Modify Category</th>
+                        <th class="text-white">Previous Value</th>
+                        <th class="text-white">Modified Value</th>
+                        <th class="text-white">Requested By<br />Requested On</th>
+                        <th class="text-white">Approved By<br />Approved On</th>
+                        <th class="text-white">Remarks</th>
+                        <th class="text-white">Approval Remarks</th>
+                        <th class="text-white">File</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (EAClog != null)
+                    {
+                        int K = 1;
+                        foreach (var item in EAE)
+                        {
+
+                            <tr class="odd">
+                                <td>@K</td>
+                                @{
+                                    K++;
+                                }
+                                <td>@Html.DisplayFor(modelItem => item.EAC_Details.ModifyCategory)</td>
+                                <td>@Html.DisplayFor(modelItem => item.EAC_Details.PreviousValue)</td>
+                                <td>@Html.DisplayFor(modelItem => item.EAC_Details.ModifiedValue)</td>
+                                <td>@Html.DisplayFor(modelItem => item.EAC_Details.RequestedBy)<br/>
+                                    @item.CreatedOn.ToString("dd-MM-yyyy")
+                                 </td>
+                                <td>@Html.DisplayFor(modelItem => item.EAC_Details.ApprovedBy)<br />
+                                    @item.ModifiedOn?.ToString("dd-MM-yyyy")
+                                </td>
+                                <td>@Html.DisplayFor(modelItem => item.EAC_Details.EORemarks)</td>
+                                <td>@Html.DisplayFor(modelItem => item.EAC_Details.HODRemarks)</td>
+                                <td>
+                                    @if (item.FilePath != null)
+                                    {
+                                        var FileID = "File_" + K;
+                                        <a target="_blank" href="javascript:void(0)" id="@FileID"
+                                           onclick="OpenPdfRec1('@item.FilePath','@FileID')">
+                                            <i class="bx bxs-file-pdf" style="font-size: 30px;color:red"></i>
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+</div>
+                 
+<script type="text/javascript">
+    function OpenPdfRec1(fullPath, attachmentID) {
+        var url = "@Url.Action("ViewFile", "AllFile")?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(attachmentID).href = url;
+    }
+
+</script>

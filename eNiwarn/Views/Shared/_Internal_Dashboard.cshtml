@@ -1,0 +1,920 @@
+﻿@using Newtonsoft.Json;
+@using eNiwarn.Domain.Entities.Common
+﻿@using eNiwarn.Domain.Entities.User;
+@using Microsoft.AspNetCore.Http;
+@using eNiwarn.Domain.Entities.Internal.UsersAndRole;
+@using Microsoft.AspNetCore.Hosting;
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@inject IConfiguration _configuration;
+@inject IHttpContextAccessor _contx;
+@inject IHostingEnvironment _HostingEnvironment;
+
+@{
+
+    string[] Roles = HttpContextAccessor.HttpContext.Session.GetString("InternalUserRoles").Split(",");
+    TempData["SessionInternalUser"] = HttpContextAccessor.HttpContext.Session.GetString("SessionInternalUser");
+    var Path = _HostingEnvironment.WebRootPath + "\\" + "MinistryJson\\ministry.json";
+    var ReadFile = File.ReadAllText(Path);
+    var itemdata = JsonConvert.DeserializeObject<List<Comman_HeaderDetail>>(ReadFile);
+}
+
+@{
+    Users_Internal ObjUsers_Internal = null;
+
+    if (TempData["SessionInternalUser"] != null)
+    {
+
+        ObjUsers_Internal = JsonConvert.DeserializeObject<Users_Internal>(TempData["SessionInternalUser"].ToString());
+    }
+
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] BhuNeer APP</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="~/images/favicon.ico" />
+    @*<link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />*@
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" asp-append-version="true" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
+          rel="stylesheet" asp-append-version="true" />
+
+    <!-- Icons. Uncomment required icon fonts -->
+
+    <link rel="stylesheet" href="~/userprofile/vendor/fonts/boxicons.css" />
+
+    <style>
+        #elapsedTime {
+            font-size: 18px;
+            font-family: 'Arial', sans-serif;
+            /* text-align: center; */
+            /* background: #0d528b; */
+            padding: 0px 14px;
+            /* border: 1px solid; */
+            border-radius: 23px;
+            margin-right: 13px;
+        }
+
+        /*    #elapsedTime .part {
+                        display: inline;
+                        }
+
+                        #elapsedTime .hours {
+                        color: red; /* or any color you like *
+                        }
+
+                        #elapsedTime .separator {
+                        color: blue; /* color for the colon *
+                        }
+
+                        #elapsedTime .minutes {
+                        color: green; /* color for minutes */
+    </style>
+
+
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="~/userprofile/vendor/css/core.css" class="template-customizer-core-css" />
+
+    <link rel="stylesheet" href="~/userprofile/vendor/css/theme-default.css" class="template-customizer-theme-css" />
+    <link rel="stylesheet" href="~/userprofile/css/demo.css" asp-append-version="true" />
+    <link href="~/css/internaldashboard.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href="~/userprofile/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+
+    <link rel="stylesheet" href="~/userprofile/vendor/libs/apex-charts/apex-charts.css" />
+    <link href="~/datatable/datatables.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/chosen/prism.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/chosen/chosen.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Page CSS -->
+    <!-- Page CSS -->
+    <link href="~/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
+    <link href="~/timepicker/jquery.timepicker.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/common.css" rel="stylesheet" asp-append-version="true" />
+
+    <!-- Helpers -->
+    <script src="~/userprofile/vendor/js/helpers.js"></script>
+    <script src="~/jquery/jquery.min.js" asp-append-version="true"></script>
+    <link href="~/jquery/jquery-ui.css" asp-append-version="true" rel="stylesheet" />
+    <script src="~/sweetalert2/sweetalert2.all.min.js"></script>
+
+
+    <script src="~/Custom/inputFields.js" asp-append-version="true"></script>
+    <script src="~/custom/internaldashboard.js" asp-append-version="true"></script>
+    <script type="text/javascript">
+        var tgItem = "";
+        $(function () {
+        $(".datepicker").datepicker({
+        changeMonth: true,
+        changeYear: true
+        });
+        });
+        window.onload = function () {
+        if (sessionStorage.getItem("tgShow") == "show") {
+        $(".layout-page").parents(".layout-container").addClass("tgFull");
+
+        }
+        }
+
+
+        let pageUrl = window.location.pathname;
+        pageUrl = pageUrl.split("/");
+        $(document).ready(function () {
+        $("span#tt").click(function () {
+        if (sessionStorage.getItem("tgShow") == null) {
+        sessionStorage.setItem("tgShow", "show");
+        $(".layout-page").parents(".layout-container").addClass("tgFull");
+        } else {
+        $(".layout-page").parents(".layout-container").removeClass("tgFull");
+        sessionStorage.removeItem("tgShow");
+        }
+        });
+
+
+        $(".menu-inner li").each(function (index) {
+        let dataItemAtt = $(this).attr("data-menu-item");
+        if (pageUrl[pageUrl.length - 1] == dataItemAtt) {
+        $(".menu-inner li").removeClass("active");
+        $(this).addClass("active");
+        }
+        });
+        let menuItem = $(".menu-item .menu-sub li.active");
+        if (menuItem.hasClass("active") == true) {
+        menuItem.parents(".menu-item").addClass("active open");
+
+        }
+        });
+        document.addEventListener('DOMContentLoaded', (event) => {
+
+        // Set the countdown duration in minutes
+        var countdownMinutes = 60;
+        var countdownMs = countdownMinutes * 60 * 1000; // Convert minutes to milliseconds
+
+        var endTime = new Date(new Date().getTime() + countdownMs);
+        var elapsedTimeElement = document.getElementById('elapsedTime');
+
+        function updateElapsedTime() {
+        var now = new Date();
+        var remainingTimeMs = endTime - now;
+
+        if (remainingTimeMs <= 0) {
+        //   elapsedTimeElement.innerText = '00:00';
+        elapsedTimeElement.innerHTML = `
+        <span>Session Out Time</span>
+        <span class="part hours">00</span>
+        <span class="part separator">:</span>
+        <span class="part minutes">00</span>
+        `;
+        clearInterval(timerInterval);
+        return;
+        }
+
+        var remainingMinutes = Math.floor(remainingTimeMs / (60 * 1000));
+        var remainingSeconds = Math.floor((remainingTimeMs % (60 * 1000)) / 1000);
+
+        // Format minutes and seconds to always show two digits
+        var formattedMinutes = remainingMinutes.toString().padStart(2, '0');
+        var formattedSeconds = remainingSeconds.toString().padStart(2, '0');
+
+        const formattedTime = `<span>Session Out Time</span>
+        <span class="part hours">${formattedMinutes}</span>
+        <span class="part separator">:</span>
+        <span class="part minutes">${formattedSeconds}</span>
+        `;
+        elapsedTimeElement.innerHTML = formattedTime;
+
+
+        }
+
+        // Update the elapsed time every second
+        var timerInterval = setInterval(updateElapsedTime, 1000);
+
+
+        });
+    </script>
+    <style>
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.1); /* Transparent background */
+            z-index: 999; /* Ensure the overlay is above other content */
+            display: none; /* Initially hidden */
+        }
+    </style>
+</head>
+<body>
+    @await Html.PartialAsync("~/Views/Shared/PartialLoader.cshtml")
+    <div class="overlay" id="overlay"></div>
+    <div class="content_wrapper">
+        <div class="layout-wrapper layout-content-navbar">
+            <div class="layout-container">
+                <!-- Menu -->
+
+                <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+                    <div class="extLogo demo my-2 demo bg-white">
+                        <a asp-area="Internal" asp-action="InternalDashboard" asp-controller="Dashboard">
+                            <span class="app-brand-logo left-logo-sidebar">
+                                @await Html.PartialAsync("~/Views/Shared/PartialLogo.cshtml")
+
+                            </span>
+
+                        </a>
+
+                        <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+                            <i class="bx bx-chevron-left bx-sm align-middle"></i>
+                        </a>
+                    </div>
+
+                    <div class="menu-inner-shadow"></div>
+
+                    <ul class="menu-inner py-1">
+
+
+                        <li class="menu-item active" data-menu-item="Dashboard">
+                            <a asp-area="Internal" asp-action="InternalDashboard" asp-controller="Dashboard" class="menu-link">
+                                <i class="menu-icon tf-icons bx bx-home-circle"></i>
+                                <div data-i18n="InternalDashboard">Dashboard</div>
+                            </a>
+                        </li>
+
+                        @if (ObjUsers_Internal != null)
+                        {
+                            @if (ObjUsers_Internal.isActive)
+                            {
+                                @if (!Roles.Contains("19"))
+                                {
+                                    @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:IsNewDashBoard").Value) == true)
+                                    {
+                                        <!-- Dashboard -->
+                                        <li class="menu-item">
+                                            <a asp-area="Internal" asp-action="NewDashboardDataInt" asp-controller="OrgDashboard" class="menu-link">
+                                                <i class='menu-icon bx bxs-dashboard'></i>
+                                                <div data-i18n="Analytics">Org. Dashboard</div>
+                                            </a>
+                                        </li>
+                                    }
+
+                                    @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:IsOldDashBoard").Value) == true)
+                                    {
+                                        <li class="menu-item" data-menu-item="OrgDashboard">
+                                            <a asp-area="Internal" asp-action="Index" asp-controller="OrgDashboard" class="menu-link">
+                                                <i class='menu-icon bx bxs-dashboard'></i>
+                                                <div data-i18n="OrgDashboard">Old Org. Dashboard</div>
+                                            </a>
+                                        </li>
+                                    }
+                                }
+
+                                @* <li class="menu-item" data-menu-item="Account Setting">
+                                    <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                        <i class='menu-icon bx bx-user-circle'></i>
+                                        <div data-i18n="Account Settings">Account Settings</div>
+                                    </a>
+                                    <ul class="menu-sub">
+                                        <li class="menu-item" data-menu-item="InternalChangePassword">
+                        <input id="linkByFP" name="linkByFP" type="hidden" value="@ObjUsers_Internal.UserID" />
+                        <input id="flag" name="flag" type="hidden" value="Internal" />
+                        <input type="hidden" name="EmailorMobile" id="EmailorMobile" value="@ObjUsers_Internal.Mobile" />
+                        <a asp-action="SendInternalPasswordChangeOTP" asp-controller="Login" asp-route-linkByFP="@ObjUsers_Internal.UserID" asp-route-flag="Internal" asp-route-EmailorMobile="@ObjUsers_Internal.Mobile" class="menu-link">
+                                                <i class='menu-icon bx bxs-edit'></i>
+                                                <div data-i18n="Notifications">Change Password</div>
+                                            </a>
+                                        </li>
+                                    </ul>
+                        </li> *@
+
+                                <li class="menu-item" data-menu-item="ApplicationForInternal">
+                                    <a asp-area="Internal" asp-action="ApplicationForInternal" asp-controller="OrgDashboard" class="menu-link">
+                                        <i class='menu-icon bx bxs-file-find'></i>
+                                        <div data-i18n="ApplicationForInternal">Search Application</div>
+                                    </a>
+                                </li>
+
+                                @if (Roles.Contains("23"))
+                                {
+                                    <li class="menu-item" data-menu-item="EAC_Modification">
+                                        <a asp-area="Internal" asp-action="EAC_Modification" asp-controller="EACModification" class="menu-link">
+                                            <i class='menu-icon bx bxs-dashboard'></i>
+                                            <div data-i18n="EAC_Modification">EAC Modification</div>
+                                        </a>
+                                    </li>
+                                    <li class="menu-item" data-menu-item="EAC_Count_Modification">
+                                        <a asp-area="Internal" asp-action="EAC_Count_Modification" asp-controller="EACModification" class="menu-link">
+                                            <i class='menu-icon bx bxs-dashboard'></i>
+                                            <div data-i18n="EAC_Modification">EAC Count</div>
+                                        </a>
+                                    </li>
+                                }
+
+                                @if (!Roles.Contains("19"))
+                                {
+                                    <hr />
+                                }
+                            }
+                            @if (Roles.Contains("3") || Roles.Contains("10"))
+                            {
+                                <li class="menu-item" data-menu-item="EvaluationStage">
+                                    <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                        <i class="menu-icon tf-icons bx bx-dock-top"></i>
+                                        <div data-i18n="EvaluationStage">Evaluation Stage</div>
+                                    </a>
+                                    <ul class="menu-sub">
+                                        <li class="menu-item" data-menu-item="EvaluationProcessIndex">
+                                            <a asp-area="Internal" asp-action="EvaluationProcessIndex" asp-controller="EvaluationProcessStage" class="menu-link">
+                                                <i class='menu-icon bx bxs-briefcase-alt'></i>
+                                                <div data-i18n="EvaluationStage">Evaluation Process</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="RaiseQueryIndex">
+                                            <a asp-area="Internal" asp-action="RaiseQueryIndex" asp-controller="RaiseQuery" class="menu-link">
+                                                <i class='menu-icon bx bx-fast-forward-circle'></i>
+                                                <div data-i18n="EvaluationStage">Response Received</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="RaiseQueryIndex">
+                                            <a asp-area="Internal" asp-action="RaiseQueryIndex" asp-controller="RaiseQuery" class="menu-link">
+                                                <i class='menu-icon bx bx-question-mark'></i>
+                                                <div data-i18n="EvaluationStage">Query Raised</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="RenewableNoCapPayment">
+                                            <a asp-area="Internal" asp-action="Index" asp-controller="RenewableNoCapPayment" class="menu-link">
+                                                <i class='menu-icon bx bx-check-circle'></i>
+                                                <div data-i18n="EvaluationStage">NOCAP Charges Verification</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="SiteInspectionEOIndex">
+                                            <a asp-area="Internal" asp-action="SiteInspectionEOIndex" asp-controller="SiteInspection" class="menu-link">
+                                                <i class='menu-icon bx bx-check-double'></i>
+                                                <div data-i18n="EvaluationStage">Site Inspection Action</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="Index">
+                                            <a asp-area="Internal" asp-action="Index" asp-controller="EACModification" class="menu-link">
+                                                <i class='menu-icon bx bx-check-double'></i>
+                                                <div data-i18n="EvaluationStage">Modify EAC Type</div>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
+                            @if (Roles.Contains("8") || Roles.Contains("11"))
+                            {
+                                <li class="menu-item" data-menu-item="EACStage">
+                                    <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                        <i class="menu-icon tf-icons bx bx-copy"></i>
+                                        <div data-i18n="EACStage">EAC Stage</div>
+                                    </a>
+                                    <ul class="menu-sub">
+                                        <li class="menu-item" data-menu-item="NewEAC_Grid">
+                                            <a asp-area="Internal" asp-action="NewEAC_Grid" asp-controller="EACNEW" class="menu-link">
+                                                <i class="menu-icon tf-icons bx bx-cube-alt"></i>
+                                                <div data-i18n="HOD_RD_Approval">Process EAC</div>
+                                            </a>
+                                        </li>
+
+                                        <li class="menu-item" data-menu-item="ScheduleEAC_Grid">
+                                            <a asp-area="Internal" asp-action="ScheduleEAC_Grid" asp-controller="EACNEW" class="menu-link">
+                                                <i class='menu-icon bx bx-calendar-alt'></i>
+                                                <div data-i18n="HOD_RD_Approval">Schedule EAC</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="ReScheduleEACIndex">
+                                            <a asp-area="Internal" asp-action="ReScheduleEACIndex" asp-controller="EACNEW" class="menu-link">
+                                                <i class='menu-icon bx bx-calendar-event'></i>
+                                                <div data-i18n="HOD_RD_Approval">ReSchedule EAC</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="DecisionEACIndex">
+                                            <a asp-area="Internal" asp-action="DecisionEACIndex" asp-controller="EACNEW" class="menu-link">
+                                                <i class='menu-icon bx bx-square-rounded'></i>
+                                                <div data-i18n="HOD_RD_Approval">Decision EAC</div>
+                                            </a>
+                                        </li>
+
+                                        <li class="menu-item" data-menu-item="RevisedReportEACIndex">
+                                            <a asp-area="Internal" asp-action="RevisedReportEACIndex" asp-controller="EACNEW" class="menu-link">
+                                                <i class='menu-icon bx bx-file'></i>
+                                                <div data-i18n="HOD_RD_Approval">Revised Report EAC</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="ReScheduleRequestReceivedIndex">
+                                            <a asp-area="Internal" asp-action="ReScheduleRequestReceivedIndex" asp-controller="EACNEW" class="menu-link">
+                                                <i class='menu-icon bx bx-revision'></i>
+                                                <div data-i18n="HOD_RD_Approval">ReSchedule Request Revised</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="Index">
+                                            <a asp-area="Internal" asp-action="IndexForEAC" asp-controller="EACModification" class="menu-link">
+                                                <i class='menu-icon bx bx-check-double'></i>
+                                                <div data-i18n="EvaluationStage">Modify EAC Type</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="EAC_Count">
+                                            <a asp-area="Internal" asp-action="EAC_Count" asp-controller="EACModification" class="menu-link">
+                                                <i class='menu-icon bx bx-check-double'></i>
+                                                <div data-i18n="EvaluationStage">EAC Count</div>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
+                            @if ((Roles.Contains("5") || Roles.Contains("12")) || (Roles.Contains("6") || Roles.Contains("13")) && ObjUsers_Internal.OfficeTypeID == 1)
+                            {
+                                <li class="menu-item" data-menu-item="ReccommendationStage">
+                                    <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                        <i class='menu-icon bx bxl-creative-commons'></i>
+                                        <div data-i18n="ReccommendationStage">Recommendation Stage</div>
+                                    </a>
+                                    <ul class="menu-sub">
+                                        <li class="menu-item" data-menu-item="ReccommendationStageIndex">
+                                            <a asp-area="Internal" asp-action="ReccommendationStageIndex" asp-controller="ReccommendationStage" class="menu-link">
+                                                <i class='menu-icon bx bxl-creative-commons'></i>
+                                                <div data-i18n="ReccommendationStage">Recommendation Stage</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="SiteInspectionIndex">
+                                            <a asp-area="Internal" asp-action="SiteInspectionIndex" asp-controller="SiteInspection" class="menu-link">
+                                                <i class='menu-icon bx bx-check-double'></i>
+                                                <div data-i18n="ReccommendationStage">Site Inspection Action</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="DelegationRequestsForApproval">
+                                            <a asp-area="Internal" asp-action="DelegationRequestsForApproval" asp-controller="WorkDelegation" class="menu-link">
+                                                <i class="menu-icon tf-icons bx bx-command"></i>
+                                                <div data-i18n="RequestedWorkDelegation">Approve Work Delegation</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="Hod_Index">
+                                            <a asp-area="Internal" asp-action="Hod_Index" asp-controller="RenewableNoCapPayment" class="menu-link">
+                                                <i class="menu-icon tf-icons bx bx-home-circle"></i>
+                                                <div data-i18n="RenewableCapPayment">NOCAP Charges Verification</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="ReccommendedQuantumKLDIndex">
+                                            <a asp-area="Internal" asp-action="ReccommendedQuantumKLDIndex" asp-controller="RecommendationForQuantumChange" class="menu-link">
+                                                <i class='menu-icon bx bx-check-double'></i>
+                                                <div data-i18n="ReccommendationStage">Quantum Change Approval</div>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
+                            @if ((Roles.Contains("4") || Roles.Contains("15")) || ((Roles.Contains("5") || Roles.Contains("12")) && ObjUsers_Internal.OfficeTypeID == 2) || (Roles.Contains("7") || Roles.Contains("14")) || (Roles.Contains("6") || Roles.Contains("13")))
+                            {
+                                <li class="menu-item" data-menu-item="ApprovalStage">
+                                    <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                        <i class='menu-icon bx bx-check-square'></i>
+                                        <div data-i18n="ApprovalStage">Approval Stage</div>
+                                    </a>
+                                    <ul class="menu-sub">
+
+                                        <li class="menu-item" data-menu-item="HOD_RD_Index">
+                                            <a asp-area="Internal" asp-action="HOD_RD_Index" asp-controller="HOD_RD_Approval" class="menu-link">
+                                                <i class='menu-icon bx bx-check-circle'></i>
+                                                <div data-i18n="HOD_RD_Approval">Approval Process </div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item d-none" data-menu-item="HOD_RD_Action">
+                                            <a asp-area="Internal" asp-action="HOD_RD_Action" asp-controller="HOD_RD_Approval" class="menu-link">
+                                                <i class='menu-icon bx bx-check-circle'></i>
+                                                <div data-i18n="HOD_RD_Approval">Approval Process </div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="Hod_Index">
+                                            <a asp-area="Internal" asp-action="Hod_Index" asp-controller="RenewableNoCapPayment" class="menu-link">
+                                                <i class="menu-icon tf-icons bx bx-home-circle"></i>
+                                                <div data-i18n="RenewableCapPayment">NOCAP Charges Verification</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="DelegationRequestsForApproval">
+                                            <a asp-area="Internal" asp-action="DelegationRequestsForApproval" asp-controller="WorkDelegation" class="menu-link">
+                                                <i class="menu-icon tf-icons bx bx-command"></i>
+                                                <div data-i18n="RequestedWorkDelegation">Approved Work Delegation</div>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
+                            @if (Roles.Contains("22"))
+                            {
+                                <li class="menu-item" data-menu-item="ECPenaltyApproval">
+                                    <a asp-area="Internal" asp-action="ECPenaltyApproval" asp-controller="HOD_RD_Approval" class="menu-link">
+                                        <i class="menu-icon tf-icons bx bx-command"></i>
+                                        <div data-i18n="ECPenaltyApproval">Approved EC & Penality Revision</div>
+                                    </a>
+                                </li>
+                            }
+                            @if (Roles.Contains("1"))
+                            {
+                                <li class="menu-item" data-menu-item="ApprovalStage">
+                                    <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                        <i class='menu-icon bx bx-check-square'></i>
+                                        <div data-i18n="ApprovalStage">Admin Stage</div>
+                                    </a>
+                                    <ul class="menu-sub">
+
+                                        <li class="menu-item" data-menu-item="Index1">
+                                            <a class="dropdown-item" asp-action="GetAllInternalUser" asp-controller="User_Internals" asp-area="Internal">
+                                                <i class="bx bx-user me-2"></i>
+                                                <span class="align-middle">Users Details</span>
+                                            </a>
+                                        </li>
+
+                                    </ul>
+                                </li>
+                            }
+                            @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:IsChargeVerification").Value) == true)
+                            {
+                                @if (Roles.Contains("24")) // Charge Revision Committee Roles.Contains("24")
+                                {
+                                    <li class="menu-item" data-menu-item="ChargeRevision">
+                                        <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                            <i class="menu-icon tf-icons bx bx-dock-top"></i>
+                                            <div data-i18n="ChargeRevision">Charge Revision</div>
+                                        </a>
+                                        <ul class="menu-sub">
+                                            <li class="menu-item" data-menu-item="ChargeRevisionProcess">
+                                                <a asp-area="Internal" asp-action="ChargeRevisionCommitteeIndex" asp-controller="ChargeRevisionCommittee" class="menu-link">
+                                                    <i class='menu-icon bx bxs-briefcase-alt'></i>
+                                                    <div data-i18n="ChargeRevisionProcess">Charge Revision Process</div>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                }
+                            }
+                            @if (!Roles.Contains("19"))
+                            {
+                                <li class="menu-item" data-menu-item="WorkDelegation">
+                                    <a asp-area="Internal" asp-action="WorkDelegation" asp-controller="WorkDelegation" class="menu-link">
+                                        <i class="menu-icon tf-icons bx bx-command"></i>
+                                        <div data-i18n="WorkDelegation">Apply Work Delegation</div>
+                                    </a>
+                                </li>
+                                <li class="menu-item" data-menu-item="Report">
+                                    <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                        <i class="menu-icon tf-icons bx bxs-report"></i>
+                                        <div data-i18n="Report">Report</div>
+                                    </a>
+                                    <ul class="menu-sub">
+                                        <li>
+                                           @*  <a asp-area="Admin" asp-action="Rpt_QuarterWiseApplicationSummary" asp-controller="UserHelpDesk" class="menu-link" target="_blank">
+                                                <i class='menu-icon bx bxs-flag'></i>
+                                                <div data-i18n="OrgDashboard">Application Summary </div>
+                                            </a> *@
+                                             <a href="https://cgwa-bhuneer.mowr.gov.in/AppReport/Pages/Rpt_QuarterWiseApplicationSummary.aspx"
+                                               class="menu-link" target="_blank">
+                                                <i class='menu-icon bx bxs-flag'></i>
+                                                <div>Application Summary</div>
+                                            </a>
+
+                                        </li>
+                                    </ul>
+                                    <ul class="menu-sub">
+
+                                        <li class="menu-item" data-menu-item="PendencyReport">
+                                            <a asp-area="Internal" asp-action="PendencyReport" asp-controller="PendencyReport" class="menu-link">
+                                                <i class='menu-icon bx bxs-report'></i>
+                                                <div data-i18n="PendencyReport">Pendency Report</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="PeriodWiseSummary">
+                                            <a asp-area="Internal" asp-action="PeriodWiseSummary" asp-controller="OrgDashboard" class="menu-link">
+                                                <i class='menu-icon bx bxs-history'></i>
+                                                <div data-i18n="PeriodWiseSummary">Period-wise Summary</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="ApplicationLife">
+                                            <a asp-area="Internal" asp-action="ApplicationLife" asp-controller="PendencyReport" class="menu-link">
+                                                <i class="menu-icon tf-icons bx bx-command"></i>
+                                                <div data-i18n="ApplicationLife">Application Timeline </div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="MovementHistoryReport">
+                                            <a asp-area="Internal" asp-action="MovementHistoryReport" asp-controller="EvaluationProcessStage" class="menu-link">
+                                                <i class='menu-icon bx bx-history'></i>
+                                                <div data-i18n="MovementHistoryReport">Application Movement History </div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="ViewSiteInspectionCompleted">
+                                            <a asp-area="Internal" asp-action="ViewSiteInspectionCompleted" asp-controller="SiteInspection" class="menu-link">
+                                                <i class='menu-icon bx bx-history'></i>
+                                                <div data-i18n="ViewSiteInspectionCompleted">Site Inspection Completed</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="PendingChargeVerificationCompleted">
+                                            <a asp-area="Internal" asp-action="PendingChargeVerificationCompleted" asp-controller="RenewableNOCAPPayment" class="menu-link">
+                                                <i class='menu-icon bx bx-history'></i>
+                                                <div data-i18n="PendingChargeVerificationCompleted">Pending Charge Verification Completed</div>
+                                            </a>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="ChargeRevisionReport">
+                                            <a asp-area="Internal" asp-action="GetChargeRevisionRequest" asp-controller="NoCapPendingCharge" class="menu-link">
+                                                <i class='menu-icon bx bx-history'></i>
+                                                <div data-i18n="ChargeRevisionReport">Charge Revision Report</div>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
+
+
+                            @* @if (Roles.Contains("17"))
+                                {
+                                    <li class="menu-item" data-menu-item="IssueReporting">
+                                        <a asp-area="Internal" asp-action="GetUserHelpInternal" asp-controller="UserHelp" class="menu-link">
+                                            <i class="menu-icon bx bx-flag"></i>
+                                            <div data-i18n="UserQuery">Issue Reporting</div>
+                                        </a>
+                                    </li>
+                                } *@
+                            <li class="menu-item" data-menu-item="IssueReporting">
+                                <a asp-area="Internal" asp-action="GetUserHelpInternal" asp-controller="UserHelp" class="menu-link">
+                                    <i class="menu-icon bx bx-flag"></i>
+                                    <div data-i18n="UserQuery">Issue Reporting</div>
+                                </a>
+                            </li>
+                            @if (Roles.Contains("18"))
+                            {
+                                <li class="menu-item" data-menu-item="IssueReporting">
+                                    <a asp-area="Internal" asp-action="GetUserHelpNic" asp-controller="UserHelp" class="menu-link">
+                                        <i class="menu-icon bx bx-flag"></i>
+                                        <div data-i18n="UserQuery">Issue Reporting</div>
+                                    </a>
+                                </li>
+                            }
+                            @if (Roles.Contains("28"))
+                            {
+                                <li class="menu-item" data-menu-item="IssueTrackerReport">
+                                    <a asp-area="Internal" asp-action="AllIssuesTracker" asp-controller="UserHelp" class="menu-link">
+                                        <i class='bx bxs-report menu-icon'></i>
+                                        <div data-i18n="IssueTrackerReport">Issue Tracker Report</div>
+                                    </a>
+                                </li>
+                            }
+                            @if (Roles.Contains("25") && Roles.Contains("12"))
+                            {
+                                <li class="menu-item" data-menu-item="IssueReporting">
+                                    <a asp-area="Internal" asp-action="GetPullBackNCV" asp-controller="RenewableNOCAPPayment" class="menu-link">
+                                        <i class="menu-icon bx bx-flag"></i>
+                                        <div data-i18n="UserQuery">Pull Back</div>
+                                    </a>
+                                </li>
+                            }
+                            <li class="menu-item" data-menu-item="Logout">
+
+                                <a class="dropdown-item cursor-pointer" data-bs-toggle="modal" data-bs-target="#modalToggle1">
+                                    <i class="bx bx-power-off me-2"></i>
+                                    <span class="align-middle">Log Out</span>
+                                </a>
+                            </li>
+
+                        }
+                        }
+                    </ul>
+                    <span id="tt"><i class='bx bx-menu'></i></span>
+                </aside>
+                <!-- / Menu -->
+                <!-- Layout container -->
+                <div class="layout-page">
+                    <!-- Navbar -->
+                    <nav class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center"
+                         id="layout-navbar">
+                        <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+                            <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
+                                <i class="bx bx-menu bx-sm"></i>
+                            </a>
+                        </div>
+
+                        <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
+                            <!-- Search -->
+                            <div class="navbar-nav align-items-center">
+                                <div class="nav-item d-flex align-items-center">
+                                    <p style=" padding-top: 15px;">
+                                        @if (ObjUsers_Internal.UserName != null)
+                                        {
+                                            <span class="fw-semibold d-block text-dark">
+                                                @ObjUsers_Internal.UserName &nbsp;
+                                                <span>[@ObjUsers_Internal.OfficeName] &nbsp;</span>
+                                                @if (ObjUsers_Internal.RoleID.Count() > 0)
+                                                {
+
+                                                    @if (ObjUsers_Internal.Roles.Count() > 1)
+                                                    {
+                                                        <span>
+                                                            [@String.Join("; ", @ObjUsers_Internal.Roles.Select(x => x.Role).ToList())]
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>
+                                                            [@ObjUsers_Internal.Roles.FirstOrDefault().Role]
+                                                        </span>
+
+                                                    }
+
+                                                }
+                                            </span>
+
+                                        }
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- /Search -->
+
+                            <ul class="navbar-nav flex-row align-items-center ms-auto">
+                                <li class="nav-item">
+                                    <div id="elapsedTime"></div>
+                                </li>
+                                <li class="nav-item">
+                                    <p style=" padding-top: 15px;">
+                                        @if (ObjUsers_Internal.LastLogin.Year != 1)
+                                        {
+                                            @* <b>Last Login : </b>
+                                            @if (ObjUsers_Internal.LastLogin != null)
+                                            {
+                                                <span class="m-d-block">@ObjUsers_Internal.LastLogin</span>
+                                            } *@
+                                        }
+                                    </p>
+                                </li>
+                                <!-- User -->
+
+                                <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                                    <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                                        <div class="avatar avatar-online">
+                                            <img src="~/userprofile/img/avatars/1.png" alt="" class="w-px-40 h-auto rounded-circle" />
+                                        </div>
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            <a class="dropdown-item" href="#">
+                                                <div class="d-flex">
+                                                    <div class="flex-shrink-0 me-3">
+                                                        <div class="avatar avatar-online">
+                                                            <img src="~/userprofile/img/avatars/1.png" alt="" class="w-px-40 h-auto rounded-circle" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex-grow-1">
+                                                        @if (ObjUsers_Internal.UserName != null)
+                                                        {
+                                                            <span class="fw-semibold d-block">@ObjUsers_Internal.UserName </span>
+                                                        }
+
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <div class="dropdown-divider"></div>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="#">
+                                                <i class="bx bx-user me-2"></i>
+                                                <span class="align-middle">My Profile</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <div class="dropdown-divider"></div>
+                                        </li>
+                                        <li class="menu-item" data-menu-item="InternalChangePassword">
+                                            <input id="linkByFP" name="linkByFP" type="hidden" value="@ObjUsers_Internal.UserID" />
+                                            <input id="flag" name="flag" type="hidden" value="Internal" />
+                                            <input type="hidden" name="EmailorMobile" id="EmailorMobile" value="@ObjUsers_Internal.Mobile" />
+                                            <a asp-action="SendInternalPasswordChangeOTP" asp-controller="Login" asp-route-linkByFP="@ObjUsers_Internal.UserID" asp-route-flag="Internal" asp-route-EmailorMobile="@ObjUsers_Internal.Mobile" class="menu-link">
+                                                <i class="bx bx-lock me-2"></i>
+                                                <div data-i18n="Notifications">Change Password</div>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <div class="dropdown-divider"></div>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item cursor-pointer" data-bs-toggle="modal" data-bs-target="#modalToggle1">
+                                                <i class="bx bx-power-off me-2"></i>
+                                                <span class="align-middle">Log Out</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!--/ User -->
+                            </ul>
+                        </div>
+                    </nav>
+
+                    <!-- / Navbar -->
+                    <!-- Content wrapper -->
+                    <div class="content-wrapper">
+                        @if (itemdata[0].Marquee_Validate == 1)
+                        {
+                            <marquee direction="left" behavior="alternate" style="font-size: 25px;color: red;">
+                                @itemdata[0].Marquee_Message
+                            </marquee>
+                        }
+                        @if (itemdata[0].Marquee_IssueReporting_Int == 1)
+                        {
+                            <marquee direction="left" behavior="alternate" scrollamount="5" scrollamount="5" style="font-size: 15px;color: red;">
+                                The Issue Reporting Module is now live. All users are requested to submit their issues exclusively through the Issue Reporting Module.<br />
+                                Please note that issues sent via WhatsApp, email, or any other communication channels will not be entertained.<br />
+                                Additionally, all pending unresolved issues from users will be recorded and tracked within the Issue Reporting Module.<br />
+                                We appreciate your cooperation and understanding
+                            </marquee>
+                        }
+                        <partial name="NotificationAlert" />
+                        @RenderBody()
+
+                        <!-- Footer -->
+                        <footer class="content-footer footer bg-white">
+                            <div class="container-xxl d-flex flex-wrap justify-content-between py-2 flex-md-row flex-column">
+                                <div class="mb-2 mb-md-0 text-dark">
+                                    ©
+                                    <script>
+                                        document.write(new Date().getFullYear());
+                                    </script>
+                                    , Design & Developed by <img class="img-fluid" src="~/images/nicLogo.png" />
+
+                                </div>
+
+                            </div>
+                        </footer>
+                        <!-- / Footer -->
+
+                        <div class="content-backdrop fade"></div>
+                    </div>
+                    <!-- Content wrapper -->
+                </div>
+                <!-- / Layout page -->
+            </div>
+
+            <!-- Overlay -->
+            <div class="layout-overlay layout-menu-toggle"></div>
+        </div>
+    </div>
+    <!-- Layout wrapper -->
+    @* Model *@
+
+    <div class="modal fade" id="modalToggle1" aria-labelledby="modalToggleLabel" tabindex="-1" style="display: none;" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-0"><h4 class="text-dark">Are you sure you want to logout?</h4></div>
+                <div class="modal-footer">
+                    <a class="btn btn-primary logOutWeb" asp-area="" asp-action="Logout" asp-controller="Login">
+                        Yes
+                    </a>
+                    <a class="btn btn-secondary text-white" data-bs-dismiss="modal">
+                        No
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    @* Model *@
+    <!-- / Layout wrapper -->
+    <!-- Core JS -->
+    <!-- build:js assets/vendor/js/core.js -->
+    @*   <script src="~/userprofile/vendor/libs/jquery/jquery.js"></script> *@
+    <script src="~/userprofile/vendor/libs/popper/popper.js"></script>
+    <script src="~/datatable/datatables.min.js" asp-append-version="true"></script>
+    <script src="~/userprofile/vendor/js/bootstrap.js"></script>
+    <script src="~/userprofile/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+    <script src="~/jquery/jquery-ui.js" asp-append-version="true"></script>
+    <script src="~/userprofile/vendor/js/menu.js"></script>
+    <!-- endbuild -->
+    <!-- Vendors JS -->
+    <script src="~/userprofile/vendor/libs/apex-charts/apexcharts.js"></script>
+
+    <!-- Main JS -->
+    <script src="~/userprofile/js/main.js" asp-append-version="true"></script>
+    <script src="~/chosen/chosen.jquery.js" asp-append-version="true"></script>
+    <script src="~/chosen/prism.js" asp-append-version="true"></script>
+    <!-- Page JS -->
+    <script src="~/userprofile/js/dashboards-analytics.js"></script>
+    <script src="~/custom/ajaxhelper.js" asp-append-version="true"></script>
+    <!-- Place this tag in your head or just before your close body tag. -->
+    @* <script async defer src="https://buttons.github.io/buttons.js"></script>*@
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js" asp-append-version="true"></script>
+    <script src="~/timepicker/jquery.timepicker.min.js" asp-append-version="true"></script>
+    <script type="text/javascript" asp-append-version="true">
+        new DataTable('.dt-table');
+    </script>
+    @*<script src="~/datatable/datatables.min.js" asp-append-version="true"></script>*@
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

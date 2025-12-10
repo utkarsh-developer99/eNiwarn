@@ -1,0 +1,153 @@
+﻿@model eNiwarn.Domain.Entities.Grievance.Grievance
+@{
+}
+<div class="container-xxl mt-3">
+    <div class="modal-header">
+        <h4 class="text-dark text-center headingH2"> <span>Grievance Details</span></h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-success mb-0">
+                <div class="card-body">
+
+                    <div class="col-md-12 text-end">
+                        <p class="printicon">
+                            <a href="#" onclick='handlePrint(event)' class="cursor-pointer"><i class='bx bx-printer'></i></a>
+                        </p>
+                    </div>
+
+                    <div id="printThis" class="col-sm-12 reportFormData tablePrint">
+
+
+                        <table class="table tbl-main" cellspacing="0" cellpadding="0">
+
+                            <tbody>
+                                <tr>
+                                    <td>
+
+                                        <table id="tblGrievanceAdmin" class="table table-bordered table-collapsed" style="width:100%">
+
+                                            <tbody>
+
+
+                                                <tr>
+                                                    <td><strong>Grievance Ref Number: </strong><span>@Model.GrievanceRefNumber</span></td>
+                                                    <td><strong>Applicant Name: </strong><span>@Model.ApplicantName</span></td>
+
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>Email: </strong><span>@Model.Email</span></td>
+                                                    <td><strong>Mobile: </strong><span>@Model.Mobile</span></td>
+
+
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>Address: </strong><span>@Model.Address</span></td>
+                                                    <td><strong>Grievance Category Name: </strong><span>@Model.GrievanceCatName</span></td>
+
+
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>State: </strong><span>@Model.StateName</span></td>
+                                                    <td><strong>District: </strong><span>@Model.DistrictName</span></td>
+
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>Block: </strong><span>@Model.BlockName</span></td>
+
+
+                                                    <td>
+                                                        <strong>Grievance Details: </strong>
+
+                                                        @Html.TextAreaFor(model => model.GrievanceDetails, new
+                                                        {
+                                                            @class = "form-control bggray",
+
+
+                                                                                                                rows = 10,
+                                                                                                                style = "height: auto !important;",
+                                                                                                                @readonly = "readonly",
+
+                                                                                                                })
+
+                                                    </td>
+
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>Submitted On: </strong><span>@Convert.ToDateTime(@Model.CreatedOn).ToString("dd-MM-yyyy")</span></td>
+                                                    <td>
+                                                        @if (Model.ExternalFileName != "")
+                                                        {
+
+
+                                                            <a href="#"
+                                                               class="open-pdfAdmin"
+                                                               data-url="@Url.Action("AdminViewFile", "GrievanceResponse", new { area = "Admin" })"
+                                                               data-path="@ViewBag.FileData"
+                                                               data-filename="@Model.ExternalFileName">
+                                                                <i class="bx bxs-file-pdf" style="font-size: 46px; color:red"></i>
+                                                            </a>
+
+                                                          
+                                                        }
+                                                    </td>
+                                                </tr>
+                                                @if (Model.ApplicationCode > 0)
+                                                {
+                                                    <tr>
+                                                        <td>
+                                                            @Html.ActionLink("Application Details", "Admin_Application_Details", "OrgDashboard", new { ApplicationCode = @Model.ApplicationCode, area = "Admin" })
+                                                                
+                                                       
+                                                        </td>
+
+
+
+
+                                                    </tr>
+                                                }
+
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+     function handlePrint(event) {
+        if (event) event.preventDefault(); // <-- Prevent anchor navigation
+
+        var content = document.getElementById("printThis").innerHTML;
+        var printWindow = window.open('', '_blank', 'width=800,height=600');
+
+        printWindow.document.write('<html><head><title>Grievance Details Movement History</title>');
+        printWindow.document.write('<link rel="stylesheet" href="/css/bootstrap.min.css">');
+        printWindow.document.write('<style>@@media print {.printicon { display: none !important; }}</style>');
+        printWindow.document.write('</head><body>');
+        printWindow.document.write(content);
+        printWindow.document.write('</body></html>');
+
+        printWindow.document.close();
+        printWindow.focus();
+
+        printWindow.onload = function () {
+            printWindow.print();
+            printWindow.close();
+        };
+    }
+
+
+</script>

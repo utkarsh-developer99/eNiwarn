@@ -1,0 +1,17 @@
+﻿ 
+@inject IHttpContextAccessor Accessor
+
+@{
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+<div class="container-xxl mx-100">
+    <div class="card my-3">
+        <h2 class="headingH2">Application Details</h2>
+        @await Html.PartialAsync("~/Areas/Admin/Views/OrgDashboard/_Partialviewinforadmin.cshtml")
+    </div>
+</div>
+
+
+
+ 
+

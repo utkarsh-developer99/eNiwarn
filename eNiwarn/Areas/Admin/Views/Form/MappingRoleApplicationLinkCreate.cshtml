@@ -1,0 +1,398 @@
+﻿@model eNiwarn.Domain.Entities.Common.Mapping_Role_Applicationmenu
+@{
+	ViewData["Title"] = "MappingRoleApplicationLinkCreate";
+	Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+
+}
+
+<style type="text/css">
+	.chosen-container {
+		width: 100% !important;
+		text-align: left !important;
+	}
+
+	#ApplicationLinkId {
+		width: 200px;
+		height: 100px;
+	}
+</style>
+
+<div class="container py-5">
+	<div class="row">
+		<div class="col-md-12">
+
+			<!-- Button trigger modal -->
+			<button type="button" class="btn btn-primary Create" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+				Add Mapping Role Application Menu
+			</button>
+		</div>
+
+	</div>
+	<hr />
+
+	<div class="row">
+		<div class="col-md-12">
+			<div class="card p-4">
+				<div class="header-elements">
+					<h1>
+						Mapping Role Application Menu
+					</h1>
+				</div>
+				<div>
+					<table id="tdMappingRoleApplicationLink" class="table table-bordered table-hover" style="width:100%">
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Role Id</th>
+								<th>Action</th>
+							</tr>
+						</thead>
+						@* <tbody id="tdRegionalOffice">
+						</tbody>*@
+					</table>
+
+				</div>
+			</div>
+		</div>
+	</div>
+	<div>
+
+		<!-- Modal -->
+		<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="staticBackdropLabel">Mapping Role Application Menu</h5>
+						@*<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>*@
+					</div>
+					<div class="modal-body">
+						<div class="row">
+							<div class="col-md-12">
+								<form id="trMappingRoleApplicationLink">
+									<input type="hidden" value="" name="Sid" id="Sid" />
+
+									<div class="form-group mt-3">
+										<label for="txtOfficeCreate">Role Id</label>
+										<select class="form-control" name="RoleId" id="RoleId" oninput="Validationhide();" required>
+											<option value="">--Select--</option>
+										</select>
+										<span id="errorMsg" style="color:red"></span>
+									</div>
+
+									<div class="form-group mt-6">
+										<label for="lblRoleId">Application Menu</label>
+										<select class="form-control" name="ApplicationLinkId" id="ApplicationLinkId" oninput="Validationhide();" multiple="multiple" required>
+										</select>
+
+										<span id="errorMsg1" style="color:red"></span>
+									</div>
+									<div class="row gy-3 mt-2">
+										<div class="modal-footer">
+											<button type="button" class="btn btn-primary" id="btnsave" onclick="myFunctionApplication();">Create</button>
+											<button type="button" class="btn btn-secondary" id="btnclose" data-bs-dismiss="modal">Close</button>
+										</div>
+
+									</div>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+
+	$(document).ready(function () {
+		Rollid();
+		GetAllMapping_Role_Applicationmenu();
+		ApplicationLinkbind();
+
+		$('#btnclose').click(function () {
+			location.reload();
+		});
+
+		$("#RoleId").change(function () {
+			var AppCode = $(this).val();
+			$.ajax({
+				type: 'POST',
+				url: '../../Form/GetMappingRoleApplicationLinkList',
+				contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+				data: {
+					AppCode: AppCode
+				},
+				success: function (result) {
+					$('#btnsave').html('Save');
+					$('#RoleId').val(result.roleId)
+					$('#ApplicationLinkId').val(result.applicationLinkId)
+				},
+				error: function () {
+					alert('Failed to receive the Data');
+					console.log('Failed ');
+				}
+			});
+
+		});
+	});
+
+	$("#btnclose").click(function () {
+		$('#btnsave').html('Create');
+		$('#Sid').val("");
+		$('#RoleId').val("");
+		$('#ApplicationLinkId').val("");
+		$("#errorMsg").text('');
+	});
+
+
+
+	//function btnCreateExist(AppCode) {
+	//    $.ajax({
+	//        type: 'POST',
+	//        url: '../../Form/GetMappingRoleApplicationLinkList',
+	//        contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+	//        data: {
+	//            AppCode: AppCode
+	//        },
+	//        success: function (result) {
+
+	//            $('#btnsave').html('Update');
+	//            $('.Create').click();
+	//            $('#RoleId').val(result.roleId)
+	//            $('#ApplicationLinkId').val(result.applicationLinkId)
+
+	//        },
+	//        error: function () {
+	//            alert('Failed to receive the Data');
+	//            console.log('Failed ');
+	//        }
+	//    });
+
+	function btnEdit(AppCode) {
+		 
+		$.ajax({
+			type: 'POST',
+			url: '../../Form/GetMappingRoleApplicationLinkList',
+			contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+			data: {
+				AppCode: AppCode
+			},
+			//data: ApplicantTypeCode,
+			success: function (result) {
+
+				$('#btnsave').html('Update');
+				$('.Create').click();
+				$('#RoleId').val(result.roleId)
+				$('#ApplicationLinkId').val(result.applicationLinkId)
+
+			},
+			error: function () {
+				alert('Failed to receive the Data');
+				console.log('Failed ');
+			}
+		});
+
+		//alert(AppCode);
+	}
+
+	function btnDetail(AppCode) {
+		 
+		$.ajax({
+			type: 'POST',
+			url: '../../Form/GetMappingRoleApplicationLinkList',
+			contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+			data: {
+				AppCode: AppCode
+			},
+			//data: ApplicantTypeCode,
+			success: function (result) {
+				$("#RoleId,#ApplicationLinkId").prop('disabled', true);
+				$('#btnsave').hide();
+				$('.Create').click();
+				$('#RoleId').val(result.roleId)
+				$('#ApplicationLinkId').val(result.applicationLinkId)
+				GetAllMapping_Role_Applicationmenu();
+
+			},
+			error: function () {
+				alert('Failed to receive the Data');
+				console.log('Failed ');
+			}
+		});
+
+		//alert(AppCode);
+	}
+
+	function btnDelete(AppCode) {
+		 
+		if (confirm("Do you want to delete this Record?")) {
+			$.ajax({
+				type: 'POST',
+				url: '../../Form/DeleteMappingRoleApplicationLinkByID',
+				contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+				data: {
+					AppCode: AppCode
+				},
+				//data: ApplicantTypeCode,
+				success: function (result) {
+					alert("Record Delete Successfully");
+					GetAllMapping_Role_Applicationmenu();
+				},
+				error: function () {
+					GetAllMapping_Role_Applicationmenu();
+					alert('Failed to receive the Data');
+					console.log('Failed ');
+				}
+			});
+		}
+	}
+
+	function myFunctionApplication() {
+
+		let RoleId = $("#RoleId").val();
+		let ApplicationLinkId = $("#ApplicationLinkId").val();
+
+
+		let isVaild = true;
+
+		if (RoleId == "" || RoleId == null) {
+			$("#errorMsg").text('Select the RoleId !')
+			isVaild = false;
+		}
+		if (ApplicationLinkId == "" || ApplicationLinkId == null) {
+			$("#errorMsg1").text('Select the ApplicationLinkId !')
+			isVaild = false;
+		}
+
+
+		if (isVaild) {
+			let forms = $('#trMappingRoleApplicationLink').serialize();
+			$.ajax({
+				type: 'POST',
+				url: '../../Form/MappingRoleApplicationLinkCreate',
+				contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+				data: forms,
+				success: function (result) {
+					GetAllMapping_Role_Applicationmenu();
+					$('#btnsave').html('Create');
+					$('#btnclose').click();
+
+				},
+				error: function () {
+					GetAllMapping_Role_Applicationmenu();
+					alert('Failed to receive the Data');
+					console.log('Failed ');
+				}
+			});
+		}
+	}
+
+	function GetAllMapping_Role_Applicationmenu() {
+		 
+		$.ajax({
+			url: '../../Form/GetMappingRoleApplicationLinkList',
+			type: "POST",
+			//data: { "AppCode": AppCode },
+			contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+			success: function (data) {
+				if (data != null) {
+					console.log(data);
+
+
+					if ($.fn.DataTable.isDataTable('#tdMappingRoleApplicationLink')) {
+						$('#tdMappingRoleApplicationLink').DataTable().destroy();
+					}
+
+					$('#tdMappingRoleApplicationLink').DataTable({
+						data: data,
+						columns: [
+							{ 'data': 'roleId' },
+							{ 'data': 'role' },
+							//{ 'data': 'applicationLinkId' },
+							{
+								'data': 'roleId',
+								'searchable': false,
+								'sortable': false,
+								'render': function (roleId) {
+									return '<button class="btn btn-primary" onclick="btnEdit(' + roleId + ')"><i class="bx bx-edit-alt"></i></button> | <button class="btn btn-danger" onclick="btnDelete(' + roleId + ')"><i class="bx bx-trash-alt" ></i></button>| <button class="btn btn-success" onclick="btnDetail(' + roleId + ')"><i class="bx bxs-detail" ></i></button>'
+								}
+
+
+							}
+
+						]
+					});
+
+					//let index = 1;
+					//$("#tdForms").empty();
+					//for (const item of data) {
+					//    $("#tdForms").append(`
+					//                           <tr>
+					//                               <td>${index}</td>
+					//                      <td>${item.formName}</td><td>${item.appTypeDesc}</td><td>${item.quantumName}</td><td>${item.appPurposeDesc}</td>
+					//                             <td><button class="btn btn-danger" onclick="btnEdit(${item.formCode})"><i class='bx bx-edit-alt'></i></button> | <button class="btn btn-primary" onclick="btnDelete(${item.formCode})"><i class='bx bx-trash-alt'></i></button> </td>
+
+					//                           </tr>
+
+					//                                                        `);
+					//    index++;
+					//}
+				}
+			},
+			//error: function (XMLHttpRequest, textStatus, errorThrown) {
+			//    alert('error');
+			//}
+		});
+	}
+
+	function Rollid() {
+		$.ajax({
+			url: '../../Common/GetRole',
+			dataType: "json",
+			type: "POST",
+			contentType: "application/json; charset=utf-8",
+			async: true,
+			success: function (response) {
+				let result = response
+				if (result != null) {
+					$.each(result, function (i, state) {
+						$('#RoleId').append('<option value="' + state.roleID + '">' + state.role + '</option>');
+					});
+				}
+
+			},
+			error: function (errormessage) {
+				result = errormessage;
+			}
+		});
+	}
+
+	function ApplicationLinkbind() {
+		$.ajax({
+			url: '../../Common/GetAllApplicationMenu',
+			dataType: "json",
+			type: "POST",
+			contentType: "application/json; charset=utf-8",
+			async: true,
+			success: function (response) {
+				let result = response
+				if (result != null) {
+					$.each(result, function (i, state) {
+						$('#ApplicationLinkId').append('<option value="' + state.applicationLinkID + '">' + state.linkName + '</option>');
+					});
+				}
+
+			},
+			error: function (errormessage) {
+				result = errormessage;
+			}
+		});
+	}
+
+	function Validationhide() {
+		$("#errorMsg").text('');
+		$("#errorMsg1").text('');
+	}
+</script>

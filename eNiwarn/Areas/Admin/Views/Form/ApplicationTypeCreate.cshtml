@@ -1,0 +1,260 @@
+﻿@model eNiwarn.Domain.Entities.Common.ApplicationType
+@{
+    ViewData["Title"] = "ApplicationTypeCreate";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+
+}
+
+<style type="text/css">
+    .chosen-container {
+        width: 100% !important;
+        text-align: left !important;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Button trigger modal -->
+            <button type="button" class="btn btn-primary Create" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                Add  Application Type
+            </button>
+        </div>
+    </div>
+    <hr />
+
+    <div class="row">
+        <div class="card p-4">
+            <div class="col-md-12">
+                <div class="header-elements">
+                    <h1>
+                        Application Type
+                    </h1>
+                </div>
+                <div>
+                    <table id="tdApplicationType" class="table table-bordered table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>App Type Desc</th>
+                                <th>App Type Short Name</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        @*<tbody id="tdApplicationType">
+                        </tbody>*@
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staticBackdropLabel">Application Type</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <form id="trApplicationType">
+                                    <input type="hidden" value="" name="AppTypeCode" id="AppTypeCode" />
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtAppTypeDescCreate">App Type Desc</label>
+                                        <input type="text" class="form-control" name="AppTypeDesc" id="AppTypeDesc" oninput="validationhide();" required />
+                                        <span id="errorMsg" style="color:red"></span>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <label for="txtAppTypeDescCreate">App Type Short Name</label>
+                                        <input type="text" class="form-control" name="AppTypeShortName" id="AppTypeShortName" oninput="validationhide();" required />
+                                        <span id="errorMsg1" style="color:red"></span>
+                                    </div>
+
+                                    <div class="row gy-3">
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-primary" id="btnsave" onclick="myFunctionApplication();">Create</button>
+                                            <button type="button" class="btn btn-secondary" onclick="validationhide();" id="btnclose" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        GetAllApplicationTypeList();
+    })
+
+
+    $("#btnclose").click(function () {
+        $('#btnsave').html('Create');
+        $('#AppTypeCode').val("");
+        $('#AppTypeDesc').val("");
+        $('#AppTypeShortName').val("");
+    });
+
+    function GetAllApplicationTypeList() {
+
+        $.ajax({
+            url: '../../Form/GetApplicationTypeList',
+            type: "POST",
+            //data: { "AppCode": AppCode },
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',// optional
+            success: function (data) {
+                if (data != null) {
+                    console.log(data);
+                    if ($.fn.DataTable.isDataTable('#tdApplicationType')) {
+                        $('#tdApplicationType').DataTable().destroy();
+                    }
+
+                    $('#tdApplicationType').DataTable({
+                        data: data,
+                        columns: [
+                            { 'data': 'appTypeCode' },
+                            { 'data': 'appTypeDesc' },
+                            { 'data': 'appTypeShortName' },
+                           
+                            {
+                                'data': 'appTypeCode',
+                                'searchable': false,
+                                'sortable': false,
+                                'render': function (appTypeCode) {
+                                    return '<button class="btn btn-primary" onclick="btnEdit(' + appTypeCode + ')"><i class="bx bx-edit-alt"></i></button> | <button class="btn btn-danger" onclick="btnDelete(' + appTypeCode + ')"><i class="bx bx-trash-alt" ></i></button>'
+                                }
+
+
+                            }
+
+                        ]
+                    });
+                    //let index = 1;
+                    //$("#tdApplicationType").empty();
+                    //for (const item of data) {
+                    //    $("#tdApplicationType").append(`
+                    //                                            <tr>
+                    //                                                <td>${index}</td>
+                    //                                                    <td>${item.appTypeDesc}</td><td>${item.appTypeShortName}</td>
+                    //                                                          <td><button class="btn btn-primary" onclick="btnEdit(${item.appTypeCode})"><i class='bx bx-edit-alt'></i></button> | <button class="btn btn-danger" onclick="btnDelete(${item.appTypeCode})"><i class='bx bx-trash-alt'></i></button> </td>
+
+                    //                                            </tr>
+
+                    //                                            `);
+                    //    index++;
+                    //}
+                }
+            },
+            //error: function (XMLHttpRequest, textStatus, errorThrown) {
+            //    alert('error');
+            //}
+        });
+    }
+
+    function btnEdit(AppCode) {
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/GetApplicationTypeList',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: {
+                AppCode: AppCode
+            },
+            //data: ApplicantTypeCode,
+            success: function (result) {
+                $('#btnsave').html('Update');
+                $('.Create').click();
+                $('#AppTypeCode').val(result.appTypeCode)
+                $('#AppTypeDesc').val(result.appTypeDesc)
+                $('#AppTypeShortName').val(result.appTypeShortName)
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+                console.log('Failed ');
+            }
+        });
+
+        //alert(AppCode);
+    }
+
+    function btnDelete(AppCode) {
+        $.ajax({
+            type: 'POST',
+            url: '../../Form/DeleteApplicationTypeByID',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: {
+                AppCode: AppCode
+            },
+            //data: ApplicantTypeCode,
+            success: function (result) {
+                //	alert("Delete Success");
+                GetAllApplicationTypeList();
+            },
+            error: function () {
+                alert('Failed to receive the Data');
+                console.log('Failed ');
+            }
+        });
+
+
+    }
+    function myFunctionApplication() {
+        let AppType = $("#AppTypeDesc").val();
+        let AppTypeShort = $("#AppTypeShortName").val();
+
+        let isVaild = true;
+
+        if (AppType == "" || AppType == null) {
+            $("#errorMsg").text('Enter the Application Type Description');
+            isVaild = false;
+        }
+
+        if (AppTypeShort == "" || AppTypeShort == null) {
+            $("#errorMsg1").text("Enter the Application Type ShortName");
+            isVaild = false;
+        }
+        if (isVaild) {
+            let applicationType = $('#trApplicationType').serialize();
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/ApplicationTypeCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: applicationType,
+                success: function (result) {
+                    GetAllApplicationTypeList();
+                    $('#btnsave').html('Create');
+                    $('#btnclose').click();
+
+                },
+                error: function () {
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+
+
+    }
+
+    function validationhide() {
+        $("#errorMsg").text('');
+        $("#errorMsg1").text('');
+
+    }
+
+
+
+
+
+</script>

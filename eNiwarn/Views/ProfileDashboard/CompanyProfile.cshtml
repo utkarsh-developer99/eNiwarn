@@ -1,0 +1,920 @@
+﻿@using eNiwarn.Domain.Entities.Company;
+@using eNiwarn.Domain.Entities.User;
+@{
+
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var modelData = ViewData["UserData"] as Users;
+    TempData["_Page"] = "SignUp";
+    //var s = ViewBag.CompanyProfile;
+    //var x = "";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    @*asp-action="CreateCompanyProfile" asp-controller="ProfileDashboard" method="post"*@
+                    <form id="formAccountSettings" role="form">
+                        <div class="row" id="InputFieldsData">
+
+                            <div>
+                                <input type="hidden" name="UserID" id="UserID" value="@modelData.UserID" />
+                                <input type="hidden" name="CompanyID" id="CompanyID" value="0" />
+                            </div>
+
+                            <div class="mb-3 col-md-6">
+                                <label for="FirstName" class="form-label">Company Name</label><span class="text-danger">*</span>
+                                <input class="form-control" type="text" id="CompanyName" name="CompanyName" placeholder="Enter Project Name " autofocus required />
+                            </div>
+
+                            <div class="mb-3 col-md-6">
+                                <label class="form-label" for="CompanyMobileNo">Company Phone Number</label><span class="text-danger">*</span>
+                                <div class="input-group input-group-merge">
+                                    <span class="input-group-text">IND (+91)</span>
+                                    <input type="text" id="CompanyMobileNo" name="CompanyMobileNo" maxlength="10" minlength="10" pattern="[1-9]{1}[0-9]{9}" class="form-control bggray" value="@modelData.Mobile" placeholder="Enter Company Phone Number" readonly="readonly" />
+                                    @*<p hide-id="CompanyMobileNo"></p>*@
+                                </div>
+                            </div>
+
+                            <div class="mb-3 col-md-6">
+                                <label for="CompanyGSTNo" class="form-label">Company GST No</label>
+                                <input class="form-control" type="text" minlength="15" oninput="convertToUppercase(event)" maxlength="15" id="CompanyGSTNo" name="CompanyGSTNo" autofocus />
+                                <p hide-id="CompanyGSTNo"></p>
+                            </div>
+
+                            <div class="mb-3 col-md-6">
+                                <label for="CompanyPANCardNo" class="form-label">Company PAN Card No</label><span class="text-danger">*</span>
+                                <input class="form-control bggray" value="@modelData.PANCardNo" type="text" maxlength="10" name="CompanyPANCardNo" id="CompanyPANCardNo" placeholder="Enter Company PAN Number" readonly="readonly" />
+                                @*<p hide-id="CompanyPANCardNo" ></p>*@
+                            </div>
+
+                            <div class="mb-3 col-md-6">
+                                <label for="CompanyEmail" class="form-label">E-mail</label><span class="text-danger">*</span>
+                                <input class="form-control bggray" type="email" id="CompanyEmail" value="@modelData.Email" name="CompanyEmail" placeholder="Enter Company Email Address" readonly="readonly" />
+                            </div>
+
+                            <div class="mb-3 col-md-6">
+                                <label for="AddressLine1" class="form-label">Postal Address</label><span class="text-danger">*</span>
+                                <input type="text" class="form-control" id="PostalAddress" name="PostalAddress" placeholder="Enter Postal Address" required />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="StateCode">State</label><span class="text-danger">*</span>
+                                <select id="StateCode" name="StateCode" class="select2 form-select" required>
+                                    <option value="">-- Select state --</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="DistrictCode" class="form-label">District</label><span class="text-danger">*</span>
+                                <select id="DistrictCode" name="DistrictCode" class="select2 form-select" required>
+                                    <option value="">-- Select District --</option>
+                                </select>
+                                <input type="hidden" id="hdnDistrictCode" />
+                            </div>
+
+                            <div class="mb-3 col-md-6">
+                                <label for="PinCode" class="form-label">Pin Code</label>
+                                <input type="text" class="form-control" onkeydown="ValidateIntegerValue(event);" id="PinCode" name="PinCode" placeholder="Enter Pin Code" maxlength="6" required />
+                            </div>
+
+                        </div>
+
+                        <div class="mt-2">
+
+                            <p id="messageForErrorCompanyDetails" style="color:forestgreen"></p>
+                            @* <button type="submit" id="btnSubmit" onclick="" class="btn btn-primary me-2">Save</button>*@
+                            <button type="button" id="btnSubmitSave" onclick="addItemCompany();" class="btn btn-success me-2">Save</button>
+                            <button type="button" id="btnSubmitUpdate" onclick="updateitem();" class="btn btn-success me-2">Update</button>
+                            <button type="button" class="btn btn-outline-secondary" id="cancelbtn">Cancel</button>
+                            <p id=""></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mt-3">
+                <div class="card-body">
+                    <div class="header-elements">
+                        <h5 class="mb-3">Company details</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    @* <th>ID</th> *@
+                                    <th>Company Name</th>
+                                    <th>Company Mobile No</th>
+                                    <th>Company PAN Card No</th>
+                                    <th>Company GST No</th>
+                                    <th>Company Email</th>
+                                    <th>Address</th>
+                                    <th>State Name</th>
+                                    <th>District Name</th>
+                                    <th>Pin Code</th>
+                                    @* <th>Created By Date</th> *@
+                                    <th>Action</th>
+
+                                </tr>
+                            </thead>
+                            <tbody id="trCompanyTableList">
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="mt-3">
+    <button id="btnCompnayProfile" type="button" class="btn btn-primary d-none" data-bs-toggle="modal" data-bs-target="#backDropModal">
+        Click
+    </button>
+    <div class="modal model-lg" id="backDropModal" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content">
+                @* <div class="modal-header">
+                <h5 class="modal-title" id="backDropModalTitle">Modal title</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div> *@
+                <div class="modal-body">
+                    <h4 class="text-dark" id="modelContent"></h4>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" onclick="ClearTempDataMsg()" data-bs-dismiss="modal">
+                        Ok
+                    </button>
+
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    @*<script src="~/custom/companyprofile.js"></script>*@
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+
+
+
+
+            $("#hdnDistrictCode").val('');
+            getAllCompanyList();
+            State();
+            $("#StateCode").change(function () {
+                $('#DistrictCode').empty()
+                    .append('<option  value="">-- Select District --</option>')
+                $('#SubDistrict').empty()
+                    .append('<option  value="">-- Select Sub District --</option>')
+                let stateCode = $("#StateCode").val();
+                let Query = "All";
+                $.ajax({
+                    url: '../Common/GetAllDistrict',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: { stateCode: stateCode, Query: Query },
+                    success: function (response) {
+                        var data = response;
+                        if (data != null) {
+                            $.each(data, function (i, district) {
+                                $('#DistrictCode').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                            });
+                        }
+                    },
+                    error: function () {
+                        alert('Error!');
+                    }
+                });
+
+                // let arr = [];
+                // setTimeout(() => {
+                //     let textC = $("#modelContent").text();
+                //     arr = textC.split("/n");
+                //     $("#modelContent").text("");
+                //     for (let i = 0; i < arr.length; i++) {
+                //         $("#modelContent").append(`<span>${arr[i]}</span>`);
+                //     }
+                // }, 1000)
+            });
+
+
+            $("#DistrictCode").change(function () {
+                $('#SubDistrict').empty()
+                    .append('<option  value="">-- Select Sub District --</option>')
+                let stateCode = $("#StateCode").val();
+                let districtCode = $("#DistrictCode").val();
+                $.ajax({
+                    url: '../Common/GetAllSubDistrictBlocks',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: { stateCode: stateCode, districtCode: districtCode },
+                    success: function (response) {
+                        var data = response;
+                        if (data != null) {
+                            $.each(data, function (i, district) {
+                                $('#SubDistrict').append('<option value="' + district.blockCode + '">' + district.blockName + '</option>');
+                            });
+                        }
+                    },
+                    error: function () {
+                        alert('Error!');
+                    }
+                });
+            });
+            //$("#cancelbtn").click();
+            //$("#CompanyMobileNo").change(function (e) {
+            //    const inp = e.target;
+            //    const regex = /[^0-9]/g;
+            //    inp.value = inp.value.replace(regex, '');
+            //    // alert("The text has been changed.");
+            //    let CompanyMobileNo = $(this).val();
+            //    if (CompanyMobileNo.length === 10) {
+            //        $("[hide-id='CompanyMobileNo']").html("valid");
+            //        $("[hide-id='CompanyMobileNo']").css("color", "green");
+            //        $("#CompanyMobileNo").css("color", "green");
+            //    }
+            //    else
+            //    {
+            //        $("[hide-id='CompanyMobileNo']").css("color", "red");
+            //        $("#CompanyMobileNo").css("color", "red");
+            //        $("[hide-id='CompanyMobileNo']").html("Invalid mobile no.");
+            //        //alert("Please write correct mobie no.");
+            //    }
+            //});
+
+
+            function validateGSTNumber() {
+                const gstNumberInput = document.getElementById("CompanyGSTNo");
+                if (gstNumberInput != "") {
+                    const gstNumber = gstNumberInput.value.trim();
+
+                    const gstPattern = /^\d{2}[A-Z]{5}\d{4}[A-Z]{1}[A-Z\d]{1}[Z]{1}[A-Z\d]{1}$/;
+                    if (gstNumber.length === 15) {
+                        if (gstPattern.test(gstNumber)) {
+                            $("[hide-id='CompanyGSTNo']").html("valid");
+                            $("[hide-id='CompanyGSTNo']").css("color", "green");
+                            document.getElementById("CompanyGSTNo").style.color = "green";
+                            document.getElementById("CompanyGSTNo").value = gstNumber.toUpperCase();
+                        } else {
+                            document.getElementById("CompanyGSTNo").style.color = "red";
+                            $("[hide-id='CompanyGSTNo']").css("color", "red");
+                            $("[hide-id='CompanyGSTNo']").html("Please write your Valid GST No");
+                        }
+                    } else {
+                        document.getElementById("CompanyGSTNo").style.color = "red";
+                        $("[hide-id='CompanyGSTNo']").css("color", "red");
+                        $("[hide-id='CompanyGSTNo']").html("Please write your Valid GST No");
+                    }
+                }
+                else {
+                    $("[hide-id='CompanyGSTNo']").html("");
+                    $("[hide-id='CompanyGSTNo']").css("color", "green");
+                }
+            }
+
+            $("#CompanyGSTNo").change(function () {
+                // alert("The text has been changed.");
+                var gstNumberInput = $("#CompanyGSTNo").val();// document.getElementById("CompanyGSTNo");
+                if (gstNumberInput != "") {
+                    validateGSTNumber();
+                }
+                else {
+                    $("[hide-id='CompanyGSTNo']").html("");
+                    $("[hide-id='CompanyGSTNo']").css("color", "green");
+                }
+            });
+
+            // let CompanyPANCardNoD = "";
+            //function validatePAN() {
+            //    var regex = /[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+            //    let panNumber = document.getElementById("CompanyPANCardNo").value;
+            //    panNumber = panNumber.toUpperCase();
+
+            //    let pword = panNumber.substring(3, 4);
+            //    if (pword === "") {
+            //        $("[hide-id='CompanyPANCardNo']").html("Please Write Firm PAN");
+            //        // alert("Please Write Firm PAN");
+            //        // document.getElementById("pan_text").innerHTML = "";
+            //    }
+            //    if (pword === "F") {
+            //        if (regex.test(panNumber)) {
+            //            // alert("Valid PAN Number");
+            //            // document.getElementById("pan_text").innerHTML = "Valid Pan Number";
+            //            $("[hide-id='CompanyPANCardNo']").html("valid");
+            //            //CompanyPANCardNoD = $("[hide-id='CompanyPANCardNo']").html();
+            //            $("[hide-id='CompanyPANCardNo']").css("color", "green");
+            //            document.getElementById("CompanyPANCardNo").style.color = "green";
+            //        } else {
+            //            // alert("Invalid PAN Number");
+            //            //document.getElementById("pan_text").innerHTML = "InValid Pan Number";
+            //            document.getElementById("CompanyPANCardNo").style.color = "red";
+            //            $("[hide-id='CompanyPANCardNo']").css("color", "red");
+            //            $("[hide-id='CompanyPANCardNo']").html("Please Write Firm PAN");
+            //        }
+            //    } else {
+            //        // document.getElementById("pan_text").innerHTML = "Invalid PAN, Please provide firm PAN Number";
+            //        // alert("Invalid PAN, Please provide firm PAN Number");
+            //        $("[hide-id='CompanyPANCardNo']").html("Please Write Firm PAN");
+            //        $("[hide-id='CompanyPANCardNo']").css("color", "red");
+            //        document.getElementById("CompanyPANCardNo").style.color = "red";
+            //    }
+
+            //    const convertToUppercase = () => {
+            //        const inputField = document.getElementById("CompanyPANCardNo");
+            //        const inputValue = inputField.value.toUpperCase();
+            //        const uppercaseValue = inputValue.toUpperCase();
+            //        //  console.log(uppercaseValue);
+            //    }
+
+            //    $("#CompanyPANCardNo").change(function () {
+            //        // alert("The text has been changed.");
+            //        validatePAN();
+            //    });
+
+            //    function isValidEmail(CompanyEmail) {
+            //        const emailPattern = /^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            //        return emailPattern.test(email);
+            //    }
+
+            //}
+            //$("#CompanyPANCardNo").change(function (e) {
+            //    // alert("The text has been changed.");
+
+            //    validatePAN();
+            //});
+
+            //CompanyGSTNo
+
+            //$("#CompanyEmail").change(function () {
+            //    let CompanyEmail = $(this).val();
+            //    // alert("The text has been changed.");
+            //    isValidEmail(CompanyEmail);
+            //});
+
+
+        });
+
+        function ClearTempDataMsg() {
+            var ds = "@Html.Raw(@TempData["_Page"])";
+            $.ajax({
+                url: '@Url.Action("ClearTempDataMsg", "ProfileDashboard")',
+                type: 'POST',
+                dataType: 'json',
+                data: { "ds": ds },
+                success: function (data) {
+                    console.log(data);
+        @* $("#modalCenteralert").modal("hide"); *@
+                        window.location.href = data.url;
+                },
+                error: function () {
+                    alert('Error!');
+                }
+            });
+        }
+
+        function State() {
+            var Query = "Full";
+            $.ajax({
+                url: '../Common/GetAllState',
+                dataType: "json",
+                type: "POST",
+                data: { Query: Query },
+
+                success: function (response) {
+                    var result = response
+                    //  alert(response);
+                    //  console.table(result);
+
+                    if (result != null) {
+                        $.each(result, function (i, state) {
+                            $('#StateCode').append('<option value="' + state.stateCode + '">' + state.stateName + '</option>');
+                        });
+                    }
+                    //districtCode(state.stateCode);
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+        function districtCode(stateCode) {
+            var Query = "All";
+            $('#DistrictCode').empty();
+            $.ajax({
+                url: '../Common/GetAllDistrict',
+                type: 'POST',
+                dataType: 'json',
+                data: { stateCode: stateCode, Query: Query },
+                success: function (response) {
+                    var data = response;
+                    if (data != null) {
+                        $.each(data, function (i, district) {
+                            $('#DistrictCode').append('<option value="' + district.districtCode + '">' + district.districtName + '</option>');
+                        });
+                        if ($("#hdnDistrictCode").val() != '') {
+                            $('#DistrictCode').val($("#hdnDistrictCode").val());
+                        }
+                    }
+                },
+                error: function () {
+                    // alert('Error!');
+                }
+            });
+        }
+
+
+        function ApplicantType() {
+            $.ajax({
+                url: '../Common/GetAllApplicantType',
+                dataType: "json",
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                async: true,
+                success: function (response) {
+                    var result = response
+                    //  alert(response);
+                    //console.table(result);
+
+                    if (result != null) {
+                        $.each(result, function (i, appType) {
+                            $('#CompanyCategoryID').append('<option value="' + appType.applicantTypeCode + '">' + appType.applicantTypeName + '</option>');
+                        });
+                    }
+
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+        }
+
+
+
+
+        // let CompanyPANCardNoD = $("[hide-id='CompanyPANCardNo']").text();
+        //$("#btnSubmit").click(function () {
+        //    var CompanyPANCardN = $("[hide-id='CompanyPANCardNo']").html();
+        //    var CompanyGSTNo = $("[hide-id='CompanyGSTNo']").html();
+        //    var CompanyMobileNo = $("[hide-id='CompanyMobileNo']").html();
+        //    //   alert(CompanyPANCardNoD);
+        //    // console.log(x);
+        //    if (CompanyPANCardN == 'valid' && CompanyGSTNo == 'valid' && CompanyMobileNo == 'valid') {
+        //        updateitem();
+        //    }
+        //    // insertComp();
+        //});
+        $("#cancelbtn").click(function () {
+            clear();
+        });
+
+
+        function clear() {
+
+            $("#CompanyID").val(0);
+            $("#CompanyName").val("");
+            // $("#CompanyMobileNo").val("");
+            $("#CompanyGSTNo").val("");
+            // $("#CompanyPANCardNo").val("");
+            // $("#CompanyEmail").val("");
+            $("#PostalAddress").val("");
+            $("#DistrictCode").val("");
+            $("#StateCode").val("");
+            $("#PinCode").val("");
+            $("#CompanyGSTNo").val("");
+            //$("#CompanyMobileNo").val("");
+            //   $("#CompanyPANCardN").val("");
+            $("#messageForErrorCompanyDetails").empty();
+
+            // $("[hide-id='CompanyPANCardNo']").html("");
+            $("[hide-id='CompanyGSTNo']").html("");
+            //  $("[hide-id='CompanyMobileNo']").html("");
+
+            //$("#btnSubmit").text("Save");
+        }
+
+        function getAllListComp() {
+            let Query = "All";
+            $.ajax({
+                url: '../Common/GetAllState',
+                dataType: "json",
+                data: { Query: Query },
+                type: "POST",
+
+                //url: '../../ProfileDashboard/GetAllCompanyProfileList',
+                //dataType: "json",
+                //type: "POST",
+                //data: {},
+                //contentType: "application/json; charset=utf-8",
+                //async: true,
+                success: function (response) {
+
+                    alert(response);
+
+
+                },
+                error: function (errormessage) {
+                    alert("Error page");
+                    result = errormessage;
+                }
+            });
+
+        }
+
+        $("button#btnSubmitUpdate").hide();
+        function addItemCompany() {
+
+            let companyData = $('#formAccountSettings').serialize();
+
+            var CompanyPANCardN1 = $("[hide-id='CompanyPANCardNo']").html();
+            var CompanyGSTNo1 = $("[hide-id='CompanyGSTNo']").html();
+            var CompanyMobileNo1 = $("[hide-id='CompanyMobileNo']").html();
+            let CompanyID = $("#CompanyID").val();
+            let CompanyName = $("#CompanyName").val();
+            let CompanyMobileNo = $("#CompanyMobileNo").val();
+            var CompanyGSTNo = $("#CompanyGSTNo").val();
+            let CompanyPANCardNo = $("#CompanyPANCardNo").val();
+            let CompanyEmail = $("#CompanyEmail").val();
+            let PostalAddress = $("#PostalAddress").val();
+            let DistrictCode = $("#DistrictCode").val();
+            let StateCode = $("#StateCode").val();
+            let PinCode = $("#PinCode").val();
+            var Error = "";
+            if ($("#CompanyGSTNo").val() == "" || $("#CompanyGSTNo").val() == '') {
+                CompanyGSTNo1 = 'valid';
+            }
+            //if ($("#CompanyMobileNo").val() != "" && $("#CompanyMobileNo").val() != '' && CompanyMobileNo1 == 'valid') {
+            //    CompanyMobileNo1 = 'valid';
+            //}
+            //else
+            //{
+            //    Error = "Err";
+            //}
+            //if ($("#CompanyPANCardNo").val() != "" && $("#CompanyPANCardNo").val() != '' && CompanyPANCardN1 == 'valid') {
+            //    CompanyPANCardN1 = 'valid';
+            //}
+            //else
+            //{
+            // Error = "Err";
+            //}
+            //if (CompanyPANCardN1!="valid")
+            //{
+            //    Error = "Err";
+            //}
+            //if (CompanyMobileNo1 != "valid") {
+            //    Error = "Err";
+            //}
+            if (CompanyName === '') {
+                Error = "Err";
+                $('#CompanyName').css("border", "1px solid red");
+            } else {
+                $('#CompanyName').css("border", "1px solid #d9dee3");
+            }
+            //if (CompanyMobileNo === '') {
+            //    Error = "Err";
+            //    $('#CompanyMobileNo').css("border", "1px solid red");
+            //} else {
+            //    $('#CompanyMobileNo').css("border", "1px solid #d9dee3");
+            //}
+
+
+            //if (CompanyPANCardNo === '') {
+            //    Error = "Err";
+            //    $('#CompanyPANCardNo').css("border", "1px solid red");
+            //} else {
+            //    $('#CompanyPANCardNo').css("border", "1px solid #d9dee3");
+            //}
+            //if (CompanyEmail === '') {
+            //    Error = "Err";
+            //    $('#CompanyEmail').css("border", "1px solid red");
+            //} else {
+            //    $('#CompanyEmail').css("border", "1px solid #d9dee3");
+            //}
+            if (PostalAddress === '') {
+                Error = "Err";
+                $('#PostalAddress').css("border", "1px solid red");
+            } else {
+                $('#PostalAddress').css("border", "1px solid #d9dee3");
+            }
+            if (DistrictCode === '') {
+                Error = "Err";
+                $('#DistrictCode').css("border", "1px solid red");
+            } else {
+                $('#DistrictCode').css("border", "1px solid #d9dee3");
+            }
+            if (StateCode === '') {
+                Error = "Err";
+                $('#StateCode').css("border", "1px solid red");
+            } else {
+                $('#StateCode').css("border", "1px solid #d9dee3");
+            }
+            if (PinCode === '') {
+                Error = "Err";
+                $('#PinCode').css("border", "1px solid red");
+            } else {
+                $('#PinCode').css("border", "1px solid #d9dee3");
+            }
+
+            //if (CompanyPANCardN1 === '') {
+            //    Error = "Err";
+            //    $('#CompanyPANCardN1').css("border", "1px solid red");
+            //} else {
+            //    $('#CompanyPANCardN1').css("border", "1px solid #d9dee3");
+            //}
+            if (CompanyGSTNo != '') {
+                if (CompanyGSTNo1 != 'valid') {
+                    Error = "Err";
+                    $('#CompanyGSTNo1').css("border", "1px solid red");
+                } else {
+                    $('#CompanyGSTNo1').css("border", "1px solid #d9dee3");
+                }
+            }
+            else {
+                $("[hide-id='CompanyGSTNo']").html("");
+            }
+            //if (CompanyMobileNo1 === '') {
+            //    Error = "Err";
+            //    $('#CompanyMobileNo1').css("border", "1px solid red");
+            //} else {
+            //    $('#CompanyMobileNo1').css("border", "1px solid #d9dee3");
+            //}
+
+            if (Error == "") {
+                $.ajax({
+                    url: '../ProfileDashboard/AddCompanyProfile',
+                    type: 'POST',
+                    dataType: "text",
+                    data: companyData,
+                    success: function (response) {
+                        //  console.log(response);
+                        getAllCompanyList();
+                        clear();
+                        // $("#btnSubmit").text("Save");
+
+                        $("#cancelbtn").hide();
+                        $("#formAccountSettings").parents(".card").hide();
+                        $("#messageForErrorCompanyDetails").text(response);
+                        $("#modelContent").text(response);
+                        if (response != null) {
+                            $("#btnCompnayProfile")[0].click();
+                        }
+                        // setTimeout(() => {
+                        //     $(".logOutWeb")[0].click();
+                        // }, 2000)
+                    },
+                    error: function (errormessage) {
+                        alert("Error");
+                        $("#messageForErrorCompanyDetails").html(errormessage);
+                    }
+                });
+            }
+        }
+        function updateitem() {
+
+            let companyData = $('#formAccountSettings').serialize();
+
+            var CompanyPANCardN1 = $("[hide-id='CompanyPANCardNo']").html();
+            var CompanyGSTNo1 = $("[hide-id='CompanyGSTNo']").html();
+            var CompanyMobileNo1 = $("[hide-id='CompanyMobileNo']").html();
+            let CompanyID = $("#CompanyID").val();
+            let CompanyName = $("#CompanyName").val();
+            let CompanyMobileNo = $("#CompanyMobileNo").val();
+            var CompanyGSTNo = $("#CompanyGSTNo").val();
+            let CompanyPANCardNo = $("#CompanyPANCardNo").val();
+            let CompanyEmail = $("#CompanyEmail").val();
+            let PostalAddress = $("#PostalAddress").val();
+            let DistrictCode = $("#DistrictCode").val();
+            let StateCode = $("#StateCode").val();
+            let PinCode = $("#PinCode").val();
+            var Error = "";
+            if ($("#CompanyGSTNo").val() != "" || $("#CompanyGSTNo").val() != '') {
+                CompanyGSTNo1 = 'valid';
+            }
+            //if ($("#CompanyMobileNo").val() != "" && $("#CompanyMobileNo").val() != '' && CompanyMobileNo1 == 'valid') {
+            //    CompanyMobileNo1 = 'valid';
+            //}
+            //else
+            //{
+            //    Error = "Err";
+            //}
+            //if ($("#CompanyPANCardNo").val() != "" && $("#CompanyPANCardNo").val() != '' && CompanyPANCardN1 == 'valid') {
+            //    CompanyPANCardN1 = 'valid';
+            //}
+            //else
+            //{
+            // Error = "Err";
+            //}
+            //if (CompanyPANCardN1!="valid")
+            //{
+            //    Error = "Err";
+            //}
+            //if (CompanyMobileNo1 != "valid") {
+            //    Error = "Err";
+            //}
+            if (CompanyName === '') {
+                Error = "Err";
+                $('#CompanyName').css("border", "1px solid red");
+            } else {
+                $('#CompanyName').css("border", "1px solid #d9dee3");
+            }
+            //if (CompanyMobileNo === '') {
+            //    Error = "Err";
+            //    $('#CompanyMobileNo').css("border", "1px solid red");
+            //} else {
+            //    $('#CompanyMobileNo').css("border", "1px solid #d9dee3");
+            //}
+
+
+            //if (CompanyPANCardNo === '') {
+            //    Error = "Err";
+            //    $('#CompanyPANCardNo').css("border", "1px solid red");
+            //} else {
+            //    $('#CompanyPANCardNo').css("border", "1px solid #d9dee3");
+            //}
+            //if (CompanyEmail === '') {
+            //    Error = "Err";
+            //    $('#CompanyEmail').css("border", "1px solid red");
+            //} else {
+            //    $('#CompanyEmail').css("border", "1px solid #d9dee3");
+            //}
+            if (PostalAddress === '') {
+                Error = "Err";
+                $('#PostalAddress').css("border", "1px solid red");
+            } else {
+                $('#PostalAddress').css("border", "1px solid #d9dee3");
+            }
+            if (DistrictCode === '') {
+                Error = "Err";
+                $('#DistrictCode').css("border", "1px solid red");
+            } else {
+                $('#DistrictCode').css("border", "1px solid #d9dee3");
+            }
+            if (StateCode === '') {
+                Error = "Err";
+                $('#StateCode').css("border", "1px solid red");
+            } else {
+                $('#StateCode').css("border", "1px solid #d9dee3");
+            }
+            if (PinCode === '') {
+                Error = "Err";
+                $('#PinCode').css("border", "1px solid red");
+            } else {
+                $('#PinCode').css("border", "1px solid #d9dee3");
+            }
+
+            //if (CompanyPANCardN1 === '') {
+            //    Error = "Err";
+            //    $('#CompanyPANCardN1').css("border", "1px solid red");
+            //} else {
+            //    $('#CompanyPANCardN1').css("border", "1px solid #d9dee3");
+            //}
+            if (CompanyGSTNo != '') {
+                if (CompanyGSTNo1 != 'valid') {
+                    Error = "Err";
+                    $('#CompanyGSTNo1').css("border", "1px solid red");
+                } else {
+                    $('#CompanyGSTNo1').css("border", "1px solid #d9dee3");
+                }
+            }
+            else {
+                $("[hide-id='CompanyGSTNo']").html("");
+            }
+            //if (CompanyMobileNo1 === '') {
+            //    Error = "Err";
+            //    $('#CompanyMobileNo1').css("border", "1px solid red");
+            //} else {
+            //    $('#CompanyMobileNo1').css("border", "1px solid #d9dee3");
+            //}
+
+            if (Error == "") {
+                $.ajax({
+                    url: '../ProfileDashboard/UpdateCompanyProfile',
+                    type: 'POST',
+                    dataType: "text",
+                    data: companyData,
+                    success: function (response) {
+                        getAllCompanyList();
+                        clear();
+                        // $("#btnSubmit").text("Save");
+
+                        $("#cancelbtn").hide();
+                        $("#formAccountSettings").parents(".card").hide();
+                        $("#messageForErrorCompanyDetails").text(response);
+                    },
+                    error: function (errormessage) {
+                        alert("Error");
+                        $("#messageForErrorCompanyDetails").html(errormessage);
+                    }
+                });
+            }
+        }
+
+        let dCode = null;
+        function editComp(id) {
+            $("#hdnDistrictCode").val('');
+            $("button#btnSubmitUpdate").show();
+            $("#btnSubmitSave").hide();
+            $("button#cancelbtn").hide();
+            $("#formAccountSettings").parents(".card").show();
+            //$("#cancelbtn").click();
+
+            $.ajax({
+                url: '../ProfileDashboard/CompanyEdit',
+                type: 'POST',
+                dataType: "json",
+                data: { CompanyID: id },
+                success: function (response) {
+                    //  alert(response);
+                    console.log(response);
+                    dCode = response.districtCode;
+                    setTimeout(function () {
+                        $("#hdnDistrictCode").val(response.districtCode);
+                        $("#CompanyID").val(response.companyID);
+                        $("#CompanyName").val(response.companyName);
+                        $("#CompanyMobileNo").val(response.companyMobileNo);
+                        $("#CompanyGSTNo").val(response.companyGSTNo);
+                        $("#CompanyPANCardNo").val(response.companyPANCardNo);
+                        //  $("[hide-id='CompanyPANCardNo']").html('valid');
+                        $("#CompanyEmail").val(response.companyEmail);
+                        $("#PostalAddress").val(response.postalAddress);
+                        $("#StateCode").val(response.stateCode);
+                        districtCode(response.stateCode);
+
+                        $("#DistrictCode").val(response.districtCode);
+
+                        $("#PinCode").val(response.pinCode);
+                    }, 600);
+                },
+
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+
+            setTimeout(function () {
+                $("#DistrictCode").val(dCode);
+            }, 700);
+        }
+
+        function getAllCompanyList() {
+            $("#trCompanyTableList").empty();
+            $.ajax({
+                url: '../ProfileDashboard/GetAllCompanyProfileList',
+                type: 'POST',
+                dataType: "json",
+                data: {},
+                success: function (item) {
+                    //console.log(response.responseJSON);
+                    let itemCountN = 0;
+                    if (item != null) {
+                        //  for (const item of response) {
+                        if (item.companyID > 0) {
+                            $("#formAccountSettings").parents(".card").hide();
+                        }
+                        const dateTime = item.createdOn;
+                        let days = dateTime.substring(0, dateTime.indexOf('T'));
+                        const parts = days.split(/[- :]/);
+                        const wanted = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                        //fd = fd + item.createdOn.toString("dd-MM-yyyy");
+                        $("#trCompanyTableList").append(`
+                                                                                                                                  <tr>
+
+                                                                                                                                                    <td>${item.companyName}</td>
+                                                                                                                                                    <td>${item.companyMobileNo}</td>
+                                                                                                                                                            <td>${item.companyPANCardNo}</td>
+                                                                                                                                                    <td>${item.companyGSTNo}</td>
+                                                                                                                                                    <td>${item.companyEmail}</td>
+                                                                                                                                                    <td>${item.postalAddress}</td>
+                                                                                                                                                    <td>${item.stateName}</td>
+                                                                                                                                                    <td>${item.districtName}</td>
+                                                                                                                                                    <td>${item.pinCode}</td>
+
+                                                                                                                                                    <td><button class="btn btn-primary" id="editbutton" onclick="editComp(${item.companyID})">Edit</button></td>
+                                                                                                                                   </tr>
+
+                                                                                                                                `);
+                        //}
+                    }
+                },
+                error: function (errormessage) {
+                    result = errormessage;
+                }
+            });
+
+        }
+
+        function convertToUppercase(event) {
+            const input = event.target;
+            input.value = input.value.toUpperCase();
+        }
+    </script>
+
+
+}

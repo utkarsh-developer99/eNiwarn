@@ -1,0 +1,149 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal;
+@inject eNiwarn.Infrastructure.Interface.Admin.Form.IFormApplicationBasicDetails _formApplicationBasicDetails;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Application All Details";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    long appcode = Model.ApplicationCode;
+    var EAClog = await _formApplicationBasicDetails.EAC_Modification_Log(appcode, "EAC_LOGS");
+    var EAE = EAClog.ToList();
+}
+<style>
+    #accordionExample .accordion-header {
+        border: 1px solid rgb(0 0 0 / 10%);
+        border-radius: 5px;
+    }
+      .accordion-none::after {
+        display: none;
+    }
+</style>
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="card">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h2 class="headingH2 mt-3 mb-3">Application All Details</h2>
+                </div>
+            </div>
+            <div class="row mb-5">
+                <div class="col-lg-12">
+                    <div class="accordion mt-3 mx-3" id="accordionExample">
+
+                        <div class="card accordion-item">
+                            @if (Model != null)
+                            {
+                                <div class="row d-flex justify-content-between">
+                                    <div class="col-md-auto col-sm-4 col-6">
+                                        <label class="accordion-button collapsed accordion-none">Application Code : <span class="fw-600">@Model.ApplicationCode</span></label>
+                                    </div>
+                                    <div class="col-md-auto col-sm-4 col-6 text-end">
+                                        <label class="accordion-button collapsed accordion-none">Application Number : <span class="fw-600">@Model.ApplicationNumber</span></label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingOne">
+                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionOne" aria-expanded="false" aria-controls="accordionOne">
+                                    Application Summary
+                                </button>
+                            </h2>
+
+                            <div id="accordionOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                <div class="accordion-body p-0">
+                                    <div class="processingIndex" id="procesiingIndexDiv">
+                                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/ProcessingIndex.cshtml")
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card accordion-item">
+                            <h2 class="accordion-header" id="accordionPdf1">
+                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionPdf" aria-expanded="false" aria-controls="accordionPdf">
+                                    Attachments
+                                </button>
+                            </h2>
+
+                            <div id="accordionPdf" class="accordion-collapse collapse" aria-labelledby="accordionPdf1" data-bs-parent="#accordionExample">
+                                <div class="accordion-body p-0">
+                                    <div class="processingIndex" id="AttachmentsDiv">
+                                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/Attachments.cshtml")
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingTwo">
+                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="false" aria-controls="accordionTwo">
+                                    Charge Calculation
+                                </button>
+                            </h2>
+                            <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                    <div class="ApplicationRateCalculated" id="ApplicationRateCalculated">
+                                        @await Html.PartialAsync("~/Areas/Internal/Views/Shared/RateCalculation.cshtml")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingThree">
+                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionThree" aria-expanded="false" aria-controls="accordionThree">
+                                    EAC Summary
+                                </button>
+                            </h2>
+                            <div id="accordionThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                    <div class="ApplicationRateCalculated" id="ApplicationRateCalculated">
+                                        @await Html.PartialAsync("~/areas/internal/views/EACNEW/_EACSummary.cshtml")
+
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @if (EAE.Count > 0)
+                        {
+                            <div class="card accordion-item">
+                                <h2 class="accordion-header" id="headingThree">
+                                    <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionThree" aria-expanded="false" aria-controls="accordionThree">
+                                        EAC Modification LOG
+                                    </button>
+                                </h2>
+                                <div id="accordionThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionThree">
+                                    <div class="accordion-body">
+                                        <div class="ApplicationRateCalculated" id="ApplicationRateCalculated">
+                                            @await Html.PartialAsync("~/areas/internal/views/EACNEW/_EACLogDetails.cshtml", new eNiwarn.Models.CommonForPartial { ApplicationCode = Model.ApplicationCode })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingFour">
+                                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionFour" aria-expanded="false" aria-controls="accordionFour">
+                                    Application Movement History
+                                </button>
+                            </h2>
+                            <div id="accordionFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                    @await Html.PartialAsync("~/Areas/Internal/Views/Shared/ApplicationMovementHistory.cshtml")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <iframe class="my-2" src="" name="iframe_a" id="iframe_a" height="100%" width="100%" title="Iframe Example"></iframe>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

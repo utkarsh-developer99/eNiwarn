@@ -1,0 +1,444 @@
+﻿ @using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal
+@using eNiwarn.Domain.Entities.Internal.EAC;
+@using eNiwarn.Domain.Entities.PP;
+@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var finalSubmissionViewModelList = ViewData["EACDatasummaryList"] as ApplicationBasicDetails;
+}
+
+<style type="text/css" id="mediacss">
+    #headTdWhite td {
+        color: #fff !important;
+    }
+</style>
+<div class="container-xxl mt-0 py-3" id="FinalSubmissionDiv1">
+    
+    <div class="row">
+        <div class="form-group">
+            @{
+                @if (@TempData["ReturnValue"] != null)
+                {
+                    int ReturnValues = Convert.ToInt32(@TempData["ReturnValue"]);
+                    @if (Convert.ToInt64(@TempData["ReturnValue"]) == 1)
+                    {
+                        // <p style="color:green">@TempData["ReturnMessage"]</p>
+                    }
+                    else
+                    {
+                        <p style="color:red">@TempData["ReturnMessage"]</p>
+                    }
+                }
+            }
+        </div>
+        <div class="col-md-12 text-end">
+            @if (finalSubmissionViewModelList != null)
+            {
+                <input type="hidden" name="ApplicationCode" id="ApplicationCode" value="@finalSubmissionViewModelList.ApplicationCode" />
+            } 
+        </div>
+         
+        <div class="col-md-12 reportFormData tablePrint PdfDivSection" id="tblFinalSubmission">
+            <div class="my-0">
+                <h2 class="headingH2"> EAC Details </h2>
+                <div class="table-responsive">
+                    <table class="table tbl-main" cellspacing="0" cellpadding="0">
+                        @if (finalSubmissionViewModelList != null)
+                        {
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <table class="table table-bordered table-collapsed">
+                                            <tbody>
+                                                <tr>
+                                                    <td><strong>APPLICATION CODE: </strong><span>@finalSubmissionViewModelList.ApplicationCode</span></td>
+                                                    <td><strong>EAC TYPE: </strong><span>@finalSubmissionViewModelList.EAC_Types.EAC_Type</span></td>
+                                                    <td><strong>EAC CURRENT STAGE: </strong><span>@finalSubmissionViewModelList.EAC_Details.EAC_Current_Stage</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <strong>EAC DATE: </strong><span>
+                                                            @{
+                                                                if (@finalSubmissionViewModelList.EAC_Details.EAC_Date.ToString("dd/MM/yyyy") != "01/01/0001")
+                                                                {
+                                                                    @finalSubmissionViewModelList.EAC_Details.EAC_Date.ToString("dd/MM/yyyy")
+                                                                }
+                                                            }
+
+                                                        </span>
+                                                    </td>
+                                                    <td><strong>EAC DECISION: </strong><span>@finalSubmissionViewModelList.EAC_Details.EAC_Decision</span></td>
+                                                    <td>
+                                                        <strong>MINUTES OF MEETING: </strong><span>
+                                                       @*      @{
+                                                                string FilePath = eNiwarn.Models.CheckFile.Encrypt(finalSubmissionViewModelList.FilePath);
+
+                                                                @if (!string.IsNullOrEmpty(@finalSubmissionViewModelList.FilePath))
+                                                                {
+                                                                    <a class="text-danger pdfFileLink" href="javascript:void(0)" onclick="openPDF('@FilePath')">
+                                                                        <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                                                    </a>
+                                                                }
+                                                            } *@
+                                                            @if (!string.IsNullOrEmpty(finalSubmissionViewModelList.RR_FilePath))
+                                                            {
+                                                                string FilePathRREAC4 = eNiwarn.Models.CheckFile.Encrypt(finalSubmissionViewModelList.RR_FilePath);
+                                                                <a class="text-danger pdfFileLink" href="javascript:void(0)" onclick="openPDF('@FilePathRREAC4')">
+                                                                    <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                                                </a>
+                                                            }
+                                                        </span>
+                                                    </td>
+
+
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="3">
+                                                        <strong>EAC OBSERVATIONS: </strong><span>
+                                                            @finalSubmissionViewModelList.EAC_Details.EAC_Observations
+
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <strong>DUE DATE OF SUBMISSION OF REPORT: </strong>
+                                                        @if (@finalSubmissionViewModelList.EAC_Details.RR_DateSubmitted?.ToString("dd/MM/yyyy") != "01/01/0001")
+                                                        {
+                                                            <span>@finalSubmissionViewModelList.EAC_Details.RR_DateSubmitted?.ToString("dd/MM/yyyy")</span>
+                                                        }
+
+
+                                                    </td>
+                                                    <td><strong>DATE OF SUBMISSION OF REPORT: </strong><span>@finalSubmissionViewModelList.EAC_Details.RR_DateSubmittedAsString</span></td>
+                                                    <td>
+                                                        <strong>
+                                                            PP REMARKS:
+                                                        </strong>
+                                                        <span>@finalSubmissionViewModelList.EAC_Details.RR_PP_Remarks</span>
+
+                                                    </td>
+                                                </tr>
+                                                @if (finalSubmissionViewModelList.EAC_Details.RR_DateSubmitted?.ToString("dd/MM/yyyy") != "01/01/0001" &&
+                                               finalSubmissionViewModelList.EAC_Details.RR_DateSubmittedAsString != "" &&
+                                               finalSubmissionViewModelList.EAC_Details.RR_PP_Remarks != null &&
+                                               finalSubmissionViewModelList.EAC_Details.RR_PP_Remarks != ""
+                                               )
+                                                {
+                                                    <tr>
+                                                        <td>
+                                                            <strong>REVISED REPORT: </strong>
+                                                            <span>
+                                                                @* @{
+                                                                    string FilePathRR = eNiwarn.Models.CheckFile.Encrypt(finalSubmissionViewModelList.RR_FilePath);
+
+                                                                    @if (!string.IsNullOrEmpty(@finalSubmissionViewModelList.RR_FilePath))
+                                                                    {
+                                                                        <a class="text-danger pdfFileLink" href="javascript:void(0)" onclick="openPDF('@FilePathRR')">
+                                                                            <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                                                        </a>
+                                                                    }
+                                                                } *@
+                                                                @if (!string.IsNullOrEmpty(finalSubmissionViewModelList.RR_FilePath))
+                                                                {
+                                                                    string FilePathRREAC2 = eNiwarn.Models.CheckFile.Encrypt(finalSubmissionViewModelList.RR_FilePath);
+                                                                    <a class="text-danger pdfFileLink" href="javascript:void(0)" onclick="openPDF('@FilePathRREAC2')">
+                                                                        <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                                                    </a>
+                                                                }
+
+                                                            </span>
+
+                                                        </td>
+                                                        <td><strong>EAC DATE FOR REVISED REPORT: </strong><span>@finalSubmissionViewModelList.EAC_Details.RR_EAC_DateAsString</span></td>
+                                                        <td>
+                                                            <strong>
+                                                                MINUTES OF MEETING FOR RR:
+                                                            </strong>
+                                                            <span>
+                                                              @*   @{
+                                                                    string FilePathRREAC = eNiwarn.Models.CheckFile.Encrypt(finalSubmissionViewModelList.RR_EAC_FilePath);
+
+                                                                    @if (!string.IsNullOrEmpty(@finalSubmissionViewModelList.RR_EAC_FilePath))
+                                                                    {
+                                                                        <a class="text-danger pdfFileLink" href="javascript:void(0)" onclick="openPDF('@FilePathRREAC')">
+                                                                            <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                                                        </a>
+                                                                    }
+                                                                } *@
+
+                                                                @if (!string.IsNullOrEmpty(finalSubmissionViewModelList.RR_EAC_FilePath))
+                                                                {
+                                                                    string FilePathRREAC3 = eNiwarn.Models.CheckFile.Encrypt(finalSubmissionViewModelList.RR_EAC_FilePath);
+                                                                    <a class="text-danger pdfFileLink" href="javascript:void(0)" onclick="openPDF('@FilePathRREAC3')">
+                                                                        <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                                                    </a>
+                                                                }
+
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="3">
+                                                            <strong>
+                                                                EAC OBSERVATIONS FOR RR:
+                                                            </strong>
+                                                            <span>@finalSubmissionViewModelList.EAC_Details.RR_EAC_Observations</span>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                                @{
+                                                    int sn1 = 1;
+                                                }
+                                                @if (finalSubmissionViewModelList.EAC_Details.IsQuantumChange)
+                                                {
+
+                                                    <tr>
+                                                        <td colspan="3" class="bg-primary text-white py-1">
+                                                            Quantum Changed by EAC
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="bg-primary text-white"></td>
+                                                        <td class="bg-primary text-white">KLD</td>
+                                                        <td class="bg-primary text-white">KLY</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>DeWatering Quantum</td>
+                                                        <td>@finalSubmissionViewModelList.EAC_Details.DeWateringQuantumKLD</td>
+                                                        <td>@finalSubmissionViewModelList.EAC_Details.DeWateringQuantumKLY</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Applied Quantum</td>
+                                                        <td>@finalSubmissionViewModelList.EAC_Details.Applied_QuantumKLD</td>
+                                                        <td>@finalSubmissionViewModelList.EAC_Details.Applied_QuantumKLY</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>EAC Approved Quantum</td>
+                                                        <td>@finalSubmissionViewModelList.EAC_Details.QuantumKLD</td>
+                                                        <td>@finalSubmissionViewModelList.EAC_Details.QuantumKLY</td>
+                                                    </tr>
+
+
+                                                    @if (@finalSubmissionViewModelList.list_EAC_Condition_Remarks.Count > 0)
+                                                    {
+                                                        <tr>
+                                                            <td colspan="3" class="bg-primary text-white py-1">
+                                                                Special Conditions for NOC
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="bg-primary text-white">S.No.</td>
+                                                            <td class="bg-primary text-white" colspan="2">Condition</td>
+                                                        </tr>
+                                                        @foreach (var item in @finalSubmissionViewModelList.list_EAC_Condition_Remarks)
+                                                        {
+                                                            <tr>
+                                                                <td>@sn1</td>
+                                                                <td colspan="2">@item.EAC_Remarks</td>
+                                                            </tr>
+                                                            sn1++;
+                                                        }
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr class="indusProcessingField">
+                                    <td style="border-bottom: none;">
+                                        <fieldset class="FieldSet_Legend">
+                                            <legend class="FieldSet_Legend">EAC Action History</legend>
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered">
+                                                <thead id="headTdWhite">
+                                                    
+                                                    <tr class="bg-primary">
+                                                        <td class="text-white">Sr No.</td>
+                                                        <td class="text-white">
+                                                            <i class="menu-icon bx bxs-circle"></i>
+                                                            EAC Stage Name
+
+                                                            <br />
+                                                            <i class="menu-icon bx bxs-doughnut-chart"></i> EAC Action
+                                                        </td>
+                                                        <td class="text-white">
+                                                            <i class="menu-icon bx bxs-circle"></i>
+                                                            Action Date
+
+                                                            <br />  <i class="menu-icon bx bxs-doughnut-chart"></i> EAC Date
+                                                        </td>
+                                                        <td class="text-white">Remarks</td>
+                                                        <td class="text-white">File</td>
+
+                                                    </tr>
+                                                </thead>
+                                                
+                                                <tbody id="EACSummary_TableData">
+
+                                                    @foreach (var item in @finalSubmissionViewModelList.eAC_Schedules)
+                                                    {
+                                                        if (@item.ECA_StageName != null)
+                                                        {
+
+                                                            <tr>
+                                                                <td style="width:5%">@item.SrNo</td>
+                                                                <td style="width:30%">
+
+                                                                    <i class="menu-icon bx bxs-circle"></i>
+
+                                                                    @item.ECA_StageName
+                                                                    <br />
+                                                                    <i class="menu-icon bx bxs-doughnut-chart"></i>
+                                                                    @item.EAC_Action
+                                                                </td>
+
+                                                                <td style="width:20%">
+                                                                    @{
+                                                                        if (@item.ActionDate.ToString("dd-MM-yyyy").Trim() != "01-01-0001")
+                                                                        {
+                                                                            <i class="menu-icon bx bxs-circle"></i> @Convert.ToDateTime(@item.ActionDate).ToString("dd-MM-yyyy")
+
+                                                                        }
+                                                                    }
+                                                                    <br />
+                                                                    @{
+                                                                        if (@item.EAC_Date.ToString("dd-MM-yyyy").Trim() != "01-01-0001")
+                                                                        {
+
+                                                                            <i class="menu-icon bx bxs-doughnut-chart"></i>  @Convert.ToDateTime(@item.EAC_Date).ToString("dd-MM-yyyy")
+
+                                                                        }
+                                                                    }
+                                                                </td>
+                                                                <td style="width:40%">@item.Remarks</td>
+                                                                <td style="width:5%">
+                                                                    @if (!string.IsNullOrEmpty(item.FilePath))
+                                                                    {
+                                                                        string FilePathRREAC1 = eNiwarn.Models.CheckFile.Encrypt(item.FilePath);
+                                                                        <a class="text-danger pdfFileLink" href="javascript:void(0)" onclick="openPDF('@FilePathRREAC1')">
+                                                                            <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                                                        </a>
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        }
+
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        </fieldset>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        }
+                    </table>
+                </div>
+                @if (Model !=null)
+                {
+                <fieldset class="FieldSet_Legend">
+                    <legend class="FieldSet_Legend">Meeting Details</legend>
+                    <div class="row">
+                        <div class="text-center">
+                            <table id="example" class="table table-bordered display" style="width:100%">
+                                <thead>
+                                    <tr class="bg-primary">
+                                        <th class="text-white">Sr No.</th>
+                                        <th class="text-white">EAC Date</th>
+                                        <th class="text-white">EAC Time Slot</th>
+                                        <th class="text-white">EAC NO</th>
+                                        <th class="text-white">EAC Meeting No</th>
+                                        <th class="text-white">Online Meeting Link</th>
+                                        <th class="text-white">EAC Meeting Password</th>
+                                        <th class="text-white">Mode</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        int J = 1;
+                                    }
+                        
+                                    @foreach (var item in Model)
+                                    {
+
+                                        <tr class="odd">
+                                            <td> @J</td> @{
+                                                J++;
+                                            }
+                                            <td> <span class="bg-draft text-white p-1 rounded"> @Convert.ToDateTime(item.EAC_Schedule.EAC_Date).ToString("dd-MM-yyyy") </span></td>
+                                            <td>@Html.DisplayFor(modelItem => item.EAC_Schedule.TimeSlot)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.EAC_Schedule.EAC_No)</td>
+                                            <td> @Html.DisplayFor(modelItem => item.EAC_Schedule.EAC_MeetingNo)</td>
+                                            <td>
+                                                @if (item.EAC_Schedule.EAC_MeetingModeTypeName != "offline")
+                                                {
+                                                    @Html.DisplayFor(modelItem => item.EAC_Schedule.WebexLink)
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (item.EAC_Schedule.EAC_MeetingModeTypeName != "offline")
+                                                {
+                                                    @Html.DisplayFor(modelItem => item.EAC_Schedule.EAC_MeetingPassword)
+                                                }
+                                            <td> @Html.DisplayFor(modelItem => item.EAC_Schedule.EAC_MeetingModeTypeName)</td>
+                                        </tr>
+                                    }
+                                     
+                                </tbody>
+                    </table>
+                </div>
+            </div>
+                </fieldset>
+                }
+        </div>
+    </div>
+    </div>
+</div>
+
+<script src="~/lib/pdf/jspdf.umd.min.js"></script>
+<script src="~/lib/pdf/html2canvas.min.js"></script>
+<script src="~/lib/pdf/jspdf-html2canvas.min.js"></script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        //let ApplicationCode = $("#ApplicationCode").val();
+        //console.log(ApplicationCode);
+        $(".divImgas_NocFile").hide();
+        pdfViewLink("#Id_FilePath");
+        pdfViewLink("#Id_FilePathRR");
+        pdfViewLink("#Id_FilePathEACRR");
+        $(".btnNext,.btn-prev").click(function () {
+            $("#mediacss").html('');
+        });
+        $("#appCodeReport").html($("#ApplicationCode").val());
+        let btn = document.getElementById('btnExport');
+
+        $("#btnExport").click(function () {
+            html2PDF(page, {
+                jsPDF: {
+                    format: 'a4',
+                },
+                imageType: 'image/jpeg',
+                output: './pdf/report.pdf'
+            });
+        });
+
+    });
+    function pdfViewLink(id) {
+        if ($(id).val() != '') {
+            var idVal = $(id).val();
+            var MoM_Path1 = "../../../ViewFilePage?fileName=" + encodeURIComponent(idVal);
+            $(id).siblings(".divImgas_NocFile").show();
+            $(id).siblings(".divImgas_NocFile").html('<a target="_blank" href="' + MoM_Path1 + '"><i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i></a><span class="d-block text-dark"></span>');
+        }
+    }
+
+    function openPDF(fullPath) {
+        var url = "@Url.Action("ViewFile", "ProfileDashboard")?fileName=" + encodeURIComponent(fullPath);
+        window.open(url, '_blank');
+    }
+
+</script>

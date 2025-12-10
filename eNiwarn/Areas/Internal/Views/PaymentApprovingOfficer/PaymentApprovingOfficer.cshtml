@@ -1,0 +1,297 @@
+﻿ @model eNiwarn.Domain.Entities.Payment.DirectPaymentExt
+
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var ApplicationDetails = ViewData["ApplicationDetails"] as eNiwarn.Domain.Entities.PP.ApplicationBasicDetails;
+}
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+                        <div class="partialView">
+                            <div class="container-xxl" id="appBasicDetailsDiv">
+
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="card card-success mb-0">
+
+                                            <div class="card-body">
+                                                <div class="" id="appBasicDetails">
+                                                    <div class="my-3">
+                                                        <div>
+                                                            <a href="@Url.Action("InternalDashboard","DashBoard",
+                                                                                    new { area="Internal"
+                                                                                  })" class="btn btn-primary">
+                                                                Back
+                                                            </a>
+                                                        </div>
+                                                        <br />
+                                                        <div class="table-responsive">
+                                                            <table class="table tbl-main" cellspacing="0" cellpadding="0">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <table class="table table-bordered table-collapsed">
+                                                                                <thead>
+                                                                                    <tr>
+                                                                                        <th colspan="3">Application Basic Details</th>
+                                                                                    </tr>
+                                                                                </thead>
+                                                                                <tbody>
+                                                                                    <tr>
+                                                                                        <td>
+                                                                                            <strong>Application Code: </strong>
+                                                                                            <span>@ApplicationDetails.ApplicationCode</span>
+                                                                                        </td>
+                                                                                        <td>
+                                                                                            <strong>Application Number: </strong>
+                                                                                            <span>@ApplicationDetails.ApplicationNumber</span>
+                                                                                        </td>
+                                                                                        <td>
+                                                                                            <strong>Project Name: </strong>
+                                                                                            <span>
+                                                                                                @ApplicationDetails.ProjectName
+                                                                                            </span>
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td>
+                                                                                            <strong>Application Type: </strong>
+                                                                                            <span>@ApplicationDetails.applicationType.AppTypeDesc</span>
+                                                                                        </td>
+                                                                                        <td>
+                                                                                            <strong>Application Sub Type: </strong>
+                                                                                            <span>@ApplicationDetails.applicationSubType.AppSubTypeName</span>
+                                                                                        </td>
+                                                                                        <td>
+                                                                                            <strong>Project Type: </strong>
+                                                                                            <span>
+                                                                                                @ApplicationDetails.applicationTypeCategory.AppTypeCatDesc
+                                                                                            </span>
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                    @*   <tr>
+                                                                                        <td>
+                                                                                            <strong>WATER QUALITY TYPE: </strong>
+                                                                                            <span>@ApplicationDetails.applicationBasicDetails.waterQualityType.WaterQualityDesc</span>
+                                                                                        </td>
+                                                                                        @if (@ApplicationDetails.applicationBasicDetails.WeatherGWUtilizationDesc == "New Project")
+                                                                                        {
+                                                                                            <td colspan="2">
+                                                                                                <strong>WHETHER GROUND WATER UTILIZATION FOR: </strong>
+                                                                                                <span> @ApplicationDetails.applicationBasicDetails.WeatherGWUtilizationDesc</span>
+                                                                                            </td>
+                                                                                        }
+                                                                                        else
+                                                                                        {
+                                                                                            <td>
+                                                                                                <strong>WHETHER GROUND WATER UTILIZATION FOR: </strong>
+                                                                                                <span> @ApplicationDetails.applicationBasicDetails.WeatherGWUtilizationDesc</span>
+                                                                                            </td>
+                                                                                            <td>
+                                                                                                <strong>DATE OF COMMENCEMENT: </strong>
+                                                                                                <span>
+                                                                                                    @ApplicationDetails.applicationBasicDetails.DateOfCommencementExistingNOC?.ToString("dd/MM/yyyy")
+                                                                                                </span>
+                                                                                            </td>
+                                                                                        }
+                                                                                    </tr> *@
+
+                                                                                </tbody>
+                                                                            </table>
+                                                                        </td>
+                                                                    </tr>
+
+
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                    <!-- Basic Layout -->
+                                                    <div class="row bg-f9">
+                                                        <div class="col-xl">
+                                                            <div class="mb-4">
+                                                                <div class="row">
+                                                                    <h2 class="headingH2">Bharatkosh Offline Payment Status</h2>
+                                                                    <div class="container">
+                                                                        <div class="row">
+                                                                            @*  <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="ApplicationNumber">ApplicationCode <br />Application Number</label>
+
+
+                                                                                @Html.DisplayFor(model => model.ApplicationCode)
+                                                                                <br />
+                                                                                @Html.DisplayFor(model => model.ApplicationNumber)
+
+                                                                            </div> *@
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="ChargeAmount">Charge Amount</label>
+                                                                                @Html.DisplayFor(model => model.ChargeAmount)
+
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="PenaltyAmount">Penalty Amount</label>
+                                                                                @Html.DisplayFor(model => model.PenaltyAmount)
+
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="ECAmount">EC Amount</label>
+                                                                                @Html.DisplayFor(model => model.ECAmount)
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="TransactionRefNo">Transaction Reference Number <span class="text-danger">*</span></label>
+                                                                                <strong>
+                                                                                    @Html.DisplayFor(model => model.TransactionRefNo)</strong>
+
+                                                                                <span id="transactionRefError" class="text-danger"></span>
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="TransactionDate">Transaction Date <span class="text-danger">*</span></label>
+                                                                                @Html.DisplayFor(model => model.TransactionDate)
+
+                                                                                @*   @Html.DisplayFor(model => model.TransactionDate.ToString("dd/MM/yyyy"))
+ *@
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="ExUserRemark">Status</label>
+                                                                                <strong>@Html.DisplayFor(model => model.ActionDesc)</strong>
+
+                                                                            </div>
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <label class="form-label" for="ExUserRemark">Applicant Remark</label>
+
+                                                                                @Html.TextAreaFor(model => model.ExUserRemark, new { @class = "form-control", rows = 10, cols = 10, @readonly = "readonly" })
+
+
+
+
+                                                                            </div>
+                                                                            @if((bool)Model.Status)
+                                                                            {
+                                                                                <div class="col-md-6 mb-3">
+                                                                                    <label class="form-label" for="InUserRemark">PAO Remark</label>
+
+                                                                                    @Html.TextAreaFor(model => model.InUserRemark, new { @class = "form-control", rows = 10, cols = 10, @readonly = "readonly" })
+
+
+
+
+                                                                                </div>
+                                                                            }
+                                                                            <div class="col-md-6 mb-3">
+                                                                                <a href="@Url.Action("DownloadFile", new { fileName = Model.InternalFileName+","+Model.ExternalFileName })">
+                                                                                    <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                                                                </a>
+                                                                            </div>
+                                                                        </div>
+
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        @if (!(bool)Model.Status)
+                                                                        {
+
+
+                                                                            @using (Html.BeginForm("Submit", "PaymentApprovingOfficer", FormMethod.Post, new { enctype = "multipart/form-data", id = "directPaymentForm" }))
+                                                                            {
+                                                                                @Html.HiddenFor(model => model.ApplicationCode)
+                                                                                @Html.HiddenFor(model => model.TransactionRefNo)
+                                                                                @Html.HiddenFor(model => model.CreatedBy)
+
+
+                                                                                <div class="col-md-6 mb-3">
+                                                                                    <label class="form-label" for="ActionID">Action <span class="text-danger">*</span></label>
+                                                                                    @Html.DropDownListFor(model => model.ActionID, new SelectList(ViewBag.ActionList, "ActionID", "ActionDesc"),
+                                                                                             "-- Select --",
+                                                                                             new { @class = "form-control" })
+                                                                                    @Html.ValidationMessageFor(model => model.ActionID, "", new { @class = "text-danger" })
+                                                                                </div>
+                                                                                <div class="col-md-12 mb-3">
+                                                                                    <label class="form-label" for="InUserRemark">User Remark</label>
+                                                                                    @Html.TextAreaFor(model => model.InUserRemark, new { @class = "form-control", rows = 30, style = "height: 100px;" })
+
+                                                                                </div>
+                                                                                <button type="submit" class="btn btn-primary">Submit</button>
+                                                                            }
+                                                                        }
+                                                                    </div>
+
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+
+
+
+
+          //start swal calling
+         var successMessage = '@TempData["SuccessMessage"]';
+         var ErrorMessage = '@TempData["ErrorMessage"]';
+         if (successMessage && successMessage.trim()!="")
+         {
+              swal({
+                                        text: successMessage,
+                                        imageUrl: '../../../../images/success.png',
+                                        imageWidth: 100,
+                                        imageHeight: 100,
+                                        imageAlt: "Success",
+                                        showCancelButton: false,
+                                        confirmButtonColor: '#DD6B55',
+                                        confirmButtonText: 'Ok',})
+                               .then(function (isConfirm) {
+                                   if (isConfirm.value === true) {
+                                               successMessage="";}
+
+
+                                  });
+
+         }
+         else if(ErrorMessage && ErrorMessage.trim()!="")
+         {
+                swal({
+                                   text: ErrorMessage,
+                                   imageUrl: '../../../../images/icon/Failed.png',
+                                   imageWidth: 100,
+                                   imageHeight: 100,
+                                   imageAlt: "Failed",
+                                   showCancelButton: false,
+                                   confirmButtonColor: '#DD6B55',
+                                   confirmButtonText: 'Ok',})
+                          .then(function (isConfirm) {
+                                                       if (isConfirm.value === true) {
+                                                                ErrorMessage="";
+                                                      }
+                             });
+
+        }
+        //end swal calling
+
+     });
+
+
+
+</script>

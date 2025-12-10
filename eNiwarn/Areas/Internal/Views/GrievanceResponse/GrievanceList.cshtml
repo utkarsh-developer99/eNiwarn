@@ -1,0 +1,127 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <div class="row">
+            <div class="col-12">
+                <div class="card card-success mb-0">
+                    <div class="card-body">
+                        <div class="" id="GrievanceDetails">
+                            <div class="row bg-f9">
+                                <div class="col-xl">
+                                    <div class="mb-12">
+
+
+                                        <h4 class="text-uppercase text-center">Pending Grievances</h4>
+
+                                        <div class="row" id="appBasicDetailsFields">
+
+
+                                            <input id="Mobile" name="Mobile" type="hidden" value="@TempData["Mobile"]" />
+                                            <table id="tblGrievance" class="table table-bordered display dataTable" style="width:100%">
+                                                <thead>
+                                                    <tr class="bg-primary">
+                                                        <th class="text-white" style="width:min-content;">Sr No.</th>
+                                                        <th class="text-white">Grievance Ref Number</th>                                                        
+                                                        <th class="text-white">Grievance Details</th>
+                                                        <th class="text-white search_ALL">Category</th>
+                                                        <th class="text-white">Sub Category</th>                                                        
+                                                        <th class="text-white">Received On</th>
+                                                       
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @if (Model != null)
+                                                    {
+                                                        int Counter = 0;
+                                                        foreach (var item in Model)
+                                                        {
+
+                                                            <tr>
+                                                                <td>@(++Counter)</td>
+                                                                <td>
+                                                                    @item.GrievanceRefNumber
+                                                                    <br />
+                                                                    @if (@item.Status != eNiwarn.Domain.Entities.Common.EnumComman.GrievanceStatus.Closed)
+                                                                    {
+
+                                                                        <a href="@Url.Action("AddGrievanceResponse", "GrievanceResponse", new { GrievRefNumber = item.GrievanceRefNumber, ActionHistoryID = item.ActionHistoryID })">
+                                                                            Process
+                                                                        </a>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <a href="@Url.Action("GrievanceResponseList", "GrievanceResponse", new { GrievanceRefNumber = item.GrievanceRefNumber, ActionHistoryID = item.ActionHistoryID })">
+                                                                            View
+                                                                        </a>
+                                                                    }
+                                                                </td>                                                             
+                                                                <td>@item.GrievanceDetails</td>
+                                                                <td>@item.GrievanceCatName</td>
+                                                                <td>@item.GrievanceSubCatName</td>
+                                                                <td>@Convert.ToDateTime(@item.CreatedOn).ToString("dd-MM-yyyy")</td>                                                        
+                                                            </tr>
+                                                        }
+                                                        @if (Counter == 0)
+                                                        {
+                                                            <tr>
+                                                                <td colspan="6" class="text-center">No records found</td>
+                                                                <td style="display:none"></td>
+                                                                <td style="display:none"></td>
+                                                                <td style="display:none"></td>
+                                                                <td style="display:none"></td>
+                                                                <td style="display:none"></td>
+                                                               
+                                                            </tr>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <tr>
+                                                            <td colspan="6" class="text-center">No records found</td>
+                                                            <td style="display:none"></td>
+                                                            <td style="display:none"></td>
+                                                            <td style="display:none"></td>
+                                                            <td style="display:none"></td>
+                                                            <td style="display:none"></td>
+                                                          
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+
+             $('#tblGrievance').DataTable({
+            paging: true,          // Enable pagination
+            searching: true,       // Enable search box
+            ordering: true,        // Enable column sorting
+            pageLength: 10,        // Number of records per page
+            lengthChange: true,    // Allow user to change the page size
+            info: true             // Display table information (e.g., "Showing 1 to 10 of 50 entries")
+        });
+         });
+
+
+
+
+    </script>
+}

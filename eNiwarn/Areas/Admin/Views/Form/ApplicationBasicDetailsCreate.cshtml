@@ -1,0 +1,267 @@
+﻿@using eNiwarn.Domain.Entities.Admin.Form;
+@*@using eNiwarn.Domain.Entities.Admin.Form;
+@model eNiwarn.Domain.Entities.Admin.Form.Ad_ApplicationBasicDetails*@
+@{
+    ViewData["Title"] = "ApplicationBasicDetailsCreate";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+    //	var DataApplication = ViewData["ApplicationBasicDetails"] as Ad_ApplicationBasicDetails;
+}
+<style>
+    /*	.d-non {
+            display: none;
+        }*/
+</style>
+
+<div class="container">
+
+    <div>
+        <!-- Modal -->
+        <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staticBackdropLabel">Modal title</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <h1>Create Company Category</h1>
+                            <hr />
+
+                            <div class="col-md-12">
+                                @* <form asp-action="ApplicationBasicDetailsCreate" asp-controller="Form" asp-area="Admin" method="post">*@
+                                <form id="formApplicationBasic">
+                                    <input type="hidden" value="" name="ApplicationBasicDetailsCode" id="ApplicationBasicDetailsCode" />
+                                    <small class="text-light fw-semibold">Checkboxes</small>
+                                    <div class="form-check mt-3">
+
+                                        @*<input class="form-check-input" type="checkbox" value="true" name="DivChecked" id="ApplicationBasicDetails" onclick="return OptionsSelected(this)">*@
+                                        <input class="form-check-input" type="checkbox" value="true" name="DivChecked" id="ApplicationBasicDetails" />
+                                        <label class="form-check-label"> Application Basic Details </label>
+
+                                    </div>
+
+
+                                    <div class="row gy-3 d-non">
+                                        <div class="col-md">
+                                            <input type="hidden" id="ApplicationBasicDetails" />
+                                            <small class="text-light fw-semibold d-block">Inline Checkboxes</small>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="CompanyName" id="CompanyName" value="true">
+                                                <label class="form-check-label"> Company Name </label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="AppPurposeCode" id="AppPurposeCode" value="true">
+                                                <label class="form-check-label">Application Purpose Code</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="AppTypeCode" id="AppTypeCode" value="true">
+                                                <label class="form-check-label">Application Type Code</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="WaterQualityType" id="WaterQualityType" value="true">
+                                                <label class="form-check-label">Water Quality Type</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="AppTypeCategory" id="AppTypeCategory" value="true">
+                                                <label class="form-check-label">Application Type Category</label>
+                                            </div>
+                                        </div>
+                                        <div class="row gy-3 mt-2">
+                                            <div class="modal-footer">
+                                                @*<button type="submit" class="btn btn-primary">Create</button>*@
+                                                <button type="button" class="btn btn-primary" id="btnCreateAndUpdate" onclick="myFuncationApplication()">Create</button>
+                                                @*<button type="button" class="btn btn-primary" onclick="myFuncationApplication();">Update</button>*@
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Button trigger modal -->
+            <button type="button" style="display:none" class="btn btn-primary modal_ID" data-bs-toggle="modal" id="btnm" data-bs-target="#staticBackdrop">
+                Add Buttom
+            </button>
+        </div>
+    </div>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-12 card">
+            <div class="card-header">
+                <h1>
+                    Application Basic Details
+                </h1>
+            </div>
+            <div class="table-responsive text-nowrap">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>ApplicationBasicDetails</th>
+                            <th>Company Name</th>
+                            <th>Application Purpose Code</th>
+                            <th>Application Type Code</th>
+                            <th>Water Quality Type</th>
+                            <th>Application Type Category</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ViewBag.ApplicationData != null)
+                        {
+                            foreach (var DataApplication1 in ViewBag.ApplicationData)
+                            {
+                                <tr>
+                                    <td>@DataApplication1.ApplicationBasicDetailsCode</td>
+                                    <td>@DataApplication1.DivChecked</td>
+                                    <td>@DataApplication1.CompanyName</td>
+                                    <td>@DataApplication1.AppTypeCode</td>
+                                    <td>@DataApplication1.AppPurposeCode</td>
+                                    <td>@DataApplication1.WaterQualityType</td>
+                                    <td>@DataApplication1.AppTypeCategory</td>
+                                    <td>
+                                        @* <button class="btn btn-primary" type="button" asp-action="ApplicationBasicDetailsEdit" asp-contraller="Form" asp-aear="Admin" asp-routeid="@DataApplication1.ApplicationBasicDetailsCode" onclick="pop">E</button>*@
+                                        <button class="btn btn-primary btnSelect" type="button">E</button>
+                                        @*<button class="btn btn-primary" type="button" onclick="Edit(@DataApplication1.ApplicationBasicDetailsCode);">E</button>*@
+
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+
+</div>
+@section Scripts {
+    <script type="text/javascript" language="javascript">
+
+        $(document).ready(function () {
+
+
+            $(".modal_ID").click(function () {
+                $('#btnCreateAndUpdate').html('Create')
+            });
+
+            // $(`divid["*"]`).hide();
+            //function OptionsSelected(me) {
+            //	//alert(me.id);
+
+            //	$(`[divid="${me.id}"]`).toggle();
+            //}
+
+            $(".btnSelect").on('click', function () {
+                //$("#ApplicationBasicDetails,#CompanyName,#AppTypeCode,#AppPurposeCode,#WaterQualityType,#AppTypeCategory").removeAttr();
+                var currentRow = $(this).closest("tr");
+                var col1 = currentRow.find("td:eq(0)").html();
+                var col2 = currentRow.find("td:eq(1)").html().toLowerCase();
+                var col3 = currentRow.find("td:eq(2)").html().toLowerCase();
+                var col4 = currentRow.find("td:eq(3)").html().toLowerCase();
+                var col5 = currentRow.find("td:eq(4)").html().toLowerCase();
+                var col6 = currentRow.find("td:eq(5)").html().toLowerCase();
+                var col7 = currentRow.find("td:eq(6)").html().toLowerCase();
+
+                $('#btnCreateAndUpdate').html('Update')
+
+                $('#ApplicationBasicDetailsCode').val(col1);
+                if (col2 === 'true') {
+                    $('#ApplicationBasicDetails').attr('checked', col2);
+                } else {
+                    $('#ApplicationBasicDetails').removeAttr('checked', col2);
+                }
+                if (col3 === 'true') {
+                    $('#CompanyName').attr('checked', col3);
+                } else {
+                    $('#CompanyName').removeAttr('checked', col3);
+                }
+                if (col4 === 'true') {
+                    $('#AppTypeCode').attr('checked', col4);
+                } else {
+                    $('#AppTypeCode').removeAttr('checked', col4);
+                }
+                if (col5 === 'true') {
+                    $('#AppPurposeCode').attr('checked', col5);
+                } else {
+                    $('#AppPurposeCode').removeAttr('checked', col5);
+                }
+                if (col6 === 'true') {
+                    $('#WaterQualityType').attr('checked', col6);
+                } else {
+                    $('#WaterQualityType').removeAttr('checked', col6);
+                }
+                if (col7 === 'true') {
+                    $('#AppTypeCategory').attr('checked', col7);
+                } else {
+                    $('#AppTypeCategory').removeAttr('checked', col7);
+                }
+
+
+                $('.modal').modal('toggle');
+
+
+            });
+
+        });
+        function GetTable() {
+
+            $.ajax({
+                type: 'GET',
+                url: '../../Form/ApplicationBasicDetailsCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: data,
+                success: function (result) {
+                    alert('Successfully received Data ');
+                    console.log(result);
+                },
+                error: function () {
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+
+        function myFuncationApplication() {
+
+            //alert(" Valid");
+            let data = $("#formApplicationBasic").serialize();
+            if (data != null) {
+                //alert("Is Valid" + data);
+            }
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/ApplicationBasicDetailsCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: data,
+                success: function (data) {
+                   // GetTable();
+                    alert('Successfully received Data ');
+                    console.log(result);
+                },
+                error: function () {
+                    alert('Updated Successfully!');
+                    setTimeout(function () {
+                        $('.btn-close').click();
+                    }, 50);
+                }
+            });
+        }
+
+    </script>
+}

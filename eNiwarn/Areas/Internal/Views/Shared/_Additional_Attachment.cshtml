@@ -1,0 +1,53 @@
+﻿@using eNiwarn.Domain.Entities.PP
+@using eNiwarn.Domain.Entities.User
+@{
+    var datalist = ViewData["AdditionalDatas"] as List<AdditionalAttachments>;
+}
+<div class="col-md-12 my-3 text-end printicon">
+    <a class="dlPdf cursor-pointer"><i class='bx bxs-file-pdf'></i></a>
+</div>
+<div class="col-md-12 reportFormData" id="tblFinalSubmission">
+    <div class="mt-2 table-responsive p-3">
+        <table id="example" class="table table-bordered w-100">
+            <thead>
+                <tr class="bg-primary">
+                    <td class="text-white">Sr No.</td>
+                    <td class="text-white">Document Category Name</td>
+                    <td class="text-white">Remark</td>
+                    <td class="text-white">View File</td>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int Counter = 1;
+                    foreach (var item in datalist)
+                    {
+                        <tr>
+                            <td>@(Counter++)</td>
+                            <td>@item.AdditionalDocumentCategoryName</td>
+                            <td>@item.Remarks</td>
+                            <td>
+                                @{
+                                    var btnfile = "addAttachment" + Counter;
+                                }
+                                @if (!string.IsNullOrEmpty(item.FilePath))
+                                {
+                                    <a target="_blank" id="@btnfile" href="javascript:void(0)" onclick="AdditionOpenPdf('@item.FilePath','@btnfile')">
+                                        <i class="bx bxs-file-pdf" style="font-size: 46px; color: red"></i>
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                        Counter++;
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+    function AdditionOpenPdf(fullPath, btnfile) {
+        var url = "../../AllFile/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        document.getElementById(btnfile).href = url;
+    }
+</script>

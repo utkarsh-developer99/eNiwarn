@@ -1,0 +1,260 @@
+﻿@model eNiwarn.Domain.Entities.Admin.Form.Ad_WaterRequirementOfDetails
+@{
+    ViewData["Title"] = "WaterRequirementOfDetails";
+    Layout = "~/Views/Shared/_AdminProfile.cshtml";
+
+    // var DataApplication = ViewData["ApplicationBasicDetails"] as Ad_LocationDetails;
+}
+
+<style>
+    /*.d-non {
+        display: none;
+    }*/
+</style>
+
+<div class="container pt-3">
+    <div class="card p-3">
+        <div class="row">
+            <div class="col-md-12">
+                <!-- Button trigger modal -->
+                <button type="button" style="display:none" class="btn btn-primary modal_ID" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                    Add Buttom
+                </button>
+            </div>
+        </div>
+        <hr />
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="header-elements">
+                    <h1>
+                        Water Requirement Of Details
+                    </h1>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Water Requirement Of Details</th>
+                                <th>Ground Water Requirement</th>
+                                <th>Surface Water Available</th>
+                                <th>Water Supply From Any Agency</th>
+                                <th>Recycled Water Usage</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.WaterRequirementOfDetails != null)
+                            {
+                                foreach (var DataApplication1 in ViewBag.WaterRequirementOfDetails)
+                                {
+                                    <tr>
+                                        <td>@DataApplication1.WaterRequirementOfDetailsCode</td>
+                                        <td>@DataApplication1.DivChecked</td>
+                                        <td>@DataApplication1.GroundWaterRequirement</td>
+                                        <td>@DataApplication1.SurfaceWaterAvailable</td>
+                                        <td>@DataApplication1.WaterSupplyFromAnyAgency</td>
+                                        <td>@DataApplication1.RecycledWaterUsage</td>
+
+                                        <td>
+                                            @*    <button class="btn btn-primary" type="button" asp-action="" asp-contraller="" asp-aear="">E</button>
+                                    <button class="btn btn-primary" type="button" asp-action="" asp-contraller="" asp-aear="">D</button>*@
+                                            <button class="btn btn-primary btnSelect" type="button">E</button>
+
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div>
+        <!-- Modal -->
+        <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="staticBackdropLabel">Modal title</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <h1>Create Water Requirement Of Details </h1>
+                            <hr />
+
+                            <div class="col-md-12">
+                               
+                                @*<form asp-action="WaterRequirementOfDetailsCreate" asp-controller="Form" asp-area="Admin" method="post">*@
+                                <form id="formApplicationBasic">
+                                    <input type="hidden" value="" name="WaterRequirementOfDetailsCode" id="WaterRequirementOfDetailsCode" />
+                                    <small class="text-light fw-semibold">Checkboxes</small>
+                                    <div class="form-check mt-3">
+
+                                        @*<input class="form-check-input" type="checkbox" value="true" name="DivChecked" id="WaterRequirementOfDetails" onclick="return OptionsSelected(this)">*@
+                                        <input class="form-check-input" type="checkbox" value="true" name="DivChecked" id="WaterRequirementOfDetails" />
+                                        <label class="form-check-label"> Water Requirement Of Details  </label>
+
+
+                                    </div>
+                                                                      
+                                    
+                                    <div class="row gy-3 d-non">
+                                        <div class="col-md">
+                                            <input type="hidden" id="WaterRequirementOfDetails" />
+                                            <small class="text-light fw-semibold d-block">Inline Checkboxes</small>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="GroundWaterRequirement" id="GroundWaterRequirement" value="true">
+                                                <label class="form-check-label"> Ground Water Requirement </label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="SurfaceWaterAvailable" id="SurfaceWaterAvailable" value="true">
+                                                <label class="form-check-label">Surface Water Available</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="WaterSupplyFromAnyAgency" id="WaterSupplyFromAnyAgency" value="true">
+                                                <label class="form-check-label">Water Supply From Any Agency</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mt-3">
+                                                <input class="form-check-input" type="checkbox" name="RecycledWaterUsage" id="RecycledWaterUsage" value="true">
+                                                <label class="form-check-label">Recycled Water Usage</label>
+                                            </div>
+                                            
+                                        </div>
+                                        <div class="row gy-3 mt-2">
+                                        <div class="modal-footer">
+                                           @* <button type="submit" class="btn btn-primary">Create</button>*@
+                                            <button type="button" class="btn btn-primary" id="btnCreateAndUpdate" onclick="myFuncationApplication()">Create</button>
+                                            @*<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>*@
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                        </div>
+                                    </div>
+                                </form>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+
+</div>
+@section Scripts {
+    <script type="text/javascript" language="javascript">
+
+        $(document).ready(function () {
+
+
+            $(".modal_ID").click(function () {
+                $('#btnCreateAndUpdate').html('Create')
+            });
+
+            // $(`divid["*"]`).hide();
+            //function OptionsSelected(me) {
+            //	//alert(me.id);
+
+            //	$(`[divid="${me.id}"]`).toggle();
+            //}
+
+            $(".btnSelect").on('click', function () {
+                //$("#ApplicationBasicDetails,#CompanyName,#AppTypeCode,#AppPurposeCode,#WaterQualityType,#AppTypeCategory").removeAttr();
+                var currentRow = $(this).closest("tr");
+                var col1 = currentRow.find("td:eq(0)").html();
+                var col2 = currentRow.find("td:eq(1)").html().toLowerCase();
+                var col3 = currentRow.find("td:eq(2)").html().toLowerCase();
+                var col4 = currentRow.find("td:eq(3)").html().toLowerCase();
+                var col5 = currentRow.find("td:eq(4)").html().toLowerCase();
+                var col6 = currentRow.find("td:eq(5)").html().toLowerCase();
+                
+
+                $('#btnCreateAndUpdate').html('Update')
+
+                $('#WaterRequirementOfDetailsCode').val(col1);
+                if (col2 === 'true') {
+                    $('#WaterRequirementOfDetails').attr('checked', col2);
+                } else {
+                    $('#WaterRequirementOfDetails').removeAttr('checked', col2);
+                }
+                if (col3 === 'true') {
+                    $('#GroundWaterRequirement').attr('checked', col3);
+                } else {
+                    $('#GroundWaterRequirement').removeAttr('checked', col3);
+                }
+                if (col4 === 'true') {
+                    $('#SurfaceWaterAvailable').attr('checked', col4);
+                } else {
+                    $('#SurfaceWaterAvailable').removeAttr('checked', col4);
+                }
+                if (col5 === 'true') {
+                    $('#WaterSupplyFromAnyAgency').attr('checked', col5);
+                } else {
+                    $('#WaterSupplyFromAnyAgency').removeAttr('checked', col5);
+                }
+                if (col6 === 'true') {
+                    $('#RecycledWaterUsage').attr('checked', col6);
+                } else {
+                    $('#RecycledWaterUsage').removeAttr('checked', col6);
+                }            
+
+
+                $('.modal').modal('toggle');
+
+
+            });
+
+        });
+        function GetTable() {            
+            
+            $.ajax({
+                type: 'GET',
+                url: '../../Form/WaterRequirementOfDetailsCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: data,
+                success: function (result) {
+                    alert('Successfully received Data ');
+                    console.log(result);
+                },
+                error: function () {
+                    alert('Failed to receive the Data');
+                    console.log('Failed ');
+                }
+            });
+        }
+
+        function myFuncationApplication() {
+            
+            //alert(" Valid");
+            let data = $("#formApplicationBasic").serialize();
+            if (data != null) {
+                //alert("Is Valid" + data);
+            }
+            $.ajax({
+                type: 'POST',
+                url: '../../Form/WaterRequirementOfDetailsCreate',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: data,
+                success: function (data) {
+                    alert('Successfully received Data ');
+                    console.log(result);
+                },
+                error: function () {
+                    alert('Updated Successfully!');
+                    setTimeout(function () {
+                        $('.btn-close').click();
+                    }, 50);
+                }
+            });
+        }
+
+
+    </script>
+}

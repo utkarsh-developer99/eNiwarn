@@ -1,0 +1,94 @@
+﻿@using System.Globalization;
+@using eNiwarn.Domain.Entities.Internal;
+@model IEnumerable<eNiwarn.Domain.Entities.Payment.NOCAP_Charge_Verification>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Renewable Cap Payment";
+    Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+}
+
+<style>
+    .card .table thead th {
+        white-space: normal;
+    }
+
+    .acard {
+        line-height: 80px;
+        display: block;
+        font-size: 24px;
+    }
+</style>
+
+<div class="content-wrapper">
+    <!-- Content -->
+    <div class="container-xxl mt-3">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <h2 class="headingH2">Application PullBack Details </h2>
+                <div class="header-elements mb-3 topFilter">
+                    <div class="card p-4">
+                        <table id="example" class="dt-table table table-bordered display" style="width:100%">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <th class="text-white">Sr No.</th>
+                                    <th class="text-white">App Code<br />App Number</th>
+                                    <th class="text-white">NOC Number</th>
+                                    <th class="text-white">Project Name</th>
+                                    <th class="text-white">App Type<br />App Purpose</th>
+                                    <th class="text-white">App Receipt Date</th>
+                                    <th class="text-white">Old NOC Uploaded</th>
+                                    <th class="text-white">EO Action Date / EO Name</th>
+                                    <th class="text-white">HOD Action Date / HOD Name</th>
+                                    <th class="text-white">Total Charges(Rs.)</th>
+                                    <th class="text-white">Total Payment(Rs.)</th>
+                                    <th class="text-white">Pending Charges(Rs.)</th>
+                                     <th class="text-white">Process</th> 
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+
+                                    <tr>
+                                        <td>@(Model.ToList().IndexOf(item) + 1)</td>
+                                        <td>@item.ApplicationCode<br />@item.ApplicationNumber</td>
+                                        <td>@item.NOCNumber</td>
+                                        <td>@item.ProjectName</td>
+                                        <td>@item.AppTypeDesc<br />@item.AppPurposeDesc</td>
+                                        <td>@item.CreatedOn.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            @if (@item.NocapNOCFilePathName != null && @item.NocapNOCFilePathName != "")
+                                            {
+                                                <a href="javascript:void(0)" class="cursor-pointer" id="hrfBeforeSubmit" onclick="OpenPdf('@item.NocapNOCFilePathName')">
+                                                    <i class="bx bxs-file-pdf text-danger fs-2"></i>
+                                                </a>
+                                            }
+
+                                        </td>
+                                        <td>@item.EO_CreateDate.ToString("dd/MM/yyyy") <br /> @item.EO_Name</td>
+                                        <td>@item.HOD_ApprovedDate?.ToString("dd/MM/yyyy") <br /> @item.HOD_Name</td>
+                                        <td>@item.TotalCharge</td>
+                                        <td>@item.TotalPaymentCharge</td>
+                                        <td>@item.TotalPendingCharge</td>
+                                        <td>
+                                            <a class="badge bg-warning" asp-controller="RenewableNOCAPPayment" asp-action="PendingChargeVerificationPullBack" asp-route-AppCode="@item.ApplicationCode">Pull back</a>
+                                        </td> 
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+    function OpenPdf(fullPath, attachmentID) {
+        var url = "../RenewableNOCAPPayment/ViewFile?fileName=" + encodeURIComponent(fullPath);
+        window.open(url);
+    }
+</script>

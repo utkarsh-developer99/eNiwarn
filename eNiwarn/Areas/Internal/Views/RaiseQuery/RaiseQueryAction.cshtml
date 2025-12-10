@@ -1,0 +1,567 @@
+﻿ @model eNiwarn.Domain.Entities.PP.FinalSubmissionViewModel
+@inject IHttpContextAccessor Accessor
+
+@{
+	Layout = "~/Views/Shared/_Internal_Dashboard.cshtml";
+    var InspectionRaiseQuery = ViewBag.RaiseQueryInspectionData as List<eNiwarn.Domain.Entities.Common.SelfCompliance.RaiseQuerySelfInspection>;
+	var queryDetails = ViewBag.RaiseQueryApplicationDetail as List<eNiwarn.Domain.Entities.Internal.RaiseQueryDetail>
+							?? new List<eNiwarn.Domain.Entities.Internal.RaiseQueryDetail>();
+	var raiseQueryDetail = queryDetails.FirstOrDefault();
+}
+
+<!-- Basic Layout -->
+<div class="my-3" id="mh100">
+	<div class="container-xxl">
+		<div class="card">
+			<div class="row">
+				<div class="col-lg-12 px-0" style="border-right:1px solid #ddd;">
+					<div class="container-fluid py-5">
+						<div class="row">
+							<div class="col-md-12 mb-4">
+								<h2 class="headingH2">Raise Query Response</h2>
+							</div>
+						</div>
+						@*<h2 class="headingH2">Check Application Eligibility</h2>*@
+						<table class="table table-bordered accordion" id="tblAccAppBasicDetail">
+							<tbody class="card accordion-item active" style="box-shadow:none;">
+								<tr class="accordion-header" id="headingOne11">
+									<td colspan="4" type="button" class="accordion-button bg-primary w-100 rounded-0">
+										<span class="text-white">
+											Application Basic Details
+										</span>
+									</td>
+								</tr>
+								<tr id="accOne11" class="accordion-collapse collapse show" data-bs-parent="#tblAccAppBasicDetail">
+									<td class="accordion-body d-block p-0 w-100" colspan="4">
+										<table class="table table-bordered">
+											<tbody>
+												<tr>
+													<td><strong> <label for="PState" class="form-label fw-bold">Application Code</label></strong></td>
+													<td>
+													 
+                                                        	
+															<span id="PApplicationCodecvccv" class="inputFields">@raiseQueryDetail.ApplicationCode</span>
+													 
+													</td>
+													<td><strong> <label for="PState" class="form-label fw-bold">Application Number</label></strong></td>
+													<td>
+													 
+															<span id="PApplicationNumber" class="inputFields">@raiseQueryDetail.ApplicationNumber</span>
+														 
+													</td>
+												</tr>
+												<tr>
+													<td><strong> <label for="PState" class="form-label fw-bold">Application Type</label></strong></td>
+													<td>
+													 
+															<span id="PApplicationCodecvccv" class="inputFields">@raiseQueryDetail.AppTypeDesc</span>
+														 
+													</td>
+													<td><strong><label for="PDApplicationNumber" class="form-label fw-bold">App SubType Name</label></strong></td>
+													<td>
+													 
+															<span id="ApplicationNumber" class="inputFields">@raiseQueryDetail.AppSubTypeName</span>
+														 
+													</td>
+												</tr>
+												<tr>
+													<td><strong> <label for="PSProjectName" class="form-label fw-bold">Application Purpose</label></strong></td>
+													<td>
+														 
+														<span id="ProjectName" class="inputFields">@raiseQueryDetail.AppPurposeDesc (@raiseQueryDetail.WeatherGWUtilizationDesc)</span>
+														 
+													</td>
+													<td><strong> <label for="PSAppPurposeDesc" class="form-label fw-bold">Area Type Cat Desc</label></strong></td>
+													<td>
+														 
+															<span id="AppPurposeDesc" class="inputFields">@raiseQueryDetail.AreaTypeCatDesc</span>
+													 
+													</td>
+												</tr>
+
+												<tr>
+													<td><strong><label for="PWetQUANTUMKLD" class="form-label fw-bold">QUANTUM KLD</label></strong></td>
+													<td>
+													 
+															<span id="QuantumKLD" class="inputFields">@raiseQueryDetail.QuantumKLD</span>
+													 
+													</td>
+													<td><strong><label for="PWetQUANTUMKLY" class="form-label fw-bold">QUANTUM KLY</label></strong></td>
+													<td>
+													 
+															<span id="QuantumKLY" class="inputFields">@raiseQueryDetail.QuantumKLY</span>
+														 
+													</td>
+												</tr>
+												<tr>
+													<td></td>
+													<td></td>
+													 <td></td>
+													<td>
+														<a target="_blank" href="@Url.Action("EAC_View", "EACNEW",new { area="Internal" ,ApplicationCode = @raiseQueryDetail.ApplicationCode })"
+														   class="btn btn-primary mt-1 delete-link">
+															View Application Details
+														</a>
+													</td>
+												</tr>
+												 
+											</tbody>
+										</table>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+						<form id="formProcessingIndustry">
+							<input id="inputProcessing" type="hidden" value="infraProcessingField" />
+						</form>
+						<form class="scroll-y" action="RaiseQueryAction" method="post" id="formProcessingInfra">
+							@Html.HiddenFor(Model => Model.applicationBasicDetails.ApplicationCode)
+							<div class="form-group">
+								@{ 
+									@if (@ViewData["ReturnValue"] != null)
+									{
+										int ReturnValues = Convert.ToInt32(@ViewData["ReturnValue"]);
+										@if (Convert.ToInt64(ViewData["ReturnValue"]) == 1)
+										{
+											<p style="color:green">@ViewData["ReturnMessage"]</p>
+										}
+										else
+										{
+											<p style="color:red">@ViewData["ReturnMessage"]</p>
+										}
+									}
+								}
+							</div>
+							<table class="table table-bordered tbl-pawan">
+								@* <tbody>
+									<tr class="border-0">
+										<td colspan="2" class="border-0">
+
+											@if (Model.applicationBasicDetails.ApplicationCode != null)
+											{
+												@Html.HiddenFor(Model => Model.applicationBasicDetails.ApplicationCode)
+												<h5> Application Code : <span id="PApplicationCode" class="fw-500">@Model.applicationBasicDetails.ApplicationCode</span></h5>
+											}
+										</td>
+
+										<td colspan="2" class="border-0 text-end">
+
+											@if (Model.applicationBasicDetails.ApplicationNumber != null)
+											{
+												<h5>Application Number:  <span id="ApplicationCode" class="fw-500">@Model.applicationBasicDetails.ApplicationNumber</span></h5>
+											}
+										</td>
+									</tr>
+								</tbody> *@
+							</table>
+							<div class="table-responsive">
+								<table class="table table-bordered tbl-pawan">
+									<thead>
+										<tr class="bg-primary">
+
+											<th class="text-uppercase form-label text-white">Attachment Name</th>
+											<th class="text-uppercase form-label text-white" style="width:50px;">New File</th>
+											<th class="text-uppercase form-label text-white" style="width:30%;">PP Remarks</th>
+											<th class="text-uppercase form-label text-white" style="width:142px;">Action</th>
+											@* <td>Raise Query</td> *@
+											<th class="text-uppercase form-label text-white" style="width:30%;">EO Remarks</th>
+
+										</tr>
+
+									</thead>
+									<tbody id="tbdyEOAttachment">
+										@{
+											if (Model.attachments != null)
+											{
+												for (int i = 0; i < Model.applicationBasicDetails.EOAttachment.Count; i++)
+												{
+													if (@Model.applicationBasicDetails.EOAttachment[i].FilePath != null && @Model.applicationBasicDetails.EOAttachment[i].FilePath != "")
+													{
+														<tr>
+															<td class="form-label">
+																@Model.applicationBasicDetails.EOAttachment[i].AttachmentName
+
+															</td>
+															<td class="form-label" style="width:50px;">
+																@{
+																	var pdf = "Pdf" + @Model.applicationBasicDetails.EOAttachment[i].AttachmentID;
+																}
+																<ul class="ulBasic" id="PMandatoryDocumnets">
+																	<li>
+
+																		<a class="text-danger pdfFileLink" id="@pdf" href="javascript:void(0)" target="_blank" onclick="OpenPdf2('@Model.applicationBasicDetails.EOAttachment[i].FilePath',@Model.applicationBasicDetails.EOAttachment[i].AttachmentID)"><i class="bx bxs-file-pdf text-danger fs-2"></i> </a>
+																	</li>
+																</ul>
+															</td>
+															<td class="form-label" style="width:30%;">
+																<span class="inputFields">@Model.applicationBasicDetails.EOAttachment[i].QueryResponse</span>
+															</td>
+															<td class="form-label" style="width:142px;">
+																@Html.DropDownListFor(model => model.applicationBasicDetails.EOAttachment[i].EO_IsValidAndRaiseQuery, new SelectList(ViewBag.AcceptOrRaiseQuery, "Value", "Text"), "- -Select- - ", new { @class = "EO_IsValid form-select" })
+															</td>
+															<td class="form-label" style="width:30%;">
+																@Html.TextAreaFor(model => model.applicationBasicDetails.EOAttachment[i].EO_Remarks, new { @class = "w-100 EO_Remarks form-control h-auto", @rows = "2" })
+																@Html.HiddenFor(model => model.applicationBasicDetails.EOAttachment[i].AttachmentID)
+																@Html.HiddenFor(model => model.applicationBasicDetails.EOAttachment[i].ApplicationCode)
+																@Html.HiddenFor(model => model.applicationBasicDetails.EOAttachment[i].RequiredFeild)
+															</td>
+
+														</tr>
+
+													}
+												}
+											}
+                                            @if (Model.applicationBasicDetails.RaiseQuerySelfInspection != null && Model.applicationBasicDetails.RaiseQuerySelfInspection.Count > 0)
+                                            { 
+                                                for (int j = 0; j < Model.applicationBasicDetails.RaiseQuerySelfInspection.Count; j++)
+                                                {
+                                                    <tr>
+                                                        <td class="form-label">@Model.applicationBasicDetails.RaiseQuerySelfInspection[j].Description</td>
+                                                        <td class="form-label" style="width:50px;">Self Inspection Query</td>
+                                                        <td class="form-label" style="width:30%;">@Model.applicationBasicDetails.RaiseQuerySelfInspection[j].ResponseRemarks</td>
+                                                        <td class="form-label" style="width:142px;">
+                                                            @Html.DropDownListFor(model => model.applicationBasicDetails.RaiseQuerySelfInspection[j].SelfInspectionAction, new SelectList(ViewBag.AcceptOrRaiseQuery, "Value", "Text"), "- -Select- - ", new { @class = "EO_IsValid form-select" })
+                                                        </td>
+                                                        <td class="form-label" style="width:30%;">
+                                                            @Html.TextAreaFor(model => model.applicationBasicDetails.RaiseQuerySelfInspection[j].EO_VerifiedRemarks, new { @class = "w-100 EO_Remarks form-control h-auto", @rows = "2" })
+                                                            @Html.HiddenFor(model => model.applicationBasicDetails.RaiseQuerySelfInspection[j].RaiseQuerySelfInspectionId)
+                                                            @Html.HiddenFor(model => model.applicationBasicDetails.RaiseQuerySelfInspection[j].SelfInspectionHeadId)
+                                                            @Html.HiddenFor(model => model.applicationBasicDetails.RaiseQuerySelfInspection[j].ApplicationCode)
+                                                            @Html.HiddenFor(model => model.applicationBasicDetails.RaiseQuerySelfInspection[j].RefAppCode)
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            }
+                                            @Html.HiddenFor(model => model.applicationBasicDetails.ApplicationPurposeCode)
+										}
+
+
+									</tbody>
+								</table>
+
+								<table class="table table-bordered tbl-pawan">
+								<tbody>
+									@* <tr>
+											<td colspan="1" class="form-label"><label for="QueryResponseByOfficer">Officer Other Comments</label></td>
+										<td colspan="3">  @Html.TextAreaFor(model => model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.QueryResponseByOfficer, new { @class = "w-100 form-control h-auto", @rows = "2" })</td>
+									</tr> *@
+									<tr class="border-top-0">
+											<td class="col-lg-3 form-label"><label for="PNameDesignationOfficer">PP Response </label></td>
+										<td class="col-lg-3">
+												<span id="PNameDesignationOfficer" class="inputFields"> @Model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.QueryResponse   </span>
+										</td>
+										@* <td class="form-label"><label for="PActionComment">PP Response</label></td>
+										<td colspan="2">
+											<span id="PNameDesignationOfficer" class="inputFields">@Html.DisplayFor(model => model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.QueryResponseByOfficer) </span>
+										</td> *@
+											<td class="form-label"><label for="PActionComment">Remarks / PP Query</label></td>
+										<td colspan="2">
+												@* <span id="PNameDesignationOfficer" class="inputFields"> @Model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.ActionComment   </span> *@
+												@Html.TextAreaFor(model => model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.ActionComment, new { @class = "w-100 form-control h-auto", @rows = "2" })
+
+												@Html.ValidationMessageFor(model => model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.ActionComment, "", new { @class = "text-danger" })
+										</td>
+									</tr>
+
+
+
+									<tr id="trNotingOfficer">
+											@* <td class="col-lg-3 form-label"><label for="NotingOfTheOfficer">Noting Of The Officer</label></td>
+										<td class="col-lg-3">
+											@Html.TextAreaFor(model => model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.NotingOfficer, new { @class = "w-100 form-control h-auto", @rows = "2" })
+											@Html.ValidationMessageFor(model => model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.NotingOfficer, "", new { @class = "text-danger" })
+										</td> *@
+											<td class="form-label"><label for="PActionStatus">Action</label></td>
+											<td>
+												@Html.HiddenFor(model => model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.IN_EvaluationOfficerActionDetails_ID)
+												@Html.HiddenFor(m => m.applicationBasicDetails.iN_EvaluationOfficerActionDetails.StageID)
+												@Html.DropDownListFor(model => model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.ActionStatus, new SelectList(ViewBag.GetActionStatus, "ActionID", "ActionStatus"),
+																								"--Select--", htmlAttributes: new { @class = "form-select" })
+												@Html.ValidationMessageFor(model => model.applicationBasicDetails.iN_EvaluationOfficerActionDetails.ActionStatus, "", new { @class = "text-danger" })
+											</td>	
+
+
+											<td class="col-lg-3 form-label"><label for="PNameDesignationOfficer">Name & Designation Officer</label></td>
+										<td class="col-lg-3">
+											<span id="PNameDesignationOfficer" class="inputFields"> @Accessor.HttpContext.Session.GetString("InternalUserName") ( @Accessor.HttpContext.Session.GetString("InternalUserDesignation"))   </span>
+										</td>
+									</tr>
+									<tr class="border-bottom-0">
+
+										<td colspan="5" style="text-align: center !important;" class="pe-0 py-3 border-bottom-0 border-start-0 border-end-0 text-end">
+											@{
+
+												if (Convert.ToString(Model.applicationBasicDetails.InternalUserId) == @Accessor.HttpContext.Session.GetString("InternalUserId") && Convert.ToInt64(@TempData["ReturnValue"]) == 0)//Application Raise Query Already OR Reject EO Stage
+												{
+													<button class="btn btn-primary" action="RaiseQueryAction" id="BtnSubmit" formaction="RaiseQueryAction" formmethod="post" type="submit">Submit</button>
+												}
+
+											}
+
+										</td>
+									</tr>
+								</tbody>
+							</table>
+							</div>
+							<div class="d-flex justify-content-between">
+								<h5 class="text-uppercase fw-bold text-decoration-underline">Raise Query History</h5>
+							</div>
+
+						@* 	<td class="text-uppercase form-label text-white">Sr No.</td>
+							<td class="text-uppercase form-label text-white">Action By</td>
+							<td class="text-uppercase form-label text-white">Action Comment</td>
+							<td class="text-uppercase form-label text-white">Noting Officer</td>
+							<td class="text-uppercase form-label text-white">Status</td>
+							<td class="text-uppercase form-label text-white">Date</td> *@
+							<table class="table table-bordered tbl-pawan mt-3">
+
+								@{
+									if (Model.applicationBasicDetails.iN_EvaluationOfficerActionDetailsS != null)
+									{
+										int index23 = 1;
+
+										<tr class="indusProcessingField">
+											<td class="p-0 border-0">
+												<div class="table-responsive">
+													<table class="table table-bordered">
+														<thead>		
+															<tr class="bg-primary">
+																<td class="text-uppercase form-label text-white">Sr No.</td>
+																<td class="text-uppercase form-label text-white">Query type</td>
+
+																<td class="text-uppercase form-label text-white">Query Raise Date</td>
+																<td class="text-uppercase form-label text-white">Old File Path</td>
+																<td class="text-uppercase form-label text-white">Attachment Name</td>
+
+																<td class="text-uppercase form-label text-white">Query Remarks</td>
+																<td class="text-uppercase form-label text-white">Response Date</td>
+																<td class="text-uppercase form-label text-white">New File Link</td>
+
+																<td class="text-uppercase form-label text-white">Query Response</td>	
+																<td class="text-uppercase form-label text-white">EO Action</td>
+																 
+																 
+
+
+															</tr>
+														</thead>
+														<tbody id="GroundwaterAbstractionStructureProposed_TableData">
+															@{
+																int x = 1;
+																int y = 1;
+															}
+															@foreach (var item in Model.applicationBasicDetails.iN_EvaluationOfficerActionDetailsS)
+															{
+																<tr>
+																	<td style="width:10%">@index23</td>
+																	<td style="width:15%">
+																		@if (@item.QueryType != null)
+																		{
+																			<span class="inputFields">@item.QueryType</span>
+																		}
+																	</td>
+
+																	<td style="width:10%">
+
+																		<span class="inputFields">@Convert.ToDateTime(@item.QueryRaiseDate).ToString("dd-MM-yyyy")</span>
+
+																	</td>
+																	<td>
+																		@{
+																			var HistoryPdf = "Pdf" + @x;
+																		}
+																		@if (@item.FilePath != null && @item.FilePath != "")
+																		{	
+																			<ul class="ulBasic" id="PMandatoryDocumnets">
+																				<li>
+
+																					<a class="text-danger pdfFileLink" id="@HistoryPdf" href="javascript:void(0)" target="_blank" onclick="OpenPdf2('@item.FilePath',@x)"><i class="bx bxs-file-pdf text-danger fs-2"></i> </a>
+																				</li>
+																			</ul>
+
+																		}
+																	</td>
+																	<td style="min-width:270px;">
+																		@if (@item.AttachmentName != null && @item.AttachmentName !="")
+																		{
+																			<span class="inputFields">@item.AttachmentName</span>
+																		}
+																	</td>
+
+																	<td style="width:15%">
+																		@if (@item.QueryRemarks != null && @item.QueryRemarks!="")
+																		{
+																			<span class="inputFields">@item.QueryRemarks</span>
+																		}
+																	</td>
+																	<td style="width:10%">
+
+																		<span class="inputFields">@Convert.ToDateTime(@item.ResponseDate).ToString("dd-MM-yyyy")</span>
+
+																	</td>
+																	<td>
+																		@{
+																			var NewFileHistoryPdf = "NewPdf" + @y;
+																		}
+																		@if (@item.NewFilePath != null && @item.NewFilePath != "" && item.NewFilePath != "RdifI6kUDtqkVK2apRBo8g==")
+																		{
+																			<ul class="ulBasic" id="PMandatoryNewDocumnets">
+																				<li>
+
+																					<a class="text-danger pdfFileLink" id="@NewFileHistoryPdf" href="javascript:void(0)" target="_blank" onclick="OpenPdf3('@item.NewFilePath',@y)"><i class="bx bxs-file-pdf text-danger fs-2"></i> </a>
+																				</li>
+																			</ul>
+
+																		}
+																		
+																	</td>
+
+																	<td style="width:15%">
+																		@if (@item.QueryResponse != null)
+																		{
+																			<span class="inputFields">@item.QueryResponse</span>
+																		}
+																	</td>
+																	<td style="width:15%">
+																		@if (@item.ActionName != null)
+																		{
+																			<span class="inputFields">@item.ActionName</span>
+																		}
+																	</td>
+																	 
+																	
+																</tr>
+																index23++;
+																x++;
+																y++;
+															}
+
+														</tbody>
+													</table>
+												</div>
+											</td>
+										</tr>
+
+									}
+								}
+							</table>
+                            @if (InspectionRaiseQuery != null && InspectionRaiseQuery.Count > 0)
+                            {
+                                <h4 class="headingH2" style="font-size: 22px;">Self Inspection Raise Query</h4>
+                                <table class="table table-bordered">
+                                    <thead>
+
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Page</th>
+                                            <th>Query</th>
+                                            <th>Raised By</th>
+                                            <th>QueryDate</th>
+                                            <th>Response Remarks</th>
+                                            <th>Response By</th>
+                                            <th>Response Date</th>
+
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in InspectionRaiseQuery)
+                                        {
+                                            <tr>
+                                                <td class="text-dark">@(InspectionRaiseQuery.IndexOf(item) + 1)</td>
+                                                <td class="text-dark">@item.Description</td>
+                                                <td class="text-dark">@item.QueryRemarks</td>
+                                                <td class="text-dark">@item.QueryRaisedByName<br />@item.QueryRaisedByEmail </td>
+                                                <td class="text-dark">@item.QueryRaiseDate.ToString("dd-MM-yyyy")</td>
+
+                                                <td class="text-dark">@item.ResponseRemarks</td>
+                                                <td class="text-dark">@item.QueryResponseByPPName<br />@item.QueryResponseByPPEmail</td>
+                                                <td class="text-dark">@item.ResponseDate?.ToString("dd-MM-yyyy")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+						</form>
+
+					</div>
+				</div>
+
+			</div>
+
+		</div>
+	</div>
+</div>
+<style type="text/css">
+	textarea {
+		width: 100%;
+	}
+
+	.processingIndex .layout-page {
+		/* padding-left: 0 !important; */
+		margin-left: 0;
+	}
+</style>
+<style>
+	.btn btn-primary btn-sm {
+		background-color: lightgray;
+		opacity: .5;
+	}
+</style>
+<script type="text/javascript">
+
+
+	$(document).ready(function () {
+
+		// $(".EO_IsValid").change(function () {
+		// 	let arrRaisedQueryVal = [];
+		// 	$(".EO_IsValid").each(function () {
+		// 		if ($(this).val() == 0) { arrRaisedQueryVal.push($(this).val()); }
+		// 	});
+		// 	if (arrRaisedQueryVal.length > 0) {
+		// 		$("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val(5);
+		// 	} else {
+		// 		$("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val('');
+		// 	}
+		// 	//console.log(arrRaisedQueryVal.length);
+		// });
+
+		// $(".EO_IsValid").change(function () {
+		//     var rowCount = $('#tbdyEOAttachment tr').length;
+		//     var IsValidate = 0;
+		//     var zeroVal = 0;
+		//     var oneVal = 0;
+		//     for (var i = 0; i <= rowCount; i++) {
+		//         if ($("#applicationBasicDetails_EOAttachment_" + i + "__EO_IsValidAndRaiseQuery").val() == 0) {
+		//             zeroVal = zeroVal + 1;
+		//             oneVal = oneVal - 1;
+
+		//         } else {
+		//             oneVal = oneVal + 1;
+		//             zeroVal = zeroVal - 1;
+		//         }
+		//         if (oneVal >= 1) {
+		//             $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val(5);
+
+		//         }
+		//         else {
+		//             $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").val('');
+		//            // $("#applicationBasicDetails_iN_EvaluationOfficerActionDetails_ActionStatus").prop("disabled", false);
+
+		//         }
+		//     }
+		//     console.log("oneVal", oneVal);
+		//     console.log("zeroVal", zeroVal);
+		// });
+	});
+
+	function OpenPdf2(fullPath, attachmentId) {
+		var url = "../../RaiseQuery/ViewFile?fileName=" + encodeURIComponent(fullPath);
+		document.getElementById("Pdf" + attachmentId).href = url;
+	}
+	function OpenPdf3(fullPath, attachmentId) {
+		var url = "../../RaiseQuery/ViewFile?fileName=" + encodeURIComponent(fullPath);
+		document.getElementById("NewPdf" + attachmentId).href = url;
+	}
+
+</script>

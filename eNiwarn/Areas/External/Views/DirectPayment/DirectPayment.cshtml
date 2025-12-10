@@ -1,0 +1,320 @@
+﻿ @model eNiwarn.Domain.Entities.Payment.DirectPaymentViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+}
+
+<div class="wrap-main">
+    <div class="container-xxl mt-2">
+        <!-- Basic Layout & Basic with Icons -->
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card my-3">
+                    <div class="card-body">
+                        <div class="partialView">
+                            <div class="container-xxl" id="appBasicDetailsDiv">
+
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="card card-success mb-0">
+
+                                            <div class="card-body">
+                                                <div class="" id="appBasicDetails">
+
+                                                    <!-- Basic Layout -->
+                                                    <div class="row bg-f9">
+                                                        <div class="col-xl">
+                                                            <div class="mb-4">
+                                                                <div class="row">
+
+
+
+
+                                                                    @using (Html.BeginForm("Add", "DirectPayment", FormMethod.Post, new { enctype = "multipart/form-data", id = "directPaymentForm" }))
+                                                                    {
+
+                                                                        <div class="container">
+                                                                            <h2 class="headingH2">Adding Bharatkosh Offline Payment</h2>
+
+
+                                                                            <div class="row">
+                                                                                <div class="col-md-6 mb-3">
+                                                                                    <label class="form-label" for="ApplicationCode">Application Number <span class="text-danger">*</span></label>
+                                                                                    @Html.DropDownListFor(model => model.DirectPayment.ApplicationCode,
+                                                                                             new SelectList(ViewBag.AllApplicationNumber, "ApplicationCode", "ApplicationNumber"),
+                                                                                             "-- Select Application --",
+                                                                                             new { @class = "form-control" })
+                                                                                    @Html.ValidationMessageFor(model => model.DirectPayment.ApplicationCode, "", new { @class = "text-danger" })
+                                                                                </div>
+
+
+
+                                                                                <div class="col-md-6 mb-3">
+                                                                                    <label class="form-label" for="ChargeAmount">Charge Amount</label>
+                                                                                    @Html.TextBoxFor(model => model.DirectPayment.ChargeAmount,
+                                                                                             new
+                                                                                             {
+                                                                                                 @class = "form-control",
+                                                                                                 type = "number",
+                                                                                                 step = "0.01",
+                                                                                                 min = "0",
+                                                                                                 max = 9999999999999999.99,
+                                                                                                 maxlength = "19",
+                                                                                                 title = "Enter a valid amount in the format xxxx.xx"
+                                                                                             }
+                                                                                             )
+                                                                                    @Html.ValidationMessageFor(model => model.DirectPayment.ChargeAmount, "", new { @class = "text-danger" })
+                                                                                </div>
+
+                                                                                <div class="col-md-6 mb-3">
+                                                                                    <label class="form-label" for="PenaltyAmount">Penalty Amount</label>
+                                                                                    @Html.TextBoxFor(model => model.DirectPayment.PenaltyAmount, new 
+                                                                                        {
+                                                                                            @class = "form-control",
+                                                                                            type = "number",
+                                                                                            step = "0.01",
+                                                                                            min = "0",
+                                                                                            max = 9999999999999999.99,
+                                                                                            maxlength = "19",
+                                                                                            pattern = @"^\d+(\.\d{2})?$",
+                                                                                            title = "Enter a valid amount in the format xxxx.xx"
+                                                                                        })
+                                                                                    @Html.ValidationMessageFor(model => model.DirectPayment.PenaltyAmount, "", new { @class = "text-danger" })
+                                                                                </div>
+
+                                                                                <div class="col-md-6 mb-3">
+                                                                                    <label class="form-label" for="ECAmount">EC Amount</label>
+                                                                                    @Html.TextBoxFor(model => model.DirectPayment.ECAmount, new 
+                                                                                        {
+                                                                                            @class = "form-control",
+                                                                                            type = "number",
+                                                                                            step = "0.01",
+                                                                                            min = "0",
+                                                                                            max = 9999999999999999.99,
+                                                                                            maxlength = "19",
+                                                                                            pattern = @"^\d+(\.\d{2})?$",
+                                                                                            title = "Enter a valid amount in the format xxxx.xx"
+
+                                                                                        })
+                                                                                    @Html.ValidationMessageFor(model => model.DirectPayment.ECAmount, "", new { @class = "text-danger" })
+                                                                                </div>
+                                                                                <div class="col-md-6 mb-3">
+                                                                                    <label class="form-label" for="TransactionRefNo">Transaction Reference Number <span class="text-danger">*</span></label>
+                                                                                    @Html.TextBoxFor(model => model.DirectPayment.TransactionRefNo, new 
+                                                                                        {
+                                                                                            @class = "form-control", 
+                                                                                            type = "text", 
+                                                                                            maxlength = "13", 
+                                                                                            id = "TransactionRefNo", 
+                                                                                            oninput = "this.value = this.value.replace(/[^0-9]/g, '')" 
+                                                                                        })
+                                                                                    @Html.ValidationMessageFor(model => model.DirectPayment.TransactionRefNo, "", new { @class = "text-danger" })
+                                                                                    <span id="transactionRefError" class="text-danger"></span>
+                                                                                </div>
+                                                                                <div class="col-md-6 mb-3">
+                                                                                    <label class="form-label" for="TransactionDate">Transaction Date <span class="text-danger">*</span></label>
+                                                                                    @Html.TextBoxFor(model => model.DirectPayment.TransactionDate, "{0:yyyy-MM-dd}", new 
+                                                                                    {
+                                                                                        @class = "form-control", type = "date", max = DateTime.Now.ToString("yyyy-MM-dd") 
+                                                                                    })
+                                                                                    @Html.ValidationMessageFor(model => model.DirectPayment.TransactionDate, "", new { @class = "text-danger" })
+                                                                                </div>
+
+                                                                                <div class="col-md-12 mb-3">
+                                                                                    <label class="form-label" for="ExUserRemark">User Remark</label>
+                                                                                    @Html.TextAreaFor(model => model.DirectPayment.ExUserRemark, new { @class = "form-control", rows = 30, style = "height: 100px;" })
+
+                                                                                </div>
+                                                                                <div class="col-md-6 mb-3">
+                                                                                    @Html.LabelFor(model => model.DirectPayment.ExternalFile, "Upload File")<span class="text-danger">* (PDF File only)</span>
+                                                                                    @Html.TextBoxFor(model => model.DirectPayment.ExternalFile, new { type = "file", @class = "form-control", accept = "application/pdf" })
+                                                                                    @Html.ValidationMessageFor(model => model.DirectPayment.ExternalFile, "", new { @class = "text-danger" })
+                                                                                </div>
+                                                                            </div>
+
+                                                                            <button type="submit" class="btn btn-primary">Submit</button>
+                                                                        </div>
+
+
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                    <div class="container">
+                                                        <h2 class="headingH2">Bharatkosh Offline Payment Status</h2>
+
+
+                                                        <div class="row my-3">
+                                                            <div class="col-md-12">
+                                                                <h4 class="text-dark text-left mb-5" id="headOfMovement"></h4>
+                                                                <table id="directPaymentStatus" class="table table-bordered display" style="width:100%">
+                                                                    <thead>
+                                                                        <tr class="bg-primary">
+                                                                            <th class="text-white" style="width:min-content;">Sr No.</th>
+                                                                            <th class="text-white">App Code <br /> Application Number</th>
+                                                                            <th class="text-white">Charge Amount</th>
+                                                                            <th class="text-white">Penalty Amount</th>
+                                                                            <th class="text-white">EC Amount</th>
+                                                                            <th class="text-white">Total Amount</th>
+                                                                            <th class="text-white">Transaction Number</th>
+                                                                            <th class="text-white">Transaction Date</th>
+                                                                            <th class="text-white">File</th>
+                                                                            <th class="text-white">Remark</th>
+                                                                            <th class="text-white">Office Remark</th>
+                                                                            <th class="text-white">Status</th>
+
+                                                                            <th class="text-white">Office Name</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody id="data_tbody_data">
+                                                                        @{
+                                                                            int serialNumber = 1;
+                                                                        }
+
+                                                                        @foreach (var item in Model.DirectPaymentList)
+                                                                        {
+                                                                            <tr>
+                                                                                <td>@serialNumber</td>
+                                                                                <td>@item.ApplicationCode  <br /> @item.ApplicationNumber</td>
+                                                                                <td>@item.ChargeAmount</td>
+                                                                                <td>@item.PenaltyAmount</td>
+                                                                                <td>@item.ECAmount</td>
+                                                                                <td>@(item.ChargeAmount + item.PenaltyAmount + item.ECAmount)</td>
+                                                                                <td>@item.TransactionRefNo</td>
+                                                                                <td>@item.TransactionDate.ToString("dd/MM/yyyy")</td>
+                                                                                <td>
+                                                                                    <a href="@Url.Action("DownloadFile", new { fileName = @item.InternalFileName+","+@item.ExternalFileName })">
+                                                                                        <i class="bx bxs-file-pdf" style="font-size: 46px;color:red"></i>
+                                                                                    </a>
+                                                                                </td>
+                                                                                <td>@item.ExUserRemark</td>
+                                                                                <td>@item.InUserRemark</td>
+                                                                                <td>@item.ActionDesc</td>
+
+                                                                                <td>@item.OfficeName</td>
+                                                                            </tr>
+                                                                            serialNumber++;
+                                                                        }
+                                                                    </tbody>
+                                                                </table>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        // Initialize DataTable with options
+        var table = $('#directPaymentStatus').DataTable(
+            {
+                paging: true,          // Enable pagination
+                searching: true,       // Enable search bar
+                ordering: true,        // Enable column sorting
+                lengthChange: false,   // Disable the number of entries per page dropdown
+                info: true,            // Display information like "Showing 1 to 10 of 50 entries"
+                pageLength: 10,         // Set default number of records per page
+                language: {
+                    search: "Search:", // Customize search box label
+                    lengthMenu: "Show _MENU_ records per page", // Customize page length options
+                    zeroRecords: "No matching records found", // Message when no records match
+                    info: "Showing _START_ to _END_ of _TOTAL_ entries", // Info message
+                    infoEmpty: "Showing 0 to 0 of 0 entries" // When no records are found
+                }, columnDefs:
+                    [
+                        { orderable: true, targets: [0] },
+                        { orderable: true, targets: [6] },
+                        { orderable: false, targets: '_all' } // Disable ordering on all others
+                    ]
+            });
+        //table end
+
+
+        CallEvent();
+        //start swal calling
+        var successMessage = '@ViewBag.SuccessMessage';
+        var ErrorMessage = '@ViewBag.ErrorMessage';
+        if (successMessage && successMessage.trim() != "") {
+            swal({
+                text: successMessage,
+                imageUrl: '../../../../images/success.png',
+                imageWidth: 100,
+                imageHeight: 100,
+                imageAlt: "Success",
+                showCancelButton: false,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Ok',
+            })
+                .then(function (isConfirm) {
+                    if (isConfirm.value === true) {
+                        successMessage = "";
+                    }
+
+
+                });
+
+        }
+        else if (ErrorMessage && ErrorMessage.trim() != "") {
+            swal({
+                text: ErrorMessage,
+                imageUrl: '../../../../images/icon/Failed.png',
+                imageWidth: 100,
+                imageHeight: 100,
+                imageAlt: "Failed",
+                showCancelButton: false,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: 'Ok',
+            })
+                .then(function (isConfirm) {
+                    if (isConfirm.value === true) {
+                        ErrorMessage = "";
+                    }
+                });
+
+        }
+        //end swal calling
+
+    });
+
+
+
+    function isValidTransactionRef(ref) {
+        const regex = /^(0[1-9]|[12][0-9]|3[01])(0[1-9]|1[0-2])(2[0-5])(0{0,6}[1-9][0-9]{0,6})$/;
+        return regex.test(ref);
+    }
+    function CallEvent() {
+
+        const form = $('form[action="/External/DirectPayment/Add"]');
+        //const form = $('#directPaymentForm');
+
+        if (form.length > 0) {
+            form.on("submit", function (e) {
+                const refInput = $("#TransactionRefNo").val();
+                const errorSpan = $("#transactionRefError");
+
+                if (!isValidTransactionRef(refInput)) {
+                    e.preventDefault(); // prevent form submit
+                    errorSpan.text("Please enter a valid Transaction Reference Number.");
+                } else {
+                    errorSpan.text("");
+                }
+            });
+        }
+    }
+
+</script>

@@ -1,0 +1,613 @@
+﻿@model IEnumerable<eNiwarn.Domain.Entities.PP.ApplicationBasicDetails>
+@{
+	ViewData["Title"] = "ApplicationAssign";
+	Layout = "~/Views/Shared/_AdminProfile.cshtml";
+}
+<style>
+
+	.FieldSet_Legend {
+	all: revert;
+	}
+
+
+</style>
+
+<div class="content-wrapper">
+	<!-- Content -->
+
+	<div class="container-xxl flex-grow-1 container-p-y">
+		<div class="row">
+			<div class="col-lg-12 mb-4 order-0">
+				<div class="card p-4">
+					<h2 class="headingH2">Application Transfer</h2>
+					@* <form id="applicationForm" action="AssignProject" method="post"> *@
+					@using (Html.BeginForm("AssignProject", "Form", FormMethod.Post, new { enctype = "multipart/form-data", id = "applicationAssignForm" }))
+					{
+						<div class="">
+							<fieldset class="FieldSet_Legend">
+								<legend class="FieldSet_Legend">Application Transfer Details</legend>
+								<div class="row">
+									<div class="col-md-4 mb-2">
+										<label class="control-label text-dark">Application Category</label>
+										<select class="form-control" name="ApplicationMove" id="ApplicationMove" oninput="Validationhide();" required>															
+										</select>
+										<span id="errorMsgApplicationMove" style="color:red"></span>
+									</div>
+
+									<div class="col-md-4 mb-2">
+										<label class="control-label text-dark">Office</label>
+										<select class="form-control" name="OfficeID" id="OfficeID" oninput="Validationhide();" required>
+											<option value="0">--SELECT--</option>
+										</select>
+										<span id="errorMsg" style="color:red"></span>
+									</div>
+
+									<div class="col-md-4 mb-2">
+										<label class="control-label text-dark" for="ToDate">Role</label>
+										<select class="form-control" name="RoleID" id="RoleID" oninput="Validationhide();" required>
+											<option value="0">--SELECT--</option>
+										</select>
+										<span id="errorMsg1" style="color:red"></span>
+									</div>
+								</div>
+
+								<div class="row">
+									<input id="allApplicationCode" name="allApplicationCode[]" type="hidden" />
+									<div class="col-md-4">
+										<label class="control-label text-dark">From User</label>
+										<select class="form-control" name="FromUserID" id="FromUserID" oninput="Validationhide();" required>
+											<option value="0">--SELECT--</option>
+										</select>
+										<span id="errorMsg2" style="color:red"></span>
+										<br />
+										<div class="table-responsive">
+											<table class="table table-bordered">
+												<thead>
+													<tr>
+														<th>Application List</th>
+													</tr>
+												</thead>
+												<tbody id="bindprojectname">
+												</tbody>
+											</table>
+										</div>
+									</div>
+									<div class="col-md-4 d-flex align-items-center justify-content-center">
+										<div>
+											<button type="button" class="btn btn-primary mb-2" onclick="moveToRight()">&gt;</button>
+											<br />
+											<button type="button" class="btn btn-primary" onclick="moveToLeft()">&lt;</button>
+										</div>
+									</div>
+									<div class="col-md-4">
+										<label class="form-label" for="ToUser">To User</label>
+										<select class="form-control" name="ToUserID" id="ToUserID" oninput="Validationhide();" required>
+											<option value="0">--SELECT--</option>
+										</select>
+										<span id="errorMsg3" style="color:red"></span>
+										<br />
+										<div class="table-responsive">
+											<table class="table table-bordered">
+												<thead>
+													<tr>
+														<th>Application List</th>
+													</tr>
+												</thead>
+												<tbody id="bindprojectname1">
+												</tbody>
+											</table>
+										</div>
+									</div>
+								</div>
+							</fieldset>
+
+						</div>
+						<div class="row mt-4">
+							<div class="col-md-12">
+								@* <label class="text-dark mb-3 d-block"> <input type="checkbox" id="termsCheckbox"> I undertake full responsibility for the accuracy of the data provided above. The information furnished in the form is true, correct, and complete to the best of my knowledge and belief. </label> *@
+								<input type="submit" value="Submit" id="submitProjects" asp-controller="Form" asp-action="AssignProject" class="btnNext btn bg-submitted text-white fr disabled-btn" formmethod="post" name="ModeType" />
+								<button type="button" class="btnNext btn bg-danger text-white fr" onclick="clearTempData();"> Cancel</button>
+								@* <button type="submit" id="submitProjects" class="btn btn-primary">Submit</button> *@
+							</div>
+						</div>
+						@* </form> *@
+					}
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script>
+	$(document).ready(function () {
+		ApplicationMoveDropdown();
+
+	// 	// Initial state of the button
+	// 	$('#submitProjects').prop('disabled', true);
+
+	// 	// Toggle button enable/disable based on checkbox
+	// 	$('#termsCheckbox').on('change', function () {
+	// 		if ($(this).is(':checked')) {
+	// 			$('#termsCheckbox').addClass('red-btn');
+
+	// 			var ApplicationMove = $("#ApplicationMove").val();
+	// 			var OfficeID = $("#OfficeID").val();
+	// 			var FromUserID = $("#FromUserID").val();
+	// 			var ToUserID = $("#ToUserID").val();
+	// 			var RoleID = $("#RoleID").val();
+
+	// 			let isVaild = true;
+	// 			if (OfficeID == "" || OfficeID == null || OfficeID == 0) {
+	// 				$("#errorMsgApplicationMove").text('Please Select Application Move!')
+	// 				isVaild = false;
+	// 			}
+	// 			if (OfficeID == "" || OfficeID == null || OfficeID == 0) {
+	// 				$("#errorMsg").text('Please Select Office!')
+	// 				isVaild = false;
+	// 			}
+	// 			if (RoleID == "" || RoleID == null || RoleID == 0) {
+	// 				$("#errorMsg1").text('Please Select Role!')
+	// 				isVaild = false;
+	// 			}
+	// 			if (FromUserID == "" || FromUserID == null || FromUserID == 0) {
+	// 				$("#errorMsg2").text('Please Select From User')
+	// 				isVaild = false;
+	// 			}
+	// 			if (ToUserID == "" || ToUserID == null || ToUserID == 0) {
+	// 				$("#errorMsg3").text('Please Select To User!')
+	// 				isVaild = false;
+	// 			}
+
+	// 			if (isVaild)
+	// 			{
+	// 				$('#submitProjects').prop('disabled', false).removeClass('disabled-btn');
+	// 			}
+	// 			else{
+	// 			termsCheckboxFalse();
+	// 			}
+
+				
+	// 		} else {
+	// 			$('#termsCheckbox').removeClass('red-btn');
+	// 			$('#submitProjects').prop('disabled', true).addClass('disabled-btn').removeClass('red-btn');
+	// 		}
+		
+	// 	});
+	 });
+	function clearTempData() {
+		$('#ApplicationMove').empty();
+		resetDropdown('#OfficeID');
+		resetDropdown('#RoleID');
+		resetDropdown('#ToUserID');
+		resetDropdown('#FromUserID');
+		$("#bindprojectname").empty();
+		$("#bindprojectname1").empty();
+		Validationhide();
+		$('#termsCheckbox').prop('checked', false); // Uncheck the checkbox if validation fails
+		ApplicationMoveDropdown();
+	}
+		// Function to clear dropdown and add default option
+	function resetDropdown(dropdownId) {
+		$(dropdownId).empty().append($("<option></option>").val("0").html('- - SELECT - -'));
+		//	termsCheckboxFalse();
+	}
+	// function termsCheckboxFalse() {	
+	// 		$('#termsCheckbox').prop('checked', false); // Uncheck the checkbox if validation fails
+	// 		$('#submitProjects').prop('disabled', true).addClass('disabled-btn'); // Ensure the submit button is disabled
+	// }
+
+	$("#ApplicationMove").change(function () {
+		var intApplicationMove = $("#ApplicationMove").val();	
+		// Resetting each dropdown
+		resetDropdown('#OfficeID');
+		resetDropdown('#RoleID');
+		resetDropdown('#ToUserID');
+		resetDropdown('#FromUserID');
+		$("#bindprojectname").empty();
+		$("#bindprojectname1").empty();
+		if(intApplicationMove !=0){
+			officebind();
+		}		
+	});
+
+	$("#OfficeID").change(function () {		
+		var OfficeID = $("#OfficeID").val();	
+		resetDropdown('#RoleID');
+		resetDropdown('#ToUserID');
+		resetDropdown('#FromUserID');
+		$("#bindprojectname").empty();
+		$("#bindprojectname1").empty();
+		if (OfficeID != "0") {
+			Rolebind();
+		}
+	});
+
+	$("#RoleID").change(function () {
+		
+		var OfficeID = $("#OfficeID").val();
+		var RoleID = $("#RoleID").val();
+		$("#bindprojectname").empty();
+		$("#bindprojectname1").empty();
+			//termsCheckboxFalse();
+
+		if (RoleID != "0" && OfficeID != "0") {
+			$.ajax({
+				url: '../../Form/Getinternaluser',
+				dataType: "json",
+				type: "POST",
+				data: { OfficeID: OfficeID, RoleID: RoleID },
+				success: function (response) {
+					if (response != null && response.length > 0) {
+						resetDropdown('#FromUserID');
+						$.each(response, function (i, state) {
+							$('#FromUserID').append('<option value="' + state.userID + '">' + state.email + '</option>');
+						});
+						 ToUserBind(OfficeID,RoleID);
+					}
+				},
+				error: function (errormessage) {
+					console.error("Error: ", errormessage);
+				}
+			});
+
+		}
+	});
+
+	function ToUserBind(OfficeID,RoleID){
+		$.ajax({
+				url: '../../Form/GetinternaluserForToUser',
+				dataType: "json",
+				type: "POST",
+				data: { OfficeID: OfficeID, RoleID: RoleID },
+				success: function (response) {
+					if (response != null && response.length > 0) {
+						resetDropdown('#ToUserID');
+						$.each(response, function (i, state) {
+							$('#ToUserID').append('<option value="' + state.userID + '">' + state.email + '</option>');
+						});
+					}
+				},
+				error: function (errormessage) {
+					console.error("Error: ", errormessage);
+				}
+			});
+		}
+
+	$("#FromUserID").change(function () {
+		var selectedFromUserID = $("#FromUserID").val();
+		if (selectedFromUserID != "0") {
+
+			$('#ToUserID option').each(function () {
+				if ($(this).val() == selectedFromUserID) {
+					$(this).hide();
+				} else {
+					$(this).show();
+				}
+			});
+		} else {
+
+			$('#ToUserID option').show();
+		}
+		$('#ToUserID').val("0");
+	});
+
+	function ApplicationMoveDropdown() {
+		$.ajax({
+			url: '../../Common/GetAllApplicationAdminMove',
+			dataType: "json",
+			type: "POST",
+			contentType: "application/json; charset=utf-8",
+			async: true,
+			success: function (response) {
+				let result = response
+				if (result != null) {
+						$('#ApplicationMove').append('<option value="0">-- SELECT --</option>');
+					$.each(result, function (i, state) {
+						$('#ApplicationMove').append('<option value="' + state.applicationMoveCode + '">' + state.applicationMoveName + '</option>');
+					});					
+				}
+
+			},
+			error: function (errormessage) {
+				result = errormessage;
+			}
+		});
+	}
+
+	function officebind() {
+		$.ajax({
+			url: '../../Common/GetAllOffice',
+			dataType: "json",
+			type: "POST",
+			contentType: "application/json; charset=utf-8",
+			async: true,
+			success: function (response) {
+				let result = response
+				if (result != null) {
+					$.each(result, function (i, state) {
+						$('#OfficeID').append('<option value="' + state.officeID + '">' + state.officeName + '</option>');
+					});
+				}
+
+			},
+			error: function (errormessage) {
+				result = errormessage;
+			}
+		});
+	}
+
+	function Rolebind() {
+		$.ajax({
+			url: '../../Common/GetAllUserRoleAppTransfer',
+			dataType: "json",
+			type: "POST",
+			contentType: "application/json; charset=utf-8",
+			async: true,
+			success: function (response) {
+				let result = response
+				if (result != null) {
+					$.each(result, function (i, state) {
+						$('#RoleID').append('<option value="' + state.roleID + '">' + state.role + '</option>');
+					});
+				}
+
+			},
+			error: function (errormessage) {
+				result = errormessage;
+			}
+		});
+	}
+
+	
+	$("#FromUserID").change(function () {
+		var UserID = $(this).val();
+			$("#bindprojectname1").empty();
+			//	termsCheckboxFalse();
+		fnFromUserID(UserID);
+	});
+
+	function fnFromUserID(UserID){
+        var ApplicationMove = $("#ApplicationMove").val();
+        var RoleId = $('#RoleID').val();
+        if (UserID != "0" && ApplicationMove != 0) {
+			$.ajax({
+				url: '../../Form/GetProjectName',
+				dataType: "json",
+				type: "POST",
+                data: { UserID: UserID, RoleId: RoleId, ApplicationMove: ApplicationMove },
+				success: function (response) {
+					$("#bindprojectname").empty();
+					if (response && response.length > 0) {
+						$.each(response, function (index, project) {
+							$("#bindprojectname").append(`
+												<tr>
+													<td>
+														<input type="checkbox" class="project-checkbox"
+															   value="${project.projectName}"
+															   data-applicationcode="${project.applicationCode}">
+														${project.projectName}
+															<input type="hidden" name="applicationCodes[]" class="application-code" value="${project.applicationCode}">
+													</td>
+												</tr>
+											`);
+						});
+					} else {
+						$("#bindprojectname").append(`
+											<tr>
+												<td>No projects found.</td>
+											</tr>
+										`);
+					}
+				},
+				error: function (errormessage) {
+					console.error("Error: ", errormessage);
+				}
+			});
+		}else{
+			$("#bindprojectname").empty();
+		}
+	}
+
+
+	$("#ToUserID").change(function () {
+		//	termsCheckboxFalse();
+		var UserID = $(this).val();
+		let formUserID = $("#FromUserID").val();
+        var ApplicationMove = $("#ApplicationMove").val();
+        var RoleId = $('#RoleID').val();
+		fnFromUserID(formUserID);
+		if (UserID != "0") {
+			$.ajax({
+				url: '../../Form/GetProjectName',
+				dataType: "json",
+				type: "POST",
+                data: { UserID: UserID, RoleId: RoleId, ApplicationMove: ApplicationMove },
+				success: function (response) {
+					$("#bindprojectname1").empty();
+					if (response && response.length > 0) {
+
+						$.each(response, function (index, project) {
+							$("#bindprojectname1").append(`<tr><td>${project.projectName}</td>
+													<input type="hidden" class="application-code" value="${project.applicationCode}" />
+											</tr>`
+							);
+						});
+					} else {
+						$("#bindprojectname1").append(`<tr><td>No projects found.</td></tr>`
+						);
+					}
+				},
+				error: function (errormessage) {
+					console.error("Error: ", errormessage);
+				}
+			});
+		}
+		else{
+			$("#bindprojectname1").empty();
+		}
+	});
+
+	function moveToRight() {			
+		let toUserIDValue =$("#ToUserID").val();
+		if(toUserIDValue !=0 && toUserIDValue != "" && toUserIDValue != null ){
+			$("#bindprojectname .project-checkbox:checked").each(function () {
+				var projectName = $(this).val();
+				var applicationCode = $(this).data("applicationcode");
+				$("#bindprojectname1").append(`
+							<tr>
+								<td><input type="checkbox" class="project-checkbox" value="${projectName}" data-applicationcode="${applicationCode}">
+									${projectName}
+								</td>
+									<input type="hidden" class="application-code moveR" value="${applicationCode}" />
+							</tr>
+						`);
+				$(this).closest("tr").remove();
+			});
+		}
+		else{			
+			$("#errorMsg3").text('Please Select To User!')
+		}
+
+	}
+
+
+
+	function moveToLeft() {
+		
+		$("#bindprojectname1 .project-checkbox:checked").each(function () {
+			var projectName = $(this).val();
+			var applicationCode = $(this).data("applicationcode");
+			$("#bindprojectname").append(`
+						<tr>
+							<td><input type="checkbox" class="project-checkbox" value="${projectName}" data-applicationcode="${applicationCode}">
+								${projectName}
+							</td>
+							<input type="hidden" name="applicationCodes[]" value="${applicationCode}" />
+						</tr>
+					`);
+			$(this).closest("tr").remove();
+		});
+	}
+
+	// $("#submitProjects").click(function (e) {
+	// 	e.preventDefault(); // Prevent default form submission
+	// 	var applicationCodes = [];
+	// 	$("#bindprojectname1 .application-code").each(function () {
+	// 		applicationCodes.push($(this).val());
+	// 	});
+
+	// 	console.log(applicationCodes);  // Check the values before submitting
+
+	// 	// Then send the form or make an AJAX call as needed
+	// 	$.ajax({
+	// 		url: '../../Form/AssignProject',
+	// 		type: 'POST',
+	// 		contentType: 'application/json',
+	// 		data: JSON.stringify(applicationCodes),
+	// 		success: function (response) {
+	// 			alert("Projects successfully assigned.");
+	// 		},
+	// 		error: function (errormessage) {
+	// 			console.error("Error: ", errormessage);
+	// 		}
+	// 	});
+	// });
+	$("#applicationAssignForm").submit(function (e) {
+		e.preventDefault();
+
+		var applicationCodes = [];
+		var ApplicationMove = $("#ApplicationMove").val();
+		var OfficeID = $("#OfficeID").val();
+		var FromUserID = $("#FromUserID").val();
+		var ToUserID = $("#ToUserID").val();
+		var RoleID = $("#RoleID").val();
+
+		let isVaild = true;
+		if (OfficeID == "" || OfficeID == null || OfficeID == 0) {
+			$("#errorMsgApplicationMove").text('Please Select Application Move!')
+			isVaild = false;
+		}
+		if (OfficeID == "" || OfficeID == null || OfficeID == 0) {
+			$("#errorMsg").text('Please Select Office!')
+			isVaild = false;
+		}
+		if (RoleID == "" || RoleID == null || RoleID == 0) {
+			$("#errorMsg1").text('Please Select Role!')
+			isVaild = false;
+		}
+		if (FromUserID == "" || FromUserID == null || FromUserID == 0) {
+			$("#errorMsg2").text('Please Select From User')
+			isVaild = false;
+		}
+		if (ToUserID == "" || ToUserID == null || ToUserID == 0) {
+			$("#errorMsg3").text('Please Select To User!')
+			isVaild = false;
+		}
+        if (isVaild) { 
+			$("#bindprojectname1 .application-code.moveR").each(function () {
+				applicationCodes.push($(this).val());
+			});
+		//	$("#allApplicationCode").val(JSON.stringify(applicationCodes));
+			$("#allApplicationCode").val(applicationCodes);
+			 var Msg = "Are you sure, you want to Application for Transfer?";
+				swal({
+					title: "Application for Transfer?",
+					text: Msg,
+					type: "warning",
+					showCancelButton: true,
+					confirmButtonColor: '#DD6B55',
+					confirmButtonText: 'Apply',
+					cancelButtonText: "Cancel",
+				}).then(function (isConfirm) {
+					if (isConfirm.value === true) {
+						  var form = $('#applicationAssignForm');
+						if (form.valid()) {
+							// Show loader
+							showLoader();
+							 // Proceed with form submission
+							$('#applicationAssignForm').off('submit').submit();
+						} else {
+							// Form is not valid, prevent form submission
+							swal('Error!', 'Please fill out all required fields correctly.', 'error');
+							hideLoader();
+							return false;
+						}
+					} else {
+						hideLoader();
+						return false;
+					}
+				}).catch(function (reason) {
+					hideLoader();
+					return false;
+				});
+
+			// console.log(applicationCodes);
+
+			// $.ajax({
+			// 	url: '../../Form/AssignProject',
+			// 	type: 'POST',
+			// 	data: { applicationCodes: applicationCodes, FromUserID: FromUserID, ToUserID: ToUserID, RoleID: RoleID, ApplicationMove: ApplicationMove },
+			// 	success: function (response) {
+			// 		alert("Projects successfully assigned ");
+			// 	},
+			// 	error: function (errormessage) {
+			// 		console.error("Error: ", errormessage);
+			// 		alert("Error Projects successfully assigned.");
+			// 	}
+			// });
+		}
+	});
+
+	function Validationhide() {
+		$("#errorMsgApplicationMove").text('');
+		$("#errorMsg").text('');
+		$("#errorMsg1").text('');
+		$("#errorMsg2").text('');
+		$("#errorMsg3").text('');
+
+	}
+
+
+
+</script>

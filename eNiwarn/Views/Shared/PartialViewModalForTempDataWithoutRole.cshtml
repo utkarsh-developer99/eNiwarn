@@ -1,0 +1,86 @@
+﻿
+@if (TempData["msg_"] != "" || TempData["msg_"] != null)
+    @* string dataTemp = @TempData["msg_"] as string; *@
+{
+     string dataTemp = @TempData["msg_"] as string;
+     string pageLink = @TempData["_Page"] as string;
+    <div class="container">
+        <div class="row">
+
+            <div class="mt-3">
+                <!-- Button trigger modal -->
+                <button type="button" class="btn btn-primary modalbtn" id="btn_launchModal" style="display:none;" data-bs-toggle="modal" data-bs-target="#modalCenteralert">
+                    Launch modal 
+                </button>
+
+                <!-- Modal -->
+                <div class="modal fade" id="modalCenteralert" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="ClearTempDataMsg()" aria-label="Close">
+                                </button>
+                                <!-- <h5 class="modal-title" id="modalCenterTitle">Modal as a alert</h5> -->
+
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col mb-3 text-center">
+                                       @*  @if (TempData["msg_"] != null)
+                                        { *@
+                                            <div class="canimation cani">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" style="fill: #018556;transform: ;msFilter:;">
+                                                    <path d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8z"></path>
+                                                    <path d="M9.999 13.587 7.7 11.292l-1.412 1.416 3.713 3.705 6.706-6.706-1.414-1.414z"></path>
+                                                </svg>
+                                            </div>
+                                            @*<h3 class="mt-3">SuccessFully!</h3>*@
+                                            <p class="alert alert-success text-large" role="alert">@dataTemp</p>
+                                        @* } *@
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer" style="justify-content: center;">
+                                @* <button type="button" class="btn btn-outline-secondary" onclick="ClearTempDataMsg("@pageLink")" data-bs-dismiss="modal" aria-label="Close">
+                                    Close
+                                </button> *@
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        let MsgData = '@TempData["msg_"]';
+        if (MsgData !== '') {
+            $(".modalbtn").click();
+        }
+      @*   setTimeout(() => {
+            ClearTempDataMsg();
+        }, 1000); *@
+    });
+
+    function ClearTempDataMsg() {
+        var ds = "@Html.Raw(@TempData["_Page"])";
+        $.ajax({
+            url: '@Url.Action("ClearTempDataMsg", "Login")',
+            type: 'POST',
+            dataType: 'json',
+            data: {"ds":ds},
+            success: function (data) {
+                console.log(data);
+                @* $("#modalCenteralert").modal("hide"); *@
+                window.location.href = data.url;
+            },
+            error: function () {
+                alert('Error!');
+            }
+        });
+    }
+
+
+
+</script>

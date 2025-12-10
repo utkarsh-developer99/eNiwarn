@@ -1,0 +1,825 @@
+﻿@using Newtonsoft.Json
+﻿@using eNiwarn.Domain.Entities.User;
+@inject IHttpContextAccessor _contx;
+@inject IConfiguration _configuration;
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    //var modelData = TempData["UserDetails"] as eNiwarn.Domain.Entities.User.Users;
+    //   eNiwarn.Domain.Entities.User.Users modelData =   (eNiwarn.Domain.Entities.User.Users)ViewData["UserDetails"];
+
+    var modelData = ViewData["UserData"] as Users;
+
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] BhuNeer APP</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="~/images/favicon.ico" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" asp-append-version="true" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
+          rel="stylesheet" asp-append-version="true" />
+    <!-- Use For Dropdown Multi Select CSS-->
+    <!-- Icons. Uncomment required icon fonts -->
+
+    <link rel="stylesheet" href="~/userprofile/vendor/fonts/boxicons.css" />
+    <link href="~/css/internaldashboard.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="~/userprofile/vendor/css/core.css" class="template-customizer-core-css" />
+
+    <link rel="stylesheet" href="~/userprofile/vendor/css/theme-default.css" class="template-customizer-theme-css" />
+    <link rel="stylesheet" href="~/userprofile/css/demo.css" asp-append-version="true" />
+    <link href="~/css/admindasboard.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href="~/userprofile/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+
+    <link rel="stylesheet" href="~/userprofile/vendor/libs/apex-charts/apex-charts.css" />
+    <link href="~/css/admindasboard.css" rel="stylesheet" asp-append-version="true" />
+    @*<link href="~/css/adminlayout.css" rel="stylesheet" asp-append-version="true" />*@
+    <link href="~/chosen/prism.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/chosen/chosen.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/datatable/datatables.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/jquery/jquery-ui.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/common.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
+    <link href="~/starrating/jquery.rateyo.min.css" rel="stylesheet" />
+
+    <!-- Page CSS -->
+    <!-- Helpers -->
+    <script src="~/userprofile/vendor/js/helpers.js"></script>
+    <script src="~/jquery/jquery.min.js" asp-append-version="true"></script>
+
+    <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
+    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
+    @*<script src="~/userprofile/js/config.js"></script>*@
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/sweetalert2/sweetalert2.all.min.js"></script>
+    <script src="~/Custom/inputFields.js" asp-append-version="true"></script>
+    @* *@
+    <!-- Use For Dropdown Multi Select JS-->
+    <style>
+        #elapsedTime {
+            font-size: 18px;
+            font-family: 'Arial', sans-serif;
+            /* text-align: center; */
+            /* background: #0d528b; */
+            padding: 0px 14px;
+            /* border: 1px solid; */
+            border-radius: 23px;
+            margin-right: 13px;
+        }
+
+            #elapsedTime .part {
+                display: inline;
+            }
+
+            #elapsedTime .hours {
+                color: red; /* or any color you like */
+            }
+
+            #elapsedTime .separator {
+                color: blue; /* color for the colon */
+            }
+
+            #elapsedTime .minutes {
+                color: green; /* color for minutes */
+            }
+
+        @@media (min-width: 1199px) {
+            .menu-item.open > .menu-sub .dropdown-item {
+                padding-left: 35px;
+            }
+        }
+    </style>
+    <script>
+        $(function () {
+        $(".datepicker").datepicker({
+        dateFormat: 'dd/mm/yy',//check change
+        changeMonth: true,
+        changeYear: true
+        });
+        });
+        $(document).ready(function () {
+        $(".container").addClass("container-fluid").removeClass("container");
+        $(".container-xxl").addClass("container-fluid").removeClass("container-xxl");
+        $("span#tt").click(function () {
+        if (sessionStorage.getItem("tgShow") == null) {
+        sessionStorage.setItem("tgShow", "show");
+        $(".layout-page").parents(".layout-container").addClass("tgFull");
+        } else {
+        $(".layout-page").parents(".layout-container").removeClass("tgFull");
+        sessionStorage.removeItem("tgShow");
+        }
+        });
+        });
+        document.addEventListener('DOMContentLoaded', (event) => {
+
+        // Set the countdown duration in minutes
+        var countdownMinutes = 60;
+        var countdownMs = countdownMinutes * 60 * 1000; // Convert minutes to milliseconds
+
+        var endTime = new Date(new Date().getTime() + countdownMs);
+        var elapsedTimeElement = document.getElementById('elapsedTime');
+
+        function updateElapsedTime() {
+        var now = new Date();
+        var remainingTimeMs = endTime - now;
+
+        if (remainingTimeMs <= 0) {
+        //   elapsedTimeElement.innerText = '00:00';
+        elapsedTimeElement.innerHTML = `
+        <span>Session Out Time</span>
+        <span class="part hours">00</span>
+        <span class="part separator">:</span>
+        <span class="part minutes">00</span>
+        `;
+        clearInterval(timerInterval);
+        return;
+        }
+
+        var remainingMinutes = Math.floor(remainingTimeMs / (60 * 1000));
+        var remainingSeconds = Math.floor((remainingTimeMs % (60 * 1000)) / 1000);
+
+        // Format minutes and seconds to always show two digits
+        var formattedMinutes = remainingMinutes.toString().padStart(2, '0');
+        var formattedSeconds = remainingSeconds.toString().padStart(2, '0');
+
+        const formattedTime = `<span>Session Out Time</span>
+        <span class="part hours">${formattedMinutes}</span>
+        <span class="part separator">:</span>
+        <span class="part minutes">${formattedSeconds}</span>
+        `;
+        elapsedTimeElement.innerHTML = formattedTime;
+
+        // elapsedTimeElement.innerText = `${formattedMinutes}:${formattedSeconds}`;
+        }
+
+        // Update the elapsed time every second
+        var timerInterval = setInterval(updateElapsedTime, 1000);
+
+
+        });
+    </script>
+
+
+</head>
+<body>
+    @await Html.PartialAsync("~/Views/Shared/PartialLoader.cshtml")
+    <div class="overlay" id="overlay"></div>
+    <!-- Layout wrapper -->
+    <div class="layout-wrapper layout-content-navbar">
+        <div class="layout-container">
+            <!-- Menu -->
+
+            <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+                <div class="extLogo demo">
+                    <a asp-action="Index" asp-controller="Form" asp-area="Admin">
+                        <span class="app-brand-logo left-logo-sidebar">
+                            @await Html.PartialAsync("~/Views/Shared/PartialLogo.cshtml")
+                            @*<img class="img-logo img-fluid" src="~/images/eniwarn.png" />*@
+
+                        </span>
+                        @*<span class="app-brand-text demo menu-text ms-2 logotxt"><span class="etext">e</span>NIWARN</span>*@
+                    </a>
+
+                    <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+                        <i class="bx bx-chevron-left bx-sm align-middle"></i>
+                    </a>
+                </div>
+
+                <div class="menu-inner-shadow"></div>
+                @* Super Admin menu *@
+                @if (modelData.RoleID == 1)
+                {
+                        <ul class="menu-inner py-1">
+                            <!-- Dashboard -->
+                            <li class="menu-item active">
+                                <a asp-action="Index" asp-controller="Form" asp-area="Admin" class="menu-link">
+                                    <i class="menu-icon tf-icons bx bx-home-circle"></i>
+                                    <div data-i18n="Analytics">Super Admin Dashboard</div>
+                                </a>
+                            </li>
+                              @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:IsNewDashBoard").Value) == true)
+                        {
+                                    <!-- Dashboard -->
+                                    <li class="menu-item">
+                                        <a asp-action="NewDashboardData" asp-controller="OrgDashboard" asp-area="Admin" class="menu-link">
+                                          <i class='menu-icon bx bxs-dashboard'></i>
+                                            <div data-i18n="Analytics">Org. Dashboard</div>
+                                        </a>
+                                    </li>
+                        }
+                         <li class="menu-item">
+                                <a asp-area="Admin" asp-action="SearchApplicationExternal" asp-controller="OrgDashboard" class="menu-link">
+                                    <i class='menu-icon bx bxs-file-find'></i>
+                                    <div data-i18n="OrgDashboard">Search Application</div>
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-area="Admin" asp-action="PendencyReport" asp-controller="OrgDashboard" class="menu-link">
+                                    <i class='menu-icon bx bxs-report'></i>
+                                    <div data-i18n="OrgDashboard">Pendency Report</div>
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-area="Admin" asp-action="PeriodWiseSummaryForAdmin" asp-controller="OrgDashboard" class="menu-link">
+                                    <i class='menu-icon bx bxs-report'></i>
+                                    <div data-i18n="OrgDashboard">Period-wise Summary</div>
+                                </a>
+                            </li>
+                            
+                           
+                             <li class="menu-item">
+                                <a asp-area="Admin" asp-action="NOCAP_Pending_ChargesList" asp-controller="Form" class="menu-link">
+                                    <i class='menu-icon bx bxs-report'></i>
+                                    <div data-i18n="OrgDashboard">District-Block Realignment</div>
+                                </a>
+                            </li>
+                           
+
+                            <li class="menu-item">
+                                <a   asp-action="GetAllUserAdmin" asp-controller="User_Admin" asp-area="Admin" asp-route-OfficeID="0" class="menu-link">
+                                    <i class="bx bx-user me-2"></i> 
+                                    <div data-i18n="Users">Users</div>
+                                </a>
+                            </li>
+                                <li class="menu-item">
+                                <a  asp-action="RptGetOrgDashBoardofficeStateDistrictWise" asp-controller="Form" asp-area="Admin" class="menu-link">
+                                    <i class='bx bxs-copy-alt me-2'></i> 
+                                     <div data-i18n="OfficewiseSummary">Office-wise Summary</div>
+                                </a>
+                            </li>
+                                <li class="menu-item">
+                                <a  asp-action="AllGWREReport" asp-controller="OrgDashboard" asp-area="Admin" class="menu-link">
+                                    <i class='bx bx-history me-2'></i>   
+                                     <div data-i18n="GWREReport">GWRE Report</div>
+                                </a>
+                            </li>
+                                
+                            <li class="menu-item">
+                                <a asp-area="Admin" asp-action="ChangeGWREAppTypeCateCode" asp-controller="OrgDashboard" class="menu-link">
+                                    <i class='menu-icon bx bxs-flag'></i>
+                                    <div data-i18n="Form Menu">Change GWRE Type</div> 
+                                </a>
+                            </li>
+                             <li class="menu-item" data-menu-item="Logout">
+                                <a class="dropdown-item cursor-pointer" asp-action="Logout" asp-controller="Login" asp-area="">
+                                    <i class="bx bx-power-off me-2"></i>
+                                    <span class="align-middle">Log Out</span>
+                                </a>
+                            </li>
+                        </ul>
+                }
+                @* Admin menu *@
+                @if (modelData.RoleID == 2)
+                {
+                        <ul class="menu-inner py-1">
+
+
+                            <li class="menu-item active">
+                                <a asp-action="Index" asp-controller="Form" asp-area="Admin" class="menu-link">
+                                    <i class="menu-icon tf-icons bx bx-home-circle"></i>
+                                    <div data-i18n="Analytics">Dashboard</div>
+                                </a>
+                            </li>
+                        @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:IsNewDashBoard").Value) == true)
+                        {
+                                    <!-- Dashboard -->
+                                    <li class="menu-item">
+                                        <a asp-action="NewDashboardData" asp-controller="OrgDashboard" asp-area="Admin" class="menu-link">
+                                          <i class='menu-icon bx bxs-dashboard'></i>
+                                            <div data-i18n="Analytics">Org. Dashboard</div>
+                                        </a>
+                                    </li>
+                        }
+                        @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:IsOldDashBoard").Value) == true)
+                        {
+                                    <li class="menu-item">
+                                        <a asp-area="Admin" asp-action="OrgDashboard" asp-controller="OrgDashboard" class="menu-link">
+                                                    <i class='menu-icon bx bxs-dashboard'></i>
+                                            <div data-i18n="OrgDashboard">Old Org. Dashboard</div>
+                                        </a>
+                                    </li>
+                        }
+                            <li class="menu-item">
+                                <a asp-area="Admin" asp-action="PendencyReport" asp-controller="OrgDashboard" class="menu-link">
+                                    <i class='menu-icon bx bxs-report'></i>
+                                    <div data-i18n="OrgDashboard">Pendency Report</div>
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-area="Admin" asp-action="PeriodWiseSummaryForAdmin" asp-controller="OrgDashboard" class="menu-link">
+                                    <i class='menu-icon bx bxs-report'></i>
+                                    <div data-i18n="OrgDashboard">Period-wise Summary</div>
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-area="Admin" asp-action="SiteInspectionReport" asp-controller="OrgDashboard" class="menu-link">
+                                    <i class='menu-icon bx bx-table'></i>
+                                    <div data-i18n="OrgDashboard">Site Inspection Report</div>
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-area="Admin" asp-action="SearchApplicationExternal" asp-controller="OrgDashboard" class="menu-link">
+                                    <i class='menu-icon bx bxs-file-find'></i>
+                                    <div data-i18n="OrgDashboard">Search Application</div>
+                                </a>
+                            </li>
+
+                            <li class="menu-item">
+                                <a asp-area="Admin" asp-action="Check_PaymentDetails" asp-controller="OrgDashboard" class="menu-link">
+                                    <i class='menu-icon bx bxs-report'></i>
+                                    <div data-i18n="OrgDashboard">Check Payment Details</div>
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-area="Admin" asp-action="NOCAP_Pending_ChargesList" asp-controller="Form" class="menu-link">
+                                    <i class='menu-icon bx bxs-report'></i>
+                                    <div data-i18n="OrgDashboard">District-Block Realignment</div>
+                                </a>
+                            </li>
+
+                            <li class="menu-item">
+                                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                    <i class="menu-icon tf-icons bx bxs-report"></i>
+                                    <div data-i18n="Form Menu">Generate Pdf</div>
+                                </a>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="GenerateVerification_Invoice" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-copy-alt me-2'></i>
+                                            <span class="align-middle"> Generate NOCAP Verification Invoice</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="GenerateInvoice_Pending" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx  bxs-copy-alt me-2'></i>
+                                            <span class="align-middle">Generate Invoice </span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="InvoiceReceipt" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-copy-alt me-2'></i>
+                                            <span class="align-middle"> Generate Receipt</span>
+                                        </a>
+                                    </li>
+                                </ul>
+
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="GenerateServerPendingNOC" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-copy-alt me-2'></i>
+                                            <span class="align-middle"> Generate Server NOC</span>
+                                        </a>
+                                    </li>
+                                </ul>
+
+                            </li>
+
+                            <li class="menu-item">
+                                <a href="javascript:void(0);" class="menu-link menu-toggle">
+
+                                    <i class='menu-icon tf-icons bx bxs-food-menu'></i>
+                                    <div data-i18n="Form Menu">Form Menu</div>
+                                </a>
+                                <ul class="menu-sub">
+
+
+                                    <li>
+                                        <a class="dropdown-item" asp-action="Index" asp-controller="Dashboard" asp-area="Admin">
+                                            <i class='bx bx-calculator me-2'></i>
+                                            <span class="align-middle">Charge Calculations </span>
+                                        </a>
+                                    </li>
+
+
+                                    <li>
+                                        <a class="dropdown-item" asp-action="WaterRequirmentActivityCreate" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-file-doc me-2'></i>
+                                            <span class="align-middle">Breakup Water Requirment Activity Form</span>
+                                        </a>
+                                    </li>
+
+
+                                </ul>
+                            </li>
+
+                            <li class="menu-item">
+                                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                    <i class="menu-icon tf-icons bx bx-dock-top"></i>
+                                    <div data-i18n="Master Table">Master Table List</div>
+                                </a>
+                                <ul class="menu-sub">
+
+
+                                    <li>
+                                        <a class="dropdown-item" asp-action="OfficeTypeCreate" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-home-circle me-2'></i>
+                                            <span class="align-middle">Office Type </span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-action="OfficeCreate" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-home me-2'></i>
+                                            <span class="align-middle">Office </span>
+                                        </a>
+                                    </li>
+
+
+                                    <li>
+                                        <a class="dropdown-item" asp-action="RegionalOfficeCreate" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-home-circle me-2'></i>
+                                            <span class="align-middle">Regional Office </span>
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item" asp-action="MappingRoleApplicationLinkCreate" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-user-account me-2'></i>
+                                            <span class="align-middle">Map Menu With User Role</span>
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item" asp-action="Inst_govermentCreate" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-book-reader me-2'></i>
+                                            <span class="align-middle">Inst_Governments</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-action="Inst_MinistryCreate" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxl-medium-square me-2'></i>
+                                            <span class="align-middle">Inst_Ministry</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-action="Inst_DepartmentCreate" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxl-flickr-square me-2'></i>
+                                            <span class="align-middle">Inst_Department</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-action="Inst_Office_OrganizationCreate" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-factory me-2'></i>
+                                            <span class="align-middle">Inst_Office_Organization</span>
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item" asp-action="M_attachmentCreate" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-file-pdf me-2'></i>
+                                            <span class="align-middle">Update Attachment Size</span>
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item" asp-action="GetAllUserAdmin" asp-controller="User_Admin" asp-area="Admin" asp-route-OfficeID="0">
+                                            <i class="bx bx-user me-2"></i>
+                                            <span class="align-middle">Users</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="menu-item">
+                                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                                    <i class="menu-icon tf-icons bx bxs-report"></i>
+                                    <div data-i18n="Form Menu">Reports</div>
+                                </a>
+                                <ul class="menu-sub">
+                                <li>
+                                  @*   <a asp-area="Admin" asp-action="Rpt_QuarterWiseApplicationSummary" asp-controller="UserHelpDesk" class="menu-link" target="_blank">
+                                        <i class='menu-icon bx bxs-flag'></i>
+                                        <div data-i18n="OrgDashboard">Application Summary </div>
+                                    </a> *@
+                                     <a href="https://cgwa-bhuneer.mowr.gov.in/AppReport/Pages/Rpt_QuarterWiseApplicationSummary.aspx"
+                                               class="menu-link" target="_blank">
+                                                <i class='menu-icon bx bxs-flag'></i>
+                                                <div>Application Summary</div>
+                                            </a>
+                                </li> 
+                                 </ul>
+                            <ul class="menu-sub">
+                                 <li>
+                                    <a asp-area="Admin" asp-action="Rpt_ImportNOC" asp-controller="UserHelpDesk" class="menu-link" target="_blank">
+                                        <i class='menu-icon bx bxs-flag'></i>
+                                        <div data-i18n="OrgDashboard">Import NOC </div>
+                                    </a>
+                                </li>
+                            </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="MovementHistoryReport" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bx-history me-2'></i>
+                                            <span class="align-middle">Application Movement History </span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="RptGetOrgDashBoardofficeStateDistrictWise" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-copy-alt me-2'></i>
+                                            <span class="align-middle">Office-wise Summary</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="MovementHistoryView" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bx-table me-2'></i>
+                                            <span class="align-middle">Movement History Table View</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="GetErrorData" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-time-five me-2'></i>
+                                            <span class="align-middle">Pending Application Status</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="RebateReport" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-analyse me-2'></i>
+                                            <span class="align-middle">Site Inspection Movement History</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="PendingChargeVerification" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bxs-pie-chart-alt-2 me-2'></i>
+                                            <span class="align-middle">Pending Charge Verification Movement History</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="RecommendedChangeQuantumReport" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bx-history me-2'></i>
+                                            <span class="align-middle">Recommended Change Quantum Movement History</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="ApplicationCompleteMovementHistory" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bx-history me-2'></i>
+                                            <span class="align-middle">Application Complete Movement History</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="IssueDetailsMovementHistory" asp-controller="Form" asp-area="Admin">
+                                            <i class='bx bx-history me-2'></i>
+                                            <span class="align-middle">Issue Reports Movement History </span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="ExternalUser" asp-controller="Form" asp-area="Admin">
+                                            <i class="bx bx-user me-2"></i>
+                                            <span class="align-middle">External User</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="ApplicationAssign" asp-controller="Form" asp-area="Admin">
+                                            <i class="bx bx-user me-2"></i>
+                                            <span class="align-middle">Application Transfer</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="menu-sub">
+                                    <li>
+                                        <a class="dropdown-item" asp-action="AllGWREReport" asp-controller="OrgDashboard" asp-area="Admin">
+                                            <i class='bx bx-history me-2'></i>
+                                            <span class="align-middle">GWRE Report </span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="menu-item">
+                                <a asp-area="Admin" asp-action="ChangeGWREAppTypeCateCode" asp-controller="OrgDashboard" class="menu-link">
+                                    <i class='menu-icon bx bxs-flag'></i>
+                                    <div data-i18n="Form Menu">Change GWRE Type</div>
+                                </a>
+                            </li>
+
+                            <li class="menu-item">
+                                <a asp-area="Admin" asp-action="EAC" asp-controller="Form" class="menu-link">
+                                    <i class='menu-icon bx bxs-flag'></i>
+                                    <div data-i18n="Form Menu">EAC Count Increase</div>
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-area="Admin" asp-action="GetUserHelpNic" asp-controller="UserHelpDesk" class="menu-link">
+                                    <i class='menu-icon bx bxs-flag'></i>
+                                    <div data-i18n="OrgDashboard">Issue Reporting</div>
+                                </a>
+                            </li>
+                             
+                            <li class="menu-item" data-menu-item="IssueTrackerReport">
+                                <a asp-area="Admin" asp-action="AdminAllIssuesTracker" asp-controller="UserHelpDesk" class="menu-link">
+                                    <i class='bx bxs-report menu-icon'></i>
+                                    <div data-i18n="IssueTrackerReport">Issue Tracker Report</div>
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-area="Admin" asp-action="GetAllFeedbacks" asp-controller="UserHelpDesk" class="menu-link">
+                                    <i class='menu-icon bx bxs-report'></i>
+                                    <div data-i18n="OrgDashboard">Feedback</div>
+                                </a>
+                            </li>
+                        @if (Convert.ToBoolean(_configuration.GetSection("AppSettings:IsAdminGrievance").Value) == true)
+                        {
+                                    <li class="menu-item">
+                                        <a asp-area="Admin" asp-action="AdminDashboard" asp-controller="GrievanceResponse" class="menu-link">
+                                            <i class='menu-icon bx bxs-report'></i>
+                                            <div data-i18n="OrgDashboard">Grievance</div>
+                                        </a>
+                                    </li>
+                        }
+                            <li class="menu-item" data-menu-item="Logout">
+                                <a class="dropdown-item cursor-pointer" asp-action="Logout" asp-controller="Login" asp-area="">
+                                    <i class="bx bx-power-off me-2"></i>
+                                    <span class="align-middle">Log Out</span>
+                                </a>
+                            </li>
+
+                        </ul>
+                }
+
+                <span id="tt"><i class='bx bx-menu'></i></span>
+            </aside>
+            <!-- / Menu -->
+            <!-- Layout container -->
+            <div class="layout-page">
+                <!-- Navbar -->
+
+                <nav class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme"
+                     id="layout-navbar">
+                    <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+                        <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
+                            <i class="bx bx-menu bx-sm"></i>
+                        </a>
+                    </div>
+
+                    <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
+                        <!-- Search -->
+                        <div class="navbar-nav align-items-center d-flex justify-content-between w-100">
+                            <div class="nav-item d-flex align-items-center">
+                                <p style=" padding-top: 15px;"><b>WelCome : </b></p>
+                                @if (modelData.FirstName != null && modelData.LastName != null)
+                                {
+                                        <span class="m-d-block">@modelData.FirstName @modelData.LastName</span>
+                                }
+                            </div>
+                            <div class="nav-item d-flex align-items-center">
+                                <div id="elapsedTime"></div>
+                                <p style=" padding-top: 15px;"><b>Last Login : </b></p>
+                                @if (modelData.LastLogin != null)
+                                {
+                                        <span class="m-d-block">@modelData.LastLogin</span>
+                                }
+                            </div>
+
+                            @*   <p>
+                            @_contx.HttpContext.Session.GetInt32("_UserID");
+                            </p>*@
+                        </div>
+                        <!-- /Search -->
+
+                        <ul class="navbar-nav flex-row align-items-center ms-auto">
+
+                            <!-- User -->
+                            <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                                <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                                    <div class="avatar avatar-online">
+                                        <img src="~/userprofile/img/avatars/1.png" alt class="w-px-40 h-auto rounded-circle" />
+                                    </div>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" href="#">
+                                            <div class="d-flex">
+                                                <div class="flex-shrink-0 me-3">
+                                                    <div class="avatar avatar-online">
+                                                        <img src="~/userprofile/img/avatars/1.png" alt class="w-px-40 h-auto rounded-circle" />
+                                                        <span class="m-d-block">
+                                                            @if (modelData.FirstName != null && modelData.LastName != null)
+                                                            {
+                                                                    <span class="m-d-block">@modelData.FirstName @modelData.LastName</span>
+                                                            }
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <div class="dropdown-divider"></div>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item" asp-action="Logout" asp-controller="Login" asp-area="">
+                                            <i class="bx bx-power-off me-2"></i>
+                                            <span class="align-middle">Log Out</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                            <!--/ User -->
+                        </ul>
+                    </div>
+                </nav>
+
+                <!-- / Navbar -->
+                <!-- Content wrapper -->
+                <div class="content-wrapper">
+                    <partial name="NotificationAlert" />
+                    @RenderBody()
+
+                    <!-- Footer -->
+                    <footer class="content-footer footer bg-footer-theme">
+                        <div class="container-xxl d-flex flex-wrap justify-content-between py-2 flex-md-row flex-column">
+                            <div class="mb-2 mb-md-0">
+                                ©
+                                <script>
+                                    document.write(new Date().getFullYear());
+                                </script>
+                                , Design & Developed by <img class="img-fluid" src="~/images/nicLogo.png" />
+
+                            </div>
+                            <div>
+                                @* <a href="" target="_blank" class="footer-link me-4">More Support</a> *@
+
+                            </div>
+                        </div>
+                    </footer>
+                    <!-- / Footer -->
+
+                    <div class="content-backdrop fade"></div>
+                </div>
+                <!-- Content wrapper -->
+            </div>
+            <!-- / Layout page -->
+        </div>
+
+        <!-- Overlay -->
+        <div class="layout-overlay layout-menu-toggle"></div>
+    </div>
+    <!-- / Layout wrapper -->
+    <!-- Core JS -->
+    <!-- build:js assets/vendor/js/core.js -->
+    <script src="~/userprofile/vendor/libs/jquery/jquery.js"></script>
+    <script src="~/userprofile/vendor/libs/popper/popper.js"></script>
+    <script src="~/userprofile/vendor/js/bootstrap.js"></script>
+    <script src="~/userprofile/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+
+    <script src="~/userprofile/vendor/js/menu.js"></script>
+    <!-- endbuild -->
+    <!-- Vendors JS -->
+    <script src="~/userprofile/vendor/libs/apex-charts/apexcharts.js"></script>
+
+    <!-- Main JS -->
+    <script src="~/userprofile/js/main.js" asp-append-version="true"></script>
+
+    <!-- Page JS -->
+    <script src="~/userprofile/js/dashboards-analytics.js"></script>
+    <script src="~/custom/ajaxhelper.js" asp-append-version="true"></script>
+
+    <!-- Place this tag in your head or just before your close body tag. -->
+    @* <script async defer src="https://buttons.github.io/buttons.js"></script>*@
+    <script src="~/chosen/chosen.jquery.js" asp-append-version="true"></script>
+    <script src="~/chosen/prism.js" asp-append-version="true"></script>
+    <script src="~/datatable/datatables.min.js" asp-append-version="true"></script>
+    <script src="~/jquery/jquery-ui.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js" asp-append-version="true"></script>
+    <script src="~/starrating/jquery.rateyo.min.js" asp-append-version="true"></script>
+    <script type="text/javascript" asp-append-version="true">
+
+        new DataTable('.dt-table');
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,215 @@
+﻿@using eNiwarn.Domain.Entities.PP.SelfCompliance
+
+@model eNiwarn.Domain.Entities.PP.SelfCompliance.ExcessQuantumWDDetail
+@inject eNiwarn.Infrastructure.Interface.IUnitOfWork _unitOfWork;
+@{
+
+    ViewBag.Title = "Excess Quantum Withdrawal";
+    Layout = "~/Views/Shared/_LayoutUserProfile.cshtml";
+    var IsRaiseQuery = (Model.RaiseQuerySelfInspectionId != null && Model.RaiseQuerySelfInspectionId != new Guid()) ? true : false; 
+}
+<div class="content-wrapper">
+    <!-- Content -->
+
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row btn-cards internalCards header-elements topFilter ">
+            <div class="row">
+                <div class="col-lg-12 mb-4 order-0">
+                    <div class="card p-4">
+                        <h2 class="headingH2">Excess Quantum Withdrawal Details</h2>
+
+                        @using (Html.BeginForm("ExcessQuantumWD", "SelfInspection", FormMethod.Post, new { id = "Id_Form_ExcessQuantumWDDetail" }))
+                        {
+                            @Html.HiddenFor(@Model => Model.RaiseQuerySelfInspectionId) 
+                            @Html.HiddenFor(@Model => Model.AppCode, new { id = "ApplicationCode" })
+                            @Html.HiddenFor(model => model.ListAllData, new { id = "hdnExcessQuantumDetails" })
+
+                            <table id="example" class="dt-table table table-bordered table-striped display" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Sr No.</th>
+                                        <th>Period From</th>
+                                        <th>Period To</th>
+                                        <th>Excess Quantum (KLD)</th>
+                                        <th>No Of Days</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="ExcessQuantumWDTable_Body">
+                                    @{
+                                        if (@ViewBag.ExcessQuantumWD != null)
+                                        {
+                                            int Counter = 1;
+                                            foreach (ExcessQuantumWDByAppCode item in @ViewBag.ExcessQuantumWD)
+                                            {
+                                                <tr>
+                                                    <td>@(Counter++)</td>
+                                                    <td>
+                                                        @item.StartDate.ToString("dd/MM/yyyy")
+                                                        <input type="hidden" class="form-control PeriodFrom bggray text-center" id="PeriodFrom_@Counter" name="PeriodFrom_@Counter" value="@item.StartDate" disabled />
+                                                    </td>
+                                                    <td>
+                                                        @item.EndDate.ToString("dd/MM/yyyy")
+                                                        <input type="hidden" class="form-control PeriodTo bggray text-center" id="PeriodTo_@Counter" name="PeriodTo_@Counter" value="@item.EndDate" disabled />
+                                                    </td>
+                                                    <td>
+                                                        <input type="number" class="form-control ExcessQuantumKLD" id="ExcessQuantum_@Counter" name="ExcessQuantum_@Counter" value="@item.ExcessQuantumKLD" />
+                                                    </td>
+                                                    <td>
+                                                                                <input type="number" pattern="[0-9]*" maxlenght="3" class="form-control NoOfDays" id="NoOfDays_@Counter" name="NoOfDays_@Counter" value="@item.NoOfDays"  onchange="CheckNoOfDays(this,@item.ApplyedValidDays);"/>
+                                                    </td>
+
+                                                </tr>
+                                            }
+
+
+                                        }
+                                    }
+
+                                </tbody>
+
+                            </table>
+                            @if (Model.RaiseQuerySelfInspectionId != null && Model.RaiseQuerySelfInspectionId != new Guid())
+                            {
+                                <div class="col-lg-12 mb-3">
+                                    <label for="WFMInstalledNos" class="form-label"> Raise Query Response <span class="text-danger">*</span></label>
+                                    @Html.EditorFor(model => model.RaiseQueryResponse, new { htmlAttributes = new { @class = "form-control", type = "text", id = "txtRaiseQueryResponse" } })
+                                    @Html.ValidationMessageFor(model => model.RaiseQueryResponse, "", new { @class = "text-danger" })
+                                </div>
+                            }
+                            <div class="col-lg-12 my-3 text-end">
+                                @if (Model.RaiseQuerySelfInspectionId != null && Model.RaiseQuerySelfInspectionId != new Guid())
+                                {
+                                    <button type="button" id="submitButton" class="btnNext btn-next" new { onclick="handleSubmit()">
+                                        Update
+                                    </button> 
+                                }
+                                else
+                                {
+                                    <a href="@Url.Action("SelfInspection", "SelfInspection" ,new { Area = "External" , ACode = _unitOfWork.customIDataProtection.Decode(Model.AppCode.ToString()) })" title="prev" class="btnNext btn-prev">
+                                        Prev
+                                    </a>
+                                    <button type="button" id="submitButton" class="btnNext btn-next" new { onclick="handleSubmit()">
+                                        Next
+                                    </button>
+                                }
+                            </div>
+
+                        }
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+</div>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $('#example').dataTable({
+            "bProcessing": true,
+            "sAutoWidth": false,
+            "bDestroy": true,
+            "sPaginationType": "bootstrap", // full_numbers
+            "iDisplayStart ": 10,
+            "iDisplayLength": 10,
+            "bPaginate": false, //hide pagination
+            "bFilter": false, //hide Search bar
+            "bInfo": false,// hide showing entries
+            "targets": 'no-sort',
+            "bSort": false,
+            "order": []
+            //"order": [[4, "desc"]]
+        });
+
+        // $('.NoOfDays').on('input', function () {
+        //     // Get the current value of the input
+        //     var value = $(this).val();
+
+        //     // Remove any non-digit characters (including dots)
+        //     value = value.replace(/\./g, '');
+
+        //     // Update the input field with the sanitized value
+        //     $(this).val(value);
+
+        //     // Check if the value exceeds 365
+        //     if (parseInt(value) > 365) {
+        //         alert('Maximum allowed value is 365 days.');
+        //         // Reset the input value to 365
+        //         $(this).val('365');
+        //     }
+        // });
+
+    });
+
+    function Collect_ExcessQuantumWDDetail() {
+        var Error = "";
+        var ExcessQuantumWDDetail = [];
+        var DataDetailRows = $(".ExcessQuantumWDTable_Body").find("tr");
+        $.each(DataDetailRows, function (key, value) {
+            var ExcessQuantumDetail = {};
+            ExcessQuantumDetail["AppCode"] = $("#ApplicationCode").val();
+            ExcessQuantumDetail["PeriodFrom"] = $(this).find(".PeriodFrom").val();
+            ExcessQuantumDetail["PeriodTo"] = $(this).find(".PeriodTo").val();
+            ExcessQuantumDetail["ExcessQuantumKLD"] = ($(this).find(".ExcessQuantumKLD").val() === "" || $(this).find(".ExcessQuantumKLD").val() === undefined || $(this).find(".ExcessQuantumKLD").val() === null) ? 0 : parseFloat($(this).find(".ExcessQuantumKLD").val());
+            ExcessQuantumDetail["NoOfDays"] = ($(this).find(".NoOfDays").val() === "" || $(this).find(".NoOfDays").val() === undefined || $(this).find(".NoOfDays").val() === null) ? 0 : parseInt($(this).find(".NoOfDays").val());
+            if (ExcessQuantumDetail.ExcessQuantumKLD > 0) {
+                if (!(ExcessQuantumDetail.NoOfDays > 0)) {
+                    Error = "If Excess Quantum KLD Is greater Than Zero then No of Days also greater than Zero.";
+                    return false;
+                }
+            }
+            ExcessQuantumWDDetail.push(ExcessQuantumDetail);
+        });
+        if (Error != "") {
+            swal('Error!', Error, 'error')
+            return false;
+        }
+        if (ExcessQuantumWDDetail != null) {
+            $("#hdnExcessQuantumDetails").val(JSON.stringify(ExcessQuantumWDDetail));
+        }
+        return true;
+    }
+
+    function handleSubmit() {
+        var canProceed = Collect_ExcessQuantumWDDetail();
+        var IsResponseNotFilled = false; 
+        if ('@Html.Raw(IsRaiseQuery)'.toLowerCase() === "true") {
+            if ($("#txtRaiseQueryResponse").val() == null || $("#txtRaiseQueryResponse").val() == "") {
+                IsResponseNotFilled = true;
+            }
+        }
+        if (IsResponseNotFilled == true) {
+            swal('Error!', "Please Fill Raise Query Response", 'error');
+            return false;
+        }
+        if (!canProceed) {
+            return false; // Prevent further execution
+        }
+        showLoader();
+        var isConfirmed = confirm('Are you sure, you want to submit data?');
+        if (isConfirmed) {
+
+            document.getElementById("Id_Form_ExcessQuantumWDDetail").submit();
+        } else {
+            hideLoader();
+        }
+        return false; // Prevent default form submission
+    }
+    function CheckNoOfDays(e,AppliedDays){ 
+        if (e.value > 0) {
+            if (e.value > 365) {
+                $("#" + e.id).val(0);
+                swal('Error!', `Maximum allowed value is 365 days`, 'error');
+                return false;
+            }
+            if (e.value > AppliedDays) {
+                $("#" + e.id).val(0);
+                swal('Error!', `Can not add more than ${AppliedDays}`, 'error');
+                return false;
+            }
+        }
+    }
+</script> 
